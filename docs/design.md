@@ -6,7 +6,7 @@ The [core layout editor](layouts.md) comes first. These experiments extend ordin
 
 ## 1. Leave a task and come back to it
 
-**Optional bookmark experiment.** A renter has twelve tabs open. Two listings look promising. They have five minutes before a meeting.
+**First signature experiment.** Use the [same follow-up record](resilience.md) as Pick up here. A renter has twelve tabs open. Two listings look promising. They have five minutes before a meeting.
 
 1. Select the two listings and a map. Choose **Save for later** from the tab menu or keyboard command search.
 2. Review the three page titles and domains. Accept a suggested title based on the active tab or rename it “Shortlist”. Optionally add “Check the late bus home from Oak Street.”

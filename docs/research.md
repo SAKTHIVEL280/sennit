@@ -4,6 +4,8 @@
 
 See [layout research](layouts.md) for conflicting preferences about width and hover, and [field tests](field-tests.md) for how to evaluate them on Windows.
 
+For the new comparison of onboarding, specialist tools and task-centered browser studies see [identity research](identity.md).
+
 ## What makes someone switch?
 
 The best reason to try a browser may be a new capability. The reason to stay may be as ordinary as finding an old bookmark on the first try.

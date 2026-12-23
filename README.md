@@ -1,8 +1,18 @@
 # Skein for Windows
 
-**Product review draft · Includes a layout simulator, no browser build**
+**Product review draft · Includes two offline demos, no browser build**
 
 Skein should feel quiet on the first day and let people change nearly every part of their workspace as they learn what they need. Close the last tab and Home appears. A student might keep a timer and two assignments there. Someone else might choose a single clock or a blank window.
+
+## Pick up here
+
+Save a page with the next thing you want to do. Come back to the exact question, comparison or check you left unfinished. A developer planning a trip can use both the viewport check and the travel comparison. No permanent role or account is required.
+
+**[Download the interactive review](https://raw.githubusercontent.com/SAKTHIVEL280/skein/main/Skein-review.html)** and open the saved HTML file locally in a browser. On GitHub you can also open [the file](Skein-review.html) and choose **Download raw file**. The demos use fictional pages and work offline.
+
+- [What makes Skein recognizable](docs/identity.md) compares existing products and sets up a test of the idea.
+- [Optional setup and 13 use cases](docs/personalization.md) explains which tools people can choose, mix or remove.
+- [Reliability and recovery](docs/resilience.md) covers failed saves, privacy boundaries, migration and release checks.
 
 ## Start here
 

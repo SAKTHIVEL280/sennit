@@ -1,0 +1,39 @@
+# What should people remember about Skein?
+
+[Review index](../README.md) · Product proposal and competitive research
+
+**“I can close this and come back knowing exactly what to do.”** That is the sentence to test. A recognizable browser needs a repeated action people value even when the sidebar, colors and widgets look completely different.
+
+## The signature interaction
+
+Imagine finding a promising train connection while planning a hike. Choose **Pick up here** on the timetable. Leave one line, “Check the last train after sunset”, and attach the trail map. Close the pages when ready. On Saturday, Home shows the question with the two sources. **Compare** opens the pair in the intended Space. **Done** clears the prompt and leaves the map bookmarked.
+
+A developer can use the same control on a bug report to save a failing viewport width and the expected result. A student can leave a question on a paragraph and return to the source. The instruction is always in the person’s own words. The suggested next action changes with the work.
+
+**Interaction rule.** Use a single bookmark record for the source, an optional next step for intent and a small, typed action for the return. A simple bookmark still takes one action. No required project, folder, date or generated summary. Saving never closes the current tab. Existing [saved sets](design.md) become a way to attach several links to this record. Do not create another inbox.
+
+**Visual identity.** Use a continuous line with two open endpoints beside the words “Pick up here”. The first endpoint marks the source. The second marks the next action. Reuse it in the bookmark editor, Home and search results. Keep the text label available at every scale. A monochrome version and explicit state text must work without color or motion. Avoid adopting another browser’s signature sidebar geometry. Test recognition with the name and logo hidden.
+
+## What other products and studies change about the proposal
+
+| Evidence | Consequence for Skein |
+| --- | --- |
+| [Vivaldi offered three setup layouts](https://vivaldi.com/blog/vivaldi-4-0/). [VS Code profiles](https://code.visualstudio.com/docs/configure/profiles) bundle tools and settings for different tasks. | A profession picker is easy to imitate. Let users borrow individual tools without replacing their setup. |
+| [Workona templates](https://workona.com/help/space-templates/) can prepare whole project environments. [Tabs.do research](https://lxieyang.github.io/assets/files/pubs/tabsdo-uist-2021/tabsdo-uist-2021.pdf#page=1) explored grouping pages by task. | Compete on the effort needed to leave and return to one unfinished decision. Compare with a strong existing workflow using organized tabs. |
+| [Raindrop highlights](https://help.raindrop.io/highlights) support annotated passages. [Zotero](https://www.zotero.org/support/adding_items_to_zotero) captures web sources. | Keep a route back to the evidence and offer export. Avoid claiming a bookmark is a reliable citation or permanent copy. |
+| [Polypane](https://polypane.app/docs/intro-to-panes/) has synchronized viewports. [Chrome DevTools](https://developer.chrome.com/docs/devtools/workspaces?hl=en) can save changes to local files. [Figma](https://help.figma.com/hc/en-us/articles/15023193382935-Compare-changes-in-Dev-Mode) compares design revisions. | A compact developer tool should preserve a reproducible check and hand it to the specialist tool. Do not promise a second IDE. |
+| [Chrome shopping tools](https://support.google.com/chrome/answer/11625545?hl=en) provide price tracking. [Microsoft describes migrating Collections](https://support.microsoft.com/en-us/edge/organize-your-ideas-with-collections-in-microsoft-edge). | Capture the exact variant and decision criteria the user cares about. Provide a local export from day one so a discontinued feature cannot strand their work. |
+
+The [Tabs.do authors](https://lxieyang.github.io/assets/files/pubs/tabsdo-uist-2021/tabsdo-uist-2021.pdf#page=1) reported that seven of ten participants continued daily use for over ten weeks after their study. They also described open questions about accumulated tasks, clipping and connecting saved pages to specialized work. That small sample warrants a follow-up experiment. It does not show that Skein will succeed.
+
+A [controlled menu experiment](https://www.cs.ubc.ca/labs/edapt/papers/findlater2004.pdf#page=1) found static menus faster than menus that reorganized automatically. User-configured menus also outperformed automatic ones under some presentation orders. It studied split menus, not modern browsers. The practical hypothesis is to keep positions stable and make suggestions in a predictable place. Test this separately from the visual style.
+
+## Test whether Skein earns a distinct identity
+
+1. Recruit people who use plain bookmarks, workspaces, specialist tools and no organization system. Include people who regularly abandon browser setup. Compare against the method each already uses.
+2. Give each person two comparable decisions. Counterbalance the order. Interrupt them midway and have them finish the following day. Record total preparation plus return time, correct source, choice accuracy, abandoned steps and duplicate records.
+3. Compare three variants with the same visual treatment. A offers ordinary bookmarks, B adds a next-step note, C adds the return action. If C increases effort without improving completion over B, keep B.
+4. After a week, remove all branding from a short interaction and ask what product they remember and why. Ask for an unaided explanation before showing names. If participants recall only “a sidebar” or the questionnaire, the identity hypothesis failed.
+5. At four weeks ask users to find a forgotten item, clear stale items and export their work. Count accidental resurfacing and reminders ignored. Separate novelty from durable usefulness.
+
+Track each outcome by task and device. Treat these as directional tests until recruitment and sample size justify broader claims. No interviews, uniqueness audit, trademark review or performance benchmarks have been completed. For rollout and safety see [implementation checks](resilience.md).

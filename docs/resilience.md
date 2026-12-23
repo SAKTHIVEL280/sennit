@@ -1,0 +1,51 @@
+# How to keep personalization from breaking the browser
+
+[Review index](../README.md) · Proposed implementation and release gates
+
+## One saved item, several ways to use it
+
+Keep the [profile library](delivery.md) authoritative. A bookmark can have an optional follow-up containing a stable ID, bookmark reference, Space reference, action kind, validated action fields, ordered source references, next-step text, state, revision and optional task reference. Reuse existing task reminders. Store display preferences separately. Do not store a copy of personal content in layout files.
+
+| Action | Required fields | Safe fallback |
+| --- | --- | --- |
+| Reopen a check | Test link, expected result, optional positive viewport width in the supported range | Open the source manually and show the intended width. Never run code supplied by the saved item. |
+| Return to a question | Source, question, optional selected excerpt with permission | If location is ambiguous or changed, keep the question visible and offer find on page. |
+| Compare two sources | Two distinct user-approved links with labels, optional criteria | If one fails or the window is too narrow, offer an ordered list. Keep the original pair. |
+
+Save through one transaction. Use a unique operation ID to suppress duplicate retries. If the write fails, preserve the unsaved draft in the current window, label it clearly and keep the source open. An edit with an out-of-date revision must offer comparison. Never silently overwrite another window’s work.
+
+An open item can be completed, reopened or archived. A separate reminder can be snoozed independently. Reopening never recreates a completed alert. Deleting the source shows affected tasks and gives a choice to detach or delete them. Clearing all user-created data removes local indices and cancels related scheduled alerts. Explain retention in exported copies. The first release has no private-session capture.
+
+## Boundaries to enforce
+
+- **Setup.** Resolve suggestions from explicit in-memory selections and a built-in catalog. No background classification or analytics payload. Keep only the chosen feature IDs, scope and completion state. Log validation codes without role, interests, notes, URLs or account labels.
+- **Permissions.** Enabling a tool is separate from allowing access. A [353-person browser-extension survey](https://www.usenix.org/conference/soups2021/presentation/kariryaa) found gaps between information seeking and protective action. Request optional access at the moment of use, as in [Mozilla’s permission API](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/permissions/request). On denial or revocation, fall back to manual entry. Never install an extension as part of choosing a role.
+- **Imported content.** Follow [OWASP input validation guidance](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html). Use a versioned schema, allowlisted identifiers, size and nesting bounds, and strict type checks. Reject active code, arbitrary commands and undeclared properties. Never fetch addresses during preview or import. Keep source notes plain text.
+- **Opening a saved source.** Use normal trusted navigation with a visible destination. Only allow reviewed web schemes for this feature. Exclude embedded credentials. Let users inspect and edit URL parameters. Never attach session secrets. Reconfirm container conflicts, preserve engine warnings and avoid automatic form submission. Treat developer-local addresses as device-specific and exclude them from portable layouts.
+- **Degraded operation.** If the suggestion catalog, scheduler or widget store fails, launch a normal window. Disable only the affected capability. Offer retry, diagnostics without content and access to intact records. Preserve a last-known-good layout and a keyboard route to recovery.
+
+## Prove recovery with faults
+
+[SQLite’s own tests](https://www.sqlite.org/testing.html) simulate failures at successive operations. Repeat that pattern around Skein’s application transactions. Storage correctness alone cannot ensure Windows notifications and rendered views agree with the database.
+
+| Drill | Release condition |
+| --- | --- |
+| Kill during initial setup, cancel or skip | Previous working layout or fully committed selection. No partial cards or repeated prompts. |
+| Change or clear the suggested role after selecting a tool | User-selected tools remain. No account or layout changes. |
+| Apply the same operation twice from different windows | One follow-up and one scheduled occurrence. Conflicting revisions remain recoverable. |
+| Disk full during save or schema upgrade | Original records remain readable. No false success or automatic source closure. |
+| Unsupported future version or corrupt field | Quarantine the affected record, preserve its original bytes locally and expose a recovery path. Do not overwrite a newer database. |
+| Reopen under a missing profile, Space or container | Ask for an explicit destination. Never fall back silently to a different signed-in identity. |
+| Clear data with search, recent-items UI and another window open | All affected in-memory views and search results invalidate. Old notification actions reveal no content. |
+| Revoke permission during capture | Stop capture, discard incomplete output and offer a typed note. |
+| Disable the feature after an update | Ordinary browsing, exports and read-only access to saved work survive. |
+| Restore a supported build after a failed update | Rehearse app and data recovery separately. [MSIX version behavior](https://learn.microsoft.com/en-us/windows/msix/desktop/managing-your-msix-deployment-downgrading) is only relevant if MSIX is selected. Never rely on package rollback to reverse a profile migration. |
+
+## Release process
+
+1. In CI run schema fixtures, duplicate and conflict checks, all role and interest combinations, the [96 layout states](field-tests.md), and migration tests from each supported prior version. Verify the clean path with every optional tool disabled.
+2. Before a signed Windows pilot, test offline setup, network traces with application updates separated from personalization traffic, keyboard-only recovery, Narrator, NVDA, real DPI changes, and Windows sleep and wake. Publish the build ID, environment, evidence and unresolved defects internally.
+3. Pilot on fictional records first. An opt-in cohort can then try real work with local export and a documented exit. Hold rollout for any confirmed privacy leak, irreversible data loss, blocked essential keyboard flow or unsafe update. Disable the offending capability while preserving read access.
+4. Assign owners for browser patches, storage migration, accessibility and support. Record severity, affected build, last working build, reproduction using synthetic data, mitigation and regression test. Require a reviewed fix before resuming distribution.
+
+These are engineering specifications. The offline demo exercises suggestion and layout logic only. The repository has no Windows browser implementation, production migration or operating-system notification service to certify.

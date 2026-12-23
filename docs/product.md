@@ -6,6 +6,10 @@
 
 **Proposed defaults.** Everything below is a design recommendation for review. The owner has not prescribed exact shortcuts, widget placements or storage behavior.
 
+## First launch
+
+Offer [optional role and interest suggestions](personalization.md). The address bar works immediately. Skipping finishes setup. The proposed [Pick up here](identity.md) action works with or without personalization.
+
 ## Imagine an ordinary morning
 
 Skein opens to Home. In this example the student has chosen vertical tabs. A narrow left column shows the current Space and four Essentials. The page has a clock, today's next task and a button to add a widget. Press Ctrl+L and start typing immediately. Open a website and Home gives way to the page. The sidebar now shows live tabs. Nothing else has to move.

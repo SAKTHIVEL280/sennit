@@ -18,6 +18,8 @@ People who just want fewer ads and people who maintain their own filtering rules
 
 Also test a password manager, translator, screen aid, developer extension and sidebar extension. Check extension popups, context menus, shortcuts, native integration and site-specific access. [Chrome’s permission guidance](https://developer.chrome.com/docs/extensions/develop/concepts/permission-warnings?hl=en) and [side panel API](https://developer.chrome.com/docs/extensions/reference/api/sidePanel) show why simply installing an extension is insufficient. New permissions need a visible explanation. Treat store access, branding, licensing and redistribution as separate release checks.
 
+[Personalization boundaries](resilience.md) apply to every tool. Setup uses explicit, temporary selections. No suggestion grants permissions.
+
 ## Privacy choices that a user can verify
 
 | Area | Proposed default | Counterexample to test |

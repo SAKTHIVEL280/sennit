@@ -8,13 +8,15 @@
 | --- | --- | --- |
 | 0. Review | Confirm which options are required, especially full uBO, offline scheduling and sync. Horizontal, vertical and compact layouts are required | Signed-off scope, explicitly deferred features, decisions recorded with reasons |
 | 1. Engine experiment | Clean Windows build, two test accounts, one extension, a Windows toast and an update rehearsal | Reproduce the build on another machine. Demonstrate real isolation, filtering and patch delivery. Stop if a required capability fails. |
-| 2. Interface prototype | Fictional pages, [four tab positions with independent compact mode](layouts.md), Home, Essentials, pins, Space switcher and reset | First-time users can predict where pages open, undo changes and recover a missing panel. No credentials required. |
+| 2. Interface prototype | [Optional setup](personalization.md), fictional pages, [four tab positions with independent compact mode](layouts.md), Home, Essentials, pins, Space switcher and reset | First-time users can predict where pages open, undo changes and recover a missing panel. No credentials required. |
 | 3. Browser foundation | Trusted navigation, permissions, downloads, profile selection, crash recovery and private windows | Verify site identity, restore after a forced exit, profile separation, file handling and screen-reader operation. |
-| 4. Daily work | Bookmarks with reasons, collections, tasks, notes, reminders, timers, Focus and local agenda | Run the Home failure drills and round-trip exports. Verify keyboard and touch alternatives. |
+| 4. Daily work | [Pick up here](identity.md), bookmarks with reasons, collections, tasks, notes, reminders, timers, Focus and local agenda | Run the Home failure drills and round-trip exports. Verify keyboard and touch alternatives. |
 | 5. Closed Windows pilot | Import previews, extension compatibility report, signed installer, diagnostics choices and recovery guide | Test a real week of browsing with consent. Track abandoned switches and missed workflows. Resolve launch blockers before widening access. |
 | 6. Public Windows decision | Supported Windows versions, known issues, privacy statement, update ownership and exit path | Rehearse urgent updates and rollback on fresh and upgraded profiles. Defer other operating systems until adoption and maintenance capacity justify them. |
 
 See [engineering and field tests](field-tests.md) for implementation details and release blockers.
+
+Review [failure handling](resilience.md) before integrating personal data.
 
 ## Proposed technical boundaries
 
