@@ -1,0 +1,82 @@
+Historical checks against temporary prototype revisions. Each subset was replayed with the current assertions.
+The final implementation is included. Earlier experimental snapshots are not shipped.
+
+Round 1 Before backup_restore_does_not_revive_an_old_callback   AssertionError: ('https://trails.example', 'Find the return train') is not None
+Round 1 Before deleted_operation_does_not_return_a_phantom_success   AssertionError: Conflict not raised
+Round 1 Before repeated_operation_cannot_acknowledge_a_different_draft   AssertionError: Conflict not raised
+Round 1 After backup_restore_does_not_revive_an_old_callback   OK
+Round 1 After deleted_operation_does_not_return_a_phantom_success   OK
+Round 1 After repeated_operation_cannot_acknowledge_a_different_draft   OK
+Round 2 Before missing_registration_fails_closed   sqlite3.OperationalError: no such table: local.active
+Round 2 Before no_alert_to_dismiss   AssertionError: Conflict not raised
+Round 2 After missing_registration_fails_closed   OK
+Round 2 After no_alert_to_dismiss   OK
+Round 3 Before pre_restore_window_cannot_change_matching_revision   AssertionError: Conflict not raised
+Round 3 Before old_window_cannot_save_to_replaced_profile   AssertionError: Conflict not raised
+Round 3 Before invalid_payloads_never_create_records   prototype.store.Conflict: operation deleted or reused with different contents
+Round 3 Before only_integer_revision_accepted   prototype.store.Conflict: stale revision
+Round 3 After pre_restore_window_cannot_change_matching_revision   OK
+Round 3 After old_window_cannot_save_to_replaced_profile   OK
+Round 3 After invalid_payloads_never_create_records   OK
+Round 3 After only_integer_revision_accepted   OK
+Round 4 Before failed_restore_cannot_be_opened_normally   AssertionError: Conflict not raised
+Round 4 Before future_schema_is_untouched   AssertionError: Conflict not raised
+Round 4 After failed_restore_cannot_be_opened_normally   OK
+Round 4 After future_schema_is_untouched   OK
+
+Earlier locally repaired HTML with the new tests:
+PASS typing a question then changing interest preserves the active draft
+PASS resuming keeps both the source and the next step visible
+PASS skip clears drafts and never resumes a skipped sample
+PASS all 48 role, interest and explicit choice paths
+PASS 24 layout states keep the selected page through reset and undo
+FAIL skip discards only unsaved edits across all 9 source and draft pairs Expected values to be strictly equal:
++ actual - expected
+
++ 'No setup required. All tools remain available.'
+- 'Saved in compare'
+
+FAIL choosing automatic suggestions moves keyboard focus before the trigger vanishes Expected "actual" to be reference-equal to "expected":
++ actual - expected
+... Skipped lines
+
+  {
+-   'aria-pressed': 'true',
+    appendChild: [Function: appendChild],
+    children: [],
+    click: [Function: click],
+    clientWidth: 0,
+    dataset: {},
+...
+    getBoundingClientRect: [Function: getBoundingClientRect],
++   hidden: true,
+    onclick: [Function (anonymous)],
+    scrollIntoView: [Function: scrollIntoView],
+    scrollLeft: 0,
+    setAttribute: [Function: setAttribute],
+    value: ''
+
+FAIL undoing the last layout edit leaves focus on an enabled control Expected "actual" to be reference-equal to "expected":
++ actual - expected
+
+  {
+    appendChild: [Function: appendChild],
+    children: [],
+    click: [Function: click],
+    clientWidth: 0,
+    dataset: {},
++   disabled: true,
+    focus: [Function: focus],
+    getAttribute: [Function: getAttribute],
+    getBoundingClientRect: [Function: getBoundingClientRect],
++   onclick: [Function (anonymous)],
+-   onchange: [Function (anonymous)],
+    scrollIntoView: [Function: scrollIntoView],
+    scrollLeft: 0,
+    setAttribute: [Function: setAttribute],
++   value: ''
+-   value: 'top'
+  }
+
+PASS undo restores the prior layout after every distinct pair of 24 states
+FAIL changing orientation reveals the active tab within a narrow horizontal strip active tab is clipped on the right

@@ -1,0 +1,62 @@
+Skein Home contract review
+
+Run python checks/spec.py from the repository root. Python 3 is sufficient.
+The test parses two tables directly from docs/home.md. The model and the
+tables share the approved outcomes. They have separate encodings. A pass
+shows consistency and coverage of this bounded specification. It does not
+test Windows behavior, real tabs, network requests, or the wider prose.
+
+Round 1 — exposed an unsafe interpretation
+
+The old product chapter called for Home when the last live tab closes. The
+Home chapter allowed that same surface to cover open tabs, while the
+customization chapter allowed Home to load a company site. The documents
+did not distinguish which event should trigger which behavior.
+
+The first table treated an empty active Space as permission to honor the
+optional last-tab exit preference. A counterexample from checks/spec.py was
+
+('closed', 'empty', 'yes', 'no', 'yes', '-'): expected empty-local, found ['exit']
+
+For example, leave a draft in Work, switch to Study in the same window and
+close the only Study tab. Exiting would affect Work. The corrected rules
+check all Spaces in this window before accepting last-tab exit. A sleeping
+tab still counts. An unloaded shortcut alone does not. Entering an empty
+Space never triggers last-tab exit.
+
+Round 2 — distinguish a button, an overlay and an ordinary tab
+
+Configure a company URL for the Home button. Closing a page must not fetch
+it. Pressing the Home button explicitly in a normal window may request it
+in a separate tab. Opening Home or a new tab privately must not load the
+normal profile's dashboard or personal destination. A blank local layout
+and a blank private surface may look alike but the private surface must
+never load the user's normal cards.
+
+Open local Home over a draft. Ctrl+W dismisses the overlay and leaves the
+draft alone. Create an identical looking local Home with Ctrl+T and press
+Ctrl+W. This time request a normal tab close. On the zero-tab surface stay
+put. If a pending close targets a page that has since been replaced,
+cancel. The previous blanket rule for Ctrl+W on Home left these outcomes
+ambiguous.
+
+Round 3 — mutation checks
+
+Each of 168 combinations must match exactly one of 22 Home rules. For each
+rule the script removes, duplicates and then rewrites it in isolation.
+All 66 changes must fail. It checks 16 Ctrl+W outcomes for eight surfaces
+with stable and changed targets, then changes each outcome independently.
+All 16 changes must fail. The script mutates only in-memory copies.
+
+The tables classify a command after any modal or editor has handled it.
+They do not prove preservation of website state or arbitration between
+concurrent browser and operating-system events. Reuse these cases against
+a real Windows build with an unsaved form and tab replacement before
+claiming those protections.
+
+Additional manual reconciliations
+
+The customization chapter now distinguishes stopping hidden widget work
+from cancelling a profile timer. The personalization chapter distinguishes
+discarding an unsaved edit from deleting a committed sample when setup is
+skipped. These two statements are outside the Home table test.

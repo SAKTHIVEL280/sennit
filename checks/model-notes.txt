@@ -1,0 +1,40 @@
+Reproduce with Python 3 from the extracted review directory.
+Run python checks/concept.py
+
+1. Overlapping failed edits
+
+Starting with top tabs, A proposes left and B proposes right. Both render
+operations fail in submission order. Checking the latest revision alone
+prevents A from reverting B, but B then restores A's failed left edit.
+The overlap_witness function reproduces this error. The single-render
+model still passes because it has only one pending rollback.
+
+The new exercise writes to a disposable SQLite file through two connections.
+It stages submissions and resolves each pending result once, choosing the
+newest successful submission by submission order. A separate event replay
+computes the expected visible position after each step. A user reset writes
+a confirmed top value in this single-field fixture. A restart closes both
+connections, reopens the same file and marks unconfirmed edits failed.
+
+The 264 orderings include 24 without an extra event, 120 with a reset and
+120 with a restart. All 1,296 intermediate results matched through both
+connections. All 528 contradictory replays were ignored. These are serialized
+interleavings, with no simultaneous writers, forced power loss or OS windows.
+This tests one field in one lifetime. The original model separately checks
+lifetime changes. The combined cross-product remains untested.
+
+2. Delayed tab close
+
+A replacement tab between review and warning response defeats the review-only
+check. A replacement after the response but before dispatch defeats the
+second attempt. A serialized final comparison catches both in the model.
+
+152 cases combine eight save, consent and warning outcomes with 19 scenarios.
+These include one unchanged page plus six hazards at three boundaries.
+Checking the unchanged case rejects the trivial fix of never closing any tab.
+The fixture supplies reliable engine signals. It cannot establish whether a
+real browser exposes them. Without that guarantee, keep closing manual.
+
+The original eight weaker rules remain reproducible. This adds one concrete
+overlap failure and two deliberately weakened close policies. Run the script
+to see each counterexample followed by the passing replacement check.

@@ -1,0 +1,18 @@
+Offline demo regression log
+
+Run from the extracted review directory with Node.js
+    node checks/preview.cjs
+
+Round 1
+The earlier locally repaired demo passed its five test groups. Three new checks failed.
+1. Save an edited step, return to setup, edit a tool and choose Skip. The explicitly saved sample disappeared. Now Skip discards drafts and preserves the last saved sample. Saving again is labeled as replacement.
+2. Invoke Follow suggestions again from the keyboard. The triggering button hid while it still had focus. Now focus moves to the selected tool.
+3. Invoke the final Undo layout from the keyboard. The triggering button became disabled. Now focus moves to Tab position before disabling the button.
+
+The regression suite includes nine pairs of saved and newly edited tools. A separate control passed before and after the changes, checking all 552 distinct ordered pairs of the 24 layouts. In each pair the user selects another page before undoing the layout.
+
+Round 2
+After round 1 passed, one additional check failed. The last tab could lie beyond the right edge when switching from a vertical strip to a narrow horizontal strip. The handler now adjusts the strip's own horizontal offset and reruns on resize. Both clipped edges pass the simulated geometry checks.
+
+Scope
+Ten groups pass on the corrected inline scripts. The harness reads the two actual scripts and simulates selected DOM methods, focus and geometry. It does not exercise CSS layout, native event ordering, a real keyboard, assistive technology or Windows. Run only on trusted copies of the review. The harness executes inline JavaScript.

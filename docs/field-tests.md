@@ -22,9 +22,14 @@ Resolve built-in defaults, profile, Space, temporary window preview and temporar
 
 1. Read the stored revision. Stage the requested fields and calculate a preview for the chosen scope. Report affected windows and fields.
 2. Validate schema, enum values, size bounds, required navigation paths, duplicate commands, shortcut collisions and imported file limits. Reject executable content and external resource loading. Preview unsupported fields without executing them.
-3. Apply only after confirmation of scope. In one transaction compare the base revision and write the change plus a recoverable previous version. On a conflict merge independent edits and ask about competing edits to the same field.
+3. Apply only after confirmation of scope. In one transaction compare the base revision and stage a pending change with its own increasing submission revision and scope lifetime ID. Preserve the last confirmed value separately. On a conflict merge independent edits and ask about competing edits to the same field.
 4. Render affected windows, preserving selected tab and keyboard focus. If the original control moved into overflow, focus the overflow button and announce its new location. Verify access to the address bar, permissions, layout menu and exit controls.
-5. If rendering fails, revert the changed fields and explain the failure. On repeated startup failure bypass custom layouts and offer a known working revision. [Firefox Troubleshoot Mode](https://support.mozilla.org/en-US/kb/diagnose-firefox-issues-using-troubleshoot-mode) is a useful recovery precedent. Never use profile deletion as a layout repair.
+5. After all affected windows render successfully, confirm the pending edit atomically. A failure, timeout or restart rejects pending edits. A response can settle only its own pending submission in the original scope lifetime. A late or conflicting callback to an already settled edit does nothing.
+6. For each field, show the highest successfully confirmed submission revision. Failure must never restore another pending value. A reset is a new revision recording inheritance. Undo checks the original scope lifetime and field revision before submitting a new change. Recreated Spaces receive fresh lifetime IDs. Revalidate merged settings before showing them. Offer a temporary safe layout if a combination fails.
+
+**Two failures in a row.** Start with top tabs. Window A tries left, then B tries right. Both renders fail. Saving the previous on-screen value would restore A’s failed left layout when B fails. Instead both submissions become ineligible and top stays confirmed. If B succeeds first, a late success from A cannot supersede it. Run `python checks/concept.py` for a two-connection SQLite exercise with these cases, reset and restart. It tests the order of writes to one field. Multi-field validation and actual engine rendering remain integration tests.
+
+On repeated startup failure bypass custom layouts and offer a known working revision. [Firefox Troubleshoot Mode](https://support.mozilla.org/en-US/kb/diagnose-firefox-issues-using-troubleshoot-mode) is a useful recovery precedent. Never use profile deletion as a layout repair.
 
 **Worked example.** The profile has left-side tabs. Study overrides them to top. A preview changes Study to right while Work remains left. Another window changes only theme. Canceling the preview keeps the new theme and restores top for Study. Removing the Space override then reveals left. If a window concurrently changed the Study position, present both values before saving.
 
@@ -44,7 +49,7 @@ Automate all 24 combinations of four edges, two compact states and three spacing
 | Scenario | Expected behavior | Evidence to save |
 | --- | --- | --- |
 | Change edge during video, upload and editing | Media, transfer and draft survive. A page may reflow. No reload. | Page IDs, event counts and fixture assertions |
-| Close the last tab of a collapsed group | Home only when the window’s current Space is empty. Undo restores context. | Tab order, group state and focus |
+| Close the last tab of a collapsed group | Keep sleeping pages. Reveal Home when this Space is empty. Exit only on the final tab across the whole window when the user explicitly chose that behavior. Undo respects the original context. | Tab order, group state and focus |
 | Narrow a split view until it cannot fit | Offer a switch between panes. Preserve both histories and show the correct active origin. | Window dimensions and selected pane |
 | Drag across containers or two windows | Preserve identity. Prompt before deliberately reopening under another account. | Test account labels and page state |
 | Import a layout referencing a missing module | Explain the missing part, preserve data and offer partial import or cancel. | Before and after settings diff |

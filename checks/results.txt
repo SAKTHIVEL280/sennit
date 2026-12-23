@@ -1,0 +1,53 @@
+PASS chapter coverage, internal links and retired wording checks
+PASS typing a question then changing interest preserves the active draft
+PASS resuming keeps both the source and the next step visible
+PASS skip clears drafts and never resumes a skipped sample
+PASS all 48 role, interest and explicit choice paths
+PASS 24 layout states keep the selected page through reset and undo
+PASS skip discards only unsaved edits across all 9 source and draft pairs
+PASS choosing automatic suggestions moves keyboard focus before the trigger vanishes
+PASS undoing the last layout edit leaves focus on an enabled control
+PASS undo restores the prior layout after every distinct pair of 24 states
+PASS changing orientation reveals the active tab within a narrow horizontal strip
+reminders status only request -> set alert -> OS accepts -> OS displays generic alert -> click [wrong record or revision]
+reminders revision only request -> delete -> recreate -> OS accepts -> OS displays generic alert -> click [wrong record or revision]
+reminders fixed PASS 3078 states / 9206 transitions (depth 9)
+layout blind A applies left -> B sets right -> A render fails [lost edit]
+layout value only A applies left -> B sets right -> B sets left -> A render fails [lost edit]
+layout revision only A applies left -> recreate Space -> B sets left -> A render fails [lost edit]
+layout fixed PASS 294 states / 516 transitions (depth 7)
+routing profile only [offer instead of prompt, same container=False, confirmed context=True]
+routing container only [offer instead of prompt, same container=True, confirmed context=False]
+routing fixed PASS 512 same-address cases
+close after commit [closed changed page after save]
+close fixed PASS 128 close decisions
+layout revision-only rollback: A writes left -> B writes right -> A fails -> B fails [expected top, got left]
+layout SQLite PASS {'schedules': 264, 'prefixes': 1296, 'restarts': 120, 'replays': 528}
+delayed close review only [replacement before warning reply]
+delayed close warning reply only [replacement before dispatch]
+delayed close fixed PASS 152 prompt schedules
+PASS Ctrl+W: 16 outcomes, 16 broken variants rejected
+PASS Home contract: 168 combinations, 22 rules, 66 broken variants rejected
+test_backup_restore_does_not_revive_an_old_callback (__main__.Persistence.test_backup_restore_does_not_revive_an_old_callback) ... ok
+test_concurrent_retry_and_competing_edits (__main__.Persistence.test_concurrent_retry_and_competing_edits) ... ok
+test_deleted_operation_does_not_return_a_phantom_success (__main__.Persistence.test_deleted_operation_does_not_return_a_phantom_success) ... ok
+test_failed_restore_cannot_be_opened_normally (__main__.Persistence.test_failed_restore_cannot_be_opened_normally) ... ok
+test_full_restore_requires_fresh_registration (__main__.Persistence.test_full_restore_requires_fresh_registration) ... ok
+test_future_schema_is_untouched (__main__.Persistence.test_future_schema_is_untouched) ... ok
+test_invalid_payloads_never_create_records (__main__.Persistence.test_invalid_payloads_never_create_records) ... ok
+test_missing_registration_fails_closed (__main__.Persistence.test_missing_registration_fails_closed) ... ok
+test_no_alert_to_dismiss (__main__.Persistence.test_no_alert_to_dismiss) ... ok
+test_old_window_cannot_save_to_replaced_profile (__main__.Persistence.test_old_window_cannot_save_to_replaced_profile) ... ok
+test_only_integer_revision_accepted (__main__.Persistence.test_only_integer_revision_accepted) ... ok
+test_pre_restore_window_cannot_change_matching_revision (__main__.Persistence.test_pre_restore_window_cannot_change_matching_revision) ... ok
+test_rejected_edit_keeps_registration (__main__.Persistence.test_rejected_edit_keeps_registration) ... ok
+test_reopen_dismiss_and_cross_profile (__main__.Persistence.test_reopen_dismiss_and_cross_profile) ... ok
+test_repeated_operation_cannot_acknowledge_a_different_draft (__main__.Persistence.test_repeated_operation_cannot_acknowledge_a_different_draft) ... ok
+test_restart_at_each_write_boundary (__main__.Persistence.test_restart_at_each_write_boundary) ... ok
+test_same_path_rewind_after_delete (__main__.Persistence.test_same_path_rewind_after_delete) ... ok
+test_stale_action_cannot_dismiss_a_new_alert (__main__.Persistence.test_stale_action_cannot_dismiss_a_new_alert) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.239s
+
+OK

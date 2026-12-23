@@ -8,7 +8,7 @@
 
 Imagine finding a promising train connection while planning a hike. Choose **Pick up here** on the timetable. Leave one line, “Check the last train after sunset”, and attach the trail map. Close the pages when ready. On Saturday, Home shows the question with the two sources. **Compare** opens the pair in the intended Space. **Done** clears the prompt and leaves the map bookmarked.
 
-A developer can use the same control on a bug report to save a failing viewport width and the expected result. A student can leave a question on a paragraph and return to the source. The instruction is always in the person’s own words. The suggested next action changes with the work.
+A developer can use the same control on a bug report to save a failing viewport width and the expected result. A student can leave a question on a paragraph and return to the source. People can write their own instruction or keep a suggested one. Preserve the visible source alongside the next step. The suggested next action changes with the work.
 
 **Interaction rule.** Use a single bookmark record for the source, an optional next step for intent and a small, typed action for the return. A simple bookmark still takes one action. No required project, folder, date or generated summary. Saving never closes the current tab. Existing [saved sets](design.md) become a way to attach several links to this record. Do not create another inbox.
 

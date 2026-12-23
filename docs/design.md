@@ -10,9 +10,9 @@ The [core layout editor](layouts.md) comes first. These experiments extend ordin
 
 1. Select the two listings and a map. Choose **Save for later** from the tab menu or keyboard command search.
 2. Review the three page titles and domains. Accept a suggested title based on the active tab or rename it “Shortlist”. Optionally add “Check the late bus home from Oak Street.”
-3. Choose **Save**. The tabs stay open. Once the local save succeeds, offer **Close saved tabs** and respect each page’s close warnings.
+3. Choose **Save**. The tabs stay open. After commit, offer **Review tabs to close**. Recheck each original tab instance, navigation, unchanged contents and context after warnings and again at final dispatch. A changed, busy or unverifiable tab stays open. Require explicit consent and honor all page warnings. Where changes cannot be reliably detected, leave closing to the user.
 4. On Monday, type “late bus” into local saved-work search. The note and three links appear together. Open just the map or reopen all three in order.
-5. Mark the task done to archive it, or delete it. Explain that deleting a saved task leaves normal browsing history intact. Offer a separate control to clear both.
+5. Mark the task done, archive it separately or delete it. Explain that deleting a saved task leaves normal browsing history intact. Offer a separate control to clear both.
 
 ### Example of the return view
 
@@ -31,11 +31,15 @@ Open all 3      Edit      Mark done      Delete
 
 Start with an ordinary browser window. Show the return view only when requested. Keep the address, site identity and permission prompts visible in every layout. Saved-work search runs locally without forwarding notes to a web search provider.
 
+### What if a warning stays open?
+
+A page can reload at the same address while the user considers a warning. A queued close can also reach a replacement tab after the warning is accepted. Bind each decision to the original tab lifetime, document and edit revisions, profile and container. Validate all of them together with current activity in the same serialized engine action that closes that page. A navigation, new upload, edit, revoked consent or loss of reliable state cancels that close. Keep the saved links and list the skipped tabs. If the engine cannot guarantee the final check and close as one action, the review offers manual closing only.
+
 ### The promise has limits
 
-A saved item contains a title, optional note, timestamp and ordered page titles and addresses in one profile. It cannot guarantee a page will still exist, a login will survive or a draft will return. Explain this before closing. Never capture form values, cookies or page contents. Addresses themselves can contain sensitive data. Show full addresses on inspection, allow exclusions and decline private windows, local files and internal pages in the prototype.
+A saved item contains a title, optional note, timestamp and ordered page titles and addresses in one profile. It cannot guarantee a page will still exist, a login will survive or a draft will return. Explain this before closing. Never capture form values, cookies or page contents automatically. A user may separately attach an explicit excerpt in the reading workflow. Addresses themselves can contain sensitive data. Show full addresses on inspection, allow exclusions and decline private windows, local files and internal pages in the prototype.
 
-If saving fails, keep every tab open. If a page refuses to close, show which tabs remain. If a page disappears, keep its original address and note available. If an exact address is already open in this profile, offer to focus it. Never silently merge tabs with different page state.
+If saving fails, keep every tab open. If a page refuses to close, show which tabs remain. If a page disappears, keep its original address and note available. Use the [context checks](product.md) before offering a matching tab. Resolve each source independently, even during Open all. A missing or conflicting destination stays closed pending confirmation. Never silently merge tabs with different page state.
 
 ## 2. Compare a few pages without losing the evidence
 

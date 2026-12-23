@@ -40,7 +40,7 @@ Use the [layout specification](layouts.md) for the required combinations. Compac
 
 ## Home, startup and new tabs are separate decisions
 
-A user may want to restore yesterday’s windows on launch, open a company site with Home and get an empty page with Ctrl+T. Set these independently. Identify extensions or workplace policies that override a choice and provide a route back.
+A user may want to restore yesterday’s windows on launch, open a company site with the Home button and get an empty tab with Ctrl+T. Set these independently. In a normal window a configured Home site opens only on that explicit command. Closing the last page never loads the company site. Follow the [Home decision table](home.md). Identify extensions or workplace policies that override a choice and provide a route back.
 
 [People describe blank pages, custom HTML and bookmark boards](https://www.reddit.com/r/browsers/comments/1xf77cq/whats_actually_on_your_new_tab_page_right_now/). [Firefox widgets](https://support.mozilla.org/en-US/kb/firefox-new-tab-widgets) include lists, weather and timers. [Vivaldi’s dashboard](https://help.vivaldi.com/desktop/tools/start-page-dashboard/) supports configurable widgets, including more than one instance. These are useful precedents. Popularity of specific widgets remains unknown.
 
@@ -60,7 +60,7 @@ A user may want to restore yesterday’s windows on launch, open a company site 
 | Weather, feeds, exchange rates | Glance at chosen information | Manual city before location, named provider, refresh limit, stale timestamp and offline fallback. |
 | Website panels and extension widgets | Keep a preferred tool close | Defer until origin, sign-in, isolation, memory use and permission controls are proven. |
 
-**Dashboard test.** Open twenty new tabs while offline and then reconnect. Check that typing works immediately, widgets share refreshes, hidden cards do no work and disabled providers receive no requests. Test at 200% scaling and with all network widgets removed. A custom page that slows every new tab has failed its primary job.
+**Dashboard test.** Open twenty new tabs while offline and then reconnect. Check that typing works immediately, widgets share refreshes, hidden cards stop rendering and fetching, and disabled providers receive no requests. Profile-level timers and alerts continue independently of card visibility. Test at 200% scaling and with all network widgets removed. A custom page that slows every new tab has failed its primary job.
 
 ## Three Windows exercises
 

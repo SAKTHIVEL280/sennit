@@ -14,11 +14,11 @@ The installer installs Skein. The first window is ready to browse. An optional *
 | “What do you enjoy?” | Reading, making, travel, photography, music or another interest can bring a different suggestion into view. | Skip, choose a task directly or remove any suggestion. No automatic feeds. |
 | “What would help today?” | Explicit goals such as compare, pick up a tutorial or check a website take priority. | Show all tools with examples, including tools unrelated to earlier answers. |
 | “Where should it appear?” | Offer command only, a current-Space shortcut or a Home card. Show the exact change. | Default to command only. Leave all other settings untouched. |
-| “Try it with sample pages” | Demonstrate one action and the resulting saved item. | Back keeps the current choices in memory. Cancel discards them. No account, sync, import or default-browser prompt. |
+| “Try it with sample pages” | Demonstrate one action and the resulting saved item. | Back keeps the current choices in memory. Skip discards uncommitted edits only. No account, sync, import or default-browser prompt. |
 
 Roles and interests are hints for this setup session. Keep only chosen tools and placements. Never infer a role from visited sites, names, email domains, installed software or other profiles. No role should lock a capability, set a privacy level, switch identity or choose the side of the tab strip. Keep **All tools** in the same location.
 
-The offline example simplifies the flow to one role, one interest and one sample action. The proposed product also supports multiple selections, placement controls and an empty selection.
+The offline example simplifies the flow to one role, one interest and one sample action. Save the sample, go back, edit the text and skip. The last committed sample remains visible for this session and the unsaved edit disappears. Reload clears all demo data. In the product, skipping setup never deletes a saved bookmark or task. The proposed product also supports multiple selections, placement controls and an empty selection.
 
 ## Tool catalog to validate
 
@@ -44,7 +44,7 @@ Every row is available to everyone. The left column names a situation in which t
 
 ## Recommendation rules and edge cases
 
-1. Use a bundled, reviewed catalog with stable identifiers. Show the stated task first, then interest matches, then role matches. Break ties by fixed catalog order. Merge duplicates, preserve manual choices and cap first-run suggestions at three. Provide a reason beside each one.
+1. Use a bundled, reviewed catalog with stable identifiers. Show the stated task first, then interest matches, then role matches. Break ties by fixed catalog order. Merge duplicates, preserve manual choices and cap first-run suggestions at three. Provide a reason beside each one. Typing in a sample counts as a manual choice. Changing answers cannot silently switch an edited sample. Keep separate drafts until explicit discard or session end.
 2. Keep existing preferences when several tools request the same location. Show a placement conflict and offer command-only access. A person choosing “blank Home” always wins over a suggested card.
 3. Store selections per profile. Allow Space-level overrides. A developer who plays music can use both tools in one Space or put practice in Personal. Switching Spaces never transports a signed-in session.
 4. If a tool is unavailable, explain why and offer a local alternative. Skip unavailable items when applying changes only after the person accepts the revised preview. An update cannot silently activate a previously unavailable feature.

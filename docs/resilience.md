@@ -12,9 +12,9 @@ Keep the [profile library](delivery.md) authoritative. A bookmark can have an op
 | Return to a question | Source, question, optional selected excerpt with permission | If location is ambiguous or changed, keep the question visible and offer find on page. |
 | Compare two sources | Two distinct user-approved links with labels, optional criteria | If one fails or the window is too narrow, offer an ordered list. Keep the original pair. |
 
-Save through one transaction. Use a unique operation ID to suppress duplicate retries. If the write fails, preserve the unsaved draft in the current window, label it clearly and keep the source open. An edit with an out-of-date revision must offer comparison. Never silently overwrite another window’s work.
+Save through one transaction. Use an opaque operation ID to suppress duplicate retries. A matching ID with different data or a deleted target must report a conflict. A receipt cannot silently stand in for current state. If the write fails, preserve the unsaved draft in the current window, label it clearly and keep the source open. An edit with an out-of-date revision must offer comparison. Never silently overwrite another window’s work.
 
-An open item can be completed, reopened or archived. A separate reminder can be snoozed independently. Reopening never recreates a completed alert. Deleting the source shows affected tasks and gives a choice to detach or delete them. Clearing all user-created data removes local indices and cancels related scheduled alerts. Explain retention in exported copies. The first release has no private-session capture.
+An open item can be completed or archived. A completed item can also be archived. Reopening either returns it to open without an alert. Completing, archiving or deleting invalidates pending alerts for that item in the same transaction. Dismissing one alert leaves the item open. Snoozing replaces that occurrence with a new revision. For recurring plans distinguish completion of one occurrence from ending the series. Never reactivate an old alert on reopen. Deleting the source shows affected tasks and gives a choice to detach or delete them. Clearing all user-created data invalidates active callbacks and removes local indices and recovery copies under Skein’s control. Queue cancellation of OS alerts and retry failures. Explain outstanding cleanup. Explain retention in exported copies. The first release has no private-session capture.
 
 ## Boundaries to enforce
 
@@ -35,7 +35,7 @@ An open item can be completed, reopened or archived. A separate reminder can be 
 | Apply the same operation twice from different windows | One follow-up and one scheduled occurrence. Conflicting revisions remain recoverable. |
 | Disk full during save or schema upgrade | Original records remain readable. No false success or automatic source closure. |
 | Unsupported future version or corrupt field | Quarantine the affected record, preserve its original bytes locally and expose a recovery path. Do not overwrite a newer database. |
-| Reopen under a missing profile, Space or container | Ask for an explicit destination. Never fall back silently to a different signed-in identity. |
+| Reopen under a missing profile, Space or container | Reject stale callbacks and missing profiles. For an existing record whose Space or container vanished, ask for an explicit destination on manual open. |
 | Clear data with search, recent-items UI and another window open | All affected in-memory views and search results invalidate. Old notification actions reveal no content. |
 | Revoke permission during capture | Stop capture, discard incomplete output and offer a typed note. |
 | Disable the feature after an update | Ordinary browsing, exports and read-only access to saved work survive. |
@@ -48,4 +48,4 @@ An open item can be completed, reopened or archived. A separate reminder can be 
 3. Pilot on fictional records first. An opt-in cohort can then try real work with local export and a documented exit. Hold rollout for any confirmed privacy leak, irreversible data loss, blocked essential keyboard flow or unsafe update. Disable the offending capability while preserving read access.
 4. Assign owners for browser patches, storage migration, accessibility and support. Record severity, affected build, last working build, reproduction using synthetic data, mitigation and regression test. Require a reviewed fix before resuming distribution.
 
-These are engineering specifications. The offline demo exercises suggestion and layout logic only. The repository has no Windows browser implementation, production migration or operating-system notification service to certify.
+The [audit](audit.md) identifies the implemented SQLite subset. The offline demo exercises suggestion and layout logic only. The repository has no Windows browser implementation, production migration or operating-system notification service to certify.
