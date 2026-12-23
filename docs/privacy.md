@@ -1,0 +1,43 @@
+# Privacy, extensions and engine choice
+
+[Review index](../README.md) · Decision to make before building the browser shell
+
+## Decide what “supports uBlock Origin” means
+
+People who just want fewer ads and people who maintain their own filtering rules may choose very different products. An older [mobile ad study](https://acceptableadscommittee.org/wp-content/uploads/2020/11/acceptable-ads-committee-mobileads-study.pdf#page=14) reports concerns about interruption and screen space. [Browser users comparing extensions](https://www.reddit.com/r/browsers/comments/1wyr032/is_ublock_origin_lite_999_as_good_as_the_original/) also discuss filter updates and advanced controls. Neither source measures current Windows demand. Ask which operations users rely on and test those operations.
+
+| Option | Evidence | Decision for Skein |
+| --- | --- | --- |
+| Full uBlock Origin | [Upstream project](https://github.com/gorhill/ublock/) and [Mozilla’s extension platform explanation](https://blog.mozilla.org/en/firefox/firefox-manifest-v3-adblockers/?trk=article-ssr-frontend-pulse_little-text-block) describe Firefox support and blocking capabilities. | If full uBO is required, start with a Firefox-based Windows build. Verify signed installation, updates, browser integration and policies in that actual build. |
+| uBlock Origin Lite | [Maintainer FAQ](https://github.com/uBlockOrigin/uBOL-home/wiki/Frequently-asked-questions-%28FAQ%29) describes differences in rule conversion and handling broken sites. It also records newer support for custom filters and external lists. | Test current versions and modes. Label Lite accurately. Verify actual workflows before treating it as an acceptable option. |
+| Chromium-based browser | [Chrome’s Manifest V2 timeline](https://developer.chrome.com/docs/extensions/develop/migrate/mv2-deprecation-timeline) documents Chrome’s retirement of MV2. A separate fork controls its own maintenance choices. | Require evidence for every claimed API and distribution channel. Avoid committing to indefinitely maintaining a removed extension platform. |
+| WebView2 | [Microsoft’s extension API](https://learn.microsoft.com/en-us/microsoft-edge/webview2/reference/win32/icorewebview2profile7?view=webview2-1.0.4258.31) describes adding unpacked extensions from a local directory. [Profile support](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/multi-profile-support) documents separate browser data. | Suitable for an interaction prototype. This API alone establishes neither store integration nor full uBO compatibility. Validate the exact runtime. |
+| Built-in blocking | [Brave Shields](https://brave.com/privacy-features/) illustrates a browser-owned approach. | Separate engineering and maintenance project requiring list licensing, updates, breakage support and per-site controls. Never market it as uBO. |
+
+**Decision test.** On a clean Windows profile install an official supported package. Record engine, build, extension version, permissions, install path and update mechanism. Using controlled sample pages, verify standard filtering, cosmetic rules, element picker, custom list refresh, temporary site exceptions, logger, dynamic filtering if required, private-mode grants, restart and removal. Compare with stock Firefox and the same extension version. Mark each operation pass, partial, unsupported or untested. No compatibility tests have been run yet.
+
+Also test a password manager, translator, screen aid, developer extension and sidebar extension. Check extension popups, context menus, shortcuts, native integration and site-specific access. [Chrome’s permission guidance](https://developer.chrome.com/docs/extensions/develop/concepts/permission-warnings?hl=en) and [side panel API](https://developer.chrome.com/docs/extensions/reference/api/sidePanel) show why simply installing an extension is insufficient. New permissions need a visible explanation. Treat store access, branding, licensing and redistribution as separate release checks.
+
+## Privacy choices that a user can verify
+
+| Area | Proposed default | Counterexample to test |
+| --- | --- | --- |
+| Tracking | Use maintained engine protections. Explain cross-site isolation and per-site exceptions. | Login or payment embeds break. Offer a narrow exception and a way to revoke it, as illustrated by [Firefox’s breakage guidance](https://support.mozilla.org/en-US/kb/total-cookie-protection-and-website-breakage-faq). |
+| Identity | Persistent profile, clearly labeled container and separate private session | Sign in twice to one test domain. Check cookies, site storage, service workers, sign-out and reopened tabs independently. |
+| Search | Local results first for notes, saved work and bookmarks. Show the destination before web search. | A typed private task reaches a suggestion provider or appears in another profile. |
+| New tab | Local cards only until enabled. No sponsored shortcuts or automatic news requests. | Empty Home still fetches icons, fonts or suggestions externally. Audit startup traffic by purpose. |
+| Permissions | Origin visible, one-time grants where supported, camera and microphone indicators, searchable revocation | A background panel obtains access using the foreground tab’s identity. |
+| Private browsing | No persistent Skein notes, task suggestions or widget caches. Explain downloaded files and limits of private browsing. | A crash recovery prompt, recent item or notification reveals private titles. |
+| Network privacy | Expose resolver and proxy choices, managed settings and fallback behavior. Explain [secure DNS options](https://support.mozilla.org/en-US/kb/dns-over-https). | A captive portal, VPN or workplace network stops working without an explanation. |
+| Protection services | Keep maintained phishing and malware warnings. Explain which checks contact providers, using [Safe Browsing’s disclosures](https://support.google.com/chrome/answer/13844634?co=GENIE.Platform%3DDesktop&hl=en) as a comparison. | A theme can imitate, dismiss or cover a security warning. |
+| Diagnostics | No page contents or personal notes in analytics. Separate crash reports, optional metrics and operational updates. | Reports contain query strings, profile names or file paths. Inspect actual payloads before rollout. |
+| Optional AI | Off by default. One switch removes entry points. Disclose provider and exact selected context before sending anything. | A disabled feature contacts a service or reads another Space. See [opt-in feedback](https://connect.mozilla.org/t5/ideas/make-ai-features-opt-in-make-disabling-ai-features-simple/idc-p/144968/highlight/true). |
+| Sync | Local-only initial prototype. Future sync by category with clear recovery and deletion rules. | Deletion resurrects on reconnect or an old device overwrites a new note. Compare [Firefox Sync categories](https://support.mozilla.org/en-US/kb/sync). |
+
+## Release conditions
+
+See [layout recovery and import tests](field-tests.md). Treat layout files as data. Allow only documented controls and ranges. Keep trusted browser UI outside widget and theme content. Start with built-in cards. Review any third-party widget runtime separately before offering one.
+
+Use the maintained engine’s sandbox, certificate handling, credential storage and site protections. Keep secrets out of layout exports. Document local data paths, retention, backup contents, reset, export, uninstall and the difference between clearing history and deleting personal records. A private window does not conceal traffic from every network observer.
+
+Before a public build, assign an update owner, test signed distribution and urgent patches, independently review isolation and notification handling, and publish known limitations. Stop the release for a cross-profile disclosure, a bypassable identity indicator, silent data loss or an unsupported engine. These are proposed requirements and still need verification.

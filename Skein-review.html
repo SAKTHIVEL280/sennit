@@ -1,0 +1,1384 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Skein • Windows product review</title>
+<style>body{margin:0;background:#faf9f5;color:#1d2e34;font:17px/1.62 system-ui}main{max-width:980px;margin:auto;padding:0 5vw}nav{background:#133436;color:white;padding:12px 5vw;position:sticky;top:0;display:flex;justify-content:space-between}nav a{color:#acf5df}article{scroll-margin-top:60px;padding:42px 0;border-bottom:2px solid #144}small{color:#176858;letter-spacing:.15em}h1{font: bold clamp(32px,5vw,52px)/1.1 Georgia;margin:14px 0 24px}h2{line-height:1.25;margin-top:42px}a{color:#08655b;text-underline-offset:3px}td,th{padding:12px;vertical-align:top;text-align:left;border-bottom:1px solid #ddd}th{background:#174644;color:white}tr:nth-child(even){background:#eaf1ec}table{border-collapse:collapse;font-size:15px;width:100%}li{margin-bottom:9px}div,pre{overflow:auto}pre{padding:14px;background:#eee}@media print{article{break-before:page}nav{display:none}tr{break-inside:avoid}body,table{font-size:10pt}th{color:black}div{overflow:visible}}</style>
+<nav><b>SKEIN &nbsp; / &nbsp; Windows</b><a style="margin-left:auto;margin-right:20px" href="#preview">Try layout</a><a href="#README">Index ↑</a></nav><main><article id="README"><small>REVIEW DRAFT &nbsp; / &nbsp; 00</small><h1>Skein for Windows</h1>
+<p><strong>Product review draft · Includes a layout simulator, no browser build</strong></p>
+<p>Skein should feel quiet on the first day and let people change nearly every part of their workspace as they learn what they need. Close the last tab and Home appears. A student might keep a timer and two assignments there. Someone else might choose a single clock or a blank window.</p>
+<section id="preview" aria-label="Layout preview">
+<style>
+#preview{scroll-margin-top:65px;background:#e3ebe7;border:1px solid #bed0c6;border-radius:18px;padding:clamp(10px,3vw,28px);margin:2em 0;color:#183b35}
+#preview h2{margin:0 0 8px}#preview p{font-size:15px;margin:6px 0 16px}
+#preview button,#preview select{font:inherit;border:1px solid #adbfba;background:#fff;color:inherit;padding:7px 12px;border-radius:9px;cursor:pointer}
+#preview :focus-visible{outline:3px solid #a53f13;outline-offset:-3px}
+#controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:1em 0;font-size:15px}
+#controls select{display:block}#controls input{width:18px;height:18px;vertical-align:middle}
+#controls label:has(input){padding:7px 0}
+#controls button:disabled{opacity:.48;cursor:default}
+#scene{border:1px solid #b7c6bf;border-radius:12px;display:flex;min-height:340px;overflow:hidden;background:#f4f6f4;--hit:38px;font-size:14px}
+#scene[data-edge=top]{flex-direction:column}#scene[data-edge=bottom]{flex-direction:column-reverse}#scene[data-edge=right]{flex-direction:row-reverse}
+#scene[data-size=dense]{--hit:30px}#scene[data-size=touch]{--hit:48px}
+#strip{display:flex;gap:4px;padding:6px;background:#cfddd7;flex-shrink:0;overflow:auto}
+#scene:is([data-edge=left],[data-edge=right]) #strip{flex-direction:column;max-width:38%}
+#strip button{white-space:nowrap;display:flex;align-items:center;gap:8px;min-height:var(--hit);min-width:var(--hit);padding:2px 8px;background:transparent;border:0}
+#strip button[aria-pressed=true]{background:#fff;box-shadow:inset 0 -3px #08655b;font-weight:bold}
+#strip b{background:#275b52;color:white;display:grid;place-items:center;width:20px;height:20px;border-radius:6px;flex:none}
+#strip button:nth-child(2) b{background:#9e5133}#strip button:nth-child(3) b{background:#6b598c}#strip button:nth-child(4) b{background:#38638d}
+#scene[data-small=yes] #strip span{display:none}#scene[data-small=yes] #strip button{justify-content:center;padding:2px}
+#scene[data-small=yes]:is([data-edge=top],[data-edge=bottom]) #strip button[aria-pressed=true] span{display:inline}
+#paper{flex:1;min-width:0;background:white;overflow-wrap:anywhere}
+#location{padding:10px 14px;background:#f4f6f4;font-size:13px}#paper section{padding:clamp(12px,4vw,42px)}
+#paper h3{font:normal clamp(22px,3vw,38px) Georgia;margin:12px 0}
+#preview output{display:block;margin-top:10px;font-size:14px}
+@media print{#controls{display:none}}
+</style>
+<h2>Try a layout</h2>
+<p>Choose a sample page, then move the tabs. Compact mode changes visible labels. Spacing controls the size of each target. This offline mockup keeps no data.</p>
+<div id="controls">
+<label>Tab position<select id="edge"><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option></select></label>
+<label>Spacing<select id="size"><option value="comfortable">Comfortable</option><option value="dense">Dense</option><option value="touch">Touch</option></select></label>
+<label><input type="checkbox" id="compact"> Compact</label>
+<button id="undo" disabled>Undo layout</button><button id="reset">Reset</button></div>
+<div id="scene" data-edge="top" data-small="no" data-size="comfortable">
+<div id="strip" role="group" aria-label="Sample pages"></div>
+<div id="paper"><div id="location"></div><section><small>STUDY &nbsp; / &nbsp; SAMPLE PAGE</small><h3 id="heading"></h3><p id="desc"></p></section></div></div>
+<output id="status" aria-live="polite"></output>
+<noscript>Enable JavaScript for the interactive example. All documents are available below without it.</noscript>
+<script>
+(()=>{
+const get=id=>document.getElementById(id)
+const pages=[['Reading','A field guide to coastlines','Look for the high tide mark before choosing your route.'],['Notes','Questions for Friday','Which path is accessible at high tide? Check the last return train.'],['Map','The coastal path','Start at the station. Walk east to the lighthouse and return through the village.'],['Schedule','Friday afternoon','13:30   Meet at the station · 16:00   Return train']]
+let active=0, layout=['top','comfortable',false], previous=[]
+const strip=get('strip'),edge=get('edge'),size=get('size'),compact=get('compact'),scene=get('scene')
+function render(){
+ const [e,s,c]=layout
+ edge.value=e;size.value=s;compact.checked=c
+ Object.assign(scene.dataset,{edge:e,size:s,small:c?'yes':'no'})
+ get('undo').disabled=!previous.length
+ const [name,title,copy]=pages[active]
+ get('location').textContent=name.toLowerCase()+'.example'
+ get('heading').textContent=title;get('desc').textContent=copy
+ Array.from(strip.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(active===i)))
+ get('status').textContent=name+' selected · '+e+' tabs · '+s+' spacing · compact '+(c?'on':'off')
+}
+pages.forEach(([name],i)=>{
+ const b=document.createElement('button')
+ b.title=name;b.setAttribute('aria-label',name)
+ b.innerHTML='<b>'+name[0]+'</b><span>'+name+'</span>'
+ b.onclick=()=>{active=i;render();b.scrollIntoView({block:'nearest',inline:'nearest'})}
+ strip.appendChild(b)
+})
+function change(next){if(String(next)!==String(layout)){previous.push(layout);layout=next;render()}}
+for(const control of [edge,size,compact])control.onchange=()=>change([edge.value,size.value,compact.checked])
+get('reset').onclick=()=>change(['top','comfortable',false])
+get('undo').onclick=()=>{if(previous.length){layout=previous.pop();render()}}
+render()
+})()
+</script></section>
+<h2>Start here</h2>
+<p><a href="#preview">Try the interactive layout preview</a> in the offline review. Switch tab position, compact mode and target spacing separately. Pick a tab and check that your selection survives. The preview uses sample pages and saves nothing.</p>
+<p><strong>Core design decision.</strong> Horizontal and vertical layouts have equal priority. Compact mode can be combined with either, including touch spacing. People should be able to try one change, see what it affects and undo it without rebuilding their setup.</p>
+<ul>
+<li><a href="#layouts">Layout specification</a> covers behavior, competing user preferences and creative controls.</li>
+<li><a href="#field-tests">Windows engineering and field tests</a> turns those choices into implementation boundaries, failure cases and a pilot plan.</li>
+</ul>
+<div><table>
+<thead>
+<tr>
+<th>Document</th>
+<th>What to review</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="#product">1. Product behavior</a></td>
+<td>Spaces, identity, Essentials, pins, Focus and bookmarks that remember why you saved a page</td>
+</tr>
+<tr>
+<td><a href="#customization">2. Customization</a></td>
+<td>Vertical and horizontal tabs, themes, toolbars, shortcuts, panels and layout recovery</td>
+</tr>
+<tr>
+<td><a href="#home">3. Home and widgets</a></td>
+<td>Clock, notes, tasks, timers, reminders, scheduling and Windows sleep behavior</td>
+</tr>
+<tr>
+<td><a href="#perspectives">4. Other users’ perspectives</a></td>
+<td>Reasons people switch or leave, competing requests and accessibility needs</td>
+</tr>
+<tr>
+<td><a href="#privacy">5. Privacy and extensions</a></td>
+<td>Full uBlock Origin, Lite, engine constraints, permissions and data controls</td>
+</tr>
+<tr>
+<td><a href="#delivery">6. Delivery plan</a></td>
+<td>Implementation order, storage, dependencies, failure drills and launch criteria</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Supporting research</h2>
+<ul>
+<li><a href="#research">Research foundations</a> covers published studies and existing browsers.</li>
+<li><a href="#design">Additional concepts</a> explores resuming work, comparing pages and reusable routines.</li>
+<li><a href="#requirements">Daily browser checklist</a> covers migration, compatibility, accessibility and reliability.</li>
+<li><a href="#windows">Windows experiments</a> describes engine comparisons, performance measurements and an optional task-resumption study.</li>
+</ul>
+<h2>Open decisions</h2>
+<p>The first release is Windows only. Deep customization and the core workflows in the product brief are the design priorities. Exact defaults remain proposals.</p>
+<ol>
+<li>Should full uBlock Origin compatibility be mandatory? This affects engine selection before UI work begins.</li>
+<li>Should Essentials open on demand or always stay live? The draft favors opening on demand.</li>
+<li>Should each Space inherit one Home layout until customized? The draft favors inheritance.</li>
+<li>Which data must move between devices before people will switch? The prototype keeps data local.</li>
+</ol>
+<p>The research combines published studies, product documentation and community reports. It does not include original interviews, a working build or compatibility results. Community requests identify problems worth testing. They cannot establish how widespread a preference is.</p>
+</article><article id="layouts"><small>REVIEW DRAFT &nbsp; / &nbsp; 01</small><h1>A layout you can change without starting over</h1>
+<p><a href="#README">Review index</a> · Windows interaction specification</p>
+<p><strong>Required.</strong> Horizontal tabs, vertical tabs and compact mode all ship as core capabilities. Compact works with either orientation. Comfortable and touch spacing remain available. Everything below describes proposed behavior to test.</p>
+<h2>A ten-second change</h2>
+<p>A writer has a small screen and wants more room for a draft. They open <strong>View → Layout</strong>, select <strong>Compact</strong> and see the effect immediately. They can still find all their tabs. At a desk they move the strip to the right, widen the titles and choose <strong>Save for this Space</strong>. Back on the laptop, <strong>Use profile layout</strong> removes that override. Their open tabs, signed-in accounts, drafts and reading positions stay put.</p>
+<p>Three independent choices keep the menus short.</p>
+<div><table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>Visible options</th>
+<th>What stays unchanged</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tab position</td>
+<td>Top, bottom, left, right</td>
+<td>Open pages, group hierarchy, active item and reading order</td>
+</tr>
+<tr>
+<td>Compact mode</td>
+<td>Off, on</td>
+<td>Pointer target preference, page zoom, account, pins and shortcuts</td>
+</tr>
+<tr>
+<td>Spacing</td>
+<td>Comfortable, dense, touch</td>
+<td>Which controls exist and what they do</td>
+</tr>
+</tbody>
+</table></div>
+<p>Offer an optional label for each saved layout, a thumbnail drawn from generic shapes, and a <strong>Try in this window</strong> action. No screenshot of a real page should enter a layout file. Start with horizontal top tabs and comfortable spacing as a familiarity hypothesis. Let people choose vertical on the first screen and skip onboarding entirely. No evidence establishes a universal default.</p>
+<h2>Four equally supported experiences</h2>
+<div><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Visible by default</th>
+<th>How to handle 60 tabs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Horizontal</td>
+<td>Scrollable strip, readable minimum width, group labels, new tab and all-tabs search</td>
+<td>Keep the selected item visible. Show overflow direction and counts. Offer fit-to-width down to a chosen floor.</td>
+</tr>
+<tr>
+<td>Horizontal compact</td>
+<td>One short row with an active title, pinned icons and a count for remaining pages</td>
+<td>Open a searchable list anchored to the count. Return focus to its trigger on dismissal. Allow a scrolling icon strip instead.</td>
+</tr>
+<tr>
+<td>Vertical</td>
+<td>Resizable list on either side, titles, indentation, audio and group controls</td>
+<td>Keep pinned items reachable without letting them consume the list. Scroll to selection and remember each Space’s position.</td>
+</tr>
+<tr>
+<td>Vertical compact</td>
+<td>Icon rail, selected marker and a button to expand temporarily</td>
+<td>Repeated icons get accessible names and a title list on command. Offer a click-open overlay without moving page content.</td>
+</tr>
+</tbody>
+</table></div>
+<p>A click or keyboard command always works. Optional hover expansion has separate open and close delays, a preview and an off switch. Avoid opening during edge resizing, drag operations or pointer travel toward window controls. A touch user never has to hover. An expanded rail stays open while focus is inside. Escape closes it and returns to the activating control.</p>
+<p><strong>Parity means capability.</strong> All four support create, find, reorder, multiselect, close, undo, duplicate, mute, pin, group, move to Space, open in another container, split, detach and reopen. Every hidden command has a visible route from the selected tab or all-tabs list. Offer menu actions for “Move before”, “Move after” and “Move to window” alongside dragging.</p>
+<h2>Make customization discoverable</h2>
+<ol>
+<li><strong>Change this.</strong> Through a context menu or a keyboard-accessible Edit Layout command, select a toolbar, tab, panel or card. Show only relevant choices and an Advanced link. Use ordinary words like “show names” and “move to the right”.</li>
+<li><strong>Find a missing control.</strong> Searching settings for “where are downloads?” finds the command, explains its current location and offers to reveal or pin it. Use local aliases. Include controls hidden by compact mode.</li>
+<li><strong>Borrow one thing.</strong> Someone likes a shared layout’s tab strip but wants to keep their colors, shortcuts and Home. Import only the strip. Preview the exact fields being replaced, flag unavailable buttons and offer undo. Start with local files.</li>
+<li><strong>Compare with my setup.</strong> Toggle between saved and proposed arrangements with the same sample tabs. Show a plain-language change list with scope. Apply, cancel or save a copy. A timeout must never erase an edit for someone reading slowly.</li>
+<li><strong>Get back home.</strong> Keep a stable menu entry for layout reset. Offer undo last change, reset one area, temporarily open with defaults, and restore a saved revision. Distinguish settings inherited from the profile from deliberate Space overrides.</li>
+</ol>
+<p>These are design hypotheses. Measure whether a person can recover a missing control without assistance and whether borrowing one change causes fewer unintended edits than applying a whole theme.</p>
+<h2>Control inventory</h2>
+<div><table>
+<thead>
+<tr>
+<th>Surface</th>
+<th>Editable properties</th>
+<th>Limits that protect the user</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tabs</td>
+<td>Position, width, titles, close-button placement, active underline, audio badge, hover preview, pinned area, scrolling, group colors and opening order</td>
+<td>Keep selected, recording and audio states perceivable without color. Never activate or close a page merely by hovering.</td>
+</tr>
+<tr>
+<td>Navigation</td>
+<td>Button order, optional Home and reload controls, flexible gaps, search box, bookmark bar, extension buttons, toolbar labels and overflow order</td>
+<td>Preserve real origin, warnings, permissions, recording indicators and Windows controls. Prevent user content from posing as browser prompts.</td>
+</tr>
+<tr>
+<td>Mouse and keys</td>
+<td>Tab cycling order, wheel action, double-click, middle-click, gestures, key chords and menu access keys</td>
+<td>Show collisions and per-action reset. Preserve text entry, assistive technology and OS shortcuts.</td>
+</tr>
+<tr>
+<td>Visual style</td>
+<td>Font, scale, spacing, accent, active and inactive windows, opacity, animations, wallpaper, theme schedule and profile markers</td>
+<td>Honor contrast themes and reduced motion. Provide text alternatives for badges.</td>
+</tr>
+<tr>
+<td>Work area</td>
+<td>Panel side, width, docked or overlay, split ratio, Space switcher, Essentials order, focus exclusions</td>
+<td>Show the focused pane and account. Constrain sizes and keep a visible way out.</td>
+</tr>
+<tr>
+<td>Home</td>
+<td>Grid, size, ordering, filters, per-Space overrides and blank state</td>
+<td>Removing a card leaves its data. Disable network cards until the user enables them.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>What people actually asked for</h2>
+<ul>
+<li><a href="https://connect.mozilla.org/t5/ideas/dynamically-sized-tabs/idc-p/8219">Requests for dynamic horizontal sizing</a> describe unwanted scrolling. <a href="https://connect.mozilla.org/t5/discussions/userchrome-js-multiple-rows-of-tabs/td-p/82420">Multi-row experiments</a> show another tradeoff. Prototype wrapping only after testing how much page height people will give up and whether rows shift when closing tabs.</li>
+<li><a href="https://connect.mozilla.org/t5/ideas/vertical-tab-sidebar-expand-on-hover-adjustable-wait-time/idc-p/95562">Firefox sidebar users</a> describe slow expansion. <a href="https://www.reddit.com/r/zen_browser/comments/1sgcpvl">Zen users</a> describe accidental expansion. Test both time to reach a tab and unintended openings. A shorter delay can improve one while harming the other.</li>
+<li><a href="https://www.researchgate.net/publication/221515310_A_Study_of_Tabbed_Browsing_Among_Mozilla_Firefox_Users">A tab-use study</a> followed 21 Firefox users and found frequent tab switching. Its age and sample limit generalization. Measure repeated switching as well as first-time setup.</li>
+<li><a href="https://www.sciencedirect.com/science/article/pii/S1071581909001566">Personalization research</a> describes the tension between reducing visual complexity and discovering features. Test with both newcomers and people returning to a heavily edited layout.</li>
+<li><a href="https://help.vivaldi.com/desktop/appearance-customization/edit-toolbars/">Vivaldi’s toolbar editor</a> establishes a useful comparison. Have participants move a command, recover it and then reuse only part of the layout in a second context.</li>
+</ul>
+</article><article id="product"><small>REVIEW DRAFT &nbsp; / &nbsp; 02</small><h1>What happens when you open Skein?</h1>
+<p><a href="#README">Review index</a> · Product specification for Windows</p>
+<p><strong>Owner requirements.</strong> Deep customization, a quiet interface, horizontal and vertical tabs, compact mode, separate Spaces, Focus mode, containers, Essentials, pinned tabs, a better way to use bookmarks and a homepage whenever there are no open tabs. Include clock, notes, timers, tasks, reminders and scheduling. Windows only for this phase. Revisit Linux and macOS after measuring adoption.</p>
+<p><strong>Proposed defaults.</strong> Everything below is a design recommendation for review. The owner has not prescribed exact shortcuts, widget placements or storage behavior.</p>
+<h2>Imagine an ordinary morning</h2>
+<p>Skein opens to Home. In this example the student has chosen vertical tabs. A narrow left column shows the current Space and four Essentials. The page has a clock, today's next task and a button to add a widget. Press Ctrl+L and start typing immediately. Open a website and Home gives way to the page. The sidebar now shows live tabs. Nothing else has to move.</p>
+<p>Switch from Personal to Study. The chosen container opens the university account. A saved article carries the note “Compare the sample sizes”. Turn that into a task for 4 pm. Start a 25-minute focus session with the article and a PDF side by side. When the final tab closes, Study Home shows that task and its source. Returning to Personal restores its previous active tab.</p>
+<h2>Define the objects before drawing the interface</h2>
+<div><table>
+<thead>
+<tr>
+<th>Object</th>
+<th>Scope and lifetime</th>
+<th>Action on click</th>
+<th>Closing and deletion</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Profile</td>
+<td>Separate local library, settings, credentials and browsing data</td>
+<td>Switch to a clearly labeled window</td>
+<td>Closing leaves data. Deleting requires a data preview and confirmation.</td>
+</tr>
+<tr>
+<td>Space</td>
+<td>Named project view inside a profile</td>
+<td>Restore its tabs, layout and Home</td>
+<td>Archive first. Moving or removing tabs must be explicit.</td>
+</tr>
+<tr>
+<td>Container</td>
+<td>Engine-enforced site session within a profile</td>
+<td>Use a particular signed-in identity</td>
+<td>Deleting signs out affected sites. List dependent shortcuts and open tabs first.</td>
+</tr>
+<tr>
+<td>Essential</td>
+<td>A profile shortcut visible across Spaces, optionally restricted by Space</td>
+<td>Focus a matching tab here or open its saved destination</td>
+<td>Closing the tab keeps the shortcut. Removing the shortcut leaves live tabs alone.</td>
+</tr>
+<tr>
+<td>Pin</td>
+<td>Shortcut tied to one Space, with a remembered launch address</td>
+<td>Focus its live tab or launch it</td>
+<td>Close unloads the page. Unpin removes the anchor. Updating its launch address is explicit.</td>
+</tr>
+<tr>
+<td>Tab</td>
+<td>One live page or sleeping page in a window and Space</td>
+<td>Focus it, preserving its current navigation</td>
+<td>Close follows normal draft warnings and undo.</td>
+</tr>
+<tr>
+<td>Bookmark</td>
+<td>Long-lived reference in the profile library</td>
+<td>Open in the selected context</td>
+<td>Removing a Space removes a label, never the only copy of a bookmark.</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="https://docs.zen-browser.app/user-manual/workspaces">Zen’s workspace model</a> and <a href="https://www.reddit.com/r/zen_browser/comments/1ik4gej">reports of missing or unexpected pins across windows</a> illustrate why these rules need to be visible. <a href="https://support.mozilla.org/en-US/kb/how-use-firefox-containers">Firefox containers</a> provide a precedent for using different logins. Spaces alone confer no privacy boundary. A shared Windows account is unsuitable for keeping secrets from someone with access to that account.</p>
+<h3>Resolve competing rules predictably</h3>
+<ul>
+<li>Each window has one active Space. Two windows in the same Space share shortcut definitions and saved records, with separate live tab lists. Show “Open in other window” before moving focus across windows.</li>
+<li>For new navigation use explicit user choice, then a confirmed site rule, then the shortcut’s saved container, then the Space default. When identities disagree, show both names before navigation. Cancel leaves the original page alone.</li>
+<li>Links opened from a page inherit its container. When a site rule conflicts, offer to reopen the destination in the other container. Never transfer a submitted form, session token or cookies between contexts. Stop redirect loops and let the person decide.</li>
+<li>Moving a live tab between Spaces keeps its identity and visible badge. Changing identity opens a fresh tab. Never imply that moving a page logs the person out.</li>
+<li>External links open in the selected profile. Offer a chooser for ambiguous work and personal destinations. Private sessions cannot leave persistent widget history or reminders. Keep saving from private windows unavailable in the first build.</li>
+<li>Closing the last live tab in the active Space reveals Home even when pins or Essentials remain. No placeholder enters tab history. Ctrl+Shift+T restores the last closed tab in its original context. Ctrl+W on Home does nothing by default. Alt+F4 closes the window. Offer conventional last-tab exit as a preference, reflecting <a href="https://connect.mozilla.org/t5/ideas/when-closing-the-last-open-tab-firefox-could-default-to-a-home/idi-p/116">last-tab feedback</a>.</li>
+</ul>
+<h2>Bookmarks that answer “why did I save this?”</h2>
+<p><a href="https://support.mozilla.org/en-US/kb/categorizing-bookmarks-make-them-easy-to-find?redirectlocale=en-US&amp;redirectslug=Bookmark+Tags">Firefox tags</a> support lookup beyond folders. <a href="https://www.reddit.com/r/browsers/comments/1d8dyip/years_of_bookmarks_how_do_you_keep_them_organized/">Bookmark users</a> describe pruning old links and relying on search. <a href="https://connect.mozilla.org/t5/ideas/avoid-duplicate-bookmarks-saved-urls/idc-p/4365">Duplicate bookmark feedback</a> and <a href="https://help.vivaldi.com/desktop/panels/notes/">source-linked notes</a> suggest a library where the reason to return survives filing mistakes.</p>
+<p><strong>Proposed interaction.</strong> Ctrl+D saves instantly. A small optional row offers “Add a reason”, “Remind me” and “Add to collection”. No form is required. A bookmark can appear in several collections while retaining one editable record. A selected passage may be attached explicitly with source and date. Keep links usable if the page changes.</p>
+<ul>
+<li><strong>Find.</strong> Search titles, domains, tags and personal notes locally. Match a phrase like “sample sizes” even if it never appeared on the website. Offer filters for this Space, other Spaces, unread, due, recently saved and no longer needed.</li>
+<li><strong>Return.</strong> A reminder opens a preview with the reason, source domain and intended account. Never load a saved site just because it became due. Offer open, snooze, done or archive. Completing a task leaves the bookmark.</li>
+<li><strong>Organize.</strong> Support classic folders, multi-select, drag and keyboard move, tags, saved searches and a review queue. A duplicate prompt shows existing collections and allows another copy. Preserve query strings and fragments because they may identify different content.</li>
+<li><strong>Leave.</strong> Export standard bookmark HTML plus optional versioned JSON for notes, ordering, dates, labels and relationships. Explain what the HTML loses. Preview imports and collisions, allow undo, and never send private links to a remote duplicate checker.</li>
+</ul>
+<p><strong>Example.</strong> One paper belongs in both “Statistics” and “Thesis”. A Tuesday reminder links to the same paper. Deleting “Statistics” leaves the other collection and reminder intact. Deleting the paper offers to keep the task as plain text or remove both. Show exactly what remains.</p>
+<h2>Focus mode</h2>
+<p><a href="https://connect.mozilla.org/t5/ideas/total-focus-mode/idc-p/137421/highlight/true">People ask for fewer distractions</a>. <a href="https://support.microsoft.com/en-us/windows/experience/focus-stay-on-task-without-distractions-in-windows">Windows Focus</a> also handles notifications. Keep Skein’s controls local to the browser unless users explicitly choose an OS integration.</p>
+<ol>
+<li>Start manually, from a timer or from a task. Choose one tab, a split pair or a Space. Offer timed or open-ended sessions.</li>
+<li>Collapse optional panels and hide badges, feeds and unrelated tabs. Preserve the site address, recording indicator, permissions, security warnings, downloads in progress and a visible exit. Avoid blocking urgent controls.</li>
+<li>Offer a soft warning before visiting a chosen distraction. Allow an override. Never kill calls, mute all media or change system notification settings silently.</li>
+<li>Exit restores the layout, preserving tabs opened during the session and edits made deliberately. After a crash, offer normal mode first. Test with multiple windows, screen readers, a full-screen video and an overdue reminder.</li>
+</ol>
+<h2>Decisions to prototype</h2>
+<p>Compare a shortcut-only Essential against an always-live Essential. Compare a shared dashboard against per-Space overrides. Ask participants to predict where a link opens, which account they will see and what closing it removes. If their predictions fail, simplify the model before adding commands.</p>
+</article><article id="customization"><small>REVIEW DRAFT &nbsp; / &nbsp; 03</small><h1>A browser that fits different desks</h1>
+<p><a href="#README">Review index</a> · Design proposals grounded in user reports and product documentation</p>
+<p>A student working on a small laptop, a researcher with 90 tabs and a person navigating by keyboard can all want a less crowded browser. Their preferred layouts may be completely different. Let users change one part without having to adopt an entire theme or workflow.</p>
+<p>Use the <a href="#layouts">layout specification</a> for the required combinations. Compact mode controls what stays visible. Density controls spacing independently.</p>
+<h2>Choosing where tabs live</h2>
+<p><a href="https://www.reddit.com/r/browsers/comments/1frhank">Vertical-tab users</a> describe the value of readable labels on wide displays. <a href="https://www.reddit.com/r/browsers/comments/1yoik6v/what_is_the_single_most_important_thing_a_browser/">Other users</a> want to keep their page width and dislike controls that disappear. <a href="https://support.mozilla.org/en-US/kb/use-sidebar-access-tools-and-vertical-tabs">Firefox supports switching orientations</a>. <a href="https://docs.zen-browser.app/user-manual/compact-mode">Zen’s compact mode</a> offers another approach to freeing space. These are reasons to prototype several layouts. They do not establish which one should be the default.</p>
+<div><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Proposed behavior</th>
+<th>What would make it fail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Six tabs on a laptop</td>
+<td>Horizontal top strip, pinned icons, overflow menu, optional scrolling and minimum width</td>
+<td>The active tab scrolls out of view or controls jump as tabs close</td>
+</tr>
+<tr>
+<td>Fifty similarly named pages</td>
+<td>Left or right vertical list with resizable width, full title on focus, domain, audio and unread indicators</td>
+<td>A narrow window forces horizontal page scrolling</td>
+</tr>
+<tr>
+<td>Several research trails</td>
+<td>Optional tree showing opener relationships, collapsible branches, group names and counts</td>
+<td>Closing a parent unexpectedly closes its children</td>
+</tr>
+<tr>
+<td>Writing with limited space</td>
+<td>Docked icon rail or explicit hide and reveal command, with optional hover delay</td>
+<td>Keyboard users cannot reveal tabs or accidental edge hits obscure text</td>
+</tr>
+<tr>
+<td>Split comparison</td>
+<td>Open two tabs side by side, resize, swap, focus either pane and return to separate tabs</td>
+<td>The displayed address or permission prompt belongs to the wrong pane</td>
+</tr>
+<tr>
+<td>Moving a window between monitors</td>
+<td>Remember width per window, offer a temporary compact option</td>
+<td>Windows silently rearranges the user’s chosen layout</td>
+</tr>
+<tr>
+<td>Touch or limited dexterity</td>
+<td>Larger controls, alternatives to dragging, undo close, fixed close targets</td>
+<td>A tight icon rail is the only way to navigate</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="https://connect.mozilla.org/t5/ideas/enhance-vertical-tabs-by-letting-tabs-spawn-sub-tabs-instead-of/idi-p/103638">Tree requests</a> and <a href="https://connect.mozilla.org/t5/ideas/split-screen-tab-in-tab-feature-view-more-than-one-tab-at-once/idc-p/122310/highlight/true">split-view feedback</a> motivate separate experiments. Tree structure answers “where did this come from?” A group answers “what belongs together?” A workspace answers “what should be visible now?” A profile answers “whose data is this?” Changing the layout must preserve all four distinctions.</p>
+<p><strong>Round-trip test.</strong> Start with pinned tabs, duplicate addresses, a collapsed group, a muted video and a draft. Switch horizontal → vertical right → compact → horizontal. Check order, selected tab, group state, focus, audio, draft and scroll position. Switch without reloading pages. Repeat after restarting and with keyboard alone.</p>
+<h2>How much control to offer</h2>
+<p><a href="https://support.mozilla.org/en-US/kb/customize-firefox-controls-buttons-and-toolbars">Toolbar editing in Firefox</a>, <a href="https://connect.mozilla.org/t5/discussions/157-0-made-bookmarks-sparce-again-how-to-restore-high-density/m-p/139601/highlight/true">spacing complaints</a> and <a href="https://help.vivaldi.com/desktop/shortcuts/command-chains/">Vivaldi command chains</a> show different depths of customization. Offer a short path for simple changes and a deeper editor for enthusiasts.</p>
+<div><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Controls to explore</th>
+<th>Recovery and constraints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Appearance</td>
+<td>System, light, dark and high contrast, accent, per-profile colors, background, corner style, interface font, independent page and interface scale, reduced motion</td>
+<td>Check contrast and focus visibility. Offer reset for each section.</td>
+</tr>
+<tr>
+<td>Density</td>
+<td>Dense, comfortable and touch layouts, bookmark spacing, labels or icons, title bar and status display</td>
+<td>Let people preview before applying. Retain Windows window controls and visible origin.</td>
+</tr>
+<tr>
+<td>Toolbars</td>
+<td>Move buttons, pin extensions, reorder overflow, choose bookmark bar visibility and show home, history, downloads or translation</td>
+<td>Keep permissions, identity and warnings outside editable regions.</td>
+</tr>
+<tr>
+<td>Navigation</td>
+<td>Address bar shortcuts, keyboard remapping, mouse gestures, wheel switching, middle-click behavior, recent-tab or visual order</td>
+<td>Detect conflicts, show effective shortcuts and provide keyboard equivalents.</td>
+</tr>
+<tr>
+<td>Panels</td>
+<td>Bookmarks, history, downloads, notes, reading list or an opt-in website on either side, overlay or docked</td>
+<td>Make identity and site permissions visible. Allow unload on close. See <a href="https://help.vivaldi.com/desktop/panels/web-panels/">Vivaldi panels</a>.</td>
+</tr>
+<tr>
+<td>Repeatable actions</td>
+<td>Name a sequence such as open reading view, set zoom and hide distractions</td>
+<td>Preview each step. Stop on failure and allow restoring the previous layout.</td>
+</tr>
+<tr>
+<td>Portability</td>
+<td>Export a versioned layout file, import a preview, select settings to sync</td>
+<td>Exclude credentials, browsing history, private notes, executable scripts and site grants. Support safe startup with stock controls.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Home, startup and new tabs are separate decisions</h2>
+<p>A user may want to restore yesterday’s windows on launch, open a company site with Home and get an empty page with Ctrl+T. Set these independently. Identify extensions or workplace policies that override a choice and provide a route back.</p>
+<p><a href="https://www.reddit.com/r/browsers/comments/1xf77cq/whats_actually_on_your_new_tab_page_right_now/">People describe blank pages, custom HTML and bookmark boards</a>. <a href="https://support.mozilla.org/en-US/kb/firefox-new-tab-widgets">Firefox widgets</a> include lists, weather and timers. <a href="https://help.vivaldi.com/desktop/tools/start-page-dashboard/">Vivaldi’s dashboard</a> supports configurable widgets, including more than one instance. These are useful precedents. Popularity of specific widgets remains unknown.</p>
+<p><strong>Proposed starting choices</strong></p>
+<ul>
+<li><strong>Blank</strong> opens immediately with focus in the address bar. No content feed, history tiles, background fetches or dashboard suggestions.</li>
+<li><strong>Essentials</strong> adds user-pinned shortcuts and optional search. Allow folders, labels, keyboard numbers, custom icons and an optional local wallpaper. Keep frequently visited sites separate from deliberate pins.</li>
+<li><strong>Dashboard</strong> opens a grid with an edit mode. Add, duplicate, resize, move, lock or remove widgets by keyboard or pointer. Offer per-profile arrangements, restore defaults and undo. Never add a module after an update without consent.</li>
+</ul>
+<div><table>
+<thead>
+<tr>
+<th>Widget family</th>
+<th>User value</th>
+<th>Data and behavior to test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clock, time zones, timer, calculator</td>
+<td>Quick utilities without a web search</td>
+<td>Work offline. One timer survives opening multiple tabs without duplicate alerts.</td>
+</tr>
+<tr>
+<td>Tasks, notes, scratchpad</td>
+<td>Remember a detail before switching context</td>
+<td>Store locally, export and clear. Provide a hide switch for shared screens.</td>
+</tr>
+<tr>
+<td>Saved work, reading queue, pinned groups</td>
+<td>Return to something intentionally saved</td>
+<td>Reveal titles only when enabled. No private-window entries.</td>
+</tr>
+<tr>
+<td>Bookmarks, recent downloads, device tabs</td>
+<td>Reach frequently used resources</td>
+<td>Explicitly enable sensitive lists. Show device and last sync time.</td>
+</tr>
+<tr>
+<td>Calendar and email</td>
+<td>See the next appointment or unread count</td>
+<td>Request minimum access only after setup. Hide details, revoke access and purge cache.</td>
+</tr>
+<tr>
+<td>Weather, feeds, exchange rates</td>
+<td>Glance at chosen information</td>
+<td>Manual city before location, named provider, refresh limit, stale timestamp and offline fallback.</td>
+</tr>
+<tr>
+<td>Website panels and extension widgets</td>
+<td>Keep a preferred tool close</td>
+<td>Defer until origin, sign-in, isolation, memory use and permission controls are proven.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Dashboard test.</strong> Open twenty new tabs while offline and then reconnect. Check that typing works immediately, widgets share refreshes, hidden cards do no work and disabled providers receive no requests. Test at 200% scaling and with all network widgets removed. A custom page that slows every new tab has failed its primary job.</p>
+<h2>Three Windows exercises</h2>
+<ol>
+<li>On a small screen, give a participant a dense dashboard and ask them to get back to an empty new tab, keeping their pinned sites saved.</li>
+<li>On a wide screen, ask them to put tabs on the right, retain a visible bookmarks panel on the left and compare two listings. Observe whether the page remains usable.</li>
+<li>With keyboard only, ask them to recreate a favorite setup, export it, import it into a clean profile and undo it. Record lost settings, misclicks and surprises.</li>
+</ol>
+</article><article id="home"><small>REVIEW DRAFT &nbsp; / &nbsp; 04</small><h1>Home, widgets and reminders</h1>
+<p><a href="#README">Review index</a> · Proposed behavior and implementation tests</p>
+<h2>A useful empty window</h2>
+<p>Home is a view of the current Space whenever it has no live tabs in this window. A deliberate Home command can also show it over existing tabs. Escape returns to the previous tab if one exists. A new tab can independently open Home, a blank page or a chosen destination. Keep the address bar ready for typing. Rotating the tab strip or entering compact mode must preserve typed notes, active timers, widget ordering and keyboard focus. Reflow the grid temporarily without replacing the saved layout. A background widget must never steal focus.</p>
+<p><a href="https://connect.mozilla.org/t5/discussions/feedback-on-new-tab-experimentation-with-widgets/m-p/120507">Feedback on Firefox widgets</a> asks for resizing, rearrangement, notes and a timer people can still find while working. <a href="https://help.vivaldi.com/calendar/calendar-advanced/tasks-panel/">Vivaldi tasks</a> show how tasks and calendar views can share records. This supports testing flexible placement and a shared data model. It does not establish that everyone wants a dashboard.</p>
+<div><table>
+<thead>
+<tr>
+<th>Widget</th>
+<th>First usable version</th>
+<th>Later options and traps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clock</td>
+<td>Local time, date, 12/24-hour choice, optional seconds</td>
+<td>Multiple cities, meeting overlap. Follow system changes and label the zone.</td>
+</tr>
+<tr>
+<td>Notes</td>
+<td>Plain text, autosave, undo, pin, search and export</td>
+<td>Optional selected text and source link. Show save failure immediately. Never overwrite two concurrent edits silently.</td>
+</tr>
+<tr>
+<td>Timer</td>
+<td>Start, pause, resume, reset, named presets and remaining time in the sidebar</td>
+<td>Repeating focus and rest cycles, sound selection and a quiet finish. Never start another timer by rendering the same card twice.</td>
+</tr>
+<tr>
+<td>Tasks</td>
+<td>Quick add, complete, reopen, due date, reorder, link to a tab or bookmark</td>
+<td>Subtasks, tags, priorities and repeat rules. A due date alone need not trigger an alert.</td>
+</tr>
+<tr>
+<td>Reminders</td>
+<td>Choose date, local time, snooze, dismiss, reschedule or cancel</td>
+<td>Recurring alerts, quiet hours, private notification text, missed list. Dismiss and complete are different actions.</td>
+</tr>
+<tr>
+<td>Scheduler</td>
+<td>Today and week views, time blocks, agenda, conflicts and keyboard editing</td>
+<td>External calendar integration after separate consent. Event duration differs from task deadline. Never send an invitation while editing a local block.</td>
+</tr>
+<tr>
+<td>Quick tools</td>
+<td>Pinned sites, saved tasks, calculator and reading list available on demand</td>
+<td>Offline weather fallback, RSS, calendar and device cards remain optional. See <a href="#customization">widget catalog</a>.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Layout and storage</h3>
+<p>Keep the default sparse. Offer an entirely blank Home. Edit mode exposes add, resize, move, duplicate, remove, undo and reset. Use a stable reading order and snap to fewer columns on narrow windows. A keyboard menu offers the same operations. Preview small and large screens before saving.</p>
+<p>Store widget placement separately from content. A second Tasks card can filter the same records by Space. Removing one card does not delete tasks or cancel reminders. A separate data manager lists hidden records, scheduled alerts and export options. A presentation switch hides sensitive content, including notification previews.</p>
+<h3>How reminders should work</h3>
+<p><a href="https://learn.microsoft.com/en-us/windows/apps/develop/notifications/app-notifications/app-notifications-scheduled">Microsoft’s scheduling documentation</a> describes a five-minute delivery window for scheduled app notifications. A computer asleep beyond that can miss an alert. Do not promise guaranteed alarms. Make the difference between “saved”, “scheduled with Windows” and “visible in the app only” clear.</p>
+<ol>
+<li>Save the task or event, time zone, recurrence rule, occurrence ID and pending notification request together in a local transaction. Represent date-only tasks separately.</li>
+<li>After commit, schedule eligible alerts through the Windows adapter. Use a stable tag per occurrence. Confirm OS registration before claiming it will alert while closed. If unsupported or disabled, show in-app-only status and keep the item.</li>
+<li>On edit or cancellation invalidate the previous revision and cancel the stale notification. A late click checks the current revision, profile and completion state before displaying anything.</li>
+<li>On launch, wake, clock change and permission change, reconcile pending items with the OS queue. Show unresolved past-due entries in one quiet list. Never assume absence from the queue proves the user read an alert.</li>
+<li>Store recurring local times with their named zone. For a skipped clock time offer the next valid time with a preview. For a repeated time choose one occurrence and label it. Distinguish “every day at 9 here” from a meeting fixed to another city.</li>
+<li>For countdowns use elapsed time while running and a persisted deadline for recovery. Count sleep toward the duration. A paused timer remains paused. Test manual clock changes explicitly.</li>
+</ol>
+<div><table>
+<thead>
+<tr>
+<th>Failure drill</th>
+<th>Required result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Two windows show the same timer and one closes</td>
+<td>One countdown and at most one completion alert</td>
+</tr>
+<tr>
+<td>PC sleeps through seven reminders</td>
+<td>One missed-items view and no burst of stale alerts</td>
+</tr>
+<tr>
+<td>User removes the Tasks widget</td>
+<td>Tasks remain searchable. Active alerts are discoverable.</td>
+</tr>
+<tr>
+<td>User deletes a profile or uninstalls</td>
+<td>Cancel registered notifications and clear pending actions for the removed profile. Verify after reinstall.</td>
+</tr>
+<tr>
+<td>Focus session overlaps a reminder</td>
+<td>Honor delivery preferences and Windows quiet settings. Preserve the unread item.</td>
+</tr>
+<tr>
+<td>Offline, disk full or two simultaneous edits</td>
+<td>Offline local features work. Failed writes stay visibly unsaved. Preserve conflicting versions for review.</td>
+</tr>
+<tr>
+<td>Screen sharing or lock screen</td>
+<td>Generic reminder text by default. Require normal profile access for details.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Prototype boundary.</strong> Build local tasks, notes, time blocks and a Windows scheduling experiment first. Account linking, shared calendars and background services need explicit decisions about operating cost, privacy and battery use.</p>
+</article><article id="perspectives"><small>REVIEW DRAFT &nbsp; / &nbsp; 05</small><h1>Other reasons people choose or leave a browser</h1>
+<p><a href="#README">Review index</a> · Evidence and candidate requirements</p>
+<p>The rows below describe situations to investigate. A community post establishes that someone experienced a problem. Vendor documentation establishes that an approach exists. Neither tells us how many people want it. Priorities here reflect consequences and dependencies, with no claim of market ranking.</p>
+<h2>At the moment of switching</h2>
+<div><table>
+<thead>
+<tr>
+<th>Report or precedent</th>
+<th>What to ask</th>
+<th>Candidate response</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://browserchoicealliance.org/the-browser-choice-gap-the-disparity-between-what-users-want-and-what-users-experience/">Browser Choice Alliance Windows survey</a> reports strong interest in simpler default selection. The sponsor advocates for browser choice.</td>
+<td>Can people try Skein without reorganizing Windows?</td>
+<td>Open alongside the default browser. Explain HTTP, HTTPS and PDF associations separately. Offer one route to Windows settings and no repeated prompts.</td>
+</tr>
+<tr>
+<td><a href="https://www.reddit.com/r/browsers/comments/1yq35qq/i_tried_really_hard_to_leave_chrome_im_back_on/">An account of switching back</a> mentions sign-outs, a missing extension and PDF friction.</td>
+<td>Which one missing tool would make you leave within a day?</td>
+<td>Run a migration preview listing unsupported extensions and skipped data. Test restart, SSO, PDF opening, print and default password manager.</td>
+</tr>
+<tr>
+<td><a href="https://www.reddit.com/r/browsers/comments/1l745os/looking_for_the_best_browser_across_android/">Android and Windows requests</a> combine sync, blocking and compatibility.</td>
+<td>Is sending a link sufficient, or must the phone have full continuity?</td>
+<td>Keep Windows scope honest. Test copy-link, QR handoff with a sensitivity warning and export before promising a second client.</td>
+</tr>
+<tr>
+<td><a href="https://connect.mozilla.org/t5/ideas/separate-taskbar-icons-for-firefox-profiles-on-windows/idc-p/142761/highlight/true">Windows profile icon requests</a></td>
+<td>Can people distinguish work and personal contexts from the taskbar?</td>
+<td>Use accessible names, icons and optional separate launch shortcuts. Test external links and multiple monitors.</td>
+</tr>
+<tr>
+<td><a href="https://learn.microsoft.com/en-us/deployedge/configure-microsoft-edge?source=recommendations">Enterprise policies</a></td>
+<td>Is installation or sign-in controlled by an employer?</td>
+<td>Identify managed settings, required certificates, proxies and extension policy. Keep unsupported corporate scenarios out of launch claims.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>During a long session</h2>
+<div><table>
+<thead>
+<tr>
+<th>User concern</th>
+<th>Candidate features</th>
+<th>Test that might change the priority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.reddit.com/r/browsers/comments/1s9iynk/what_is_the_lightest_and_most_secure_browser/">Fan noise and memory pressure</a></td>
+<td>Tab sleep controls, per-site keep-alive, energy mode and task manager with CPU and memory by tab or extension</td>
+<td>Measure on a modest laptop while conferencing and sharing a screen. Preserve calls, checkout forms, uploads and active tools.</td>
+</tr>
+<tr>
+<td><a href="https://connect.mozilla.org/t5/discussions/restore-previous-session/m-p/24278">People want different restore behavior</a></td>
+<td>Ask, resume, or start clean. Offer recently closed windows, groups, search, dated snapshots and selective restore.</td>
+<td>Close windows in an unexpected order and interrupt an update. Can someone recover just one project without loading all sites?</td>
+</tr>
+<tr>
+<td><a href="https://connect.mozilla.org/t5/ideas/send-tabs-log/idc-p/15746">Lost sent tabs</a></td>
+<td>Outbox with destination, retry and short local retention, optional clear immediately</td>
+<td>Put the receiving device offline. Never tell users an item arrived without acknowledgement.</td>
+</tr>
+<tr>
+<td><a href="https://connect.mozilla.org/t5/ideas/promote-and-enhance-user-made-quot-search-engine-quot-bookmarks/idi-p/520">Search shortcuts</a></td>
+<td>Custom engines, site keywords, one-off private engine, find-in-page count, search within tabs, history, downloads and settings</td>
+<td>Type a work phrase and inspect where it goes. Resolve keyword collisions without accidentally sending it.</td>
+</tr>
+<tr>
+<td><a href="https://connect.mozilla.org/t5/ideas/feature-request-integrated-download-manager-like-idm/idi-p/76091">Download manager requests</a></td>
+<td>Choose destination, queue, retry, resume when supported, bandwidth control, open folder and clear list separately from files</td>
+<td>Lose connectivity mid-download. If the server cannot resume, explain restart and avoid duplicate files.</td>
+</tr>
+<tr>
+<td><a href="https://connect.mozilla.org/t5/ideas/bring-back-pwa-progressive-web-apps/idi-p/35/page/16">Desktop web app requests</a></td>
+<td>Installable sites, separate windows, taskbar icons, link handling and permission management</td>
+<td>Remove an app and check remaining data, shortcuts and notification grants.</td>
+</tr>
+<tr>
+<td><a href="https://connect.mozilla.org/t5/ideas/split-screen-tab-in-tab-feature-view-more-than-one-tab-at-once/idc-p/122310/highlight/true">Split view requests</a></td>
+<td>Side-by-side sites, pane swap, optional linked scrolling and independent zoom</td>
+<td>Can someone tell which pane owns a microphone request or download?</td>
+</tr>
+<tr>
+<td><a href="https://developer.mozilla.org/en-US/blog/baseline-unified-view-stable-web-features/">Browser compatibility guidance</a></td>
+<td>Developer tools, responsive preview, network inspection, source viewing, localhost permissions and extension debugging</td>
+<td>Test real local development, keyboard conflicts and feature support before promoting a developer edition.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>While reading, watching or navigating with assistive tools</h2>
+<ul>
+<li><a href="https://webaim.org/blog/low-vision-survey2-results/">Low-vision research</a> supports testing multiple contrast preferences. Offer per-site zoom, text scaling, editable fonts, reduced animation, visible focus, Windows contrast themes and a way to enlarge just the browser controls.</li>
+<li><a href="https://webaim.org/projects/screenreadersurvey10/">Screen-reader survey results</a> motivate testing more than one combination. Verify names, roles, focus movement, window titles, live status messages and keyboard alternatives to drag and hover. Avoid announcing a timer every second.</li>
+<li><a href="https://support.microsoft.com/en-us/edge/use-immersive-reader-in-microsoft-edge">Reading mode and read aloud</a> give a basis for testing adjustable line length, spacing, speed and voice. Include keyboard pause, resume and preserved reading position. Disclose any remote voice processing.</li>
+<li><a href="https://connect.mozilla.org/t5/ideas/translations-in-pdf-viewer/idi-p/55087">PDF translation requests</a> point to selection translation and source comparison. Test mixed languages, right-to-left layout, input methods, non-Latin URLs and print. Separate text PDFs from scans that require OCR.</li>
+<li><a href="https://connect.mozilla.org/t5/ideas/customize-picture-in-picture-pip-subtitles/idc-p/21344">Picture-in-picture caption feedback</a> suggests testing caption size, contrast and placement. Also test per-tab mute, audio indicators, media keys, casting demand, hardware acceleration and protected playback. List unsupported services explicitly.</li>
+</ul>
+<h2>Where requests conflict</h2>
+<p>Compare <a href="#layouts">horizontal width requests and vertical hover feedback</a> before choosing defaults. Test both layouts with people who usually keep the browser unchanged.</p>
+<div><table>
+<thead>
+<tr>
+<th>One preference</th>
+<th>Another preference</th>
+<th>Smallest test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Restore everything</td>
+<td>Never show yesterday’s work on launch</td>
+<td>Ask once with a preview. Test private-window exclusion.</td>
+</tr>
+<tr>
+<td>A clean address bar</td>
+<td>Search every source instantly</td>
+<td>Offer local search scopes with visible provider labels.</td>
+</tr>
+<tr>
+<td>Strong filtering</td>
+<td>Every payment and login works</td>
+<td>Reproduce breakage and let people undo one narrowly scoped exception.</td>
+</tr>
+<tr>
+<td>Reminders everywhere</td>
+<td>No interruptions during focus</td>
+<td>Provide a quiet inbox with a separate opt-in for alerts.</td>
+</tr>
+<tr>
+<td>Automatic organization</td>
+<td>Never move my tabs</td>
+<td>Suggest a group, preview and undo. Keep automation disabled until selected.</td>
+</tr>
+<tr>
+<td>Rich widgets</td>
+<td>Instant blank page</td>
+<td>Load only enabled modules after typing is available.</td>
+</tr>
+<tr>
+<td>Custom everything</td>
+<td>A browser family members can learn</td>
+<td>Keep a conventional preset and an obvious reset, and test both with new users.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>What this research still misses</h2>
+<p>These sources lean toward English-speaking enthusiasts and vendors. Recruit Windows users who stayed with defaults, people who abandoned a switch, users of assistive technology, people with unreliable connections and those on shared or managed machines. Include non-English speakers and Windows users who rely heavily on phones. Ask participants to rank actual dealbreakers and demonstrate their last frustrating task with sample data. Record contrary evidence alongside enthusiastic requests.</p>
+</article><article id="privacy"><small>REVIEW DRAFT &nbsp; / &nbsp; 06</small><h1>Privacy, extensions and engine choice</h1>
+<p><a href="#README">Review index</a> · Decision to make before building the browser shell</p>
+<h2>Decide what “supports uBlock Origin” means</h2>
+<p>People who just want fewer ads and people who maintain their own filtering rules may choose very different products. An older <a href="https://acceptableadscommittee.org/wp-content/uploads/2020/11/acceptable-ads-committee-mobileads-study.pdf#page=14">mobile ad study</a> reports concerns about interruption and screen space. <a href="https://www.reddit.com/r/browsers/comments/1wyr032/is_ublock_origin_lite_999_as_good_as_the_original/">Browser users comparing extensions</a> also discuss filter updates and advanced controls. Neither source measures current Windows demand. Ask which operations users rely on and test those operations.</p>
+<div><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Evidence</th>
+<th>Decision for Skein</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full uBlock Origin</td>
+<td><a href="https://github.com/gorhill/ublock/">Upstream project</a> and <a href="https://blog.mozilla.org/en/firefox/firefox-manifest-v3-adblockers/?trk=article-ssr-frontend-pulse_little-text-block">Mozilla’s extension platform explanation</a> describe Firefox support and blocking capabilities.</td>
+<td>If full uBO is required, start with a Firefox-based Windows build. Verify signed installation, updates, browser integration and policies in that actual build.</td>
+</tr>
+<tr>
+<td>uBlock Origin Lite</td>
+<td><a href="https://github.com/uBlockOrigin/uBOL-home/wiki/Frequently-asked-questions-%28FAQ%29">Maintainer FAQ</a> describes differences in rule conversion and handling broken sites. It also records newer support for custom filters and external lists.</td>
+<td>Test current versions and modes. Label Lite accurately. Verify actual workflows before treating it as an acceptable option.</td>
+</tr>
+<tr>
+<td>Chromium-based browser</td>
+<td><a href="https://developer.chrome.com/docs/extensions/develop/migrate/mv2-deprecation-timeline">Chrome’s Manifest V2 timeline</a> documents Chrome’s retirement of MV2. A separate fork controls its own maintenance choices.</td>
+<td>Require evidence for every claimed API and distribution channel. Avoid committing to indefinitely maintaining a removed extension platform.</td>
+</tr>
+<tr>
+<td>WebView2</td>
+<td><a href="https://learn.microsoft.com/en-us/microsoft-edge/webview2/reference/win32/icorewebview2profile7?view=webview2-1.0.4258.31">Microsoft’s extension API</a> describes adding unpacked extensions from a local directory. <a href="https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/multi-profile-support">Profile support</a> documents separate browser data.</td>
+<td>Suitable for an interaction prototype. This API alone establishes neither store integration nor full uBO compatibility. Validate the exact runtime.</td>
+</tr>
+<tr>
+<td>Built-in blocking</td>
+<td><a href="https://brave.com/privacy-features/">Brave Shields</a> illustrates a browser-owned approach.</td>
+<td>Separate engineering and maintenance project requiring list licensing, updates, breakage support and per-site controls. Never market it as uBO.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Decision test.</strong> On a clean Windows profile install an official supported package. Record engine, build, extension version, permissions, install path and update mechanism. Using controlled sample pages, verify standard filtering, cosmetic rules, element picker, custom list refresh, temporary site exceptions, logger, dynamic filtering if required, private-mode grants, restart and removal. Compare with stock Firefox and the same extension version. Mark each operation pass, partial, unsupported or untested. No compatibility tests have been run yet.</p>
+<p>Also test a password manager, translator, screen aid, developer extension and sidebar extension. Check extension popups, context menus, shortcuts, native integration and site-specific access. <a href="https://developer.chrome.com/docs/extensions/develop/concepts/permission-warnings?hl=en">Chrome’s permission guidance</a> and <a href="https://developer.chrome.com/docs/extensions/reference/api/sidePanel">side panel API</a> show why simply installing an extension is insufficient. New permissions need a visible explanation. Treat store access, branding, licensing and redistribution as separate release checks.</p>
+<h2>Privacy choices that a user can verify</h2>
+<div><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Proposed default</th>
+<th>Counterexample to test</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tracking</td>
+<td>Use maintained engine protections. Explain cross-site isolation and per-site exceptions.</td>
+<td>Login or payment embeds break. Offer a narrow exception and a way to revoke it, as illustrated by <a href="https://support.mozilla.org/en-US/kb/total-cookie-protection-and-website-breakage-faq">Firefox’s breakage guidance</a>.</td>
+</tr>
+<tr>
+<td>Identity</td>
+<td>Persistent profile, clearly labeled container and separate private session</td>
+<td>Sign in twice to one test domain. Check cookies, site storage, service workers, sign-out and reopened tabs independently.</td>
+</tr>
+<tr>
+<td>Search</td>
+<td>Local results first for notes, saved work and bookmarks. Show the destination before web search.</td>
+<td>A typed private task reaches a suggestion provider or appears in another profile.</td>
+</tr>
+<tr>
+<td>New tab</td>
+<td>Local cards only until enabled. No sponsored shortcuts or automatic news requests.</td>
+<td>Empty Home still fetches icons, fonts or suggestions externally. Audit startup traffic by purpose.</td>
+</tr>
+<tr>
+<td>Permissions</td>
+<td>Origin visible, one-time grants where supported, camera and microphone indicators, searchable revocation</td>
+<td>A background panel obtains access using the foreground tab’s identity.</td>
+</tr>
+<tr>
+<td>Private browsing</td>
+<td>No persistent Skein notes, task suggestions or widget caches. Explain downloaded files and limits of private browsing.</td>
+<td>A crash recovery prompt, recent item or notification reveals private titles.</td>
+</tr>
+<tr>
+<td>Network privacy</td>
+<td>Expose resolver and proxy choices, managed settings and fallback behavior. Explain <a href="https://support.mozilla.org/en-US/kb/dns-over-https">secure DNS options</a>.</td>
+<td>A captive portal, VPN or workplace network stops working without an explanation.</td>
+</tr>
+<tr>
+<td>Protection services</td>
+<td>Keep maintained phishing and malware warnings. Explain which checks contact providers, using <a href="https://support.google.com/chrome/answer/13844634?co=GENIE.Platform%3DDesktop&amp;hl=en">Safe Browsing’s disclosures</a> as a comparison.</td>
+<td>A theme can imitate, dismiss or cover a security warning.</td>
+</tr>
+<tr>
+<td>Diagnostics</td>
+<td>No page contents or personal notes in analytics. Separate crash reports, optional metrics and operational updates.</td>
+<td>Reports contain query strings, profile names or file paths. Inspect actual payloads before rollout.</td>
+</tr>
+<tr>
+<td>Optional AI</td>
+<td>Off by default. One switch removes entry points. Disclose provider and exact selected context before sending anything.</td>
+<td>A disabled feature contacts a service or reads another Space. See <a href="https://connect.mozilla.org/t5/ideas/make-ai-features-opt-in-make-disabling-ai-features-simple/idc-p/144968/highlight/true">opt-in feedback</a>.</td>
+</tr>
+<tr>
+<td>Sync</td>
+<td>Local-only initial prototype. Future sync by category with clear recovery and deletion rules.</td>
+<td>Deletion resurrects on reconnect or an old device overwrites a new note. Compare <a href="https://support.mozilla.org/en-US/kb/sync">Firefox Sync categories</a>.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Release conditions</h2>
+<p>See <a href="#field-tests">layout recovery and import tests</a>. Treat layout files as data. Allow only documented controls and ranges. Keep trusted browser UI outside widget and theme content. Start with built-in cards. Review any third-party widget runtime separately before offering one.</p>
+<p>Use the maintained engine’s sandbox, certificate handling, credential storage and site protections. Keep secrets out of layout exports. Document local data paths, retention, backup contents, reset, export, uninstall and the difference between clearing history and deleting personal records. A private window does not conceal traffic from every network observer.</p>
+<p>Before a public build, assign an update owner, test signed distribution and urgent patches, independently review isolation and notification handling, and publish known limitations. Stop the release for a cross-profile disclosure, a bypassable identity indicator, silent data loss or an unsupported engine. These are proposed requirements and still need verification.</p>
+</article><article id="delivery"><small>REVIEW DRAFT &nbsp; / &nbsp; 07</small><h1>Windows build sequence and release checks</h1>
+<p><a href="#README">Review index</a> · Planning only</p>
+<h2>Sequence the work around the biggest uncertainties</h2>
+<div><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Deliverable</th>
+<th>Required evidence before advancing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0. Review</td>
+<td>Confirm which options are required, especially full uBO, offline scheduling and sync. Horizontal, vertical and compact layouts are required</td>
+<td>Signed-off scope, explicitly deferred features, decisions recorded with reasons</td>
+</tr>
+<tr>
+<td>1. Engine experiment</td>
+<td>Clean Windows build, two test accounts, one extension, a Windows toast and an update rehearsal</td>
+<td>Reproduce the build on another machine. Demonstrate real isolation, filtering and patch delivery. Stop if a required capability fails.</td>
+</tr>
+<tr>
+<td>2. Interface prototype</td>
+<td>Fictional pages, <a href="#layouts">four tab positions with independent compact mode</a>, Home, Essentials, pins, Space switcher and reset</td>
+<td>First-time users can predict where pages open, undo changes and recover a missing panel. No credentials required.</td>
+</tr>
+<tr>
+<td>3. Browser foundation</td>
+<td>Trusted navigation, permissions, downloads, profile selection, crash recovery and private windows</td>
+<td>Verify site identity, restore after a forced exit, profile separation, file handling and screen-reader operation.</td>
+</tr>
+<tr>
+<td>4. Daily work</td>
+<td>Bookmarks with reasons, collections, tasks, notes, reminders, timers, Focus and local agenda</td>
+<td>Run the Home failure drills and round-trip exports. Verify keyboard and touch alternatives.</td>
+</tr>
+<tr>
+<td>5. Closed Windows pilot</td>
+<td>Import previews, extension compatibility report, signed installer, diagnostics choices and recovery guide</td>
+<td>Test a real week of browsing with consent. Track abandoned switches and missed workflows. Resolve launch blockers before widening access.</td>
+</tr>
+<tr>
+<td>6. Public Windows decision</td>
+<td>Supported Windows versions, known issues, privacy statement, update ownership and exit path</td>
+<td>Rehearse urgent updates and rollback on fresh and upgraded profiles. Defer other operating systems until adoption and maintenance capacity justify them.</td>
+</tr>
+</tbody>
+</table></div>
+<p>See <a href="#field-tests">engineering and field tests</a> for implementation details and release blockers.</p>
+<h2>Proposed technical boundaries</h2>
+<ul>
+<li><strong>Browser engine</strong> owns rendering, sandboxing, site permissions, network stack, downloads, extension integration and credential handling. Keep upstream changes small. Record every patch, its owner, purpose and upstream version.</li>
+<li><strong>Window controller</strong> owns active Space, selected tab, pane focus and temporary Focus state. Share commands across menus, keyboard, mouse gestures and accessible controls. Route each command to an explicit window, profile and container.</li>
+<li><strong>Layout service</strong> combines stock defaults, profile preferences, Space overrides and temporary window state, in that order. Validate input, preview changes, preserve a last-known-good version and provide a safe startup bypass that disables customizations.</li>
+<li><strong>Profile library</strong> uses transactional local storage such as SQLite for user-created records, separate from engine-managed site data. Version migrations and verify backups before switching schemas. Keep authentication secrets in supported platform or engine stores.</li>
+<li><strong>Scheduling adapter</strong> persists notification requests with task edits, then reconciles with Windows. One scheduler per profile serves all windows. Treat widget views as clients.</li>
+<li><strong>Import and export</strong> stage data in a temporary area, validate references, preview counts and conflicts, apply as one operation and record an undo point. Never execute imported markup, scripts or commands.</li>
+</ul>
+<h2>Relationships to test before implementing storage</h2>
+<div><table>
+<thead>
+<tr>
+<th>Record</th>
+<th>Key fields</th>
+<th>Invariant</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Space</td>
+<td>Stable ID, profile, name, default container, layout overrides</td>
+<td>Renaming it leaves all references intact.</td>
+</tr>
+<tr>
+<td>Tab snapshot</td>
+<td>Window, Space, container, order, URL, group, selected state</td>
+<td>Never persist private sessions or form bodies. Skip unsafe restore destinations.</td>
+</tr>
+<tr>
+<td>Shortcut</td>
+<td>Scope, target, container, order, optional Space</td>
+<td>Essentials and pins survive unloading their page.</td>
+</tr>
+<tr>
+<td>Bookmark</td>
+<td>ID, original URL, title, reason, labels, collection memberships</td>
+<td>Removing a collection keeps the underlying bookmark.</td>
+</tr>
+<tr>
+<td>Task or note</td>
+<td>ID, revision, profile, optional Space, source reference, content</td>
+<td>Concurrent edits never silently replace unsaved work.</td>
+</tr>
+<tr>
+<td>Event or reminder</td>
+<td>Owner, due time, zone, recurrence, occurrence key, revision, status</td>
+<td>Cancellation invalidates stale actions and repeated dispatch attempts do not create duplicate alerts.</td>
+</tr>
+<tr>
+<td>Widget placement</td>
+<td>Instance, type, layout, size, filter, referenced records</td>
+<td>Removing a view leaves its records intact.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>How to collect evidence</h2>
+<p>Use the same Windows build and sample data for each comparison. Keep a results sheet with scenario, participant type, baseline, outcome, error, recovery time, build ID and decision. Never record real notes, URLs or credentials by default. The following are proposed exercises, not completed tests.</p>
+<ol>
+<li><strong>Discoverability.</strong> Ask a newcomer to use vertical tabs, then return to horizontal tabs, put the clock on the right, remove every widget and recover the original layout.</li>
+<li><strong>Identity.</strong> Open work and personal accounts on one service. Pin one, change Spaces, follow an external link and restart. Require correct identity in every case.</li>
+<li><strong>Return.</strong> Save a bookmark, schedule a follow-up, close every tab and reopen the task from Home. Compare against ordinary bookmarks plus a calendar. Measure both setup effort and return time.</li>
+<li><strong>Resilience.</strong> Interrupt saves and migrations, fill the disk, disable notifications, suspend the PC and disconnect the network. Verify visible failure, no unintended deletion and a documented recovery path.</li>
+<li><strong>Leaving.</strong> Export a profile library, inspect excluded fields and restore it to a fresh installation. Compare item counts, link targets, ordering and reminders. Do not register duplicate alerts.</li>
+<li><strong>Accessibility.</strong> Repeat the main flows with keyboard, screen reader, high contrast, touch, mixed DPI and reduced motion. Any essential action requiring precise dragging blocks readiness.</li>
+</ol>
+<h2>Unresolved risks and release authority</h2>
+<p>Before distribution name the owners for engine updates, data migrations, accessibility, privacy review, installer signing and support. A solo maintainer may cover several roles. Record backup coverage and what happens if an update cannot ship. Do not launch with unresolved data loss, isolation failures, misleading security UI or an unmaintained engine.</p>
+<p>Define support lifetime, funding, diagnostics retention and a security reporting address before inviting public users. Verify third-party notices and branding requirements before distributing any build. Keep the encrypted sync service, third-party widget marketplace, autonomous agents and cross-platform ports outside the initial delivery commitment. Revisit each with observed demand, cost and a named maintainer.</p>
+</article><article id="field-tests"><small>REVIEW DRAFT &nbsp; / &nbsp; 08</small><h1>Build one reliable path through the browser</h1>
+<p><a href="#README">Review index</a> · Windows engineering plan and field checks</p>
+<h2>First engineering decision</h2>
+<p>Run a Windows Firefox-based experiment first because full uBlock Origin and containers could be hard constraints. The engine decision remains open. Use a clean upstream version, document the exact tag and patch count, and repeat the build after an upstream update. Use <a href="#windows">Windows build guidance</a> and the <a href="#privacy">extension acceptance tests</a>. Neither a mockup nor an unpacked extension test establishes a shippable browser.</p>
+<div><table>
+<thead>
+<tr>
+<th>Work item</th>
+<th>Implementation boundary</th>
+<th>Proof required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One tab model, several layouts</td>
+<td>Keep live tab objects in the engine. Render one active representation per window using stable identifiers. Reuse the same command handlers and selection state.</td>
+<td>Switching placement never navigates, changes the owning container or creates another live page. Count navigation and tab events in tests.</td>
+</tr>
+<tr>
+<td>Toolbar editing</td>
+<td>Inspect Firefox’s <a href="https://firefox-source-docs.mozilla.org/browser/components/customizableui/docs/customize-mode.html">CustomizeMode</a> and <a href="https://firefox-source-docs.mozilla.org/browser/components/customizableui/docs/overflowable-toolbar.html">overflow handling</a> before changing them. Track stable control IDs. Keep built-in extension ownership and privilege checks.</td>
+<td>Remove an extension while editing. No dangling live button or replacement action inherits its position without consent.</td>
+</tr>
+<tr>
+<td>Restore</td>
+<td>Separate engine session data from layout revisions. <a href="https://firefox-source-docs.mozilla.org/toolkit/components/sessionstore/restoredata.html">Firefox restoration</a> includes navigation before page state is restored. Never use a session reload to change layout.</td>
+<td>After a crash, show recovering items without activating every tab. Test slow pages, pinned redirects and unsubmitted forms.</td>
+</tr>
+<tr>
+<td>Identity</td>
+<td>Verify <a href="https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/contextualIdentities">contextual identities</a> in the selected build. Keep credentials and site data engine-owned. Treat Space filters as presentation.</td>
+<td>Demonstrate distinct sessions on one test site, including after moving a tab and restoring a window.</td>
+</tr>
+<tr>
+<td>Test automation</td>
+<td>Follow <a href="https://firefox-source-docs.mozilla.org/testing/browser-chrome/writing.html">browser chrome tests</a> for privileged UI. Keep model and migration tests separate from end-to-end Windows tests.</td>
+<td>A clean Windows runner executes one fixture for all positions, both compact states and every spacing choice.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Settings resolution and recovery</h2>
+<p>Store fields by stable key, separate from their rendered positions. An absent field inherits its parent. An explicit false remains false. <strong>Reset this field</strong> removes the override. Keep separate width preferences for side tabs and minimum title widths for horizontal tabs. Switching modes should not erase a dormant preference.</p>
+<p>Resolve built-in defaults, profile, Space, temporary window preview and temporary Focus changes in that order. Enforce mandatory policies, safety controls and accessibility constraints on the result. Explain why a setting is locked. Recompute from the latest preferences when leaving Focus so an intentional edit made during the session survives.</p>
+<ol>
+<li>Read the stored revision. Stage the requested fields and calculate a preview for the chosen scope. Report affected windows and fields.</li>
+<li>Validate schema, enum values, size bounds, required navigation paths, duplicate commands, shortcut collisions and imported file limits. Reject executable content and external resource loading. Preview unsupported fields without executing them.</li>
+<li>Apply only after confirmation of scope. In one transaction compare the base revision and write the change plus a recoverable previous version. On a conflict merge independent edits and ask about competing edits to the same field.</li>
+<li>Render affected windows, preserving selected tab and keyboard focus. If the original control moved into overflow, focus the overflow button and announce its new location. Verify access to the address bar, permissions, layout menu and exit controls.</li>
+<li>If rendering fails, revert the changed fields and explain the failure. On repeated startup failure bypass custom layouts and offer a known working revision. <a href="https://support.mozilla.org/en-US/kb/diagnose-firefox-issues-using-troubleshoot-mode">Firefox Troubleshoot Mode</a> is a useful recovery precedent. Never use profile deletion as a layout repair.</li>
+</ol>
+<p><strong>Worked example.</strong> The profile has left-side tabs. Study overrides them to top. A preview changes Study to right while Work remains left. Another window changes only theme. Canceling the preview keeps the new theme and restores top for Study. Removing the Space override then reveals left. If a window concurrently changed the Study position, present both values before saving.</p>
+<h2>Windows details that can break an attractive layout</h2>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/windows/apps/desktop/modernize/ui/apply-snap-layout-menu">Snap Layouts</a>. Preserve maximize-button behavior and Win+Z with custom title bars. Check drag regions, double-click maximize, window resizing and close targets. When space runs out, move optional controls to overflow before clipping origin or window buttons.</li>
+<li><a href="https://learn.microsoft.com/en-us/windows/desktop/hidpi/high-dpi-desktop-application-development-on-windows">Per-monitor DPI</a>. Move a partly visible window between 100%, 150% and 200% displays. Detach a monitor while a menu is open. Restore within the remaining work area. Never save a temporary display constraint as the user’s preferred width.</li>
+<li><a href="https://learn.microsoft.com/en-us/windows/apps/design/input/keyboard-accelerators">Keyboard commands</a>. Check Ctrl+L, Ctrl+T, Ctrl+W, Ctrl+Shift+T, tab cycling, menu keys and Escape in every mode. Test international layouts, AltGr, IME composition and right-to-left labels. During composition Enter must not accidentally submit a navigation.</li>
+<li><a href="https://learn.microsoft.com/en-us/windows/apps/design/accessibility/high-contrast-themes">Windows contrast themes</a>. Test real OS contrast modes, inactive windows and selected tabs without relying on accent color. In <a href="https://learn.microsoft.com/en-us/windows/apps/develop/input/guidelines-for-targeting">touch targeting</a> tests include shaky pointer motion, a pen and a convertible laptop.</li>
+<li>Use <a href="https://www.w3.org/WAI/ARIA/apg/patterns/tabs/">WAI tabs guidance</a> and <a href="https://www.w3.org/WAI/ARIA/apg/patterns/toolbar/examples/toolbar/">toolbar patterns</a> as interaction references for suitable controls. Verify actual Windows accessibility output. Within a focused tab strip use directional navigation matching its axis. Avoid activating slow or sleeping pages on every arrow press. After closing, focus the next item, then the previous one if necessary, then Home.</li>
+<li><a href="https://www.w3.org/TR/wcag/">WCAG 2.2</a> and its <a href="https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements?trk=article-ssr-frontend-pulse_little-text-block">dragging guidance</a> inform the review. Every drag must have a click or tap alternative plus keyboard operation. Test visible focus under overlays, zoom, pointer targets, reduced motion and screen-reader labels. These references do not certify the browser.</li>
+</ul>
+<h2>A practical test matrix</h2>
+<p>Automate all 24 combinations of four edges, two compact states and three spacing preferences. Run each with 0, 1, 12 and 100 live tabs, giving 96 base states. In addition test transitions that simple screenshots miss.</p>
+<div><table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Expected behavior</th>
+<th>Evidence to save</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Change edge during video, upload and editing</td>
+<td>Media, transfer and draft survive. A page may reflow. No reload.</td>
+<td>Page IDs, event counts and fixture assertions</td>
+</tr>
+<tr>
+<td>Close the last tab of a collapsed group</td>
+<td>Home only when the window’s current Space is empty. Undo restores context.</td>
+<td>Tab order, group state and focus</td>
+</tr>
+<tr>
+<td>Narrow a split view until it cannot fit</td>
+<td>Offer a switch between panes. Preserve both histories and show the correct active origin.</td>
+<td>Window dimensions and selected pane</td>
+</tr>
+<tr>
+<td>Drag across containers or two windows</td>
+<td>Preserve identity. Prompt before deliberately reopening under another account.</td>
+<td>Test account labels and page state</td>
+</tr>
+<tr>
+<td>Import a layout referencing a missing module</td>
+<td>Explain the missing part, preserve data and offer partial import or cancel.</td>
+<td>Before and after settings diff</td>
+</tr>
+<tr>
+<td>Kill the process during layout commit</td>
+<td>Recover either complete previous or complete next revision. Keep regular pages recoverable.</td>
+<td>Revision IDs and migration result</td>
+</tr>
+<tr>
+<td>Toggle Focus while a screen reader is active</td>
+<td>Announce the change once, retain context and provide keyboard exit.</td>
+<td>Manual results for NVDA and Narrator</td>
+</tr>
+<tr>
+<td>Disable every optional surface</td>
+<td>Address, navigation recovery and warnings stay reachable. Home can remain blank.</td>
+<td>Keyboard recording on fictional data</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Field plan before wider distribution</h2>
+<p>Observe people using their existing browsers first. Recruit across default-browser users, keyboard-heavy researchers, users of assistive technology, bilingual typists, people sharing a PC and people on lower-powered hardware. Include participants who dislike customization. Each round should include different experience levels. Pay attention to who cannot finish a task, even when average time improves.</p>
+<ol>
+<li>Ask participants to locate a missing download, shrink the interface without shrinking targets, compare two pages and resume a personal task after switching accounts. Avoid naming the commands.</li>
+<li>Alternate the starting orientation and task order. Record first successful action, assistance, wrong-account choices, unintended panel openings, recovery time and stated confidence. Ask which customization they would keep after a week.</li>
+<li>Run a follow-up after seven days. Have each person undo a forgotten change and recover a saved item. Compare the observed outcome with their original prediction.</li>
+<li>Keep anonymized findings with build, device, scenario, observed difficulty, impact, proposed fix, owner and retest result. No real URLs, private titles or recordings without explicit consent.</li>
+</ol>
+<p><strong>Proposed stop conditions.</strong> Any data loss, identity leak, inaccessible essential workflow, failed security update or unrecoverable layout stops expansion. If two people independently miss the same core action, revise and retest its placement. Report raw counts alongside times. This is a usability decision rule, not a population estimate. No participant tests or Windows runs have taken place.</p>
+</article><article id="research"><small>REVIEW DRAFT &nbsp; / &nbsp; 09</small><h1>What people need from a browser</h1>
+<p><a href="#README">Overview</a> · Background for the <a href="#perspectives">broader Windows research</a></p>
+<p>See <a href="#layouts">layout research</a> for conflicting preferences about width and hover, and <a href="#field-tests">field tests</a> for how to evaluate them on Windows.</p>
+<h2>What makes someone switch?</h2>
+<p>The best reason to try a browser may be a new capability. The reason to stay may be as ordinary as finding an old bookmark on the first try.</p>
+<p>In <a href="https://assets.publishing.service.gov.uk/media/66b47c8afc8e12ac3edb0c3e/Verian_Mobile_Browsers_Research_Final_Report.pdf#page=47">Verian’s UK mobile browser study, figure 6.5</a>, familiarity (65%) and ease of use (62%) led stated reasons for preference. Around four in ten cited each of brand trust, device sync and continuity of saved data. This was a phone survey. Treat it as a reason to test migration on Windows, without assuming the percentages transfer.</p>
+<p><strong>Implication.</strong> Let people try Skein alongside their existing browser. Keep familiar shortcuts, offer a reversible import and let them choose when to make it the default. Ask which essential extension or phone workflow they would miss before adding more features.</p>
+<h2>What breaks during everyday use?</h2>
+<div><table>
+<thead>
+<tr>
+<th>Evidence</th>
+<th>What it suggests for Skein</th>
+<th>What remains uncertain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.cmu.edu/news/stories/archives/2021/may/overcoming-tab-overload.html">Carnegie Mellon research on tab overload</a> found that tabs serve as reminders and people fear losing the effort spent finding information.</td>
+<td>Save the reason for returning with the pages. Make saved work easy to find.</td>
+<td>Will people bother to write a note?</td>
+</tr>
+<tr>
+<td><a href="https://connect.mozilla.org/t5/ideas/idb-p/ideas/label-name/tabs?attachment-id=321">Mozilla Connect discussions</a> include requests for reusable groups and control of tab placement. <a href="https://www.reddit.com/r/browsers/comments/1yoik6v/what_is_the_single_most_important_thing_a_browser/">Browser community replies</a> also describe frustration with sidebars taking up space.</td>
+<td>Offer a familiar default and a reversible layout choice.</td>
+<td>Forum contributors self-select. These requests cannot establish market share.</td>
+</tr>
+<tr>
+<td><a href="https://webaim.org/projects/screenreadersurvey10/">WebAIM survey 10</a> found 71.6% of respondents used multiple desktop or laptop screen readers.</td>
+<td>Test the same task with multiple Windows assistive technologies and keyboard alone.</td>
+<td>Actual behavior in a custom browser interface needs direct testing.</td>
+</tr>
+<tr>
+<td><a href="https://www.pewresearch.org/internet/2023/10/18/how-americans-protect-their-online-data/">Pew research on online privacy</a> documents steps people take to limit data use and skepticism about privacy notices.</td>
+<td>Show what stays on the device at the moment of saving. Make deletion easy to verify.</td>
+<td>US attitudes do not settle willingness to use cloud sync elsewhere.</td>
+</tr>
+<tr>
+<td><a href="https://www.reddit.com/r/browsers/comments/1yoik6v/what_is_the_single_most_important_thing_a_browser/">Browser switching discussion</a> raises resource use, blockers, extension support and sync.</td>
+<td>Test on modest hardware with real extension workflows.</td>
+<td>Enthusiasts and vendors participate. Treat this as an interview guide.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Where existing tools already help</h2>
+<ul>
+<li><a href="https://support.microsoft.com/en-gb/edge/getting-started-with-microsoft-edge-workspaces">Edge Workspaces</a> groups related sites and files. Compare against an organized workspace as well as an ordinary tab strip.</li>
+<li><a href="https://help.vivaldi.com/desktop/panels/sessions-panel/">Vivaldi Sessions</a> lets people save, inspect and edit sets of tabs. Saving and restoring a group alone offers little differentiation.</li>
+<li><a href="https://workona.com/help/workona-tasks-notes/">Workona</a> already connects tasks, notes and resources. Test whether one optional next step at closing time saves effort for people who dislike maintaining a project dashboard.</li>
+<li><a href="https://support.google.com/chrome/answer/12929150?hl=en-GB">Chrome Memory Saver</a> accounts for active media and other activity. Test calls, forms and uploads before claiming memory savings.</li>
+<li><a href="https://support.mozilla.org/en-US/kb/sync">Firefox Sync</a> and <a href="https://support.mozilla.org/en-US/kb/profile-management">profiles</a> illustrate two separate needs. People want continuity across devices and boundaries between identities.</li>
+</ul>
+<p>The proposed difference is how little organizing a person has to do before leaving and how few pages they need to reopen. Competitor documentation establishes available features. It cannot tell us which experience wins.</p>
+<h2>Gaps to investigate</h2>
+<p>This review covers public English-language sources. No original interviews or Windows benchmarks have been conducted. Recruit beyond browser forums, including people with low bandwidth, shared computers, assistive technology, managed work accounts and multilingual workflows.</p>
+<p>Ask people to describe the last time they lost a page, abandoned a browser switch or recovered from an unexpected restart. Ask what they did next and what it cost them. Let them demonstrate with invented examples. Record whether the problem recurs, what already works and what would rule out Skein. Avoid collecting personal URLs or screenshots.</p>
+</article><article id="design"><small>REVIEW DRAFT &nbsp; / &nbsp; 10</small><h1>Three optional experiments</h1>
+<p><a href="#README">Overview</a> · Concepts to test</p>
+<p>The <a href="#layouts">core layout editor</a> comes first. These experiments extend ordinary controls and remain optional.</p>
+<h2>1. Leave a task and come back to it</h2>
+<p><strong>Optional bookmark experiment.</strong> A renter has twelve tabs open. Two listings look promising. They have five minutes before a meeting.</p>
+<ol>
+<li>Select the two listings and a map. Choose <strong>Save for later</strong> from the tab menu or keyboard command search.</li>
+<li>Review the three page titles and domains. Accept a suggested title based on the active tab or rename it “Shortlist”. Optionally add “Check the late bus home from Oak Street.”</li>
+<li>Choose <strong>Save</strong>. The tabs stay open. Once the local save succeeds, offer <strong>Close saved tabs</strong> and respect each page’s close warnings.</li>
+<li>On Monday, type “late bus” into local saved-work search. The note and three links appear together. Open just the map or reopen all three in order.</li>
+<li>Mark the task done to archive it, or delete it. Explain that deleting a saved task leaves normal browsing history intact. Offer a separate control to clear both.</li>
+</ol>
+<h3>Example of the return view</h3>
+<pre><code class="language-text">Saved for later                                      Search saved work
+
+Shortlist                                            Friday · 3 pages
+Check the late bus home from Oak Street.
+
+  Oak Street flat                         homes.example       Open
+  Station Road flat                       homes.example       Open
+  Evening bus timetable                   transit.example     Open
+
+Open all 3      Edit      Mark done      Delete
+</code></pre>
+<p>Start with an ordinary browser window. Show the return view only when requested. Keep the address, site identity and permission prompts visible in every layout. Saved-work search runs locally without forwarding notes to a web search provider.</p>
+<h3>The promise has limits</h3>
+<p>A saved item contains a title, optional note, timestamp and ordered page titles and addresses in one profile. It cannot guarantee a page will still exist, a login will survive or a draft will return. Explain this before closing. Never capture form values, cookies or page contents. Addresses themselves can contain sensitive data. Show full addresses on inspection, allow exclusions and decline private windows, local files and internal pages in the prototype.</p>
+<p>If saving fails, keep every tab open. If a page refuses to close, show which tabs remain. If a page disappears, keep its original address and note available. If an exact address is already open in this profile, offer to focus it. Never silently merge tabs with different page state.</p>
+<h2>2. Compare a few pages without losing the evidence</h2>
+<p>A shopper selects three laptop listings and pins price, warranty and weight as rows. They highlight a value on each page to fill a cell. Each entry links back to its source and records when it was captured. Missing values remain blank. A later visit can flag stale entries for manual review.</p>
+<p>Test this with a paper mockup first. Count errors and time against two side-by-side windows. Drop the idea if filling the table takes longer than the decision itself. Prices, units and variants make automatic comparison risky.</p>
+<h2>3. Let users teach Skein a routine</h2>
+<p>A student wants “study mode”. They choose a reading layout, a split view and a larger zoom level, preview the result and save it as one command. Undo returns the previous layout. A reset remains reachable by keyboard.</p>
+<p>Start with a short list of reversible interface actions. If users struggle to discover them, compare a searchable command list with an optional natural-language interface. Show every proposed change before applying it. Exclude account access, browsing data, permission changes, arbitrary scripts and actions on websites.</p>
+<h2>How to choose</h2>
+<p>After testing core customization, compare these ideas as additions to the browser. Show all three concepts in varied order during interviews. If participants consistently prefer another direction and can describe recent examples, change the priority before choosing an engine.</p>
+</article><article id="requirements"><small>REVIEW DRAFT &nbsp; / &nbsp; 11</small><h1>Feature priorities</h1>
+<p><a href="#README">Overview</a> · Proposed scope, open to revision</p>
+<p>This checklist supplements the <a href="#product">core product scope</a> and includes a narrower task-resumption experiment. The requirements below are proposed tests. They do not describe a working release.</p>
+<h2>Required layout behavior</h2>
+<p>Support horizontal and vertical tabs, independent compact mode, readable labels, touch-friendly spacing, reversible customization and full command access in each configuration. Verify the <a href="#field-tests">state matrix and transitions</a> before treating one orientation as complete.</p>
+<h2>Prototype with sample pages</h2>
+<div><table>
+<thead>
+<tr>
+<th>Need</th>
+<th>What to demonstrate</th>
+<th>Failure that blocks the next step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Browse normally</td>
+<td>Open, search, switch, pin, close and reopen tabs by mouse and keyboard. Keep Ctrl+L, Ctrl+T, Ctrl+W and Ctrl+Shift+T familiar.</td>
+<td>A participant needs a tutorial for basic browsing.</td>
+</tr>
+<tr>
+<td>Pause work</td>
+<td>Save selected pages with an optional note. Allow save without closing.</td>
+<td>A failed save closes a tab or discards a draft.</td>
+</tr>
+<tr>
+<td>Resume selectively</td>
+<td>Find by title, note or domain after restart. Open one page or the full set.</td>
+<td>A missing site makes the rest inaccessible.</td>
+</tr>
+<tr>
+<td>Maintain boundaries</td>
+<td>Keep saves within their profile. Exclude private pages from persistence and suggestions.</td>
+<td>A different profile can see a saved title.</td>
+</tr>
+<tr>
+<td>Remain accessible</td>
+<td>Provide named controls, visible focus, predictable focus return and zoom support.</td>
+<td>Saving or restoring requires a pointer or drag gesture.</td>
+</tr>
+<tr>
+<td>Stay responsive</td>
+<td>Load the saved list without loading the websites. Measure startup, interaction delay and memory.</td>
+<td>Viewing a list triggers background visits to saved sites.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Before asking someone to switch</h2>
+<div><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Proposed minimum for a daily browser</th>
+<th>How to check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Migration and exit</td>
+<td>Preview bookmark import, resolve duplicates, export bookmarks and saved work in documented formats.</td>
+<td>Round-trip nested folders, Unicode and duplicate titles. Leave the source untouched.</td>
+</tr>
+<tr>
+<td>Credentials and identity</td>
+<td>Test password managers, passkeys, Windows Hello, work sign-in and profile switching.</td>
+<td>Complete sign-in and sign-out using test accounts. Check cross-profile isolation.</td>
+</tr>
+<tr>
+<td>Extensions and blocking</td>
+<td>Identify indispensable extensions from interviews. Verify installation, updates, permissions, disable and removal. Provide per-site exceptions for blocking.</td>
+<td>Try a password manager, content blocker and accessibility tool on representative sites.</td>
+</tr>
+<tr>
+<td>Web compatibility</td>
+<td>Support calls, file pickers, PDFs, print, downloads, media, captions, uploads and developer tools.</td>
+<td>Run a Windows site matrix including conferencing, education, shopping and a local development server. Record DRM limits separately.</td>
+</tr>
+<tr>
+<td>Privacy and trust</td>
+<td>Clear site data, revoke permissions, inspect trackers and distinguish private windows. Explain diagnostic choices.</td>
+<td>Check deletion after restart, microphone indicators and accurate origin display.</td>
+</tr>
+<tr>
+<td>Reliability</td>
+<td>Restore normal windows after a crash. Distinguish automatic recovery from explicitly saved tasks.</td>
+<td>Interrupt a write, restart offline and recover the last complete save.</td>
+</tr>
+<tr>
+<td>Speed and battery</td>
+<td>Avoid loading dormant tabs. Allow exceptions for calls, edits and active transfers.</td>
+<td>Compare idle CPU, peak memory, battery drain and wake delay against Edge on the same machine.</td>
+</tr>
+<tr>
+<td>Choice and comfort</td>
+<td>Search engine selection, bookmarks bar, shortcuts, readable themes, translation, reader view and per-site zoom.</td>
+<td>Test two languages, high contrast, 200% scaling and a narrow snapped window.</td>
+</tr>
+<tr>
+<td>Windows integration</td>
+<td>Default-app registration, link opening, taskbar behavior, notifications and clean uninstall.</td>
+<td>Test on a fresh standard account. Keep existing defaults until explicitly changed.</td>
+</tr>
+<tr>
+<td>Maintenance</td>
+<td>Assign ownership for engine patches, signed updates, crash handling and recovery from a failed release.</td>
+<td>Rehearse an update failure and verify that a supported build can reopen the profile.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Priorities that depend on the audience</h2>
+<ul>
+<li><strong>Phone and desktop continuity.</strong> Ask which objects need to travel. Sending a link, syncing tabs and recovering credentials are separate commitments. If phone access blocks adoption, move it ahead of a public launch.</li>
+<li><strong>Additional customization.</strong> Compare split view, gestures, multi-row tabs and remappable keys. Keep changes reversible. Support a basic layout throughout.</li>
+<li><strong>Teams and shared devices.</strong> Investigate managed policies, guest sessions, shared collections and conflict handling before enabling collaboration.</li>
+<li><strong>Reading and research.</strong> Test offline reading, annotations, citations, translation and source-linked comparison with students and researchers.</li>
+<li><strong>Optional automation.</strong> Test whether saved routines reduce repeated setup. Collect no page content for model training. Require a separate review before introducing cloud processing.</li>
+</ul>
+<p>A single serious data-loss, isolation or accessibility failure can block release even when few participants encounter it. Use observed frequency, impact and maintenance cost to order the remaining work.</p>
+</article><article id="windows"><small>REVIEW DRAFT &nbsp; / &nbsp; 12</small><h1>Windows development and testing</h1>
+<p><a href="#README">Overview</a> · Proposed plan for a fresh start</p>
+<h2>Work entirely from Windows</h2>
+<p>Use Windows 11 x64 as the proposed first test environment. A clean Windows machine should be able to clone, build, launch, debug, test and package Skein from PowerShell. Keep dependencies pinned and check the same steps on a Windows CI runner. Avoid requiring WSL or a second operating system. Decide older Windows and ARM64 support separately.</p>
+<p>Start with the <a href="#field-tests">Windows integration and field plan</a>, including the 96 base layout states. Measure default and customized windows separately.</p>
+<h2>Optional study after the core layout prototype</h2>
+<p>Build a clickable prototype with fictional pages and local sample data. Compare it with participants’ existing method, including saved groups or workspaces if they use them. Use equivalent tasks and alternate which tool each participant tries first.</p>
+<ol>
+<li>Recruit eight people for an exploratory round, including keyboard and screen-reader users, people who keep few tabs and people who keep dozens.</li>
+<li>Give each person two comparable planning tasks. Interrupt them after they identify two options and an unanswered question. Record the time spent preparing to leave.</li>
+<li>Return the following day. Time the first correct next action, count irrelevant pages reopened and ask what they thought was saved.</li>
+<li>Repeat with a broken link, a failed write and an unsaved form. Observe whether people understand the recovery choices.</li>
+<li>Compare each person’s total preparation and return time. Review errors and comments alongside the median. Report individual outcomes without personal browsing data.</li>
+</ol>
+<p><strong>Proposed decision rule.</strong> Continue if at least six of eight resume unaided, median combined time improves versus their usual method, and nobody loses work or exposes private data. This small sample guides iteration. It cannot establish population-wide demand. If writing a note costs more than it saves, test a version with only a selected return page.</p>
+<h2>Compare engine options before committing</h2>
+<div><table>
+<thead>
+<tr>
+<th>Candidate</th>
+<th>Reason to try it</th>
+<th>Evidence required</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows shell with WebView2 Evergreen</td>
+<td>Quick way to test native controls and embedded browsing. Microsoft documents <a href="https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution">runtime distribution and updates</a>.</td>
+<td>Verify <a href="https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/browser-features">differences from Edge</a>, extension workflows, profiles, downloads, accessibility and update behavior.</td>
+</tr>
+<tr>
+<td>Chromium-based browser build</td>
+<td>Explore deeper control of tabs, browser UI and extension behavior.</td>
+<td>Reproduce a clean <a href="https://chromium.googlesource.com/chromium/src/+/main/docs/windows_build_instructions.md">Windows build</a>, measure resources and rehearse an upstream update. Verify distribution rights separately.</td>
+</tr>
+<tr>
+<td>Firefox-based browser build</td>
+<td>Explore adapting an existing browser interface and add-on system.</td>
+<td>Follow <a href="https://firefox-source-docs.mozilla.org/setup/windows_build.html">Mozilla’s Windows build guide</a>, measure patch maintenance and verify required add-ons and sign-in flows.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Run the same scenario on viable candidates. Reject any option that cannot meet essential compatibility, update or isolation requirements. Among remaining candidates favor the smallest ongoing maintenance cost. A fast prototype alone cannot settle this decision.</p>
+<h2>Record results on Windows</h2>
+<ul>
+<li>Test a modest 8 GB laptop and a 16 GB or larger machine. Record OS, engine build, power mode, display scaling and extension set.</li>
+<li>Run cold launch and warm launch separately. Repeat five times with 1, 20 and 100 sample tabs. Record time to usable address bar, peak working set across processes, idle CPU and resume latency.</li>
+<li>Compare against Edge using identical pages and profiles with equivalent settings. Report ranges and failures. Avoid claims about battery life until measured unplugged under matched conditions.</li>
+<li>Test keyboard only, Narrator, NVDA and, where available, JAWS. Check screen-reader announcements, reduced motion, high contrast, snapped windows and mixed-DPI monitors.</li>
+<li>Before real browsing, review permissions, origin display, sandboxing, profile storage, update delivery and the handling of sensitive addresses. Keep sample data until these checks pass.</li>
+</ul>
+<p>Follow the <a href="#delivery">delivery sequence</a> for the core project. Engine selection remains open pending the tests.</p>
+</article></main></html>

@@ -1,0 +1,69 @@
+# A browser that fits different desks
+
+[Review index](../README.md) · Design proposals grounded in user reports and product documentation
+
+A student working on a small laptop, a researcher with 90 tabs and a person navigating by keyboard can all want a less crowded browser. Their preferred layouts may be completely different. Let users change one part without having to adopt an entire theme or workflow.
+
+Use the [layout specification](layouts.md) for the required combinations. Compact mode controls what stays visible. Density controls spacing independently.
+
+## Choosing where tabs live
+
+[Vertical-tab users](https://www.reddit.com/r/browsers/comments/1frhank) describe the value of readable labels on wide displays. [Other users](https://www.reddit.com/r/browsers/comments/1yoik6v/what_is_the_single_most_important_thing_a_browser/) want to keep their page width and dislike controls that disappear. [Firefox supports switching orientations](https://support.mozilla.org/en-US/kb/use-sidebar-access-tools-and-vertical-tabs). [Zen’s compact mode](https://docs.zen-browser.app/user-manual/compact-mode) offers another approach to freeing space. These are reasons to prototype several layouts. They do not establish which one should be the default.
+
+| Situation | Proposed behavior | What would make it fail |
+| --- | --- | --- |
+| Six tabs on a laptop | Horizontal top strip, pinned icons, overflow menu, optional scrolling and minimum width | The active tab scrolls out of view or controls jump as tabs close |
+| Fifty similarly named pages | Left or right vertical list with resizable width, full title on focus, domain, audio and unread indicators | A narrow window forces horizontal page scrolling |
+| Several research trails | Optional tree showing opener relationships, collapsible branches, group names and counts | Closing a parent unexpectedly closes its children |
+| Writing with limited space | Docked icon rail or explicit hide and reveal command, with optional hover delay | Keyboard users cannot reveal tabs or accidental edge hits obscure text |
+| Split comparison | Open two tabs side by side, resize, swap, focus either pane and return to separate tabs | The displayed address or permission prompt belongs to the wrong pane |
+| Moving a window between monitors | Remember width per window, offer a temporary compact option | Windows silently rearranges the user’s chosen layout |
+| Touch or limited dexterity | Larger controls, alternatives to dragging, undo close, fixed close targets | A tight icon rail is the only way to navigate |
+
+[Tree requests](https://connect.mozilla.org/t5/ideas/enhance-vertical-tabs-by-letting-tabs-spawn-sub-tabs-instead-of/idi-p/103638) and [split-view feedback](https://connect.mozilla.org/t5/ideas/split-screen-tab-in-tab-feature-view-more-than-one-tab-at-once/idc-p/122310/highlight/true) motivate separate experiments. Tree structure answers “where did this come from?” A group answers “what belongs together?” A workspace answers “what should be visible now?” A profile answers “whose data is this?” Changing the layout must preserve all four distinctions.
+
+**Round-trip test.** Start with pinned tabs, duplicate addresses, a collapsed group, a muted video and a draft. Switch horizontal → vertical right → compact → horizontal. Check order, selected tab, group state, focus, audio, draft and scroll position. Switch without reloading pages. Repeat after restarting and with keyboard alone.
+
+## How much control to offer
+
+[Toolbar editing in Firefox](https://support.mozilla.org/en-US/kb/customize-firefox-controls-buttons-and-toolbars), [spacing complaints](https://connect.mozilla.org/t5/discussions/157-0-made-bookmarks-sparce-again-how-to-restore-high-density/m-p/139601/highlight/true) and [Vivaldi command chains](https://help.vivaldi.com/desktop/shortcuts/command-chains/) show different depths of customization. Offer a short path for simple changes and a deeper editor for enthusiasts.
+
+| Layer | Controls to explore | Recovery and constraints |
+| --- | --- | --- |
+| Appearance | System, light, dark and high contrast, accent, per-profile colors, background, corner style, interface font, independent page and interface scale, reduced motion | Check contrast and focus visibility. Offer reset for each section. |
+| Density | Dense, comfortable and touch layouts, bookmark spacing, labels or icons, title bar and status display | Let people preview before applying. Retain Windows window controls and visible origin. |
+| Toolbars | Move buttons, pin extensions, reorder overflow, choose bookmark bar visibility and show home, history, downloads or translation | Keep permissions, identity and warnings outside editable regions. |
+| Navigation | Address bar shortcuts, keyboard remapping, mouse gestures, wheel switching, middle-click behavior, recent-tab or visual order | Detect conflicts, show effective shortcuts and provide keyboard equivalents. |
+| Panels | Bookmarks, history, downloads, notes, reading list or an opt-in website on either side, overlay or docked | Make identity and site permissions visible. Allow unload on close. See [Vivaldi panels](https://help.vivaldi.com/desktop/panels/web-panels/). |
+| Repeatable actions | Name a sequence such as open reading view, set zoom and hide distractions | Preview each step. Stop on failure and allow restoring the previous layout. |
+| Portability | Export a versioned layout file, import a preview, select settings to sync | Exclude credentials, browsing history, private notes, executable scripts and site grants. Support safe startup with stock controls. |
+
+## Home, startup and new tabs are separate decisions
+
+A user may want to restore yesterday’s windows on launch, open a company site with Home and get an empty page with Ctrl+T. Set these independently. Identify extensions or workplace policies that override a choice and provide a route back.
+
+[People describe blank pages, custom HTML and bookmark boards](https://www.reddit.com/r/browsers/comments/1xf77cq/whats_actually_on_your_new_tab_page_right_now/). [Firefox widgets](https://support.mozilla.org/en-US/kb/firefox-new-tab-widgets) include lists, weather and timers. [Vivaldi’s dashboard](https://help.vivaldi.com/desktop/tools/start-page-dashboard/) supports configurable widgets, including more than one instance. These are useful precedents. Popularity of specific widgets remains unknown.
+
+**Proposed starting choices**
+
+- **Blank** opens immediately with focus in the address bar. No content feed, history tiles, background fetches or dashboard suggestions.
+- **Essentials** adds user-pinned shortcuts and optional search. Allow folders, labels, keyboard numbers, custom icons and an optional local wallpaper. Keep frequently visited sites separate from deliberate pins.
+- **Dashboard** opens a grid with an edit mode. Add, duplicate, resize, move, lock or remove widgets by keyboard or pointer. Offer per-profile arrangements, restore defaults and undo. Never add a module after an update without consent.
+
+| Widget family | User value | Data and behavior to test |
+| --- | --- | --- |
+| Clock, time zones, timer, calculator | Quick utilities without a web search | Work offline. One timer survives opening multiple tabs without duplicate alerts. |
+| Tasks, notes, scratchpad | Remember a detail before switching context | Store locally, export and clear. Provide a hide switch for shared screens. |
+| Saved work, reading queue, pinned groups | Return to something intentionally saved | Reveal titles only when enabled. No private-window entries. |
+| Bookmarks, recent downloads, device tabs | Reach frequently used resources | Explicitly enable sensitive lists. Show device and last sync time. |
+| Calendar and email | See the next appointment or unread count | Request minimum access only after setup. Hide details, revoke access and purge cache. |
+| Weather, feeds, exchange rates | Glance at chosen information | Manual city before location, named provider, refresh limit, stale timestamp and offline fallback. |
+| Website panels and extension widgets | Keep a preferred tool close | Defer until origin, sign-in, isolation, memory use and permission controls are proven. |
+
+**Dashboard test.** Open twenty new tabs while offline and then reconnect. Check that typing works immediately, widgets share refreshes, hidden cards do no work and disabled providers receive no requests. Test at 200% scaling and with all network widgets removed. A custom page that slows every new tab has failed its primary job.
+
+## Three Windows exercises
+
+1. On a small screen, give a participant a dense dashboard and ask them to get back to an empty new tab, keeping their pinned sites saved.
+2. On a wide screen, ask them to put tabs on the right, retain a visible bookmarks panel on the left and compare two listings. Observe whether the page remains usable.
+3. With keyboard only, ask them to recreate a favorite setup, export it, import it into a clean profile and undo it. Record lost settings, misclicks and surprises.
