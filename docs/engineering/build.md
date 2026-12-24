@@ -44,6 +44,10 @@ Read `engine/build.log` from the first line that says `error`, not the last. Fin
 | 24 December 2026 | The first build from an empty folder stopped at “Geographic area:” | An Ubuntu package asked a question while the container was made. An earlier build had hidden this by reusing a finished container. The container now installs packages without questions. |
 | 24 December 2026 | The installed browser and its `application.ini` named two different builds | Mozilla’s tool makes a new build ID when it packages. `tools/build.py` now sets one ID, as Mozilla’s own machines do. |
 
+## How long it takes
+
+Measured on the Linux PC on 24 December 2026: 44 minutes for the first build with its downloads, 34 minutes when much of Firefox had to be compiled again, and about 2 minutes when only our scripts, styles or one small C++ file changed.
+
 ## Trying the window without a build
 
 `python3 tests/browser/run.py` puts our files and script patches into Firefox for Linux and runs every test in `tests/browser/` in a fresh profile, without internet. All 30 took 7 minutes 44 seconds with the Windows VM open. Name the ones you need, such as `run.py home align`. It uses only the settings Sennit ships, so a Firefox pop-up that Sennit fails to turn off shows up here too.

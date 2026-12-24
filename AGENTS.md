@@ -83,7 +83,7 @@ python3 checks/repo.py            # links, feature IDs, tokens, leaks, review pa
 python3 checks/review.py          # product rules, demos and storage prototype (needs Node.js)
 npm ci --prefix checks/design && node checks/design/run.cjs  # after editing design/screens.html, in Chromium and Gecko
 python3 tests/browser/run.py       # Sennit's window in Firefox for Linux, all 30 browser tests, about 8 minutes, or name the ones you need
-python3 tools/build.py build       # Windows build in a container, about 45 minutes, close the Windows VM first
+python3 tools/build.py build       # Windows build in a container, 2 to 45 minutes, close the Windows VM first
 python3 tools/build_review.py     # rebuild Sennit-review.html after editing README.md or docs/*.md
 ```
 

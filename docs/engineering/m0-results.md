@@ -17,6 +17,7 @@ The Windows VM is Windows 11 Pro, build 26200, with 8 GB of memory, on the Linux
 | 24 December 2026 | `15023f0` | 20261224104434 | The same installed build, after adding a check that all its parts carry one build ID | **Failed.** The program said 20261224104434 and its `application.ini` 20261224134952. `tools/build.py` now fixes the ID before the build starts. |
 | 24 December 2026 | `77c491b` | 20261224142204 | The Sennit build, installed in the VM, then `tests/windows/eng-01.ps1` | **Passed.** The program and its `application.ini` carry the same build ID, and ten of ten sites opened. |
 | 24 December 2026 | `6f30008` | 20261224164807 | The first build with Spaces, Peek, Home and the new look, installed in the VM, then `tests/windows/eng-01.ps1` | **Passed.** Ten of ten sites opened, and the parts carry one build ID. An earlier build of the same code stopped at a compile error in the alerts code, fixed in `918c5ff`. |
+| 24 December 2026 | `046d5dc` | 20261224175309 | A build after small changes, then `tests/windows/eng-01.ps1` | **Passed.** Ten of ten sites opened. The build took 1 minute 52 seconds, because only scripts had changed since the one before. |
 
 ## ENG-02 Name, icon and own profile
 
@@ -61,6 +62,7 @@ These features belong to later milestones. Nothing here counts as their test.
 | Date | Commit | Build ID | What was seen |
 | --- | --- | --- | --- |
 | 24 December 2026 | `6f30008` | 20261224164807 | The window with tabs on top and on the left, in Segoe UI, without script errors. A new profile **failed**: it started on an empty tab instead of Home, and in a window that is not maximized the Space’s icon stood 41 pixels to the right of the Back button. Both are fixed after this build and not yet seen in Windows. |
+| 24 December 2026 | `046d5dc` | 20261224175309 | A new profile starts on Home with the cursor in the address bar, with and without the test driver. The Space’s icon stands above the Back button in a maximized window and in a smaller one. With tabs on the left a second Space showed its own three tabs and color, and none of Firefox’s sidebar buttons. |
 
 ## Not run yet
 

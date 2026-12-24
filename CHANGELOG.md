@@ -7,7 +7,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 ### Added
 
 - A list of containers. Each can be named, given an icon and a color, and deleted after its Essentials, open tabs and Spaces were listed. The address bar shows the container’s own icon. Seen in Firefox for Linux, not yet in Windows (SPC-02).
-- Home with its cards, their styles, sizes and backgrounds, the look of Home, a blank Home, a Home for one Space and the Home button. Seen in Firefox for Linux, not yet in Windows. The timer, Today, Pick up here and the reading list come with their milestones (HOM-01 to HOM-06, HOM-09 to HOM-15).
+- Home with its cards, their styles, sizes and backgrounds, the look of Home, a blank Home, a Home for one Space and the Home button. The first screen was seen in Windows, everything else in Firefox for Linux. The timer, Today, Pick up here and the reading list come with their milestones (HOM-01 to HOM-06, HOM-09 to HOM-15).
 - Reset layout also brings back removed toolbar buttons and offers Undo. It can be reached with Alt, V, L, R in every layout, and Troubleshoot Mode starts with the usual layout. Seen in Firefox for Linux, not yet in Windows (LAY-07).
 - A site can always open with one account. Any other tab stops before it opens the site, names both accounts and asks. Seen in Firefox for Linux, not yet in Windows (SPC-03).
 - Private windows show no bookmarks, history or old searches of normal windows, also not in the address bar, and save no bookmarks. Seen in Firefox for Linux, not yet in Windows (SPC-10).
