@@ -1,16 +1,16 @@
 # Design system
 
-How Skein looks and behaves, for anyone who writes or reviews interface code. Raw values live in [`design/tokens.css`](../../design/tokens.css). Motion rules live in [motion](../motion.md).
+How Sennit looks and behaves, for anyone who writes or reviews interface code. Raw values live in [`design/tokens.css`](../../design/tokens.css). Motion rules live in [motion](../motion.md).
 
-**Status.** Version 0. The palette comes from the old review page and will be redrawn around the logo color. The owner has not approved it on a real screen. That review is part of M1.
+**Status.** Version 0. The accent is the logo’s green. The other colors come from the old review page. The owner has not approved the palette on a real screen. That review is part of M1.
 
 ## Direction
 
-Skein should feel like a well-made tool: calm at rest, exact in use and recognizable without its logo. The owner’s test is simple. It must never look generated.
+Sennit should feel like a well-made tool: calm at rest, exact in use and recognizable without its logo. The owner’s test is simple. It must never look generated.
 
 **What makes it ours**
 
-- **The page is the largest and brightest thing on screen.** Skein’s own surfaces sit back.
+- **The page is the largest and brightest thing on screen.** Sennit’s own surfaces sit back.
 - **Rows line up like stitches.** Tabs, pins and cards share one grid and one row height, so changing layout feels like turning the same fabric.
 - **One color, used rarely.** The brand color marks where you are and what comes next.
 - **Next steps in the person’s own words.** The most prominent text on Home is what they wrote.
@@ -32,7 +32,7 @@ Each new screen is designed, compared with two alternatives and approved by the 
 
 ## Logo
 
-Four strands of yarn, plaited, with the right side half a step lower. See it on [one page](../../design/logo.html). The files are in `design/logo/`.
+A sennit is braided cord. The mark is four strands, plaited, with the right side half a step lower. See it on [one page](../../design/logo.html). The files are in `design/logo/`.
 
 | File | Use |
 | --- | --- |
@@ -68,7 +68,7 @@ Four strands of yarn, plaited, with the right side half a step lower. See it on 
 | Keyboard focus | `color-focus-ring`, `focus-width` | Always visible, never clipped |
 | Problems | `color-warning`, `color-danger` | Always with an icon or words |
 
-All names carry the `--skein-` prefix.
+All names carry the `--sennit-` prefix.
 
 **Adding a token.** Add one only when two components need the same value and no existing token has that meaning. Name it for its purpose, never its appearance. Set light, dark and contrast values together, and add its text pairing to `checks/repo.py`.
 
@@ -100,7 +100,7 @@ Build from these. A new component needs a reason the existing ones cannot serve.
 - **The icon collection** for containers and Spaces is [Tabler Icons](https://github.com/tabler/tabler-icons), outline style. On 24 December 2026 it held 5,654 icons under the MIT license. Ship one pinned version with its license notice. Never load icons from the network.
 - **Color and icon are separate choices.** A container is always recognizable by its name and icon without its color.
 - **The picker** searches names and tags, groups by topic, shows recent choices and draws only the visible rows so scrolling holds 60 FPS.
-- **Extensions see less.** Firefox’s [container interface](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/contextualIdentities) accepts a fixed set of icons. Store Skein’s icon separately and give Firefox the closest standard one.
+- **Extensions see less.** Firefox’s [container interface](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/contextualIdentities) accepts a fixed set of icons. Store Sennit’s icon separately and give Firefox the closest standard one.
 
 ## Size and layout
 
@@ -126,7 +126,7 @@ Build from these. A new component needs a reason the existing ones cannot serve.
 
 ## Protected surfaces
 
-The address, site identity, permission prompts, recording indicators, certificate warnings and window buttons use Firefox’s own behavior. Skein may position the toolbar that contains them. Themes, widgets and imported layouts can never hide, cover, imitate or animate them.
+The address, site identity, permission prompts, recording indicators, certificate warnings and window buttons use Firefox’s own behavior. Sennit may position the toolbar that contains them. Themes, widgets and imported layouts can never hide, cover, imitate or animate them.
 
 ## Before you open a pull request
 

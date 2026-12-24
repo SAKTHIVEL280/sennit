@@ -9,5 +9,5 @@
 **Consequences.**
 
 - Features cannot be quietly dropped to save time. Removing one is an owner decision recorded in the beta scope.
-- People outside the project see Skein later, so a wrong assumption costs more. See R-02 in the [risk register](../engineering/risks.md).
+- People outside the project see Sennit later, so a wrong assumption costs more. See R-02 in the [risk register](../engineering/risks.md).
 - Every milestone must leave a working browser.

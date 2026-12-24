@@ -12,14 +12,20 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - Generator for the offline review page
 - Owner decisions on first launch, Essentials, containers, Home, ad blocking, licensing, signing, crash reports and testers
 - “Ready to build” checklist, design direction, reference test setups and a warning about the product name
-- Skein logo in light, dark, one-color and 16-pixel versions
+- Sennit logo in light, dark, one-color and 16-pixel versions
+- Test steps for every M0 feature, a security policy and a bug report form
+- Risks for browser services that need their own keys and for the update signing key
 - Glossary, leak-prevention guide and engineering skills for agents
 - Checks that run before each commit and on GitHub, including a scan for secrets and personal paths
-- Mozilla Public License 2.0 for Skein’s own code
+- Mozilla Public License 2.0 for Sennit’s own code
 - Pinned Firefox ESR version and checksum. Nothing has been downloaded or built.
 
 ### Changed
 
+- The product is now called Sennit. It was called Skein.
+- The accent color is the logo’s green.
+- Builds are made on Linux and tested on Windows. Earlier chapters said to work entirely from Windows.
+- “Pick up here” is the one name for saving pages with a next step. One chapter called it “Save for later”.
 - Gecko is the chosen engine. Earlier chapters listed it as an open question.
 - Essentials belong to containers, as in Zen, instead of being profile-wide shortcuts.
 - The Home style once called Essentials is now called Shortcuts.

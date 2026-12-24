@@ -10,9 +10,10 @@ Folders marked “M0” do not exist yet.
 | --- | --- |
 | `design/tokens.css` | Design tokens, packaged into the browser |
 | `design/logo/` | Logo files. Source for the Windows app icon. |
+| `docs/engineering/m0-tests.md` | Test steps for the first milestone |
 | `engine.json` | Exact Firefox ESR version, source address and SHA-256 |
 | `patches/` (M0) | Small changes to Firefox’s own files, one purpose per patch |
-| `skein/` (M0) | Our own files, copied into the Firefox tree at build time |
+| `sennit/` (M0) | Our own files, copied into the Firefox tree at build time |
 | `tests/` (M0) | Browser, storage and frame-rate tests |
 | `engine/` (M0, ignored by git) | Downloaded Firefox source and build output |
 | `prototype/`, `checks/` | Executable rules from the review. Reference for the real code, never shipped. |

@@ -1,4 +1,4 @@
-# What happens when you open Skein?
+# What happens when you open Sennit?
 
 [Review index](../README.md) · Product specification for Windows
 
@@ -12,7 +12,7 @@ Show two pictures, vertical tabs and horizontal tabs, and let the person pick on
 
 ## Imagine an ordinary morning
 
-Skein opens to Home. In this example the student has chosen vertical tabs. A narrow left column shows the current Space and four Essentials. The page has a clock, today's next task and a button to add a widget. Press Ctrl+L and start typing immediately. Open a website and Home gives way to the page. The sidebar now shows live tabs. Nothing else has to move.
+Sennit opens to Home. In this example the student has chosen vertical tabs. A narrow left column shows the current Space and four Essentials. The page has a clock, today's next task and a button to add a widget. Press Ctrl+L and start typing immediately. Open a website and Home gives way to the page. The sidebar now shows live tabs. Nothing else has to move.
 
 Switch from Personal to Study. The chosen container opens the university site. Check the signed-in account on the page. A saved article carries the note “Compare the sample sizes”. Turn that into a task for 4 pm. Start a 25-minute focus session with the article and a PDF side by side. When the final tab closes, Study Home shows that task and its source if the student enabled the Tasks card. Returning to Personal restores its previous active tab.
 
@@ -71,7 +71,7 @@ Switch from Personal to Study. The chosen container opens the university site. C
 
 ## Focus mode
 
-[People ask for fewer distractions](https://connect.mozilla.org/t5/ideas/total-focus-mode/idc-p/137421/highlight/true). [Windows Focus](https://support.microsoft.com/en-us/windows/experience/focus-stay-on-task-without-distractions-in-windows) also handles notifications. Keep Skein’s controls local to the browser unless users explicitly choose an OS integration.
+[People ask for fewer distractions](https://connect.mozilla.org/t5/ideas/total-focus-mode/idc-p/137421/highlight/true). [Windows Focus](https://support.microsoft.com/en-us/windows/experience/focus-stay-on-task-without-distractions-in-windows) also handles notifications. Keep Sennit’s controls local to the browser unless users explicitly choose an OS integration.
 
 1. Start manually, from a timer or from a task. Choose one tab, a split pair or a Space. Offer timed or open-ended sessions.
 2. Collapse optional panels and hide badges, feeds and unrelated tabs. Preserve the site address, recording indicator, permissions, security warnings, downloads in progress and a visible exit. Avoid blocking urgent controls.

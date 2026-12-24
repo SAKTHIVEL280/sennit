@@ -1,4 +1,4 @@
-# What should people remember about Skein?
+# What should people remember about Sennit?
 
 [Review index](../README.md) · Product proposal and competitive research
 
@@ -16,7 +16,7 @@ A developer can use the same control on a bug report to save a failing viewport 
 
 ## What other products and studies change about the proposal
 
-| Evidence | Consequence for Skein |
+| Evidence | Consequence for Sennit |
 | --- | --- |
 | [Vivaldi offered three setup layouts](https://vivaldi.com/blog/vivaldi-4-0/). [VS Code profiles](https://code.visualstudio.com/docs/configure/profiles) bundle tools and settings for different tasks. | A profession picker is easy to imitate. Let users borrow individual tools without replacing their setup. |
 | [Workona templates](https://workona.com/help/space-templates/) can prepare whole project environments. [Tabs.do research](https://lxieyang.github.io/assets/files/pubs/tabsdo-uist-2021/tabsdo-uist-2021.pdf#page=1) explored grouping pages by task. | Compete on the effort needed to leave and return to one unfinished decision. Compare with a strong existing workflow using organized tabs. |
@@ -24,11 +24,11 @@ A developer can use the same control on a bug report to save a failing viewport 
 | [Polypane](https://polypane.app/docs/intro-to-panes/) has synchronized viewports. [Chrome DevTools](https://developer.chrome.com/docs/devtools/workspaces?hl=en) can save changes to local files. [Figma](https://help.figma.com/hc/en-us/articles/15023193382935-Compare-changes-in-Dev-Mode) compares design revisions. | A compact developer tool should preserve a reproducible check and hand it to the specialist tool. Do not promise a second IDE. |
 | [Chrome shopping tools](https://support.google.com/chrome/answer/11625545?hl=en) provide price tracking. [Microsoft describes migrating Collections](https://support.microsoft.com/en-us/edge/organize-your-ideas-with-collections-in-microsoft-edge). | Capture the exact variant and decision criteria the user cares about. Provide a local export from day one so a discontinued feature cannot strand their work. |
 
-The [Tabs.do authors](https://lxieyang.github.io/assets/files/pubs/tabsdo-uist-2021/tabsdo-uist-2021.pdf#page=1) reported that seven of ten participants continued daily use for over ten weeks after their study. They also described open questions about accumulated tasks, clipping and connecting saved pages to specialized work. That small sample warrants a follow-up experiment. It does not show that Skein will succeed.
+The [Tabs.do authors](https://lxieyang.github.io/assets/files/pubs/tabsdo-uist-2021/tabsdo-uist-2021.pdf#page=1) reported that seven of ten participants continued daily use for over ten weeks after their study. They also described open questions about accumulated tasks, clipping and connecting saved pages to specialized work. That small sample warrants a follow-up experiment. It does not show that Sennit will succeed.
 
 A [controlled menu experiment](https://www.cs.ubc.ca/labs/edapt/papers/findlater2004.pdf#page=1) found static menus faster than menus that reorganized automatically. User-configured menus also outperformed automatic ones under some presentation orders. It studied split menus, not modern browsers. The practical hypothesis is to keep positions stable and make suggestions in a predictable place. Test this separately from the visual style.
 
-## Test whether Skein earns a distinct identity
+## Test whether Sennit earns a distinct identity
 
 1. Recruit people who use plain bookmarks, workspaces, specialist tools and no organization system. Include people who regularly abandon browser setup. Compare against the method each already uses.
 2. Give each person two comparable decisions. Counterbalance the order. Interrupt them midway and have them finish the following day. Record total preparation plus return time, correct source, choice accuracy, abandoned steps and duplicate records.

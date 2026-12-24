@@ -12,11 +12,11 @@ The best reason to try a browser may be a new capability. The reason to stay may
 
 In [Verian’s UK mobile browser study, figure 6.5](https://assets.publishing.service.gov.uk/media/66b47c8afc8e12ac3edb0c3e/Verian_Mobile_Browsers_Research_Final_Report.pdf#page=47), familiarity (65%) and ease of use (62%) led stated reasons for preference. Around four in ten cited each of brand trust, device sync and continuity of saved data. This was a phone survey. Treat it as a reason to test migration on Windows, without assuming the percentages transfer.
 
-**Implication.** Let people try Skein alongside their existing browser. Keep familiar shortcuts, offer a reversible import and let them choose when to make it the default. Ask which essential extension or phone workflow they would miss before adding more features.
+**Implication.** Let people try Sennit alongside their existing browser. Keep familiar shortcuts, offer a reversible import and let them choose when to make it the default. Ask which essential extension or phone workflow they would miss before adding more features.
 
 ## What breaks during everyday use?
 
-| Evidence | What it suggests for Skein | What remains uncertain |
+| Evidence | What it suggests for Sennit | What remains uncertain |
 | --- | --- | --- |
 | [Carnegie Mellon research on tab overload](https://www.cmu.edu/news/stories/archives/2021/may/overcoming-tab-overload.html) found that tabs serve as reminders and people fear losing the effort spent finding information. | Save the reason for returning with the pages. Make saved work easy to find. | Will people bother to write a note? |
 | [Mozilla Connect discussions](https://connect.mozilla.org/t5/ideas/idb-p/ideas/label-name/tabs?attachment-id=321) include requests for reusable groups and control of tab placement. [Browser community replies](https://www.reddit.com/r/browsers/comments/1yoik6v/what_is_the_single_most_important_thing_a_browser/) also describe frustration with sidebars taking up space. | Offer a familiar default and a reversible layout choice. | Forum contributors self-select. These requests cannot establish market share. |
@@ -38,4 +38,4 @@ The proposed difference is how little organizing a person has to do before leavi
 
 This review covers public English-language sources. No original interviews or Windows benchmarks have been conducted. Recruit beyond browser forums, including people with low bandwidth, shared computers, assistive technology, managed work accounts and multilingual workflows.
 
-Ask people to describe the last time they lost a page, abandoned a browser switch or recovered from an unexpected restart. Ask what they did next and what it cost them. Let them demonstrate with invented examples. Record whether the problem recurs, what already works and what would rule out Skein. Avoid collecting personal URLs or screenshots.
+Ask people to describe the last time they lost a page, abandoned a browser switch or recovered from an unexpected restart. Ask what they did next and what it cost them. Let them demonstrate with invented examples. Record whether the problem recurs, what already works and what would rule out Sennit. Avoid collecting personal URLs or screenshots.

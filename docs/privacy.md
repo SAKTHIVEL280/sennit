@@ -2,13 +2,13 @@
 
 [Review index](../README.md) · Engine decided, extension tests still to run
 
-**Decision, 24 December 2026.** Skein is built on Gecko, the Firefox engine. The comparison below records why. Full uBlock Origin must still be proven in the actual build during M0. First-launch setup offers it with one click and explains its permissions. Skein never adds it silently.
+**Decision, 24 December 2026.** Sennit is built on Gecko, the Firefox engine. The comparison below records why. Full uBlock Origin must still be proven in the actual build during M0. First-launch setup offers it with one click and explains its permissions. Sennit never adds it silently.
 
 ## Decide what “supports uBlock Origin” means
 
 People who just want fewer ads and people who maintain their own filtering rules may choose very different products. An older [mobile ad study](https://acceptableadscommittee.org/wp-content/uploads/2020/11/acceptable-ads-committee-mobileads-study.pdf#page=14) reports concerns about interruption and screen space. [Browser users comparing extensions](https://www.reddit.com/r/browsers/comments/1wyr032/is_ublock_origin_lite_999_as_good_as_the_original/) also discuss filter updates and advanced controls. Neither source measures current Windows demand. Ask which operations users rely on and test those operations.
 
-| Option | Evidence | Decision for Skein |
+| Option | Evidence | Decision for Sennit |
 | --- | --- | --- |
 | Full uBlock Origin | [Upstream project](https://github.com/gorhill/ublock/) and [Mozilla’s extension platform explanation](https://blog.mozilla.org/en/firefox/firefox-manifest-v3-adblockers/?trk=article-ssr-frontend-pulse_little-text-block) describe Firefox support and blocking capabilities. | If full uBO is required, start with a Firefox-based Windows build. Verify signed installation, updates, browser integration and policies in that actual build. |
 | uBlock Origin Lite | [Maintainer FAQ](https://github.com/uBlockOrigin/uBOL-home/wiki/Frequently-asked-questions-%28FAQ%29) describes differences in rule conversion and handling broken sites. It also records newer support for custom filters and external lists. | Test current versions and modes. Label Lite accurately. Verify actual workflows before treating it as an acceptable option. |
@@ -31,7 +31,7 @@ Also test a password manager, translator, screen aid, developer extension and si
 | Search | Local results first for notes, saved work and bookmarks. Show the destination before web search. | A typed private task reaches a suggestion provider or appears in another profile. |
 | New tab | Local cards only until enabled. No sponsored shortcuts or automatic news requests. | Empty Home still fetches icons, fonts or suggestions externally. Audit startup traffic by purpose. |
 | Permissions | Origin visible, one-time grants where supported, camera and microphone indicators, searchable revocation | A background panel obtains access using the foreground tab’s identity. |
-| Private browsing | Use blank [private Home and new tabs](home.md) without personal cards, inherited destinations, persistent Skein notes, task suggestions or widget caches. Explain downloaded files and limits of private browsing. | Normal Home reveals a private title, or private Home exposes a normal profile note. |
+| Private browsing | Use blank [private Home and new tabs](home.md) without personal cards, inherited destinations, persistent Sennit notes, task suggestions or widget caches. Explain downloaded files and limits of private browsing. | Normal Home reveals a private title, or private Home exposes a normal profile note. |
 | Network privacy | Expose resolver and proxy choices, managed settings and fallback behavior. Explain [secure DNS options](https://support.mozilla.org/en-US/kb/dns-over-https). | A captive portal, VPN or workplace network stops working without an explanation. |
 | Protection services | Keep maintained phishing and malware warnings. Explain which checks contact providers, using [Safe Browsing’s disclosures](https://support.google.com/chrome/answer/13844634?co=GENIE.Platform%3DDesktop&hl=en) as a comparison. | A theme can imitate, dismiss or cover a security warning. |
 | Diagnostics | No page contents or personal notes in analytics. Separate crash reports, optional metrics and operational updates. Ask before sending each crash report and show its contents. Collect no usage metrics in the beta. | Reports contain query strings, profile names or file paths. Inspect actual payloads before rollout. |

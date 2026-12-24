@@ -21,17 +21,17 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 
 - [x] The owner has accepted the [final logo](../design/logo.html)
 - [ ] The owner has approved clickable designs of the browser window, Home, Space creation and first launch, in light and dark
-- [ ] The name Skein has been checked for conflicts and the owner accepts the result
-- [ ] Every M0 feature has written test steps with an expected result
-- [ ] A final read-through finds no two documents that disagree
-- [ ] The Linux PC has at least 60 GB free for Firefox’s source and one build
+- [x] The name has been searched for on the web and the owner has chosen Sennit
+- [x] Every M0 feature has [written test steps](engineering/m0-tests.md) with an expected result
+- [x] Every document has been read from start to end and the contradictions found are fixed (24 December 2026)
+- [x] The Linux PC has at least 60 GB free for Firefox’s source and one build (61 GB on 24 December 2026, so check again on the day)
 - [ ] The owner says to start
 
 ## Milestones
 
 | Milestone | Result the owner can try | Main risk it settles |
 | --- | --- | --- |
-| M0 Engine | A Skein-branded Windows build that opens websites | Can we build, block ads, separate logins and update? |
+| M0 Engine | A Sennit-branded Windows build that opens websites | Can we build, block ads, separate logins and update? |
 | M1 Design and motion | The new look, light and dark, with the first smooth animations | Can the interface hold 60 FPS? |
 | M2 Layouts | Tabs on any edge, compact mode, spacing and undo | Do layout changes ever reload or lose a page? |
 | M3 Spaces | Spaces, containers, Essentials, pins and profiles | Can anyone open a page in the wrong account? |
@@ -49,14 +49,14 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
-| ENG-01 | Repeatable Windows build from pinned Firefox ESR source | A second clean machine produces a working build from the written steps | Not started |
-| ENG-02 | Skein name, icon and separate profile folder | No Mozilla trademark remains and an installed Firefox or older Skein is untouched | Not started |
+| ENG-01 | Repeatable Windows build from pinned Firefox ESR source | A clean environment, holding nothing from earlier builds, produces a working build from the written steps | Not started |
+| ENG-02 | Sennit name, icon and separate profile folder | No Mozilla trademark remains and an installed Firefox or older Skein is untouched | Not started |
 | ENG-03 | Patch and upgrade process | A real Firefox ESR point release is merged and rebuilt | Not started |
 | ENG-04 | Full uBlock Origin compatibility | Every operation in the [extension test](privacy.md) passes | Not started |
 | ENG-05 | Container isolation | Two test accounts stay signed in separately on one site after restart | Not started |
 | ENG-06 | Windows notification trial | An alert is scheduled, shown and canceled from the build | Not started |
 | ENG-07 | Automatic checks and scripted builds | GitHub checks every change and one local command produces a Windows build | In progress |
-| ENG-08 | [Skein logo](../design/logo.html) and app icon | The owner accepts the design and the Windows icon is clear at 16 pixels | In progress |
+| ENG-08 | [Sennit logo](../design/logo.html) and app icon | The owner accepts the design and the Windows icon is clear at 16 pixels | In progress |
 
 ### M1 Design and motion
 
@@ -108,7 +108,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | HOM-05 | Notes | Two windows editing one note never lose text | Not started |
 | HOM-06 | Tasks | Removing the card keeps the tasks | Not started |
 | HOM-07 | Local library | Storage passes every drill in [resilience](resilience.md) | Not started |
-| HOM-08 | Data manager | Lists, exports and clears everything Skein stores | Not started |
+| HOM-08 | Data manager | Lists, exports and clears everything Sennit stores | Not started |
 | HOM-09 | Quick tools | Calculator, pinned sites, saved tasks and reading list open on demand | Not started |
 | HOM-10 | Shared Home or own Home, chosen when creating a Space | Changing the choice can be undone and never deletes notes or tasks | Not started |
 
@@ -123,7 +123,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | PUH-01 | [Pick up here](identity.md) | The source and next step reappear together after restart | Not started |
 | PUH-02 | Reopen a check, return to a question, compare two sources | Each action has its safe fallback | Not started |
 | PUH-03 | Home card for the next step | Hiding the card keeps the bookmark | Not started |
-| PUH-04 | [Save several tabs for later](design.md) | A failed save never closes a tab | Not started |
+| PUH-04 | [Pick up here for several tabs](design.md) | A failed save never closes a tab | Not started |
 
 ### M6 Time
 
@@ -164,7 +164,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | DLY-02 | Passwords, passkeys and Windows Hello | Test accounts sign in and out in each container | Not started |
 | DLY-03 | Extension compatibility report | The extensions named in the privacy chapter have recorded results | Not started |
 | DLY-04 | Website compatibility, including a protected video attempt | The site matrix passes or its limits are published | Not started |
-| DLY-05 | Search engines, reader, translation, PDF, zoom and downloads | Firefox’s versions work in every Skein layout | Not started |
+| DLY-05 | Search engines, reader, translation, PDF, zoom and downloads | Firefox’s versions work in every Sennit layout | Not started |
 | DLY-06 | [Privacy defaults and permissions](privacy.md) | A network capture of first launch shows only explained traffic | Not started |
 | DLY-07 | Accessibility | Main tasks pass with keyboard, Narrator and NVDA | Not started |
 | DLY-08 | Speed, memory and battery | Results against Edge are recorded on both reference setups and the [memory leak checks](engineering/leaks.md) pass | Not started |
@@ -198,10 +198,10 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | New Spaces use the same Home unless the person chooses otherwise | Decided by the owner |
 | People create their own containers and pick from a large icon collection | Decided by the owner |
 | Nothing added from the outside-the-beta list | Decided by the owner |
-| Skein’s own code uses MPL 2.0 and the repository stays public | Decided by the owner |
+| Sennit’s own code uses MPL 2.0 and the repository stays public | Decided by the owner |
 | Logo is the Stitch design, altered so it does not resemble another brand | Decided by the owner |
 | Logo color is green | Decided by the owner |
-| The product is called Skein | Decided by the owner |
+| The product is called Sennit, previously Skein | Decided by the owner |
 | Crash reports ask every time | Decided by the owner |
 | Windows code signing only if it is free | Decided by the owner |
 | Protected video is attempted and does not block the beta | Decided by the owner |
@@ -220,7 +220,8 @@ Owner decisions date from 24 December 2026. Proposed items are the working plan 
 | --- | --- | --- |
 | Go-ahead to start building | Downloading Firefox’s source and making the first build | M0 |
 | Restarting the dual-boot laptop into Windows for a test session | Frame-rate, touchpad, battery and acceptance tests | End of M0, then each milestone |
-| One tester with an 8 GB Windows PC | Proof that Skein is smooth on modest hardware | Before M10 |
-| A decision on the name after a proper trademark search | Everything that carries the name | Before M0 |
+| One tester with an 8 GB Windows PC | Proof that Sennit is smooth on modest hardware | Before M10 |
+| A proper trademark search for the name and logo | Any release beyond invited friends | Before a public release |
+| A Google account for a Safe Browsing key, if M0 shows one is needed | Phishing and malware warnings | M9 |
 | A small server for crash reports and a place to host updates | Crash reports and updates | M9 |
 | Names of up to 20 testers and a private contact for security reports | The beta itself | M10 |

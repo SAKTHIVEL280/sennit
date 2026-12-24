@@ -1,10 +1,10 @@
 # A first run people can skip, change or combine
 
-[Review index](../README.md) · [Try the setup example](../Skein-review.html#setup)
+[Review index](../README.md) · [Try the setup example](../Sennit-review.html#setup)
 
 ## From installation to a useful first page
 
-The installer installs Skein. The first window is ready to browse. It first offers a [tab layout and uBlock Origin](product.md), each as a separate choice. An optional **Make it yours** card offers three equally reachable choices. Start with a task, browse all tools or keep the clean default. Dismissal completes setup permanently for this profile. Reopen it from Settings whenever desired.
+The installer installs Sennit. The first window is ready to browse. It first offers a [tab layout and uBlock Origin](product.md), each as a separate choice. An optional **Make it yours** card offers three equally reachable choices. Start with a task, browse all tools or keep the clean default. Dismissal completes setup permanently for this profile. Reopen it from Settings whenever desired.
 
 [Apple’s onboarding guidance](https://developer.apple.com/design/human-interface-guidelines/onboarding) favors brief, optional, hands-on experiences. [GOV.UK’s question design](https://design-system.service.gov.uk/patterns/question-pages/) calls for a reason behind each question. A [Firefox user’s complaint](https://connect.mozilla.org/t5/ideas/setup-nagging-quot-finish-setup-quot-message/idc-p/100482) describes a persistent setup reminder for an import they did not want. These support a simple rule. Skipping is a finished state.
 

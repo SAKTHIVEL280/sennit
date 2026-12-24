@@ -2,9 +2,9 @@
 
 [Overview](../README.md) · Proposed plan for a fresh start
 
-## Work entirely from Windows
+## Build on Linux, prove on Windows
 
-Use Windows 11 x64 as the proposed first test environment. A clean Windows machine should be able to clone, build, launch, debug, test and package Skein. Mozilla’s build uses its own MozillaBuild shell. Keep dependencies pinned and check the same steps on a Windows CI runner. Avoid requiring WSL or a second operating system. Developers may also build for Windows from Linux if M0 proves it works. Only results from Windows count as evidence. Decide older Windows and ARM64 support separately.
+Windows 11 x64 is the test environment, and only results from Windows count as evidence. Builds come from the owner’s Linux PC if M0 proves that works. The fallback is a native build in Windows with Mozilla’s MozillaBuild shell. GitHub’s free machines are too small for a browser build and run the repository checks only. See [where each job runs](engineering/architecture.md). Keep dependencies pinned. Decide older Windows and ARM64 support separately.
 
 Start with the [Windows integration and field plan](field-tests.md), including the 96 base layout states. Measure default and customized windows separately.
 

@@ -7,7 +7,7 @@ A leak is anything that ends up somewhere it should not be. Each kind below has 
 | Between accounts | A work page’s title appears in Personal | Two test accounts in separate profiles, containers and private windows. Search, Home, alerts, exports and undo must show nothing from the other. | M3 |
 | To the network | Home fetches an icon, or a note reaches a search provider | Capture all traffic from first launch, an idle hour, Home and local search. Every request needs a listed purpose. | M0 baseline, then every release |
 | Into alerts, logs and crash reports | A task title on the lock screen | Fill every field with a unique marker word, then search alerts, logs, reports and exports for it | M4 |
-| After deletion | A deleted note returns from an index or backup | Delete the marked records, restart and search every file Skein controls | M4 |
+| After deletion | A deleted note returns from an index or backup | Delete the marked records, restart and search every file Sennit controls | M4 |
 | Memory | A closed window or tab stays in memory | Firefox’s debug-build browser tests report windows that were never released. Also open and close 100 tabs, change Space 100 times and compare memory with the start. | M0 baseline, then every milestone |
 | Into this repository | A password, personal path or real browsing data | `checks/repo.py` before each commit, GitHub secret scanning and push protection | Now |
 
