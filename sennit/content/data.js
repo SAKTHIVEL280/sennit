@@ -19,7 +19,7 @@
     habit: ["habit", "habits"],
     countdown: ["countdown", "countdowns"],
     collection: ["collection of bookmarks", "collections of bookmarks"],
-    bookmark: ["reason or mark on a bookmark", "reasons and marks on bookmarks"],
+    bookmark: ["record of a bookmark", "records of bookmarks"],
   };
   const counted = (kind, n) => `${n} ${WORDS[kind][n == 1 ? 0 : 1]}`;
   const size = bytes => DownloadUtils.convertByteUnits(bytes).join(" ");
@@ -35,14 +35,14 @@
       spaces.openSheet(
         [
           h("h1", {}, "Your data"),
-          h("p", {}, "This is what Sennit itself keeps, only on this computer. Tabs, logins, history and bookmarks are kept by Firefox’s part of the browser."),
+          h("p", {}, "This is what Sennit itself keeps, only on this computer. Tabs, logins, history and bookmarks are in the other files of your browser profile."),
           h(
             "ul",
             { class: "sennit-list" },
             ...kinds.map(([kind, n]) =>
               line(
                 counted(kind, n),
-                "",
+                kind == "bookmark" ? "When you saved it, your reason and whether you read it. The bookmark itself is separate." : "",
                 button("Show", () => (kind == "bookmark" ? gSennit.bookmarks.open() : this.show(kind)), { "aria-label": `Show ${WORDS[kind][1]}` }),
                 button("Delete all", () => this.askToClear(kind, n), { "aria-label": `Delete all ${WORDS[kind][1]}` })
               )

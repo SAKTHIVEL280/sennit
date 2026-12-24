@@ -25,7 +25,7 @@ const FILES = [
 ];
 
 export const Stored = {
-  /** { records: { note: 3, ... }, files: [{ name, what, old, size }], folder } */
+  /** { records: { note: 3, ... }, files: [{ name, what, old, size, place }], folder } */
   async list() {
     const records = Object.fromEntries(LibraryRules.kinds.map(kind => [kind, 0]));
     for (const { kind } of await LibraryStore.list(null)) {
@@ -34,13 +34,15 @@ export const Stored = {
     const files = [];
     for (const path of await IOUtils.getChildren(folder())) {
       const name = PathUtils.filename(path);
-      const [, what = "Unknown to this version of Sennit", old = false] = FILES.find(([test]) => test.test(name)) ?? [];
+      const at = FILES.findIndex(([test]) => test.test(name));
+      const [, what = "Unknown to this version of Sennit", old = false] = FILES[at] ?? [];
       // A file can go away while this looks, such as the one of a change being saved.
       const { size } = await IOUtils.stat(path).catch(() => ({}));
       if (size !== undefined) {
-        files.push({ name, what, old, size });
+        files.push({ name, what, old, size, place: at < 0 ? FILES.length : at });
       }
     }
+    files.sort((a, b) => a.place - b.place || a.name.localeCompare(b.name));
     return { records, files, folder: folder() };
   },
 

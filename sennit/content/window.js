@@ -9,6 +9,7 @@
 var gSennit = {
   /** How long the pointer rests at an edge before a bar opens, and how long it stays after. */
   OPEN_DELAY: 120,
+  pointer: [-9, -9], // outside the window
   CLOSE_DELAY: 300,
   /** How long the address shows after the page changed while its bar is hidden. */
   ADDRESS_TIME: 1600,
@@ -294,8 +295,13 @@ var gSennit = {
     }, wait);
   },
 
+  /** Asks for the place, because :hover does not notice a bar that slides under a pointer that is held still. */
   pointerIn(side) {
-    return this.parts(side).some(p => p?.matches(":hover"));
+    const [x, y] = this.pointer;
+    return this.parts(side).some(part => {
+      const box = part?.getBoundingClientRect();
+      return part?.matches(":hover") || (box && x >= box.left && x < box.right && y >= box.top && y < box.bottom);
+    });
   },
 
   /** @returns {string} the bar whose edge the pointer touches, or an empty text */
@@ -325,6 +331,7 @@ var gSennit = {
   watchEdges() {
     let waiting = "";
     const open = (x, y) => {
+      this.pointer = [x, y];
       const side = this.edgeAt(x, y);
       if (side == waiting) {
         return;

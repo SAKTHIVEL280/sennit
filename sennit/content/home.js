@@ -441,7 +441,7 @@
         h(
           "p",
           {},
-          "Sennit forgets the pages, searches and logins of this window when you close it. Files you download and bookmarks you save stay."
+          "Sennit forgets the pages, searches and logins of this window when you close it. Files you download stay. Bookmarks cannot be saved from here."
         )
       );
     },

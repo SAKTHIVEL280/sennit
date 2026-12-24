@@ -517,7 +517,7 @@
       );
       byId("tabbrowser-tabbox").append(this.sheet);
       gSennit.fade(this.sheet);
-      focus.focus();
+      focus.focus({ preventScroll: true }); // Every screen starts at its heading.
     },
 
     openForm(space = null) {

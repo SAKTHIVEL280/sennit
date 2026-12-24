@@ -15,7 +15,8 @@ const { record: done } = await L.add("task", { title: "Finished one" }); await L
 await IOUtils.writeUTF8(PathUtils.join(folder, "spaces.json.corrupt"), "{}");
 await D.open();
 is("no kind goes without words", /undefined|NaN/.test(sheet().innerText), false);
-is("each is counted", ["1 note", "2 tasks", "1 habit", "1 countdown", "1 collection of bookmarks", "1 reason or mark on a bookmark"].filter(w => !lines().includes(w)), []);
+is("each is counted", ["1 note", "2 tasks", "1 habit", "1 countdown", "1 collection of bookmarks", "1 record of a bookmark"].filter(w => !lines().some(l => l.startsWith(w))), []);
+{ const names = (await ChromeUtils.importESModule("resource:///modules/sennit/Stored.sys.mjs").Stored.list()).files.map(f => f.name); is("the file itself stands before its copy", names.indexOf("library.sqlite") < (names.indexOf("library-copy.sqlite") + 1 || 99), true); }
 await wait(400); await picture("data");
 await press("Show tasks");
 is("finished ones are listed too", [heading(), lines().filter(l => l != "Delete")], ["2 tasks", ["Marigold task", "Finished one", "Done"]]); await picture("tasks");
@@ -34,4 +35,4 @@ const left = []; for (const path of await IOUtils.getChildren(folder)) { const b
 is("no file still holds the words", left, []);
 for (let i = 0; i < 101; i++) await L.add("task", { title: `Task ${i}` });
 await D.show("task"); is("long lists come in parts", sheet().querySelectorAll("li").length, 100); await press("Show more of 101"); is("and go on", sheet().querySelectorAll("li").length, 101);
-await layout({ edge: "left" }, 700, 600); await D.open(); await wait(400); await picture("small");
+await layout({ edge: "left" }, 700, 600); await D.open(); await wait(400); is("it starts at its heading", document.getElementById("sennit-sheet").scrollTop, 0); await picture("small");

@@ -46,3 +46,13 @@ await layout({ edge: "left" }); await wait(800);
 const tools = moved.document.querySelector("sidebar-main").shadowRoot.querySelector(".buttons-wrapper");
 is("no Firefox buttons under the tabs", tools && moved.getComputedStyle(tools).display, "none");
 moved.close();
+// A hidden bar comes to a pointer at the edge and stays for as long as the pointer does, also when it is held still.
+const point = (x, y) => window.synthesizeMouseEvent("mousemove", x, y, { inputSource: MouseEvent.MOZ_SOURCE_MOUSE }, { isDOMEventSynthesized: false });
+for (const [edge, address] of [["top"], ["bottom"], ["left"], ["right"], ["left", "column"]]) {
+  await layout({ edge, address: address ?? "bar", compact: true }, 1280, 800); point(640, 400); await wait(900);
+  const at = { top: [640, 0], bottom: [640, innerHeight - 1], left: [0, 400], right: [innerWidth - 1, 400] }[edge];
+  const shows = () => gSennit.root.hasAttribute("sennit-show-tabs");
+  is(`${edge} ${address ?? ""}: hidden`, shows(), false); point(...at); await wait(1500); is(`${edge} ${address ?? ""}: stays under a still pointer`, shows(), true);
+  point(640, 400); await wait(900); is(`${edge} ${address ?? ""}: and goes when it leaves`, shows(), false);
+}
+await layout({}, 1280, 800);
