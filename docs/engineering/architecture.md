@@ -9,7 +9,7 @@ Folders marked “M0” do not exist yet.
 | Path | Holds |
 | --- | --- |
 | `design/tokens.css` | Design tokens, packaged into the browser |
-| `engine.json` (M0) | Exact Firefox ESR version, source address and SHA-256 |
+| `engine.json` | Exact Firefox ESR version, source address and SHA-256 |
 | `patches/` (M0) | Small changes to Firefox’s own files, one purpose per patch |
 | `skein/` (M0) | Our own files, copied into the Firefox tree at build time |
 | `tests/` (M0) | Browser, storage and frame-rate tests |
@@ -47,6 +47,15 @@ Try these in order: a Firefox setting, our own file, a hook in a Firefox file th
 Modified Firefox files remain under the [Mozilla Public License](https://www.mozilla.org/en-US/MPL/2.0/FAQ/). When a build is distributed, their source must be available to its recipients. A modified build cannot use the [Firefox or Mozilla names and logos](https://www.mozilla.org/en-US/foundation/trademarks/distribution-policy/) without written permission.
 
 ## Build platforms
+
+| Where | Job |
+| --- | --- |
+| Linux development PC | Edits code and makes the Windows build, if M0 proves this works |
+| GitHub | Stores the code and checks every change. Its free machines have [14 GB of disk and four processors](https://docs.github.com/en/actions/reference/runners/github-hosted-runners), and jobs [stop after six hours](https://docs.github.com/en/actions/reference/limits). A full Firefox build does not fit. |
+| Windows VM on the Linux PC | Installs each build and runs functional tests |
+| Real Windows PC | Frame rate, battery, touch, display scaling and final acceptance |
+
+Never attach a personal computer to this public repository as a GitHub build machine. A stranger’s pull request could run code on it.
 
 Windows 11 x64 is the only platform that counts for test results. Mozilla documents native [Windows builds](https://source.firefox.dev/docs/setup/windows_build.html), with 8 GB or more of memory recommended and at least 40 GB of free disk space.
 

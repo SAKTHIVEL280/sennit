@@ -16,7 +16,8 @@ Each build records its Skein version, Git commit and Firefox ESR version. A tag 
 2. All checks pass on the exact commit being tagged.
 3. `CHANGELOG.md` describes the changes in plain language.
 4. The build is installed on a Windows PC and the main tasks are tried by hand.
-5. The commit is tagged and the owner receives the build, a list of things to try and the known problems.
+5. The [leak checks](leaks.md) pass.
+6. The commit is tagged and the owner receives the build, a list of things to try and the known problems.
 
 Done when the owner accepts each feature or files what is wrong.
 

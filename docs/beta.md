@@ -40,10 +40,11 @@ Status values are **Not started**, **In progress**, **In test**, **Accepted** an
 | ENG-01 | Repeatable Windows build from pinned Firefox ESR source | A second clean machine produces a working build from the written steps | Not started |
 | ENG-02 | Skein name, icon and separate profile folder | No Mozilla trademark remains and an installed Firefox or older Skein is untouched | Not started |
 | ENG-03 | Patch and upgrade process | A real Firefox ESR point release is merged and rebuilt | Not started |
-| ENG-04 | Full uBlock Origin | Every operation in the [extension test](privacy.md) passes | Not started |
+| ENG-04 | Full uBlock Origin compatibility | Every operation in the [extension test](privacy.md) passes | Not started |
 | ENG-05 | Container isolation | Two test accounts stay signed in separately on one site after restart | Not started |
 | ENG-06 | Windows notification trial | An alert is scheduled, shown and canceled from the build | Not started |
-| ENG-07 | Automatic checks and builds | Every change is checked and a Windows build is produced | Not started |
+| ENG-07 | Automatic checks and scripted builds | GitHub checks every change and one local command produces a Windows build | In progress |
+| ENG-08 | Skein logo and app icon | The owner chooses one design and it is clear at 16 pixels | Not started |
 
 ### M1 Design and motion
 
@@ -73,15 +74,16 @@ Status values are **Not started**, **In progress**, **In test**, **Accepted** an
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
 | SPC-01 | [Spaces](product.md) | Returning to a Space restores its tabs, layout and Home | Not started |
-| SPC-02 | Containers with visible labels | A link opens in the container the rules predict | Not started |
+| SPC-02 | Containers people create, name, color and delete | A link opens in the container the rules predict and its label is visible | Not started |
 | SPC-03 | Destination and account rules | No case in the routing tests opens another account silently | Not started |
-| SPC-04 | Essentials | Closing the tab keeps the shortcut | Not started |
+| SPC-04 | [Essentials that work as in Zen](product.md) | Every rule in the Essentials section passes, including separate sets per container | Not started |
 | SPC-05 | Pinned tabs | Unpinning, closing and changing the address stay separate actions | Not started |
 | SPC-06 | Tab groups | Groups survive layout changes and restart | Not started |
 | SPC-07 | Separate profiles | One profile cannot see another’s titles, notes or logins | Not started |
 | SPC-08 | Close, undo and session restore | The [Home decision table](home.md) passes in the real browser | Not started |
 | SPC-09 | Sleeping tabs | Calls, uploads and unsaved forms are never put to sleep | Not started |
 | SPC-10 | Private windows | Nothing personal is shown in them or saved from them | Not started |
+| SPC-11 | Icon collection for containers and Spaces | Any icon is found by search or keyboard, offline, and scrolling holds 60 FPS | Not started |
 
 ### M4 Home
 
@@ -96,6 +98,7 @@ Status values are **Not started**, **In progress**, **In test**, **Accepted** an
 | HOM-07 | Local library | Storage passes every drill in [resilience](resilience.md) | Not started |
 | HOM-08 | Data manager | Lists, exports and clears everything Skein stores | Not started |
 | HOM-09 | Quick tools | Calculator, pinned sites, saved tasks and reading list open on demand | Not started |
+| HOM-10 | Shared Home or own Home, chosen when creating a Space | Changing the choice can be undone and never deletes notes or tasks | Not started |
 
 ### M5 Pick up here
 
@@ -139,7 +142,7 @@ Status values are **Not started**, **In progress**, **In test**, **Accepted** an
 | CUS-04 | Shortcuts, mouse actions and gestures | Conflicts are shown and each action can be reset | Not started |
 | CUS-05 | [Side panels](customization.md) | Bookmarks, history, downloads, notes and reading list work on either side | Not started |
 | CUS-06 | Saved, shared and imported layouts | Import previews changes and never runs code | Not started |
-| CUS-07 | [Optional setup](personalization.md) | Skipping ends setup permanently | Not started |
+| CUS-07 | [First launch](product.md) with tab layout, uBlock Origin and [optional setup](personalization.md) | Each step can be skipped and skipping ends setup permanently | Not started |
 
 ### M9 Daily use
 
@@ -148,13 +151,14 @@ Status values are **Not started**, **In progress**, **In test**, **Accepted** an
 | DLY-01 | [Import from another browser](requirements.md) | The source browser is untouched and skipped items are listed | Not started |
 | DLY-02 | Passwords, passkeys and Windows Hello | Test accounts sign in and out in each container | Not started |
 | DLY-03 | Extension compatibility report | The extensions named in the privacy chapter have recorded results | Not started |
-| DLY-04 | Website compatibility | The site matrix passes or its limits are published | Not started |
+| DLY-04 | Website compatibility, including a protected video attempt | The site matrix passes or its limits are published | Not started |
 | DLY-05 | Search engines, reader, translation, PDF, zoom and downloads | Firefox’s versions work in every Skein layout | Not started |
 | DLY-06 | [Privacy defaults and permissions](privacy.md) | A network capture of first launch shows only explained traffic | Not started |
 | DLY-07 | Accessibility | Main tasks pass with keyboard, Narrator and NVDA | Not started |
-| DLY-08 | Speed, memory and battery | Results against Edge are recorded on both machines | Not started |
-| DLY-09 | Signed installer and clean uninstall | Default apps change only when the person asks | Not started |
-| DLY-10 | Signed updates and failed-update recovery | A bad update can be recovered without losing data | Not started |
+| DLY-08 | Speed, memory and battery | Results against Edge are recorded on both machines and the [memory leak checks](engineering/leaks.md) pass | Not started |
+| DLY-09 | Installer and clean uninstall, signed if free signing is available | Default apps change only when the person asks. If unsigned, testers are told about the Windows warning in advance. | Not started |
+| DLY-10 | Verified updates and failed-update recovery | A tampered update is refused and a bad one can be recovered without losing data | Not started |
+| DLY-11 | Crash reports that ask every time | Nothing is sent without consent and the contents are visible first | Not started |
 
 ## Outside the first beta
 
@@ -176,21 +180,31 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Gecko, the Firefox engine | Decided by the owner |
 | Every listed feature in the first beta, tested one at a time | Decided by the owner |
 | 60 FPS or better with smooth curves | Decided by the owner |
-| Full uBlock Origin is required to pass M0 | Proposed |
-| Essentials open on demand | Proposed |
-| Spaces share one Home until customized | Proposed |
-| No sync in the beta, export instead | Proposed |
+| First launch asks for vertical or horizontal tabs | Decided by the owner |
+| uBlock Origin offered during setup | Decided by the owner |
+| Essentials work as in Zen, one set per container | Decided by the owner |
+| New Spaces use the same Home unless the person chooses otherwise | Decided by the owner |
+| People create their own containers and pick from a large icon collection | Decided by the owner |
+| Nothing added from the outside-the-beta list | Decided by the owner |
+| Skein’s own code uses MPL 2.0 and the repository stays public | Decided by the owner |
+| New logo designed with the owner | Decided by the owner |
+| Crash reports ask every time | Decided by the owner |
+| Windows code signing only if it is free | Decided by the owner |
+| Protected video is attempted and does not block the beta | Decided by the owner |
+| First beta goes to at most about 20 friends | Decided by the owner |
+| Browser building waits for the owner’s explicit go-ahead | Decided by the owner |
+| Full uBlock Origin must work before M0 is accepted | Proposed |
+| Tabler Icons as the icon collection | Proposed |
 
-Proposed items are the working plan. The owner can change any of them before the milestone that uses them.
+Owner decisions date from 24 December 2026. Proposed items are the working plan until the owner changes them.
 
 ## What only the owner can provide
 
 | Needed | For | By |
 | --- | --- | --- |
-| A Windows 11 PC, or a virtual machine for early checks | Testing every build. Frame rates need a real PC. | M0 |
-| Decision on where the code is hosted | Backup, reviews and automatic checks | M0 |
-| License for Skein’s own code | Firefox files stay under Mozilla’s license. New files need a choice. | M0 |
-| An 8 GB laptop and a 16 GB machine | Frame-rate and speed results | M1 |
-| Code-signing certificate and update hosting | Installer and updates | M9 |
-| Decision on protected video such as Netflix | May need a separate agreement with the DRM provider | M9 |
-| Beta testers and a contact address for security reports | The beta itself | M10 |
+| Go-ahead to start building | Downloading Firefox’s source and making the first build | M0 |
+| Choice of logo | App icon in the first build | M0 |
+| Time on the owner’s Windows PC, with its memory size and display rate | Frame-rate and speed results | M1 |
+| A second Windows PC, one with 8 GB and one with 16 GB in total | The two-machine motion and speed tests | M1 |
+| A small server for crash reports and a place to host updates | Crash reports and updates | M9 |
+| Names of up to 20 testers and a private contact for security reports | The beta itself | M10 |

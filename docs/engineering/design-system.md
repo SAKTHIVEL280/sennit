@@ -2,7 +2,7 @@
 
 How Skein looks and behaves, for anyone who writes or reviews interface code. Raw values live in [`design/tokens.css`](../../design/tokens.css). Motion rules live in [motion](../motion.md).
 
-**Status.** Version 0. The palette comes from the review page. The owner has not approved it on a real screen. That review is part of M1.
+**Status.** Version 0. The palette comes from the review page and the logo is still to be designed with the owner. The owner has not approved it on a real screen. That review is part of M1.
 
 ## Principles
 
@@ -50,6 +50,14 @@ Build from these. A new component needs a reason the existing ones cannot serve.
 
 **Signature mark.** “Pick up here” uses a continuous line with two open endpoints: the source and the next action. Use it only for that feature and always beside its text label. See [identity](../identity.md).
 
+## Icons
+
+- **Interface icons** come from Firefox’s own set where one fits, so familiar actions look familiar.
+- **The icon collection** for containers and Spaces is [Tabler Icons](https://github.com/tabler/tabler-icons), outline style. On 24 December 2026 it held 5,654 icons under the MIT license. Ship one pinned version with its license notice. Never load icons from the network.
+- **Color and icon are separate choices.** A container is always recognizable by its name and icon without its color.
+- **The picker** searches names and tags, groups by topic, shows recent choices and draws only the visible rows so scrolling holds 60 FPS.
+- **Extensions see less.** Firefox’s [container interface](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/contextualIdentities) accepts a fixed set of icons. Store Skein’s icon separately and give Firefox the closest standard one.
+
 ## Size and layout
 
 - Spacing uses the `space` tokens. Density changes control size, never which controls exist.
@@ -70,7 +78,7 @@ Build from these. A new component needs a reason the existing ones cannot serve.
 - Sentence case. Short, common words. No exclamation marks.
 - Buttons say what happens: “Save bookmark”, not “OK”.
 - Errors say what happened, what is safe and what to do next: “The note was not saved. Your text is still here. Try again.”
-- Use the object names from [product behavior](../product.md) exactly: Space, container, Essential, pin, tab, bookmark, profile.
+- Use the names in the [glossary](../../GLOSSARY.md) exactly.
 
 ## Protected surfaces
 

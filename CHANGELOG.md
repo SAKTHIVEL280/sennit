@@ -10,7 +10,14 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - Full first-beta scope with milestones and acceptance checks
 - Design system, architecture, release, risk and contribution guides
 - Generator for the offline review page
+- Owner decisions on first launch, Essentials, containers, Home, ad blocking, licensing, signing, crash reports and testers
+- Glossary, leak-prevention guide and engineering skills for agents
+- Checks that run before each commit and on GitHub, including a scan for secrets and personal paths
+- Mozilla Public License 2.0 for Skein’s own code
+- Pinned Firefox ESR version and checksum. Nothing has been downloaded or built.
 
 ### Changed
 
 - Gecko is the chosen engine. Earlier chapters listed it as an open question.
+- Essentials belong to containers, as in Zen, instead of being profile-wide shortcuts.
+- The Home style once called Essentials is now called Shortcuts.

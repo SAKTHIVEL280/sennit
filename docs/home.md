@@ -22,7 +22,7 @@ When the current Space has no open pages, show its local Home by default. Keep t
 
 ### What “Home” means in each window
 
-A Space can have sleeping tabs, open tabs attached to pins and shortcuts without an open page. Count the first two as open tabs. Ignore shortcuts without a page, including Essentials. Count only the active Space in this window for the empty view. Check all Spaces in this window before honoring the optional last-tab exit preference. A closed window must never strand an open draft in a hidden Space.
+A Space can have sleeping tabs, open tabs attached to pins and shortcuts without an open page. Count the first two as open tabs. Ignore shortcuts without a page. An Essential belongs to a container and never to a Space. A live one therefore counts as Elsewhere and never as Here, so closing the last ordinary tab still reveals Home. Count only the active Space in this window for the empty view. Check all Spaces in this window before honoring the optional last-tab exit preference. A closed window must never strand an open draft in a hidden Space.
 
 The **empty view** occupies no tab and creates no session-history entry. **Home** with an existing tab can display an overlay over it. Escape or Ctrl+W dismisses the overlay and leaves the underlying tab open. On the empty view Ctrl+W does nothing. A page created with **Ctrl+T** or a configured site opened by the Home button is a real, closable tab, even when it looks like Home. Honor unsaved edits and close warnings before removing any page or dismissing an editor. A failed save never counts as a successful close.
 
@@ -77,7 +77,7 @@ In private windows, keep a visible private indicator. Do not inherit normal Home
 
 ### Layout and storage
 
-Keep the default sparse. Offer an entirely blank Home. Edit mode exposes add, resize, move, duplicate, remove, undo and reset. Use a stable reading order and snap to fewer columns on narrow windows. A keyboard menu offers the same operations. Preview small and large screens before saving.
+Every Space uses the shared Home unless the person chose **Its own Home** when creating the Space or later. Keep the default sparse. Offer an entirely blank Home. Edit mode exposes add, resize, move, duplicate, remove, undo and reset. Use a stable reading order and snap to fewer columns on narrow windows. A keyboard menu offers the same operations. Preview small and large screens before saving.
 
 Store widget placement separately from content. A second Tasks card can filter the same records by Space. Removing one card does not delete tasks or cancel reminders. A separate data manager lists hidden records, scheduled alerts and export options. A presentation switch hides sensitive content, including notification previews.
 

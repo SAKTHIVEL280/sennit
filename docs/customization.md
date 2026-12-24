@@ -47,7 +47,7 @@ A user may want to restore yesterday’s windows on launch, open a company site 
 **Proposed starting choices**
 
 - **Blank** opens immediately with focus in the address bar. No content feed, history tiles, background fetches or dashboard suggestions.
-- **Essentials** adds user-pinned shortcuts and optional search. Allow folders, labels, keyboard numbers, custom icons and an optional local wallpaper. Keep frequently visited sites separate from deliberate pins.
+- **Shortcuts** adds user-pinned sites and optional search. Allow folders, labels, keyboard numbers, custom icons and an optional local wallpaper. Keep frequently visited sites separate from deliberate pins.
 - **Dashboard** opens a grid with an edit mode. Add, duplicate, resize, move, lock or remove widgets by keyboard or pointer. Offer per-profile arrangements, restore defaults and undo. Never add a module after an update without consent.
 
 | Widget family | User value | Data and behavior to test |

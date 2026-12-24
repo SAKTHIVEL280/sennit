@@ -14,3 +14,5 @@
 **Decision.** Pin one ESR version by checksum. Keep our files in `skein/` and changes to Firefox’s files in `patches/`.
 
 **Consequences.** Upgrades are a clear, repeatable task. Large patches become painful, which encourages small ones. M0 must rehearse one real point-release upgrade before this is accepted.
+
+Free signing from [SignPath Foundation](https://signpath.org/terms) expects modified software to visibly use a fork of the original project. If we apply for it, publish a matching GitHub fork generated from the patches, or reconsider this decision.

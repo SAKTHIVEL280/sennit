@@ -16,7 +16,7 @@ Three independent choices keep the menus short.
 | Compact mode | Off, on | Pointer target preference, page zoom, account, pins and shortcuts |
 | Spacing | Comfortable, dense, touch | Which controls exist and what they do |
 
-Offer an optional label for each saved layout, a thumbnail drawn from generic shapes, and a **Try in this window** action. No screenshot of a real page should enter a layout file. Start with horizontal top tabs and comfortable spacing as a familiarity hypothesis. Let people choose vertical on the first screen and skip onboarding entirely. No evidence establishes a universal default.
+Offer an optional label for each saved layout, a thumbnail drawn from generic shapes, and a **Try in this window** action. No screenshot of a real page should enter a layout file. The first launch asks people to choose vertical or horizontal tabs from two pictures. Skipping gives horizontal top tabs. Both start with comfortable spacing. No evidence establishes a universal default.
 
 Every layout change follows the [motion requirement](motion.md): 60 FPS or better, smooth curves and at most one page resize.
 
