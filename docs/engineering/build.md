@@ -35,6 +35,7 @@ Read `engine/build.log` from the first line that says `error`, not the last. Fin
 | --- | --- | --- |
 | 24 December 2026 | The download of Microsoft’s files stopped for nine minutes without an error | Wi-Fi had dropped, and Mozilla’s downloader never gives up on a dead connection. The container now sets a 60-second limit, so the downloader notices and tries again. |
 | 24 December 2026 | The build finished, but on a clean Windows every program in it stopped with “MSVCP140.dll was not found” | Only Mozilla’s own machines add Microsoft’s runtime files by default. `--with-redist` in `tools/mozconfig` adds them here. |
+| 24 December 2026 | The first build from an empty folder stopped at “Geographic area:” | An Ubuntu package asked a question while the container was made. An earlier build had hidden this by reusing a finished container. The container now installs packages without questions. |
 
 ## Testing in the Windows VM
 
