@@ -57,6 +57,8 @@ Two earlier runs of `eng-02.ps1` stopped because of the test itself: the install
 | --- | --- | --- | --- | --- |
 | 24 December 2026 | `6f30008` | 20261224164807 | `tests/windows/eng-06.ps1`, first run | **Failed.** Windows answers “Element not found” (0x80070490) when it is asked about an app that has never shown an alert, and Sennit passed that on as an error. Windows still answers “off” when alerts are off for every app, so the error only means that nobody turned Sennit’s off. Fixed after this build. |
 | 24 December 2026 | `6f30008` | 20261224164807 | The same test again, with alerts for Sennit switched off by an experiment before it | **Failed**, because of the test. It proved the case “off”: Sennit reported that alerts are not allowed and Windows showed none. Scheduling, replacing, canceling and refusing bad input passed. No alert has been seen on the screen yet. |
+| 25 December 2026 | `ae2cd63` | 20261224212738 | The same test | **Failed**, 3 checks, because of the test. It switched alerts on in the registry, and Windows does not follow that. The switch in Windows Settings does change what Windows tells Sennit, measured four times. The test now flips that switch. |
+| 25 December 2026 | `ae2cd63` | 20261224212738 | The corrected test | **Passed**, 15 of 15. Alerts appear with Sennit open and closed, one per tag, never early, never after canceling and never while they are off. Not tried: a PC that sleeps, which needs a real one. |
 
 ## ENG-07 Automatic checks and scripted builds
 

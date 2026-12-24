@@ -10,15 +10,23 @@ $null = New-PSDrive HKCR Registry HKEY_CLASSES_ROOT
 $exe, $folder = "$env:ProgramFiles\Sennit\sennit.exe", "$env:TEMP\eng-06-$(Get-Random)"
 $app = (Get-ChildItem 'HKCR:\AppUserModelId' | Where-Object { $_.PSChildName -like 'SennitToast-*' -and "$($_.GetValue('IconUri'))".StartsWith((Split-Path $exe)) }).PSChildName
 "Windows knows the app as $app"
-$setting = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Notifications\Settings\$app"
-# Windows Settings tells this service about a change. A script has to start it again.
-function Update-Windows { Get-Service 'WpnUserService_*' | Restart-Service -Force; Start-Sleep 4 }
-function Set-Alerts([int]$On) {
-    if (-not (Test-Path $setting)) { New-Item $setting -Force | Out-Null }
-    Set-ItemProperty $setting Enabled $On -Type DWord
-    Update-Windows
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+# Flips the switch in Windows Settings, as a person does. Windows does not follow a change of its registry entry.
+function Set-Alerts([string]$To) {
+    Get-Process SystemSettings -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1
+    Start-Process 'ms-settings:notifications'
+    $where = New-Object System.Windows.Automation.PropertyCondition ([System.Windows.Automation.AutomationElement]::IsTogglePatternAvailableProperty), $true
+    foreach ($try in 1..20) {
+        Start-Sleep 1
+        $switch = [System.Windows.Automation.AutomationElement]::RootElement.FindAll('Descendants', $where) | Where-Object { $_.Current.Name -eq 'Sennit' } | Select-Object -First 1
+        if ($switch) { break }
+    }
+    if (-not $switch) { throw 'Windows Settings does not list Sennit' }
+    $state = $switch.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern)
+    if ("$($state.Current.ToggleState)" -ne $To) { $state.Toggle(); Start-Sleep 2 }
+    Get-Process SystemSettings -ErrorAction SilentlyContinue | Stop-Process -Force
 }
-Set-Alerts 1
+Set-Alerts On
 $history = [Windows.UI.Notifications.ToastNotificationManager]::History
 function Get-Shown { (@($history.GetHistory($app)) | ForEach-Object Tag | Sort-Object) -join ' ' }
 function Use-Alerts([string]$Script) { Invoke-Script -Chrome "const alerts = Cc['@sennit/alerts;1'].getService(Ci.nsISennitAlerts); $Script" }
@@ -61,13 +69,13 @@ Start-Sleep 20
 Check 'shown while closed' (Get-Shown) 'closed'
 
 $history.Clear($app)
-Set-Alerts 0
+Set-Alerts Off
 Start-Browser $exe $folder | Out-Null
 Check 'Windows allows alerts when they are turned off' (Use-Alerts $allowed) 'False'
 "scheduling while off: $(Use-Alerts $refused.Replace('TAG', '"off"').Replace('WHEN', '60000'))"
 Start-Sleep 90
 Check 'shown while turned off' (Get-Shown) ''
-Set-Alerts 1
+Set-Alerts On
 Stop-Browser
 "$failed failed"
 if ($failed) { exit 1 }
