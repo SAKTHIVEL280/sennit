@@ -2,7 +2,7 @@
 
 [Review index](../README.md) · Engine decided, extension tests still to run
 
-**Decision, 24 December 2026.** Skein is built on Gecko, the Firefox engine. The comparison below records why. Full uBlock Origin must still be proven in the actual build during M0.
+**Decision, 24 December 2026.** Skein is built on Gecko, the Firefox engine. The comparison below records why. Full uBlock Origin must still be proven in the actual build during M0. First-launch setup offers it with one click and explains its permissions. Skein never adds it silently.
 
 ## Decide what “supports uBlock Origin” means
 
@@ -34,7 +34,7 @@ Also test a password manager, translator, screen aid, developer extension and si
 | Private browsing | Use blank [private Home and new tabs](home.md) without personal cards, inherited destinations, persistent Skein notes, task suggestions or widget caches. Explain downloaded files and limits of private browsing. | Normal Home reveals a private title, or private Home exposes a normal profile note. |
 | Network privacy | Expose resolver and proxy choices, managed settings and fallback behavior. Explain [secure DNS options](https://support.mozilla.org/en-US/kb/dns-over-https). | A captive portal, VPN or workplace network stops working without an explanation. |
 | Protection services | Keep maintained phishing and malware warnings. Explain which checks contact providers, using [Safe Browsing’s disclosures](https://support.google.com/chrome/answer/13844634?co=GENIE.Platform%3DDesktop&hl=en) as a comparison. | A theme can imitate, dismiss or cover a security warning. |
-| Diagnostics | No page contents or personal notes in analytics. Separate crash reports, optional metrics and operational updates. | Reports contain query strings, profile names or file paths. Inspect actual payloads before rollout. |
+| Diagnostics | No page contents or personal notes in analytics. Separate crash reports, optional metrics and operational updates. Ask before sending each crash report and show its contents. Collect no usage metrics in the beta. | Reports contain query strings, profile names or file paths. Inspect actual payloads before rollout. |
 | Optional AI | Off by default. One switch removes entry points. Disclose provider and exact selected context before sending anything. | A disabled feature contacts a service or reads another Space. See [opt-in feedback](https://connect.mozilla.org/t5/ideas/make-ai-features-opt-in-make-disabling-ai-features-simple/idc-p/144968/highlight/true). |
 | Sync | Local-only initial prototype. Future sync by category with clear recovery and deletion rules. | Deletion resurrects on reconnect or an old device overwrites a new note. Compare [Firefox Sync categories](https://support.mozilla.org/en-US/kb/sync). |
 

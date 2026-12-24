@@ -42,11 +42,14 @@ Open [the interactive review](Skein-review.html) locally in a browser. If viewin
 
 ## For engineers and agents
 
+- [Glossary](GLOSSARY.md) fixes the name of every concept.
 - `AGENTS.md` is the starting point for Claude and other coding agents. `CLAUDE.md` loads it.
 - [Contributing](CONTRIBUTING.md) covers branches, commits, reviews and the definition of done.
 - [Design system](docs/engineering/design-system.md) explains the tokens in `design/tokens.css`, components and wording.
+- [Leak prevention](docs/engineering/leaks.md) covers data, network, memory and repository leaks.
 - [Architecture](docs/engineering/architecture.md), [releases](docs/engineering/releases.md) and [risks](docs/engineering/risks.md)
-- Decisions: [Gecko](docs/adr/0001-gecko-engine.md), [full beta scope](docs/adr/0002-full-scope-beta.md), [patches over pinned source](docs/adr/0003-patches-over-pinned-source.md)
+- Decisions: [Gecko](docs/adr/0001-gecko-engine.md), [full beta scope](docs/adr/0002-full-scope-beta.md), [patches over pinned source](docs/adr/0003-patches-over-pinned-source.md), [Essentials belong to containers](docs/adr/0004-essentials-belong-to-containers.md)
+- Skein’s own code uses the [Mozilla Public License 2.0](LICENSE).
 
 ## Supporting research
 
@@ -57,11 +60,10 @@ Open [the interactive review](Skein-review.html) locally in a browser. If viewin
 
 ## Open decisions
 
-The first release is Windows only. The owner has chosen Gecko and a first beta containing every listed feature, built and tested one part at a time. The [decision list](docs/beta.md) records what is settled. These defaults remain proposals.
+The first release is Windows only. The owner has chosen Gecko and a first beta containing every listed feature, built and tested one part at a time. The [decision list](docs/beta.md) records what is settled. These questions remain open.
 
-1. Should full uBlock Origin be required to pass the first milestone? The plan assumes yes.
-2. Should Essentials open on demand or always stay live? The draft favors opening on demand.
-3. Should each Space inherit one Home layout until customized? The draft favors inheritance.
-4. Which data must move between devices before people will switch? The prototype keeps data local.
+1. Can Windows code signing be obtained for free?
+2. Can protected video services such as Netflix be supported?
+3. Which data must move between devices before people will switch? The first beta keeps data local and offers export.
 
 The research combines published studies, product documentation and community reports. It does not include original interviews, a working build or compatibility results. Community requests identify problems worth testing. They cannot establish how widespread a preference is.

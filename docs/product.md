@@ -8,7 +8,7 @@
 
 ## First launch
 
-Offer [optional role and interest suggestions](personalization.md). The address bar works immediately. Skipping finishes setup. The proposed [Pick up here](identity.md) action works with or without personalization.
+Show two pictures, vertical tabs and horizontal tabs, and let the person pick one. Next, offer uBlock Origin as its own clearly labeled choice. Then offer [optional role and interest suggestions](personalization.md). The address bar works immediately and every step can be skipped. Skipping finishes setup with horizontal tabs and no extension added. All three choices stay available in Settings. The proposed [Pick up here](identity.md) action works with or without personalization.
 
 ## Imagine an ordinary morning
 
@@ -23,12 +23,28 @@ Switch from Personal to Study. The chosen container opens the university site. C
 | Profile | Separate local library, settings, credentials and browsing data | Switch to a clearly labeled window | Closing leaves data. Deleting requires a data preview and confirmation. |
 | Space | Named project view inside a profile | Restore its tabs, layout and Home | Archive first. Moving or removing tabs must be explicit. |
 | Container | Engine-enforced site session within a profile | Open an isolated site session whose login may change | Deleting removes the local container and its session data. It cannot promise remote logout. List dependent shortcuts and open tabs first. |
-| Essential | A profile shortcut visible across Spaces, optionally restricted by Space | Offer a context-matched tab or open its saved destination | Closing the tab keeps the shortcut. Removing the shortcut leaves live tabs alone. |
+| Essential | A saved page tied to one container, visible in every Space that uses that container | Show its live page, or load it if it is not loaded | Closing resets it to its saved address and unloads it. The icon stays until the person removes it. |
 | Pin | Shortcut tied to one Space, with a remembered launch address | Focus its live tab or launch it | Close unloads the page. Unpin removes the anchor. Updating its launch address is explicit. |
 | Tab | One live page or sleeping page in a window and Space | Focus it, preserving its current navigation | Close follows normal draft warnings and undo. |
 | Bookmark | Long-lived reference in the profile library | Open in the selected context | Removing a Space removes a label, never the only copy of a bookmark. |
 
 [Zen’s workspace model](https://docs.zen-browser.app/user-manual/workspaces) and [reports of missing or unexpected pins across windows](https://www.reddit.com/r/zen_browser/comments/1ik4gej) illustrate why these rules need to be visible. [Firefox containers](https://support.mozilla.org/en-US/kb/how-use-firefox-containers) provide a precedent for using different logins. Spaces alone confer no privacy boundary. A shared Windows account is unsuitable for keeping secrets from someone with access to that account.
+
+### Essentials
+
+**Owner decision, 24 December 2026.** Essentials work as they do in Zen. The behavior below was read from [Zen’s source](https://github.com/zen-browser/desktop/blob/dev/src/zen/tabs/ZenPinnedTabManager.mjs) and its default settings on that date.
+
+- Essentials are a grid of up to 12 icons above the pins and tabs. With horizontal tabs they come first in the strip.
+- Each container has its own set. Two Spaces that share a container show the same Essentials. Changing to a Space with another container changes the set.
+- After a restart an Essential loads on the first click. It then stays live while the person moves between Spaces.
+- Ctrl+W resets the Essential to its saved address, unloads it and moves to another tab. Page warnings about unsaved work come first. If no tab is open in the Space, Home appears.
+- Add or remove one from the tab menu, by dragging or with the keyboard. Only a tab in the same container can be added. Offer to reopen a page from another container instead of moving its login.
+
+### Containers and Spaces belong to the user
+
+- **Containers.** Anyone can create, rename, recolor and delete them, and give each an icon. Deleting one first lists its Essentials, open tabs and Spaces.
+- **New Space.** Choose a name, icon, color, container and Home in one short form. **Same Home** is already selected and **Its own Home** sits beside it. A person can change this choice later. An own Home starts as a copy, and going back to the shared Home can be undone.
+- **Icon collection.** Containers and Spaces share one searchable picker with thousands of icons, grouped by topic, plus recently used ones. It works offline and by keyboard. See the [icon rules](engineering/design-system.md).
 
 ### Resolve competing rules predictably
 
@@ -64,4 +80,4 @@ Switch from Personal to Study. The chosen container opens the university site. C
 
 ## Decisions to prototype
 
-Compare a shortcut-only Essential against an always-live Essential. Compare a shared dashboard against per-Space overrides. Ask participants to predict where a link opens, which account they will see and what closing it removes. If their predictions fail, simplify the model before adding commands.
+Test Essentials with people who have never used Zen. Check whether they notice that a different container brings a different set. Ask participants to predict where a link opens, which account they will see and what closing it removes. If their predictions fail, simplify the model before adding commands.

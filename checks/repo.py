@@ -1,4 +1,4 @@
-"""Check documents, feature IDs, design tokens and the generated review page.
+"""Check documents, feature IDs, design tokens, leaks and the generated review page.
 
 Run from any directory. Needs the markdown-it-py package.
 """
@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 
 root = Path(__file__).resolve().parents[1]
 STATUSES = {'Not started', 'In progress', 'In test', 'Accepted', 'Blocked'}
@@ -17,6 +18,13 @@ PAIRS += [(line, on, 3) for on in SURFACES for line in ('control-border', 'focus
 PAIRS += [('on-accent', 'accent', 4.5)]
 RAW_VALUE = re.compile(r'#[0-9a-fA-F]{3,8}\b(?=[^{}]*[;}])|\b(?:rgba?|hsla?|oklch|cubic-bezier|steps|linear)\('
                        r'|(?<![\w.-])\d*\.?\d+m?s\b|(?<![\w-])(?:ease|ease-in|ease-out|ease-in-out|linear)(?![\w(-])')
+
+LEAKS = {
+    'private key': r'-----BEGIN [A-Z ]*PRIVATE KEY',
+    'access token': r'\b(?:gh[pousr]_|github_pat_|xox[abprs]-|sk-|AKIA)[A-Za-z0-9_-]{16,}',
+    'password': r'(?i)\b(?:password|passwd|secret|api_?key)\b["\']?\s*[:=]\s*["\'][^"\'\s]{6,}["\']',
+    'personal folder': r'(?:/home/|/Users/|[A-Z]:\\Users\\)[A-Za-z0-9_]',
+}
 
 
 def links(files):
@@ -88,6 +96,24 @@ def raw_values(css, name):
             yield f'{name}:{number}: use a design token instead of {found[0]}'
 
 
+def leaks(text, name):
+    for kind, pattern in LEAKS.items():
+        for found in re.finditer(pattern, text):
+            yield f'{name}:{text.count(chr(10), 0, found.start()) + 1}: possible {kind}'
+
+
+def staged_leaks():
+    """Scan exactly what Git would commit, which can differ from the files on disk."""
+    count, found = 0, []
+    with tempfile.TemporaryDirectory() as folder:
+        subprocess.run(['git', 'checkout-index', '--all', f'--prefix={folder}/'], cwd=root, check=True)
+        for path in Path(folder).rglob('*'):
+            if path.is_file():
+                count += 1
+                found += leaks(path.read_text(encoding='utf8', errors='replace'), path.relative_to(folder))
+    return count, found
+
+
 def self_test():
     """Every rule must reject a deliberately broken example."""
     css = (root / 'design/tokens.css').read_text(encoding='utf8')
@@ -102,6 +128,11 @@ def self_test():
         features(beta.replace('| Not started |', '| Done |', 1)),
         raw_values('a { color: #fff; }', 'x'),
         raw_values('a {\n  transition: opacity 200ms ease;\n}', 'x'),
+        # Joined here so this file does not trip its own check.
+        leaks('-----BEGIN ' + 'PRIVATE KEY-----', 'x'),
+        leaks('ghp_' + 'a' * 36, 'x'),
+        leaks('password = ' + '"hunter2hunter2"', 'x'),
+        leaks('/home/' + 'someone/notes', 'x'),
     ]
     for number, problems in enumerate(broken, 1):
         if not list(problems):
@@ -113,16 +144,19 @@ def self_test():
 
 
 documents = [p for p in root.rglob('*.md')
-             if not {'engine', 'dist', 'node_modules'} & set(p.relative_to(root).parts)]
+             if not {'engine', 'dist', 'node_modules', '.venv'} & set(p.relative_to(root).parts)]
 problems = list(links(documents))
 problems += features((root / 'docs/beta.md').read_text(encoding='utf8'))
 problems += tokens((root / 'design/tokens.css').read_text(encoding='utf8'),
                    (root / 'docs/motion.md').read_text(encoding='utf8'))
 for sheet in (root / 'skein').rglob('*.css'):
     problems += raw_values(sheet.read_text(encoding='utf8'), sheet.relative_to(root))
+scanned, found = staged_leaks() if (root / '.git').exists() else (0, [])
+problems += found
 if problems:
     sys.exit('\n'.join('FAIL ' + p for p in problems))
 print(f'PASS links in {len(documents)} documents, feature IDs, token contrast and motion values')
+print(f'PASS no secrets or personal paths in {scanned} staged files' if scanned else 'SKIP leak check, not a Git checkout')
 print(f'PASS {self_test()} broken examples rejected')
 subprocess.run([sys.executable, root / 'tools/build_review.py', '--check'], check=True)
 print('PASS review page is up to date')

@@ -245,11 +245,14 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 </table></div>
 <h2>For engineers and agents</h2>
 <ul>
+<li>Glossary fixes the name of every concept.</li>
 <li><code>AGENTS.md</code> is the starting point for Claude and other coding agents. <code>CLAUDE.md</code> loads it.</li>
 <li>Contributing covers branches, commits, reviews and the definition of done.</li>
 <li>Design system explains the tokens in <code>design/tokens.css</code>, components and wording.</li>
+<li>Leak prevention covers data, network, memory and repository leaks.</li>
 <li>Architecture, releases and risks</li>
-<li>Decisions: Gecko, full beta scope, patches over pinned source</li>
+<li>Decisions: Gecko, full beta scope, patches over pinned source, Essentials belong to containers</li>
+<li>Skein’s own code uses the Mozilla Public License 2.0.</li>
 </ul>
 <h2>Supporting research</h2>
 <ul>
@@ -259,12 +262,11 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <li><a href="#windows">Windows experiments</a> describes engine comparisons, performance measurements and an optional task-resumption study.</li>
 </ul>
 <h2>Open decisions</h2>
-<p>The first release is Windows only. The owner has chosen Gecko and a first beta containing every listed feature, built and tested one part at a time. The <a href="#beta">decision list</a> records what is settled. These defaults remain proposals.</p>
+<p>The first release is Windows only. The owner has chosen Gecko and a first beta containing every listed feature, built and tested one part at a time. The <a href="#beta">decision list</a> records what is settled. These questions remain open.</p>
 <ol>
-<li>Should full uBlock Origin be required to pass the first milestone? The plan assumes yes.</li>
-<li>Should Essentials open on demand or always stay live? The draft favors opening on demand.</li>
-<li>Should each Space inherit one Home layout until customized? The draft favors inheritance.</li>
-<li>Which data must move between devices before people will switch? The prototype keeps data local.</li>
+<li>Can Windows code signing be obtained for free?</li>
+<li>Can protected video services such as Netflix be supported?</li>
+<li>Which data must move between devices before people will switch? The first beta keeps data local and offers export.</li>
 </ol>
 <p>The research combines published studies, product documentation and community reports. It does not include original interviews, a working build or compatibility results. Community requests identify problems worth testing. They cannot establish how widespread a preference is.</p>
 </article><article id="beta"><small>REVIEW DRAFT &nbsp; / &nbsp; 01</small><h1>What ships in the first beta</h1>
@@ -378,7 +380,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 </tr>
 <tr>
 <td>ENG-04</td>
-<td>Full uBlock Origin</td>
+<td>Full uBlock Origin compatibility</td>
 <td>Every operation in the <a href="#privacy">extension test</a> passes</td>
 <td>Not started</td>
 </tr>
@@ -396,8 +398,14 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 </tr>
 <tr>
 <td>ENG-07</td>
-<td>Automatic checks and builds</td>
-<td>Every change is checked and a Windows build is produced</td>
+<td>Automatic checks and scripted builds</td>
+<td>GitHub checks every change and one local command produces a Windows build</td>
+<td>In progress</td>
+</tr>
+<tr>
+<td>ENG-08</td>
+<td>Skein logo and app icon</td>
+<td>The owner chooses one design and it is clear at 16 pixels</td>
 <td>Not started</td>
 </tr>
 </tbody>
@@ -525,8 +533,8 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 </tr>
 <tr>
 <td>SPC-02</td>
-<td>Containers with visible labels</td>
-<td>A link opens in the container the rules predict</td>
+<td>Containers people create, name, color and delete</td>
+<td>A link opens in the container the rules predict and its label is visible</td>
 <td>Not started</td>
 </tr>
 <tr>
@@ -537,8 +545,8 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 </tr>
 <tr>
 <td>SPC-04</td>
-<td>Essentials</td>
-<td>Closing the tab keeps the shortcut</td>
+<td><a href="#product">Essentials that work as in Zen</a></td>
+<td>Every rule in the Essentials section passes, including separate sets per container</td>
 <td>Not started</td>
 </tr>
 <tr>
@@ -575,6 +583,12 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <td>SPC-10</td>
 <td>Private windows</td>
 <td>Nothing personal is shown in them or saved from them</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>SPC-11</td>
+<td>Icon collection for containers and Spaces</td>
+<td>Any icon is found by search or keyboard, offline, and scrolling holds 60 FPS</td>
 <td>Not started</td>
 </tr>
 </tbody>
@@ -642,6 +656,12 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <td>HOM-09</td>
 <td>Quick tools</td>
 <td>Calculator, pinned sites, saved tasks and reading list open on demand</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>HOM-10</td>
+<td>Shared Home or own Home, chosen when creating a Space</td>
+<td>Changing the choice can be undone and never deletes notes or tasks</td>
 <td>Not started</td>
 </tr>
 </tbody>
@@ -836,8 +856,8 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 </tr>
 <tr>
 <td>CUS-07</td>
-<td><a href="#personalization">Optional setup</a></td>
-<td>Skipping ends setup permanently</td>
+<td><a href="#product">First launch</a> with tab layout, uBlock Origin and <a href="#personalization">optional setup</a></td>
+<td>Each step can be skipped and skipping ends setup permanently</td>
 <td>Not started</td>
 </tr>
 </tbody>
@@ -873,7 +893,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 </tr>
 <tr>
 <td>DLY-04</td>
-<td>Website compatibility</td>
+<td>Website compatibility, including a protected video attempt</td>
 <td>The site matrix passes or its limits are published</td>
 <td>Not started</td>
 </tr>
@@ -898,19 +918,25 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <tr>
 <td>DLY-08</td>
 <td>Speed, memory and battery</td>
-<td>Results against Edge are recorded on both machines</td>
+<td>Results against Edge are recorded on both machines and the memory leak checks pass</td>
 <td>Not started</td>
 </tr>
 <tr>
 <td>DLY-09</td>
-<td>Signed installer and clean uninstall</td>
-<td>Default apps change only when the person asks</td>
+<td>Installer and clean uninstall, signed if free signing is available</td>
+<td>Default apps change only when the person asks. If unsigned, testers are told about the Windows warning in advance.</td>
 <td>Not started</td>
 </tr>
 <tr>
 <td>DLY-10</td>
-<td>Signed updates and failed-update recovery</td>
-<td>A bad update can be recovered without losing data</td>
+<td>Verified updates and failed-update recovery</td>
+<td>A tampered update is refused and a bad one can be recovered without losing data</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>DLY-11</td>
+<td>Crash reports that ask every time</td>
+<td>Nothing is sent without consent and the contents are visible first</td>
 <td>Not started</td>
 </tr>
 </tbody>
@@ -973,24 +999,68 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <td>Decided by the owner</td>
 </tr>
 <tr>
-<td>Full uBlock Origin is required to pass M0</td>
+<td>First launch asks for vertical or horizontal tabs</td>
+<td>Decided by the owner</td>
+</tr>
+<tr>
+<td>uBlock Origin offered during setup</td>
+<td>Decided by the owner</td>
+</tr>
+<tr>
+<td>Essentials work as in Zen, one set per container</td>
+<td>Decided by the owner</td>
+</tr>
+<tr>
+<td>New Spaces use the same Home unless the person chooses otherwise</td>
+<td>Decided by the owner</td>
+</tr>
+<tr>
+<td>People create their own containers and pick from a large icon collection</td>
+<td>Decided by the owner</td>
+</tr>
+<tr>
+<td>Nothing added from the outside-the-beta list</td>
+<td>Decided by the owner</td>
+</tr>
+<tr>
+<td>Skein’s own code uses MPL 2.0 and the repository stays public</td>
+<td>Decided by the owner</td>
+</tr>
+<tr>
+<td>New logo designed with the owner</td>
+<td>Decided by the owner</td>
+</tr>
+<tr>
+<td>Crash reports ask every time</td>
+<td>Decided by the owner</td>
+</tr>
+<tr>
+<td>Windows code signing only if it is free</td>
+<td>Decided by the owner</td>
+</tr>
+<tr>
+<td>Protected video is attempted and does not block the beta</td>
+<td>Decided by the owner</td>
+</tr>
+<tr>
+<td>First beta goes to at most about 20 friends</td>
+<td>Decided by the owner</td>
+</tr>
+<tr>
+<td>Browser building waits for the owner’s explicit go-ahead</td>
+<td>Decided by the owner</td>
+</tr>
+<tr>
+<td>Full uBlock Origin must work before M0 is accepted</td>
 <td>Proposed</td>
 </tr>
 <tr>
-<td>Essentials open on demand</td>
-<td>Proposed</td>
-</tr>
-<tr>
-<td>Spaces share one Home until customized</td>
-<td>Proposed</td>
-</tr>
-<tr>
-<td>No sync in the beta, export instead</td>
+<td>Tabler Icons as the icon collection</td>
 <td>Proposed</td>
 </tr>
 </tbody>
 </table></div>
-<p>Proposed items are the working plan. The owner can change any of them before the milestone that uses them.</p>
+<p>Owner decisions date from 24 December 2026. Proposed items are the working plan until the owner changes them.</p>
 <h2>What only the owner can provide</h2>
 <div><table>
 <thead>
@@ -1002,37 +1072,32 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 </thead>
 <tbody>
 <tr>
-<td>A Windows 11 PC, or a virtual machine for early checks</td>
-<td>Testing every build. Frame rates need a real PC.</td>
+<td>Go-ahead to start building</td>
+<td>Downloading Firefox’s source and making the first build</td>
 <td>M0</td>
 </tr>
 <tr>
-<td>Decision on where the code is hosted</td>
-<td>Backup, reviews and automatic checks</td>
+<td>Choice of logo</td>
+<td>App icon in the first build</td>
 <td>M0</td>
 </tr>
 <tr>
-<td>License for Skein’s own code</td>
-<td>Firefox files stay under Mozilla’s license. New files need a choice.</td>
-<td>M0</td>
-</tr>
-<tr>
-<td>An 8 GB laptop and a 16 GB machine</td>
+<td>Time on the owner’s Windows PC, with its memory size and display rate</td>
 <td>Frame-rate and speed results</td>
 <td>M1</td>
 </tr>
 <tr>
-<td>Code-signing certificate and update hosting</td>
-<td>Installer and updates</td>
+<td>A second Windows PC, one with 8 GB and one with 16 GB in total</td>
+<td>The two-machine motion and speed tests</td>
+<td>M1</td>
+</tr>
+<tr>
+<td>A small server for crash reports and a place to host updates</td>
+<td>Crash reports and updates</td>
 <td>M9</td>
 </tr>
 <tr>
-<td>Decision on protected video such as Netflix</td>
-<td>May need a separate agreement with the DRM provider</td>
-<td>M9</td>
-</tr>
-<tr>
-<td>Beta testers and a contact address for security reports</td>
+<td>Names of up to 20 testers and a private contact for security reports</td>
 <td>The beta itself</td>
 <td>M10</td>
 </tr>
@@ -1477,7 +1542,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 </article><article id="personalization"><small>REVIEW DRAFT &nbsp; / &nbsp; 05</small><h1>A first run people can skip, change or combine</h1>
 <p><a href="#README">Review index</a> · <a href="#setup">Try the setup example</a></p>
 <h2>From installation to a useful first page</h2>
-<p>The installer installs Skein. The first window is ready to browse. An optional <strong>Make it yours</strong> card offers three equally reachable choices. Start with a task, browse all tools or keep the clean default. Dismissal completes setup permanently for this profile. Reopen it from Settings whenever desired.</p>
+<p>The installer installs Skein. The first window is ready to browse. It first offers a <a href="#product">tab layout and uBlock Origin</a>, each as a separate choice. An optional <strong>Make it yours</strong> card offers three equally reachable choices. Start with a task, browse all tools or keep the clean default. Dismissal completes setup permanently for this profile. Reopen it from Settings whenever desired.</p>
 <p><a href="https://developer.apple.com/design/human-interface-guidelines/onboarding">Apple’s onboarding guidance</a> favors brief, optional, hands-on experiences. <a href="https://design-system.service.gov.uk/patterns/question-pages/">GOV.UK’s question design</a> calls for a reason behind each question. A <a href="https://connect.mozilla.org/t5/ideas/setup-nagging-quot-finish-setup-quot-message/idc-p/100482">Firefox user’s complaint</a> describes a persistent setup reminder for an import they did not want. These support a simple rule. Skipping is a finished state.</p>
 <div><table>
 <thead>
@@ -1702,7 +1767,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <h2>Release process</h2>
 <ol>
 <li>In CI run schema fixtures, duplicate and conflict checks, all role and interest combinations, the <a href="#field-tests">96 layout states</a>, and migration tests from each supported prior version. Verify the clean path with every optional tool disabled.</li>
-<li>Before a signed Windows pilot, test offline setup, network traces with application updates separated from personalization traffic, keyboard-only recovery, Narrator, NVDA, real DPI changes, and Windows sleep and wake. Publish the build ID, environment, evidence and unresolved defects internally.</li>
+<li>Before any Windows pilot, test offline setup, network traces with application updates separated from personalization traffic, keyboard-only recovery, Narrator, NVDA, real DPI changes, and Windows sleep and wake. Publish the build ID, environment, evidence and unresolved defects internally.</li>
 <li>Pilot on fictional records first. An opt-in cohort can then try real work with local export and a documented exit. Hold rollout for any confirmed privacy leak, irreversible data loss, blocked essential keyboard flow or unsafe update. Disable the offending capability while preserving read access.</li>
 <li>Assign owners for browser patches, storage migration, accessibility and support. Record severity, affected build, last working build, reproduction using synthetic data, mitigation and regression test. Require a reviewed fix before resuming distribution.</li>
 </ol>
@@ -1739,7 +1804,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 </tr>
 </tbody>
 </table></div>
-<p>Offer an optional label for each saved layout, a thumbnail drawn from generic shapes, and a <strong>Try in this window</strong> action. No screenshot of a real page should enter a layout file. Start with horizontal top tabs and comfortable spacing as a familiarity hypothesis. Let people choose vertical on the first screen and skip onboarding entirely. No evidence establishes a universal default.</p>
+<p>Offer an optional label for each saved layout, a thumbnail drawn from generic shapes, and a <strong>Try in this window</strong> action. No screenshot of a real page should enter a layout file. The first launch asks people to choose vertical or horizontal tabs from two pictures. Skipping gives horizontal top tabs. Both start with comfortable spacing. No evidence establishes a universal default.</p>
 <p>Every layout change follows the <a href="#motion">motion requirement</a>: 60 FPS or better, smooth curves and at most one page resize.</p>
 <h2>Four equally supported experiences</h2>
 <div><table>
@@ -1839,7 +1904,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <p><strong>Owner requirements.</strong> Deep customization, a quiet interface, horizontal and vertical tabs, compact mode, separate Spaces, Focus mode, containers, Essentials, pinned tabs, a better way to use bookmarks and a homepage whenever there are no open tabs. Include clock, notes, timers, tasks, reminders and scheduling. Every animation runs at <a href="#motion">60 FPS or better with smooth curves</a>. The engine is Gecko and the <a href="#beta">first beta</a> contains the full feature list. Windows only for this phase. Revisit Linux and macOS after measuring adoption.</p>
 <p><strong>Proposed defaults.</strong> Everything below is a design recommendation for review. The owner has not prescribed exact shortcuts, widget placements or storage behavior.</p>
 <h2>First launch</h2>
-<p>Offer <a href="#personalization">optional role and interest suggestions</a>. The address bar works immediately. Skipping finishes setup. The proposed <a href="#identity">Pick up here</a> action works with or without personalization.</p>
+<p>Show two pictures, vertical tabs and horizontal tabs, and let the person pick one. Next, offer uBlock Origin as its own clearly labeled choice. Then offer <a href="#personalization">optional role and interest suggestions</a>. The address bar works immediately and every step can be skipped. Skipping finishes setup with horizontal tabs and no extension added. All three choices stay available in Settings. The proposed <a href="#identity">Pick up here</a> action works with or without personalization.</p>
 <h2>Imagine an ordinary morning</h2>
 <p>Skein opens to Home. In this example the student has chosen vertical tabs. A narrow left column shows the current Space and four Essentials. The page has a clock, today's next task and a button to add a widget. Press Ctrl+L and start typing immediately. Open a website and Home gives way to the page. The sidebar now shows live tabs. Nothing else has to move.</p>
 <p>Switch from Personal to Study. The chosen container opens the university site. Check the signed-in account on the page. A saved article carries the note “Compare the sample sizes”. Turn that into a task for 4 pm. Start a 25-minute focus session with the article and a PDF side by side. When the final tab closes, Study Home shows that task and its source if the student enabled the Tasks card. Returning to Personal restores its previous active tab.</p>
@@ -1874,9 +1939,9 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 </tr>
 <tr>
 <td>Essential</td>
-<td>A profile shortcut visible across Spaces, optionally restricted by Space</td>
-<td>Offer a context-matched tab or open its saved destination</td>
-<td>Closing the tab keeps the shortcut. Removing the shortcut leaves live tabs alone.</td>
+<td>A saved page tied to one container, visible in every Space that uses that container</td>
+<td>Show its live page, or load it if it is not loaded</td>
+<td>Closing resets it to its saved address and unloads it. The icon stays until the person removes it.</td>
 </tr>
 <tr>
 <td>Pin</td>
@@ -1899,6 +1964,21 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 </tbody>
 </table></div>
 <p><a href="https://docs.zen-browser.app/user-manual/workspaces">Zen’s workspace model</a> and <a href="https://www.reddit.com/r/zen_browser/comments/1ik4gej">reports of missing or unexpected pins across windows</a> illustrate why these rules need to be visible. <a href="https://support.mozilla.org/en-US/kb/how-use-firefox-containers">Firefox containers</a> provide a precedent for using different logins. Spaces alone confer no privacy boundary. A shared Windows account is unsuitable for keeping secrets from someone with access to that account.</p>
+<h3>Essentials</h3>
+<p><strong>Owner decision, 24 December 2026.</strong> Essentials work as they do in Zen. The behavior below was read from <a href="https://github.com/zen-browser/desktop/blob/dev/src/zen/tabs/ZenPinnedTabManager.mjs">Zen’s source</a> and its default settings on that date.</p>
+<ul>
+<li>Essentials are a grid of up to 12 icons above the pins and tabs. With horizontal tabs they come first in the strip.</li>
+<li>Each container has its own set. Two Spaces that share a container show the same Essentials. Changing to a Space with another container changes the set.</li>
+<li>After a restart an Essential loads on the first click. It then stays live while the person moves between Spaces.</li>
+<li>Ctrl+W resets the Essential to its saved address, unloads it and moves to another tab. Page warnings about unsaved work come first. If no tab is open in the Space, Home appears.</li>
+<li>Add or remove one from the tab menu, by dragging or with the keyboard. Only a tab in the same container can be added. Offer to reopen a page from another container instead of moving its login.</li>
+</ul>
+<h3>Containers and Spaces belong to the user</h3>
+<ul>
+<li><strong>Containers.</strong> Anyone can create, rename, recolor and delete them, and give each an icon. Deleting one first lists its Essentials, open tabs and Spaces.</li>
+<li><strong>New Space.</strong> Choose a name, icon, color, container and Home in one short form. <strong>Same Home</strong> is already selected and <strong>Its own Home</strong> sits beside it. A person can change this choice later. An own Home starts as a copy, and going back to the shared Home can be undone.</li>
+<li><strong>Icon collection.</strong> Containers and Spaces share one searchable picker with thousands of icons, grouped by topic, plus recently used ones. It works offline and by keyboard. See the icon rules.</li>
+</ul>
 <h3>Resolve competing rules predictably</h3>
 <ul>
 <li>Each window has one active Space. Two windows in the same Space share shortcut definitions and saved records, with separate live tab lists. Show “Open in other window” before moving focus across windows.</li>
@@ -1928,7 +2008,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <li>Exit restores the layout, preserving tabs opened during the session and edits made deliberately. After a crash, offer normal mode first. Test with multiple windows, screen readers, a full-screen video and an overdue reminder.</li>
 </ol>
 <h2>Decisions to prototype</h2>
-<p>Compare a shortcut-only Essential against an always-live Essential. Compare a shared dashboard against per-Space overrides. Ask participants to predict where a link opens, which account they will see and what closing it removes. If their predictions fail, simplify the model before adding commands.</p>
+<p>Test Essentials with people who have never used Zen. Check whether they notice that a different container brings a different set. Ask participants to predict where a link opens, which account they will see and what closing it removes. If their predictions fail, simplify the model before adding commands.</p>
 </article><article id="customization"><small>REVIEW DRAFT &nbsp; / &nbsp; 09</small><h1>A browser that fits different desks</h1>
 <p><a href="#README">Review index</a> · Design proposals grounded in user reports and product documentation</p>
 <p>A student working on a small laptop, a researcher with 90 tabs and a person navigating by keyboard can all want a less crowded browser. Their preferred layouts may be completely different. Let users change one part without having to adopt an entire theme or workflow.</p>
@@ -2037,7 +2117,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <p><strong>Proposed starting choices</strong></p>
 <ul>
 <li><strong>Blank</strong> opens immediately with focus in the address bar. No content feed, history tiles, background fetches or dashboard suggestions.</li>
-<li><strong>Essentials</strong> adds user-pinned shortcuts and optional search. Allow folders, labels, keyboard numbers, custom icons and an optional local wallpaper. Keep frequently visited sites separate from deliberate pins.</li>
+<li><strong>Shortcuts</strong> adds user-pinned sites and optional search. Allow folders, labels, keyboard numbers, custom icons and an optional local wallpaper. Keep frequently visited sites separate from deliberate pins.</li>
 <li><strong>Dashboard</strong> opens a grid with an edit mode. Add, duplicate, resize, move, lock or remove widgets by keyboard or pointer. Offer per-profile arrangements, restore defaults and undo. Never add a module after an update without consent.</li>
 </ul>
 <div><table>
@@ -2146,7 +2226,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 </tbody>
 </table></div>
 <h3>What “Home” means in each window</h3>
-<p>A Space can have sleeping tabs, open tabs attached to pins and shortcuts without an open page. Count the first two as open tabs. Ignore shortcuts without a page, including Essentials. Count only the active Space in this window for the empty view. Check all Spaces in this window before honoring the optional last-tab exit preference. A closed window must never strand an open draft in a hidden Space.</p>
+<p>A Space can have sleeping tabs, open tabs attached to pins and shortcuts without an open page. Count the first two as open tabs. Ignore shortcuts without a page. An Essential belongs to a container and never to a Space. A live one therefore counts as Elsewhere and never as Here, so closing the last ordinary tab still reveals Home. Count only the active Space in this window for the empty view. Check all Spaces in this window before honoring the optional last-tab exit preference. A closed window must never strand an open draft in a hidden Space.</p>
 <p>The <strong>empty view</strong> occupies no tab and creates no session-history entry. <strong>Home</strong> with an existing tab can display an overlay over it. Escape or Ctrl+W dismisses the overlay and leaves the underlying tab open. On the empty view Ctrl+W does nothing. A page created with <strong>Ctrl+T</strong> or a configured site opened by the Home button is a real, closable tab, even when it looks like Home. Honor unsaved edits and close warnings before removing any page or dismissing an editor. A failed save never counts as a successful close.</p>
 <p>The table below governs the four events after resolving any higher-priority editor, modal or close warning.</p>
 <ul>
@@ -2423,7 +2503,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <p>A close request still honors page warnings and the <a href="#design">save and close checks</a>. Only a successful close sends the <strong>closed</strong> event. After <strong>exit</strong> this window no longer accepts commands.</p>
 <p>In private windows, keep a visible private indicator. Do not inherit normal Home shortcuts, notes, suggested sources, automatic destinations or network widgets. The user may still enter a site address directly. Exiting a private session clears its transient controls.</p>
 <h3>Layout and storage</h3>
-<p>Keep the default sparse. Offer an entirely blank Home. Edit mode exposes add, resize, move, duplicate, remove, undo and reset. Use a stable reading order and snap to fewer columns on narrow windows. A keyboard menu offers the same operations. Preview small and large screens before saving.</p>
+<p>Every Space uses the shared Home unless the person chose <strong>Its own Home</strong> when creating the Space or later. Keep the default sparse. Offer an entirely blank Home. Edit mode exposes add, resize, move, duplicate, remove, undo and reset. Use a stable reading order and snap to fewer columns on narrow windows. A keyboard menu offers the same operations. Preview small and large screens before saving.</p>
 <p>Store widget placement separately from content. A second Tasks card can filter the same records by Space. Removing one card does not delete tasks or cancel reminders. A separate data manager lists hidden records, scheduled alerts and export options. A presentation switch hides sensitive content, including notification previews.</p>
 <h3>How reminders should work</h3>
 <p><a href="https://learn.microsoft.com/en-us/windows/apps/develop/notifications/app-notifications/app-notifications-scheduled">Microsoft’s scheduling documentation</a> describes a five-minute delivery window for scheduled app notifications. A computer asleep beyond that can miss an alert. Do not promise guaranteed alarms. Make the difference between “saved”, “scheduled with Windows” and “visible in the app only” clear.</p>
@@ -2626,7 +2706,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <p>These sources lean toward English-speaking enthusiasts and vendors. Recruit Windows users who stayed with defaults, people who abandoned a switch, users of assistive technology, people with unreliable connections and those on shared or managed machines. Include non-English speakers and Windows users who rely heavily on phones. Ask participants to rank actual dealbreakers and demonstrate their last frustrating task with sample data. Record contrary evidence alongside enthusiastic requests.</p>
 </article><article id="privacy"><small>REVIEW DRAFT &nbsp; / &nbsp; 12</small><h1>Privacy, extensions and engine choice</h1>
 <p><a href="#README">Review index</a> · Engine decided, extension tests still to run</p>
-<p><strong>Decision, 24 December 2026.</strong> Skein is built on Gecko, the Firefox engine. The comparison below records why. Full uBlock Origin must still be proven in the actual build during M0.</p>
+<p><strong>Decision, 24 December 2026.</strong> Skein is built on Gecko, the Firefox engine. The comparison below records why. Full uBlock Origin must still be proven in the actual build during M0. First-launch setup offers it with one click and explains its permissions. Skein never adds it silently.</p>
 <h2>Decide what “supports uBlock Origin” means</h2>
 <p>People who just want fewer ads and people who maintain their own filtering rules may choose very different products. An older <a href="https://acceptableadscommittee.org/wp-content/uploads/2020/11/acceptable-ads-committee-mobileads-study.pdf#page=14">mobile ad study</a> reports concerns about interruption and screen space. <a href="https://www.reddit.com/r/browsers/comments/1wyr032/is_ublock_origin_lite_999_as_good_as_the_original/">Browser users comparing extensions</a> also discuss filter updates and advanced controls. Neither source measures current Windows demand. Ask which operations users rely on and test those operations.</p>
 <div><table>
@@ -2720,7 +2800,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 </tr>
 <tr>
 <td>Diagnostics</td>
-<td>No page contents or personal notes in analytics. Separate crash reports, optional metrics and operational updates.</td>
+<td>No page contents or personal notes in analytics. Separate crash reports, optional metrics and operational updates. Ask before sending each crash report and show its contents. Collect no usage metrics in the beta.</td>
 <td>Reports contain query strings, profile names or file paths. Inspect actual payloads before rollout.</td>
 </tr>
 <tr>
@@ -2779,7 +2859,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 </tr>
 <tr>
 <td>5. Closed Windows pilot</td>
-<td>Import previews, extension compatibility report, signed installer, diagnostics choices and recovery guide</td>
+<td>Import previews, extension compatibility report, installer that is signed if free signing is available, diagnostics choices and recovery guide</td>
 <td>Test a real week of browsing with consent. Track abandoned switches and missed workflows. Resolve launch blockers before widening access.</td>
 </tr>
 <tr>

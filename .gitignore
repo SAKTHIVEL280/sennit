@@ -15,3 +15,6 @@ Skein-review.zip
 *.pem
 .env*
 .claude/settings.local.json
+
+# Python environment
+.venv/

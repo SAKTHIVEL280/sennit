@@ -1,0 +1,88 @@
+# Skein
+
+A Windows browser that keeps projects and accounts apart and helps people return to unfinished work.
+
+## Language
+
+### Places
+
+**Profile**:
+A separate local library with its own settings, passwords and browsing data.
+_Avoid_: Account, user
+
+**Space**:
+A named project view inside a profile, with its own tabs and layout. It is not a privacy boundary.
+_Avoid_: Workspace, tab group
+
+**Container**:
+A separate set of website logins within a profile. People create their own.
+_Avoid_: Identity, account, session
+
+**Home**:
+The local page shown when the current Space has no open tab. Spaces use the same Home unless given their own.
+_Avoid_: New tab page, dashboard, start page
+
+**Card**:
+One item on Home, such as the clock or notes. It shows records and never owns them.
+_Avoid_: Widget (in the interface), tile
+
+### Pages
+
+**Tab**:
+One open page, awake or sleeping, in one window and Space.
+
+**Essential**:
+A saved page tied to a container and shown as an icon in every Space that uses that container.
+_Avoid_: Favorite, shortcut
+
+**Pin**:
+A saved page tied to one Space.
+_Avoid_: Pinned Essential
+
+**Bookmark**:
+A long-lived saved address in the profile library, with an optional reason.
+_Avoid_: Favorite
+
+**Collection**:
+A named set of bookmarks. One bookmark can be in several.
+_Avoid_: Folder, when it can hold shared bookmarks
+
+### Returning to work
+
+**Pick up here**:
+The action that saves a page together with its next step and brings both back.
+_Avoid_: Save for later, resume
+
+**Next step**:
+The short instruction a person leaves for themselves.
+_Avoid_: Note, to-do
+
+**Task**:
+Something to finish, with an optional due date. A due date alone creates no alert.
+_Avoid_: Reminder
+
+**Reminder**:
+A request to be alerted at a time. Dismissing it does not complete its task.
+_Avoid_: Task, alarm, notification
+
+### Appearance
+
+**Layout**:
+The position, visibility and spacing of browser controls.
+_Avoid_: Theme
+
+**Theme**:
+Colors, type and wallpaper.
+_Avoid_: Layout, skin
+
+**Compact mode**:
+A setting that shows fewer controls. It is separate from spacing.
+_Avoid_: Dense mode
+
+**Spacing**:
+Comfortable, dense or touch sizing of controls.
+_Avoid_: Compact, density (in the interface)
+
+**Focus**:
+A temporary state that hides distractions and restores the layout afterward.
+_Avoid_: Do not disturb, zen mode

@@ -44,7 +44,7 @@ An open item can be completed or archived. A completed item can also be archived
 ## Release process
 
 1. In CI run schema fixtures, duplicate and conflict checks, all role and interest combinations, the [96 layout states](field-tests.md), and migration tests from each supported prior version. Verify the clean path with every optional tool disabled.
-2. Before a signed Windows pilot, test offline setup, network traces with application updates separated from personalization traffic, keyboard-only recovery, Narrator, NVDA, real DPI changes, and Windows sleep and wake. Publish the build ID, environment, evidence and unresolved defects internally.
+2. Before any Windows pilot, test offline setup, network traces with application updates separated from personalization traffic, keyboard-only recovery, Narrator, NVDA, real DPI changes, and Windows sleep and wake. Publish the build ID, environment, evidence and unresolved defects internally.
 3. Pilot on fictional records first. An opt-in cohort can then try real work with local export and a documented exit. Hold rollout for any confirmed privacy leak, irreversible data loss, blocked essential keyboard flow or unsafe update. Disable the offending capability while preserving read access.
 4. Assign owners for browser patches, storage migration, accessibility and support. Record severity, affected build, last working build, reproduction using synthetic data, mitigation and regression test. Require a reviewed fix before resuming distribution.
 
