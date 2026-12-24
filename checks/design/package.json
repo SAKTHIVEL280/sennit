@@ -1,0 +1,6 @@
+{
+  "private": true,
+  "description": "Browser checks for design/screens.html",
+  "scripts": { "test": "node run.cjs" },
+  "devDependencies": { "puppeteer-core": "26.3.0" }
+}

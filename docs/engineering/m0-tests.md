@@ -5,7 +5,7 @@ How each M0 feature is proven. Nothing here has been run. Record the date, Git c
 ## Order of work
 
 1. Prepare the [build environment](architecture.md), then build Firefox ESR unchanged and open it in Windows. Until this works, change nothing.
-2. Add the name, icon and profile folder. Build again.
+2. Add the name, icon and profile folder, and turn off Mozilla’s usage reports, studies, crash uploads and sponsored content. Build again.
 3. Test extensions, containers and notifications in that build.
 4. Rehearse an upgrade last, when there are real patches to carry.
 
@@ -32,7 +32,7 @@ Later milestones are compared with these.
 
 | Baseline | How |
 | --- | --- |
-| Network | Capture all traffic from first launch and one idle hour. Name the owner and purpose of every address. |
+| Network | Capture all traffic from first launch and one idle hour. Name the owner and purpose of every address. Nothing may go to Mozilla’s usage, study, crash or advertising services. |
 | Outside services | List phishing protection, location, translation, extension updates, crash reports and remote settings. For each, record who runs it, whether we may use it and whether it needs our own key. See R-18 in the [risk register](risks.md). |
 | Memory | Open and close 100 tabs, wait one minute and compare with the start |
 | Speed | Start-up time, five runs, next to stock Firefox on the same PC |

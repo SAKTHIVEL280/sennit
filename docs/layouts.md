@@ -61,6 +61,7 @@ Every layout change follows the [motion requirement](motion.md): 60 FPS or bette
 - It shows the container whose logins the next page will use, by icon and name.
 - A new tab still shows Home. The bar does not cover it until the person clicks or types.
 - In compact mode it opens without bringing the hidden column back.
+- **A permission prompt or warning that arrives while it is open** appears at once, above the darkened window. It does not take the typing, so an Enter meant for the address never answers it.
 - It is Firefox’s own address bar in another place, so search settings, warnings and private windows work as they do there. Site information and permission prompts stay at the address in the column.
 
 ## Compact mode: hide it, then bring it back

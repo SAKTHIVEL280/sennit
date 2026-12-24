@@ -16,5 +16,6 @@ Sennit-review.zip
 .env*
 .claude/settings.local.json
 
-# Python environment
+# Python environment and Node.js packages
 .venv/
+node_modules/

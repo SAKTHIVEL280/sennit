@@ -42,7 +42,7 @@ Open [the interactive review](Sennit-review.html) in a browser, or go straight t
 | [Delivery](docs/delivery.md), [field tests](docs/field-tests.md) and [Windows testing](docs/windows.md) | Technical boundaries, failure cases and measurements |
 | [Glossary](GLOSSARY.md) | The one name for each concept |
 
-Decisions: [Gecko](docs/adr/0001-gecko-engine.md), [full beta scope](docs/adr/0002-full-scope-beta.md), [patches over pinned source](docs/adr/0003-patches-over-pinned-source.md), [Essentials belong to containers](docs/adr/0004-essentials-belong-to-containers.md), [compact mode may hide the address](docs/adr/0005-compact-mode-may-hide-the-address.md). Coding agents start with `AGENTS.md`.
+Decisions: [Gecko](docs/adr/0001-gecko-engine.md), [full beta scope](docs/adr/0002-full-scope-beta.md), [patches over pinned source](docs/adr/0003-patches-over-pinned-source.md), [Essentials belong to containers](docs/adr/0004-essentials-belong-to-containers.md), [compact mode may hide the address](docs/adr/0005-compact-mode-may-hide-the-address.md), [Firefox keeps the bookmarks](docs/adr/0006-firefox-keeps-the-bookmarks.md). Coding agents start with `AGENTS.md`.
 
 `main` holds the settled plan and every accepted milestone. Work in progress is on `develop`.
 

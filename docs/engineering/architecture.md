@@ -16,6 +16,7 @@ Folders marked “M0” do not exist yet.
 | `sennit/` (M0) | Our own files, copied into the Firefox tree at build time |
 | `tests/` (M0) | Browser, storage and frame-rate tests |
 | `engine/` (M0, ignored by git) | Downloaded Firefox source and build output |
+| `checks/design/` | Browser checks of the clickable designs. `design/screens.html` holds its own source, so edit it directly. |
 | `prototype/`, `checks/` | Executable rules from the review. Reference for the real code, never shipped. |
 
 ## Modules
@@ -25,7 +26,7 @@ Folders marked “M0” do not exist yet.
 | Firefox engine | Pages, sandbox, network, permissions, passwords, extensions, container storage | Be changed when our own file could do the job |
 | Window controller | Active Space, selected tab, active pane, Focus state, commands | Store personal content |
 | Layout service | Resolving defaults, profile, Space and window settings. Preview, confirm, undo and safe start. | Reload a page or run imported code |
-| Library | Bookmarks, notes, tasks, follow-ups and events in a transactional database | Store passwords, cookies or private-window data |
+| Library | Notes, tasks, follow-ups, events and what Sennit adds to a bookmark, in a transactional database. Firefox keeps the bookmark itself, as proposed in [ADR 6](../adr/0006-firefox-keeps-the-bookmarks.md). | Store passwords, cookies or private-window data |
 | Scheduler | One timer and reminder authority per profile, plus Windows alerts | Put titles or notes in alert text |
 | Home and widgets | Showing Library and Scheduler records | Keep its own copy of the data |
 | Import and export | Staging, validating and previewing files | Execute markup or fetch addresses |

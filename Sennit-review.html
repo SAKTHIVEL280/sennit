@@ -281,7 +281,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 </tr>
 </tbody>
 </table></div>
-<p>Decisions: Gecko, full beta scope, patches over pinned source, Essentials belong to containers, compact mode may hide the address. Coding agents start with <code>AGENTS.md</code>.</p>
+<p>Decisions: Gecko, full beta scope, patches over pinned source, Essentials belong to containers, compact mode may hide the address, Firefox keeps the bookmarks. Coding agents start with <code>AGENTS.md</code>.</p>
 <p><code>main</code> holds the settled plan and every accepted milestone. Work in progress is on <code>develop</code>.</p>
 <p>Run the checks with Python 3 and Node.js. Contributing has the one-time setup.</p>
 <pre><code class="language-sh">python3 checks/repo.py
@@ -327,6 +327,11 @@ python3 checks/review.py
 <td>M3 for Spaces and containers, M7 for split view</td>
 </tr>
 <tr>
+<td>LAY-09 to LAY-12, their settings</td>
+<td>A plain <strong>View → Layout</strong> menu</td>
+<td>M8, in the Customize panel</td>
+</tr>
+<tr>
 <td>LAY-12 Floating address bar</td>
 <td>Open tabs, bookmarks from Firefox and visited pages</td>
 <td>M3 for tabs of other Spaces, and for Essentials and containers</td>
@@ -350,6 +355,11 @@ python3 checks/review.py
 <td>HOM-11 Card styles</td>
 <td>The cards that exist in M4</td>
 <td>M5 for Pick up here and the reading list, M6 for the timer and Today</td>
+</tr>
+<tr>
+<td>HOM-15 The look of Home</td>
+<td>Plain, picture, pattern, lettering and spacing</td>
+<td>M8, with the colors and blends of CUS-09</td>
 </tr>
 <tr>
 <td>SPC-13 Peek</td>
@@ -585,7 +595,7 @@ python3 checks/review.py
 <tr>
 <td>LAY-12</td>
 <td><a href="#layouts">Floating address bar</a></td>
-<td>It opens by click, Ctrl+L and typing without losing a letter, also with an input method such as Japanese. The tabs darken behind it, and every row works by keyboard.</td>
+<td>It opens by click, Ctrl+L and typing without losing a letter, also with an input method such as Japanese. The tabs darken behind it, every row works by keyboard, and no key meant for it can answer a permission prompt.</td>
 <td>Not started</td>
 </tr>
 <tr>
@@ -1341,6 +1351,10 @@ python3 checks/review.py
 <tr>
 <td>The bookmarks bar is off until the person turns it on</td>
 <td>Proposed</td>
+</tr>
+<tr>
+<td>Firefox keeps the bookmarks and Sennit’s library adds the reason, collections and next step</td>
+<td>Proposed, to settle before LAY-11</td>
 </tr>
 <tr>
 <td>24 theme colors, 12 ready-made blends and at most three colors in one blend</td>
@@ -2277,6 +2291,7 @@ python3 checks/review.py
 <li>It shows the container whose logins the next page will use, by icon and name.</li>
 <li>A new tab still shows Home. The bar does not cover it until the person clicks or types.</li>
 <li>In compact mode it opens without bringing the hidden column back.</li>
+<li><strong>A permission prompt or warning that arrives while it is open</strong> appears at once, above the darkened window. It does not take the typing, so an Enter meant for the address never answers it.</li>
 <li>It is Firefox’s own address bar in another place, so search settings, warnings and private windows work as they do there. Site information and permission prompts stay at the address in the column.</li>
 </ul>
 <h2>Compact mode: hide it, then bring it back</h2>

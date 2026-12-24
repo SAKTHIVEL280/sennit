@@ -22,11 +22,13 @@ Status values are **Not started**, **In progress**, **In test**, **Accepted** an
 | Feature | Accepted first on | Finished in |
 | --- | --- | --- |
 | LAY-05 Equal commands | Every command that exists in M2 | M3 for Spaces and containers, M7 for split view |
+| LAY-09 to LAY-12, their settings | A plain **View → Layout** menu | M8, in the Customize panel |
 | LAY-12 Floating address bar | Open tabs, bookmarks from Firefox and visited pages | M3 for tabs of other Spaces, and for Essentials and containers |
 | SPC-08 Close and restore | Tabs, undo and restore, with a plain empty view | M4, with the full Home decision table |
 | HOM-08 Data manager | Notes, tasks and layouts | Every milestone that stores something new |
 | HOM-09 Quick tools | Calculator, pinned sites and saved tasks | M5, with the reading list |
 | HOM-11 Card styles | The cards that exist in M4 | M5 for Pick up here and the reading list, M6 for the timer and Today |
+| HOM-15 The look of Home | Plain, picture, pattern, lettering and spacing | M8, with the colors and blends of CUS-09 |
 | SPC-13 Peek | Everything except opening it beside the page | M7, with split view |
 
 ## Ready to build
@@ -91,7 +93,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | LAY-09 | [Hidden tabs and top bar that come back on hover](layouts.md) | Every choice works by pointer, keyboard and touch, and no prompt, warning or recording sign is ever hidden | Not started |
 | LAY-10 | [Address and buttons in the tab column](layouts.md) | Every command, prompt and warning of the top bar works from the column, the end of a long site name stays visible, and the window buttons are always reachable | Not started |
 | LAY-11 | [Bookmarks bar](layouts.md) | It shows in every layout that has room, what does not fit is in its menu, and turning it off deletes nothing | Not started |
-| LAY-12 | [Floating address bar](layouts.md) | It opens by click, Ctrl+L and typing without losing a letter, also with an input method such as Japanese. The tabs darken behind it, and every row works by keyboard. | Not started |
+| LAY-12 | [Floating address bar](layouts.md) | It opens by click, Ctrl+L and typing without losing a letter, also with an input method such as Japanese. The tabs darken behind it, every row works by keyboard, and no key meant for it can answer a permission prompt. | Not started |
 | LAY-03 | Comfortable, dense and touch spacing | Works independently of compact mode | Not started |
 | LAY-04 | Overflow and all-tabs search | 100 tabs stay reachable and the selected tab stays visible | Not started |
 | LAY-05 | Equal commands in every layout | The parity list in the layout chapter passes in all five modes | Not started |
@@ -263,6 +265,7 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Window buttons stay visible in the one-column layout, unlike in Zen | Proposed |
 | The floating address bar is used only in one column unless the person chooses otherwise, and a new tab still shows Home | Proposed |
 | The bookmarks bar is off until the person turns it on | Proposed |
+| Firefox keeps the bookmarks and Sennit’s library adds the reason, collections and next step | Proposed, to settle before LAY-11 |
 | 24 theme colors, 12 ready-made blends and at most three colors in one blend | Proposed |
 | Cards keep their size and leave gaps unless the person lets them grow | Proposed |
 | Home starts with a clock, tasks and notes | Proposed |

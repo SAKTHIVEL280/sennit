@@ -71,6 +71,7 @@ git config core.hooksPath .githooks                # once per clone, runs both c
 python3 -m pip install -r checks/requirements.txt  # once, in a virtual environment if needed
 python3 checks/repo.py            # links, feature IDs, tokens, leaks, review page
 python3 checks/review.py          # product rules, demos and storage prototype (needs Node.js)
+npm ci --prefix checks/design && node checks/design/run.cjs  # after editing design/screens.html, in Chromium and Gecko
 python3 tools/build_review.py     # rebuild Sennit-review.html after editing README.md or docs/*.md
 ```
 
