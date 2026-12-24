@@ -70,6 +70,7 @@
 
   gSennit.h = h;
   gSennit.icon = icon;
+  gSennit.tile = tile;
 
   // The message at the bottom, with Undo
 
@@ -173,6 +174,7 @@
     },
 
     draw() {
+      gSennit.home.draw();
       if (!this.row) {
         return;
       }
@@ -218,7 +220,6 @@
       }
       this.fitDock();
       this.paint();
-      this.drawHome?.();
     },
 
     fitDock() {

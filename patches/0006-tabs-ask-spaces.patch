@@ -17,7 +17,7 @@ Remove:  when Firefox offers these choices itself.
        // can be considered equivalent to closing the window.
        if (
          this.tabs.length == tabs.length &&
-+        !window.gSennit?.spaces?.on &&
++        !window.gSennit?.spaces?.hasHome &&
          Services.prefs.getBoolPref("browser.tabs.closeWindowWithLastTab")
        ) {
          window.closeWindow(
@@ -36,7 +36,7 @@ Remove:  when Firefox offers these choices itself.
       * @returns {boolean}
       */
      #isLastTabInWindow(tab) {
-+      if (window.gSennit?.spaces?.on) {
++      if (window.gSennit?.spaces?.hasHome) {
 +        return false;
 +      }
        for (const otherTab of this.tabs) {

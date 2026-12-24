@@ -9,8 +9,13 @@ JAR_MANIFESTS += ["jar.mn"]
 
 EXTRA_JS_MODULES.sennit += [
     "modules/Color.sys.mjs",
+    "modules/HomeRules.sys.mjs",
     "modules/Icons.sys.mjs",
     "modules/Layout.sys.mjs",
+    "modules/Library.sys.mjs",
+    "modules/LibraryFile.sys.mjs",
+    "modules/LibraryRules.sys.mjs",
+    "modules/Paint.sys.mjs",
     "modules/Sleep.sys.mjs",
     "modules/SleepChild.sys.mjs",
     "modules/SpaceRules.sys.mjs",

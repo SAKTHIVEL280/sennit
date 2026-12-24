@@ -45,6 +45,7 @@ var gSennit = {
     this.watchEdges();
     this.watchEssentials();
     this.watchAddress();
+    this.home.init();
     this.spaces.init();
   },
 

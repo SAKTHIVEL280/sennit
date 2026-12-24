@@ -1,0 +1,160 @@
+// Changing Home by keyboard and by pointer, in a real window.
+await until("Spaces are ready", () => S.row);
+await layout({ edge: "left" }, 1600, 900); // In a narrow card some buttons are only in its menu.
+const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs");
+const { home, spaces } = gSennit;
+const $ = selector => document.querySelector(`#sennit-home ${selector}`);
+const card = kind => $(`.card[data-kind="${kind}"]`);
+const kinds = () => home.saved.cards.map(c => c.kind);
+const shown = () => [...document.querySelectorAll("#sennit-home .card")].map(c => c.dataset.kind);
+const size = kind => home.saved.cards.filter(c => c.kind == kind).map(c => [c.w, c.h])[0];
+const named = label => [...document.querySelectorAll("#sennit-home button")].find(b => (b.getAttribute("aria-label") ?? b.textContent) == label && b.getClientRects().length);
+const press = async (element, name, code, times = 1) => {
+  element?.focus();
+  const input = Cc["@mozilla.org/text-input-processor;1"].createInstance(Ci.nsITextInputProcessor);
+  input.beginInputTransactionForTests(window);
+  const event = new KeyboardEvent("", { key: name, keyCode: code });
+  for (let i = 0; i < times; i++) input.keydown(event);
+  input.keyup(event); await wait(150);
+};
+const mouse = (type, x, y, more = {}) => window.synthesizeMouseEvent(type, x, y, { button: 0, clickCount: 1, ...more }, { isDOMEventSynthesized: false });
+const drag = async (from, to) => {
+  mouse("mousemove", ...from); mouse("mousedown", ...from);
+  for (let i = 1; i <= 8; i++) { mouse("mousemove", from[0] + ((to[0] - from[0]) * i) / 8, from[1] + ((to[1] - from[1]) * i) / 8); await wait(30); }
+  return async () => { mouse("mouseup", ...to); await wait(250); };
+};
+const middle = element => { const r = element.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+const undo = async () => (document.querySelector("#sennit-message button:not(.close)").click(), await wait(200));
+home.change(saved => (saved.cards = [["clock", { w: 4, h: 2 }], ["month"], ["calc"]].map(([kind, more], i) => HomeRules.makeCard(kind, { id: `t${i}`, ...more })))); await wait(200);
+
+// Open and leave
+is("the buttons on a card wait until Home is edited", named("Remove Clock"), undefined);
+await press(named("Edit Home"), "Enter", 13);
+is("Edit Home opens the choices beside the cards", [!!home.editing, !!$("aside").getClientRects().length], [true, true]);
+const panel = $("aside").getBoundingClientRect(), page = $(".scroller").getBoundingClientRect();
+is("and covers none of them", Math.abs(page.right - panel.left) < 0.5, true);
+is("a card that is being edited cannot be typed in", card("calc").querySelector(".in").inert, true);
+await press($("aside button"), "Escape", 27);
+is("Escape closes them, and the focus goes back", [!!home.editing, document.activeElement?.textContent], [false, "Edit Home"]);
+await press(named("Edit Home"), "Enter", 13);
+
+// Everything by keyboard
+await press(named("Move Clock later"), "Enter", 13);
+is("a card moves later", [kinds(), shown()], [["month", "clock", "calc"], ["month", "clock", "calc"]]);
+is("the focus stays on the button", document.activeElement.getAttribute("aria-label"), "Move Clock later");
+await undo();
+is("undo puts it back", shown(), ["clock", "month", "calc"]);
+is("the first card cannot move earlier", named("Move Clock earlier").getAttribute("aria-disabled"), "true");
+await press(card("clock").querySelector(".size"), "ArrowRight", 39, 2);
+is("the arrow keys on its corner make it wider", size("clock"), [6, 2]);
+is("and say so", /6 wide and 2 high/.test(card("clock").querySelector(".size").getAttribute("aria-label")), true);
+await undo();
+is("one held key is one step to undo", size("clock"), [4, 2]);
+await press(card("clock").querySelector(".size"), "ArrowLeft", 37, 9);
+is("it never gets too small for its words", size("clock"), [2, 2]);
+await undo();
+await press(named("Remove Calendar"), "Enter", 13);
+is("a card can go", kinds(), ["clock", "calc"]);
+is("the focus stays in Home", $("").contains(document.activeElement), true);
+await undo();
+is("and come back to its place", shown(), ["clock", "month", "calc"]);
+await press(named("Add World clock"), "Enter", 13);
+is("a card can be added", kinds(), ["clock", "month", "calc", "zones"]);
+await press(named("Change Clock"), "Enter", 13);
+const menu = $(":popover-open");
+is("a card has a menu of its own", menu?.getAttribute("aria-label"), "Change Clock");
+const choose = async label => { const input = [...menu.querySelectorAll("label")].find(l => l.textContent == label).querySelector("input"); input.click(); await wait(200); };
+await choose("Dial"); await choose("Outline");
+is("style and background", [card("clock").querySelector("svg") != null, card("clock").classList.contains("in-line")], [true, true]);
+await choose("Digits"); await choose("24 hours"); await choose("Seconds");
+is("hours and seconds", /^\d\d:\d\d:\d\d$/.test(card("clock").querySelector("time").textContent), true);
+const slider = menu.querySelector("input[type=range]");
+slider.value = 7; slider.dispatchEvent(new Event("input", { bubbles: true })); await wait(100);
+is("a slider shows the size before it is saved", [card("clock").style.gridArea.includes("span 7"), Spaces.data.home.cards[0].w], [true, 4]);
+slider.dispatchEvent(new Event("change", { bubbles: true })); await wait(150);
+is("and saves it at the end", size("clock"), [7, 2]);
+await press(slider, "Escape", 27);
+is("Escape closes only the menu", [!!$(":popover-open"), !!home.editing], [false, true]);
+await press(named("Change Clock"), "Enter", 13); named("Duplicate").click(); await wait(200);
+is("the same card can be there twice", [kinds(), new Set(home.saved.cards.map(c => c.id)).size], [["clock", "clock", "month", "calc", "zones"], 5]);
+await undo();
+
+// By pointer
+await (await drag(middle(card("month").querySelector("h3")), middle(card("clock"))))();
+is("dragging its heading moves a card", kinds(), ["month", "clock", "calc", "zones"]);
+await undo();
+is("in one step", kinds(), ["clock", "month", "calc", "zones"]);
+const before = size("month");
+const corner = middle(card("month").querySelector(".size"));
+const drop = await drag(corner, [corner[0] + 160, corner[1] + 90]);
+is("nothing is saved while the corner is dragged", JSON.stringify(Spaces.data.home.cards[1].w), String(before[0]));
+await drop();
+is("dragging the corner resizes", size("month")[0] > before[0] && size("month")[1] > before[1], true);
+await undo();
+is("which one step undoes", size("month"), before);
+await drag(corner, [corner[0] + 160, corner[1]]); await press(null, "Escape", 27); mouse("mouseup", 5, 5); await wait(150);
+is("Escape gives up a drag and stays in Edit Home", [size("month"), home.draft, !!home.editing], [before, null, true]);
+const [x, y] = middle(card("calc").querySelector("h3"));
+mouse("contextmenu", x, y, { button: 2 }); await wait(200);
+is("a right click opens the menu of the card", $(":popover-open")?.getAttribute("aria-label"), "Change Calculator");
+$(":popover-open").hidePopover();
+
+// The look
+const look = async label => { const all = [...$("aside").querySelectorAll("label")].filter(l => l.textContent == label); all[0].querySelector("input").click(); await wait(200); };
+await look("Its own colors");
+is("Home can have its own colors", [home.saved.look.mode, $(".page").hasAttribute("tint")], ["own", true]);
+named("Tide").focus(); named("Tide").click(); await wait(200);
+is("or a blend", [home.saved.look.colors.length, getComputedStyle($(".page")).backgroundImage.includes("linear-gradient")], [3, true]);
+is("and the focus stays on it", document.activeElement.getAttribute("aria-label") ?? document.activeElement.textContent, "Tide");
+await look("Dots"); await look("Serif"); await look("Extra large"); await look("Much"); await look("Centered column"); await look("Cards grow to fill them"); await look("Solid"); await look("Show the names of cards");
+const { look: now } = home.saved;
+is("everything else about it too", [now.pattern, now.face, now.scale, now.gap, now.width, now.fill, now.names, home.saved.cards.every(c => c.frame == "solid")], ["dots", "serif", 1.5, "much", "narrow", "grow", false, true]);
+named("Reset the look of Home").click(); await wait(200);
+is("reset gives the plain look and keeps the cards", [home.saved.look.mode, home.saved.look.pattern, kinds()], ["plain", "", ["clock", "month", "calc", "zones"]]);
+await undo();
+is("which can be undone", home.saved.look.colors.length, 3);
+for (let i = 0; i < 30 && !named("Undo").disabled && named("Undo").getAttribute("aria-disabled") != "true"; i++) { named("Undo").click(); await wait(60); }
+is("Undo in the panel goes all the way back", [kinds(), home.saved.look.mode, size("clock")], [["clock", "month", "calc"], "plain", [4, 2]]);
+
+// A picture from this computer
+const folder = PathUtils.join(PathUtils.profileDir, "sennit");
+const pictures = async () => (await IOUtils.getChildren(folder)).map(path => PathUtils.filename(path)).filter(name => name.startsWith("home-"));
+const canvas = new OffscreenCanvas(40, 30);
+canvas.getContext("2d").fillRect(0, 0, 40, 30);
+const png = new File([await canvas.convertToBlob()], "invented.png", { type: "image/png" });
+const choosePicture = async file => {
+  const input = $("aside input[type=file]"), files = new DataTransfer();
+  files.items.add(file);
+  input.files = files.files;
+  input.dispatchEvent(new Event("change", { bubbles: true })); await wait(400);
+};
+await look("A picture");
+await choosePicture(new File(['<svg xmlns="http://www.w3.org/2000/svg"/>'], "drawing.png", { type: "image/png" }));
+is("a file that only says it is a picture is refused", [home.saved.look.picture, await pictures(), $(".wall")], ["", [], null]);
+await choosePicture(png);
+const [first] = await pictures();
+is("a picture is copied into the profile and shows", [home.saved.look.picture, $(".wall")?.naturalWidth], [first, 40]);
+await choosePicture(png);
+is("another one takes its place", [home.saved.look.picture != first, (await pictures()).length], [true, 2]);
+await home.dropOldPictures();
+named("Undo").click(); await wait(300);
+is("Undo still finds the one before", [home.saved.look.picture, $(".wall")?.naturalWidth], [first, 40]);
+home.edit(false); await press(named("Edit Home"), "Enter", 13); await wait(300);
+is("the next Edit Home deletes the one nobody can bring back", await pictures(), [first]);
+await look("Plain");
+
+// It ends by itself
+spaces.create({ name: "Lab", icon: "flask", color: "leaf", container: 0 }); await wait(500);
+is("another Space ends editing", !!home.editing, false);
+S.edit(spaces.now, { home: structuredClone(home.saved) }); await wait(200);
+const lab = spaces.now;
+await press(card("clock").querySelector(".size"), "ArrowRight", 39);
+S.switchTo(Spaces.all[0]); await wait(300);
+await undo();
+is("Undo works from another Space and says nothing wrong", [Spaces.get(lab.id).home.cards[0].w, document.getElementById("sennit-message")?.textContent ?? ""], [4, ""]);
+S.switchTo(lab); await wait(300);
+await press(named("Edit Home"), "Enter", 13);
+gBrowser.selectedTab = gBrowser.addTrustedTab("http://127.0.0.1:8765/Start"); await wait(600);
+is("so does another page", !!home.editing, false);
+await gSennit.spaces.delete(spaces.now); await wait(400);
+home.change(saved => (saved.cards.length = 1)); await wait(1800);

@@ -4,6 +4,8 @@
 
 /** The rules of Spaces, pins and Essentials (docs/product.md). No browser objects, so Node can test them. */
 
+import { HomeRules } from "./HomeRules.sys.mjs";
+
 const COLORS = ["violet", "blue", "teal", "leaf", "ochre", "orange", "rose"];
 const VERSION = 1;
 const MOST_ESSENTIALS = 12;
@@ -33,7 +35,7 @@ export const SpaceRules = {
    * @param {Function} [lost] called for each part that cannot be kept
    */
   clean(saved, newId, lost = nothing) {
-    const data = { version: VERSION, spaces: [], essentials: {} };
+    const data = { version: VERSION, spaces: [], essentials: {}, home: HomeRules.clean(saved?.home, lost) };
     const objects = value => {
       const all = Array.isArray(value) ? value : [];
       const good = all.filter(isObject);
@@ -74,7 +76,7 @@ export const SpaceRules = {
         color: COLORS.includes(space.color) ? space.color : COLORS[0],
         container: Number.isInteger(space.container) && space.container > 0 ? space.container : 0,
         theme: isObject(space.theme) ? space.theme : {},
-        home: isObject(space.home) ? space.home : null,
+        home: isObject(space.home) ? HomeRules.clean(space.home, lost) : null,
         pins: anchors(space.pins),
       });
     }

@@ -1,0 +1,252 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The cards of Home, one entry each. Their names, styles and sizes stand in HomeRules.sys.mjs.
+ *
+ *   icon         its drawing in Icons.sys.mjs
+ *   read(card)   what it shows now, as plain data. The card is drawn again only when this changed, so
+ *                nothing a person is typing in is ever replaced.
+ *   draw(card, data)  the elements inside the card
+ *   every(card)  "second" or "minute" for a card that shows the time
+ */
+
+"use strict";
+
+{
+  const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs");
+  const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
+  const { h, spaces, tile } = gSennit;
+
+  const count = (n, one, many) => `${n} ${n == 1 ? one : many}`;
+  const empty = text => h("p", { class: "muted" }, text);
+  const cut = (text, more = "") => h("span", { class: `cut ${more}`, dir: "auto" }, text);
+  const list = (...rows) => h("div", { class: "scroll" }, ...rows);
+
+  /** One line of a list that can be pressed. */
+  const row = (key, picture, act, ...parts) => h("button", { class: "plain row", "data-key": key, onclick: act }, picture, ...parts);
+
+  /** The icon Firefox saved with the page. Looking it up never asks the website. */
+  const siteIcon = url => h("img", { class: "site", src: `page-icon:${url}`, alt: "", width: 16, height: 16 });
+
+  const draw = (tag, attributes, ...children) => {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [name, value] of Object.entries(attributes)) {
+      element.setAttribute(name, value);
+    }
+    element.append(...children);
+    return element;
+  };
+
+  /** Texts for a date, in the language and the format that Windows is set to. */
+  const format = (date, options) => new Services.intl.DateTimeFormat(undefined, options).format(date);
+  const timeText = (date, { hours = 0, seconds = false, timeZone } = {}) =>
+    hours
+      ? format(date, {
+          hour: hours == 24 ? "2-digit" : "numeric",
+          minute: "2-digit",
+          second: seconds ? "2-digit" : undefined,
+          hourCycle: hours == 24 ? "h23" : "h12",
+          timeZone,
+        })
+      : format(date, { timeStyle: seconds ? "medium" : "short", timeZone });
+  const dateText = date => format(date, { weekday: "long", day: "numeric", month: "long" });
+
+  const firstDay = () => {
+    const [locale] = Services.locale.regionalPrefsLocales;
+    return new Intl.Locale(locale).getWeekInfo().firstDay % 7;
+  };
+
+  /** The hour there, and whether it is another day there. Null for a name that is no time zone. */
+  const there = (now, timeZone) => {
+    try {
+      const parts = zone =>
+        Object.fromEntries(
+          new Intl.DateTimeFormat("en", { year: "numeric", month: "numeric", day: "numeric", hour: "numeric", hourCycle: "h23", timeZone: zone })
+            .formatToParts(now)
+            .map(({ type, value }) => [type, Number(value)])
+        );
+      const [a, b] = [parts(timeZone), parts()];
+      const days = (Date.UTC(a.year, a.month - 1, a.day) - Date.UTC(b.year, b.month - 1, b.day)) / 864e5;
+      return { hour: a.hour, day: { "-1": "Yesterday", 1: "Tomorrow" }[days] ?? "" };
+    } catch {
+      return null;
+    }
+  };
+
+  gSennit.cards = {
+    clock: {
+      icon: "clock",
+      every: card => (card.seconds && card.style == "digits" ? "second" : "minute"),
+      read(card) {
+        const now = new Date();
+        const hand = { hours: now.getHours(), minutes: now.getMinutes() };
+        const text = card.style == "words" ? HomeRules.spoken(hand.hours, hand.minutes) : timeText(now, card);
+        return { text, date: dateText(now), ...(card.style == "dial" && hand) };
+      },
+      draw(card, { text, date, hours, minutes }) {
+        const day = h("span", { class: "muted" }, date);
+        if (card.style != "dial") {
+          return [h("time", { class: `num big ${card.style}` }, text), day];
+        }
+        const line = (d, turn, more = {}) => draw("path", { d, transform: `rotate(${turn} 50 50)`, ...more });
+        return [
+          draw(
+            "svg",
+            { class: "dial", viewBox: "3 3 94 94", role: "img", "aria-label": text },
+            draw("circle", { cx: 50, cy: 50, r: 46 }),
+            ...[0, 90, 180, 270].map(turn => line("M50 8v5", turn)),
+            line("M50 50V28", (hours % 12) * 30 + minutes / 2, { class: "hand" }),
+            line("M50 50V15", minutes * 6, { class: "hand" })
+          ),
+          day,
+        ];
+      },
+    },
+
+    month: {
+      icon: "calendar",
+      every: () => "minute",
+      read(card) {
+        const now = new Date();
+        const days = HomeRules.month(now, firstDay(), card.style == "week");
+        return {
+          name: format(now, { dateStyle: "full" }),
+          heads: days.slice(0, 7).map(day => format(day, { weekday: "narrow" })),
+          days: days.map(day => [
+            day.getDate(),
+            day.toDateString() == now.toDateString() ? "today" : day.getMonth() == now.getMonth() ? "" : "muted",
+          ]),
+        };
+      },
+      draw: (card, { name, heads, days }) => [
+        h(
+          "div",
+          { class: `month ${card.style}`, role: "img", "aria-label": name },
+          ...heads.map(head => h("span", { class: "small muted" }, head)),
+          ...days.map(([day, more]) => h("span", { class: `num ${more}` }, h("span", {}, day)))
+        ),
+      ],
+    },
+
+    zones: {
+      icon: "world",
+      every: () => "minute",
+      read(card) {
+        const now = new Date();
+        return card.zones
+          .map(zone => [zone, there(now, zone)])
+          .filter(([, place]) => place)
+          .map(([zone, place]) => ({ ...place, city: gSennit.cityOf(zone), time: timeText(now, { timeZone: zone }) }));
+      },
+      draw(card, cities) {
+        const hours = now =>
+          h(
+            "span",
+            { class: "hours", "aria-hidden": "true" },
+            ...Array.from({ length: 24 }, (_, hour) =>
+              h("i", { class: hour == now ? "here" : hour > 7 && hour < 20 ? "light" : "" })
+            )
+          );
+        return cities.length
+          ? [
+              h(
+                "div",
+                { class: "scroll cities" },
+                ...cities.map(({ city, day, hour, time }) =>
+                  h(
+                    "div",
+                    { class: "line" },
+                    h("span", { class: "cut" }, h("span", {}, city), day && h("span", { class: "small muted" }, ` ${day}`)),
+                    card.style == "day" && hours(hour),
+                    h("span", { class: "num" }, time)
+                  )
+                )
+              ),
+            ]
+          : [empty("No city chosen.")];
+      },
+    },
+
+    calc: {
+      icon: "calculator",
+      read: () => null,
+      draw(card) {
+        const field = h("input", {
+          class: "sennit-field num",
+          "aria-label": "Calculation",
+          placeholder: "366 - 263",
+          autocomplete: "off",
+          maxlength: 200,
+          dir: "ltr",
+          oninput: () => (answer.textContent = HomeRules.sum(field.value)),
+        });
+        const answer = h("output", { class: "num big", "aria-live": "polite" });
+        const names = { "÷": "divide", "×": "times", "−": "minus", "+": "plus", C: "Clear", ".": "point" };
+        const press = key => {
+          const sign = "÷×−+".includes(key);
+          field.value = key == "C" ? "" : field.value + (sign ? ` ${key} ` : key);
+          answer.textContent = HomeRules.sum(field.value);
+        };
+        return [
+          field,
+          answer,
+          card.style == "keys" &&
+            h(
+              "div",
+              { class: "keys" },
+              ...[..."789÷456×123−0.C+"].map(key =>
+                h("button", { class: "plain num", "aria-label": names[key] ?? key, onclick: () => press(key) }, key)
+              )
+            ),
+        ];
+      },
+    },
+
+    spaces: {
+      icon: "layout-sidebar",
+      read: () =>
+        Spaces.all
+          .filter(space => space.id != spaces.now.id)
+          .map(space => ({ id: space.id, name: space.name, icon: space.icon, color: space.color, open: spaces.openCount(space) })),
+      draw: (card, others) =>
+        others.length
+          ? [
+              list(
+                ...others.map(space =>
+                  row(
+                    space.id,
+                    tile(space),
+                    () => spaces.switchTo(Spaces.get(space.id)),
+                    cut(space.name),
+                    card.style == "steps" && cut(count(space.open, "open tab", "open tabs"), "muted end")
+                  )
+                )
+              ),
+            ]
+          : [empty("This is your only Space.")],
+    },
+
+    closed: {
+      icon: "history",
+      read: () =>
+        SessionStore.getClosedTabDataForWindow(window)
+          .map(({ closedId, title, state }) => ({ closedId, title, url: state.entries[state.index - 1]?.url ?? "" }))
+          .filter(({ url }) => url && !url.startsWith("about:"))
+          .slice(0, 20),
+      draw: (card, tabs) =>
+        tabs.length
+          ? [
+              list(
+                ...tabs.map(({ closedId, title, url }) =>
+                  row(closedId, siteIcon(url), () => SessionStore.undoCloseById(closedId, false, window), cut(title || url))
+                )
+              ),
+            ]
+          : [empty("Nothing closed yet.")],
+    },
+  };
+
+  /** “America/New_York” is “New York”. */
+  gSennit.cityOf = zone => zone.split("/").at(-1).replaceAll("_", " ");
+}
