@@ -18,7 +18,7 @@ root = Path(__file__).resolve().parents[1]
 ORDER = ['README', 'beta', 'motion', 'audit', 'identity', 'personalization', 'resilience', 'layouts', 'product',
          'customization', 'home', 'perspectives', 'privacy', 'delivery', 'field-tests',
          'research', 'design', 'requirements', 'windows']
-PACKAGE = ['*.md', 'LICENSE', 'engine.json', '.github/*.md', 'Skein-review.html', 'docs/**/*.md', 'design/*', 'checks/*.*',
+PACKAGE = ['*.md', 'LICENSE', 'engine.json', '.github/*.md', 'Skein-review.html', 'docs/**/*.md', 'design/*.*', 'design/logo/*', 'checks/*.*',
            'prototype/*.py', 'tools/*.py', 'tools/review/*.html']
 render = MarkdownIt('commonmark').enable('table').render
 

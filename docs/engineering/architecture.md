@@ -9,6 +9,7 @@ Folders marked “M0” do not exist yet.
 | Path | Holds |
 | --- | --- |
 | `design/tokens.css` | Design tokens, packaged into the browser |
+| `design/logo/` | Logo files. Source for the Windows app icon. |
 | `engine.json` | Exact Firefox ESR version, source address and SHA-256 |
 | `patches/` (M0) | Small changes to Firefox’s own files, one purpose per patch |
 | `skein/` (M0) | Our own files, copied into the Firefox tree at build time |

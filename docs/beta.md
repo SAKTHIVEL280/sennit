@@ -19,7 +19,7 @@ Status values are **Not started**, **In progress**, **In test**, **Accepted** an
 
 M0 starts only when every line is checked. Problems found on paper cost minutes. The same problems found in a browser build cost days.
 
-- [ ] The owner has chosen the logo and its color from the [three options](../design/logo-options.html)
+- [ ] The owner has accepted the [final logo](../design/logo.html)
 - [ ] The owner has approved clickable designs of the browser window, Home, Space creation and first launch, in light and dark
 - [ ] The name Skein has been checked for conflicts and the owner accepts the result
 - [ ] Every M0 feature has written test steps with an expected result
@@ -56,7 +56,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | ENG-05 | Container isolation | Two test accounts stay signed in separately on one site after restart | Not started |
 | ENG-06 | Windows notification trial | An alert is scheduled, shown and canceled from the build | Not started |
 | ENG-07 | Automatic checks and scripted builds | GitHub checks every change and one local command produces a Windows build | In progress |
-| ENG-08 | Skein logo and app icon | The owner chooses one design and it is clear at 16 pixels | Not started |
+| ENG-08 | [Skein logo](../design/logo.html) and app icon | The owner accepts the design and the Windows icon is clear at 16 pixels | In progress |
 
 ### M1 Design and motion
 
@@ -199,7 +199,9 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | People create their own containers and pick from a large icon collection | Decided by the owner |
 | Nothing added from the outside-the-beta list | Decided by the owner |
 | Skein’s own code uses MPL 2.0 and the repository stays public | Decided by the owner |
-| New logo designed with the owner | Decided by the owner |
+| Logo is the Stitch design, altered so it does not resemble another brand | Decided by the owner |
+| Logo color is green | Proposed |
+| The product is called Skein | Decided by the owner |
 | Crash reports ask every time | Decided by the owner |
 | Windows code signing only if it is free | Decided by the owner |
 | Protected video is attempted and does not block the beta | Decided by the owner |
@@ -217,7 +219,7 @@ Owner decisions date from 24 December 2026. Proposed items are the working plan 
 | Needed | For | By |
 | --- | --- | --- |
 | Go-ahead to start building | Downloading Firefox’s source and making the first build | M0 |
-| Choice of logo | App icon in the first build | M0 |
+| Acceptance of the final logo | App icon in the first build | M0 |
 | Restarting the dual-boot laptop into Windows for a test session | Frame-rate, touchpad, battery and acceptance tests | End of M0, then each milestone |
 | One tester with an 8 GB Windows PC | Proof that Skein is smooth on modest hardware | Before M10 |
 | A decision on the name after a proper trademark search | Everything that carries the name | Before M0 |

@@ -12,6 +12,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - Generator for the offline review page
 - Owner decisions on first launch, Essentials, containers, Home, ad blocking, licensing, signing, crash reports and testers
 - “Ready to build” checklist, design direction, reference test setups and a warning about the product name
+- Skein logo in light, dark, one-color and 16-pixel versions
 - Glossary, leak-prevention guide and engineering skills for agents
 - Checks that run before each commit and on GitHub, including a scan for secrets and personal paths
 - Mozilla Public License 2.0 for Skein’s own code
