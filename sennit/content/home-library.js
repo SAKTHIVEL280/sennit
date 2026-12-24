@@ -61,15 +61,7 @@ if (gSennit.library.store) {
     return lists.get(kind).rows;
   };
 
-  /** Waits for a change that needs no message. Gives null after telling why nothing was changed. */
-  const tried = async change => {
-    try {
-      return await change;
-    } catch (error) {
-      gSennit.say(library.explain(error));
-      return null;
-    }
-  };
+  const tried = change => library.tried(change);
 
   const shownDay = day => new Date(`${day}T12:00`);
   const dueText = (day, now) => {

@@ -70,10 +70,12 @@
   gSennit.h = h;
   gSennit.icon = icon;
   gSennit.tile = tile;
+  gSennit.button = (text, onclick, more = {}) => h("button", { type: "button", class: "sennit-button", onclick, ...more }, text);
 
   // The message at the bottom, with Undo
 
-  gSennit.say = function (text, undo) {
+  /** @param {Array} more buttons before Undo, each [text, act] */
+  gSennit.say = function (text, undo, more) {
     byId("sennit-message")?.remove();
     clearTimeout(this.timers.message);
     const close = () => message.remove();
@@ -81,8 +83,7 @@
       "div",
       { id: "sennit-message", role: "status" },
       h("span", { dir: "auto" }, text),
-      undo &&
-        h("button", { onclick: () => (close(), undo()) }, "Undo"),
+      ...[...(more || []), undo && ["Undo", undo]].filter(Boolean).map(([word, act]) => h("button", { onclick: () => (close(), act()) }, word)),
       h("button", { class: "close", "aria-label": "Close message", title: "Close message", onclick: close })
     );
     byId("tabbrowser-tabbox").append(message);

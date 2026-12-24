@@ -31,6 +31,7 @@ import { LibraryStore } from "./Library.sys.mjs";
 
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
+  PlacesUIUtils: "moz-src:///browser/components/places/PlacesUIUtils.sys.mjs",
   PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
 });
 
@@ -38,6 +39,7 @@ const ADDED = ["reason", "collections", "unread", "container", "space"];
 const EVENTS = ["bookmark-added", "bookmark-removed", "bookmark-title-changed", "bookmark-url-changed", "bookmark-moved", "bookmark-tags-changed"];
 const listeners = new Set();
 let started = false;
+let replaced = false;
 
 const pick = (from, names) => Object.fromEntries(names.filter(n => from[n] !== undefined).map(n => [n, from[n]]));
 
@@ -292,6 +294,39 @@ export const Bookmarks = {
 
   async find(url) {
     return (await read("h.url_hash = hash(:url) AND h.url = :url", { url }))[0] ?? null;
+  },
+
+  /** Every folder with its depth, in the order Firefox shows them. */
+  async folders() {
+    const { toolbarGuid, menuGuid, unfiledGuid } = lazy.PlacesUtils.bookmarks;
+    const own = { [toolbarGuid]: "Bookmarks bar", [menuGuid]: "Bookmarks menu", [unfiledGuid]: "Other bookmarks" };
+    const db = await lazy.PlacesUtils.promiseDBConnection();
+    const rows = await db.executeCached(
+      `WITH RECURSIVE folder(id, guid, title, depth, position) AS (
+         SELECT id, guid, title, 0, position FROM moz_bookmarks WHERE guid IN (:bar, :menu, :other)
+         UNION ALL SELECT b.id, b.guid, b.title, depth + 1, b.position FROM moz_bookmarks b JOIN folder ON b.parent = folder.id
+         WHERE b.type = 2 ORDER BY 4 DESC, 5)
+       SELECT guid, title, depth FROM folder`,
+      { bar: toolbarGuid, menu: menuGuid, other: unfiledGuid }
+    );
+    return rows.map(row => {
+      const guid = row.getResultByName("guid");
+      return { guid, title: own[guid] ?? row.getResultByName("title") ?? "", depth: row.getResultByName("depth") };
+    });
+  },
+
+  /** Firefox's menus edit a bookmark in a window of their own. Sennit's form opens instead. Folders keep Firefox's. */
+  replaceDialog() {
+    if (replaced) {
+      return;
+    }
+    replaced = true;
+    const { showBookmarkDialog } = lazy.PlacesUIUtils;
+    lazy.PlacesUIUtils.showBookmarkDialog = async function (info, parent) {
+      const screens = (parent ?? Services.wm.getMostRecentWindow("navigator:browser"))?.gSennit?.bookmarks;
+      const bookmark = info.action == "edit" && screens && info.node?.bookmarkGuid && (await byGuid(info.node.bookmarkGuid));
+      return bookmark ? screens.edit(bookmark) : showBookmarkDialog.call(this, info, parent);
+    };
   },
 
   save: page => inTurn(() => save(page)),

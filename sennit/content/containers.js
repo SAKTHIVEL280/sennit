@@ -8,10 +8,9 @@
 
 {
   const { Containers } = ChromeUtils.importESModule("resource:///modules/sennit/Containers.sys.mjs");
-  const { h, tile } = gSennit;
+  const { h, tile, button } = gSennit;
 
   const some = names => names.slice(0, 5).join(", ") + (names.length > 5 ? ` and ${names.length - 5} more` : "");
-  const button = (text, onclick, more = {}) => h("button", { type: "button", class: "sennit-button", onclick, ...more }, text);
 
   Object.assign(gSennit.spaces, {
     /** @param {string} focus the label of the button to start on, after coming back from the form */

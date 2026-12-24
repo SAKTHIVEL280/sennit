@@ -401,6 +401,10 @@
   color: inherit;
   font: inherit;
 
+  &[hidden] {
+    display: none;
+  }
+
   &:hover {
     background: var(--sennit-color-hover);
   }
@@ -503,6 +507,76 @@
   .sennit-button {
     flex: none;
   }
+
+  img {
+    flex: none;
+  }
+
+  /* The whole line opens the page. */
+  button.text {
+    appearance: none;
+    min-height: var(--sennit-control-height);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--sennit-radius-control);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+
+    &:hover > :first-child {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
+      outline-offset: 2px;
+    }
+  }
+
+  .cut {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* The search takes the room, the choice beside it a third of the line. */
+.sennit-filter {
+  flex-wrap: nowrap;
+
+  > input {
+    flex: 2;
+    min-width: 0;
+  }
+
+  > select {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+select.sennit-field {
+  appearance: none;
+  padding-inline-end: 36px;
+  background: var(--sennit-color-surface) url("chrome://global/skin/icons/arrow-down.svg") right 10px center / 16px no-repeat;
+  -moz-context-properties: fill;
+  fill: currentColor;
+
+  &:dir(rtl) {
+    background-position-x: 10px;
+  }
+}
+
+/* A saved page has a filled star in Sennit's own color. */
+#star-button[starred] {
+  fill: var(--sennit-color-action);
+}
+
+textarea.sennit-field {
+  display: block;
+  resize: vertical;
 }
 
 .sennit-facts {

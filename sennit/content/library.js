@@ -30,7 +30,20 @@
       }
     },
 
+    /** The same without a message when it went well. */
+    async tried(change) {
+      try {
+        return await change;
+      } catch (error) {
+        gSennit.say(this.explain(error));
+        return null;
+      }
+    },
+
     explain(error) {
+      if (error.name == "Invalid") {
+        return "Not saved. Sennit can only keep web addresses and short texts here";
+      }
       if (error instanceof Library.Conflict) {
         return error.current ? "This was changed in another window, so it stays as it is there" : "This was deleted in another window";
       }

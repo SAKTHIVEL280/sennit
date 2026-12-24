@@ -59,6 +59,7 @@ Modified Firefox files remain under the [Mozilla Public License](https://www.moz
 | Thing | Store | What people see | What of Firefox’s is switched off |
 | --- | --- | --- | --- |
 | Bookmarks | Firefox’s, see [ADR 6](../adr/0006-firefox-keeps-the-bookmarks.md). The Library adds the reason, collections and next step. | Sennit’s save row, panel and bookmarks bar | Its save window, library window and bookmarks sidebar |
+| History | Firefox’s | Firefox’s history panel beside the page, until Sennit has its own | Its library window |
 | Home and new tab | The Library | Sennit’s Home | Firefox Home, its stories, shortcuts and search box |
 | Open tabs | Firefox’s, with each tab’s Space noted in the session | One tab strip | Recent browsing, the list of all tabs in the toolbar |
 | Essentials | Firefox’s pinned tabs | Icons above the tabs | The word “pin” for them |

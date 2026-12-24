@@ -143,10 +143,10 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
-| BKM-01 | [Bookmarks with a reason](product.md) | Ctrl+D saves in one step and the reason stays optional | Not started |
-| BKM-02 | Collections, folders and tags | Deleting a collection keeps its bookmarks | Not started |
-| BKM-03 | Local search across titles, notes and tags | No search text leaves the computer | Not started |
-| BKM-04 | Duplicate handling, import and export | A round trip preserves folders, order and notes | Not started |
+| BKM-01 | [Bookmarks with a reason](product.md) | Ctrl+D saves in one step and the reason stays optional | In progress |
+| BKM-02 | Collections, folders and tags | Deleting a collection keeps its bookmarks | In progress |
+| BKM-03 | Local search across titles, notes and tags | No search text leaves the computer | In progress |
+| BKM-04 | Duplicate handling, import and export | A round trip preserves folders, order and notes | In progress |
 | PUH-01 | [Pick up here](identity.md) | The source and next step reappear together after restart | Not started |
 | PUH-02 | Reopen a check, return to a question, compare two sources | Each action has its safe fallback | Not started |
 | PUH-03 | Home card for the next step | Hiding the card keeps the bookmark | Not started |
