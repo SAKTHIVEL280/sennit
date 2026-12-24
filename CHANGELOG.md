@@ -15,6 +15,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - A proposed decision that Firefox keeps the bookmarks and Sennit adds to them
 - M0 now turns off Mozilla’s usage reports, studies, crash uploads and sponsored content
 - Rules for using space, in the design system and the agent guide
+- Alignment rules, and a check that measures them in the clickable designs in Chromium and Gecko
 - A theme for each Space, and one Customize panel for the window, Home and links (CUS-09, CUS-10)
 - Fifteen Home cards with up to three styles, any size and five backgrounds each, and a Home button (HOM-11 to HOM-14)
 - A look for Home: colors, blends, a picture, patterns, lettering and spacing (HOM-15)
@@ -42,6 +43,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Changed
 
+- The clickable designs are aligned. With tabs on top, everything in the bar shares one line and the selected tab touches its page again. Close, pin and search share one column, colors start under their heading, and New Space has the same margins as Home.
+- Settled documents and designs go to `main` at once. Code still waits for the milestone.
 - Building may begin. The owner approved the designs and gave the go-ahead on 24 December 2026.
 - Animations may run at a steady 30 FPS on battery, and flutter is defined and never allowed
 - Everything is built on Linux. The backup plan of building on Windows is gone.

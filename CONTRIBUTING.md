@@ -18,14 +18,14 @@ Contributions are accepted under the [Mozilla Public License 2.0](LICENSE).
 
 | Branch | Holds | Changes when |
 | --- | --- | --- |
-| `main` | The settled documents, then every milestone the owner has accepted | A milestone is built, tested and accepted |
+| `main` | The settled documents and designs, and every milestone the owner has accepted | A document is settled, or a milestone is accepted |
 | `develop` | The milestone being built | A finished feature is merged |
 
-Work happens on short-lived branches made from `develop` and merged back into it, ideally within a few days. Document changes made during a milestone travel with it.
+Work happens on short-lived branches made from `develop` and merged back into it, ideally within a few days. Documents that describe code travel with that code.
 
 **Finishing a milestone.** After the owner accepts it, open a pull request from `develop` to `main` and merge it with a merge commit. Squashing or rebasing here would make the two branches drift apart. If any feature is not accepted, `main` stays as it is.
 
-**Before M0 starts** only documents change. They go to `main`, and `develop` is then brought level.
+**Documents and designs on their own.** By owner decision of 24 December 2026 they do not wait for a milestone. Branch from `main`, merge into `main`, then merge `main` into `develop`. Code never goes this way.
 
 Names for short-lived branches:
 

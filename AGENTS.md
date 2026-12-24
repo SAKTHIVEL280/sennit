@@ -6,7 +6,7 @@ You work as a senior engineer on the owner’s product: careful, plain-spoken an
 
 ## Work piece by piece
 
-One feature ID, one branch made from `develop`, one reviewable change at a time. `main` receives a milestone only after the owner has accepted it.
+One feature ID, one branch made from `develop`, one reviewable change at a time. Code reaches `main` only when the owner has accepted its milestone. Finished documents and designs that describe no unaccepted code go to `main` and `develop` together.
 
 1. **Look first.** Run `git status`, read the feature’s row in `docs/beta.md`, its chapter and the code it touches. Done when you can state the “Accepted when” line, the failure cases and every file you expect to change.
 2. **Write the failing test**, starting from a matching case in `checks/`. Done when it fails for the expected reason.
@@ -81,6 +81,7 @@ Edit the Markdown, then rebuild. `Sennit-review.html` is generated.
 
 - Interface values come from `design/tokens.css`.
 - Every screen uses its space fully and in the same way. Before calling one finished, look at pictures of it at each width under “Using space” in `docs/engineering/design-system.md` and clear all five faults listed there.
+- Everything is aligned perfectly, by owner decision. Follow “Alignment” in `docs/engineering/design-system.md`, run `node checks/design/align.cjs chromium` and look at enlarged pictures.
 - Animations hold 60 FPS, or an even 30 on battery, without flutter. Otherwise they ship without motion.
 - Download, edit and build on Linux. Windows only installs and tests the finished app.
 - Test with invented accounts, notes and addresses. Real browsing data stays out of tests, logs, screenshots and commits.
@@ -91,7 +92,7 @@ Edit the Markdown, then rebuild. `Sennit-review.html` is generated.
 ## Ask the owner first
 
 - Changing scope, an owner decision or anything marked Proposed in `docs/beta.md`
-- Merging to `main` before the owner has accepted the milestone, publishing a release or contacting an outside service
+- Merging code to `main` before the owner has accepted the milestone, publishing a release or contacting an outside service
 - Changing GitHub settings, or anything on the owner’s computer outside this repository
 - Adding a runtime dependency, telemetry or a network request
 - Rewriting shared Git history or deleting anything you did not create
