@@ -25,7 +25,10 @@ Use the [layout specification](layouts.md) for the required combinations. Compac
 
 In a window at least 1500 pixels wide, Look and Window stand in two columns. Undo is beside the heading.
 
-**Built so far.** Look, Window and Links in the panel and in Settings. Still missing are the name, icon and logins of a Space inside the panel, light or dark for a single Space, the look and names of Essentials, the close button on tabs and the choice of toolbar buttons. The Home tab opens Edit Home.
+**Built so far.** Everything in the table but the Pick up here button, which comes with its feature. In the panel and in Settings the first tab is called Look. The name, icon and logins of a Space open in the form for that Space, and the Home tab opens Edit Home. Other toolbar buttons are moved on Firefox’s own screen for that, without its choices for things Sennit has itself.
+
+- **Essentials** are gray, take the color of their site’s icon, or have no fill. One or two can show their names, three or more have no room for them. The color of a site is drawn weaker if its name would be hard to read.
+- **The close button** is on the open tab and on the one under the pointer, or always on every tab. Tabs too narrow for it show it on the open one only.
 
 The fuller toolbar editor, shortcuts, side panels and shared layouts come later in M8.
 
@@ -36,7 +39,7 @@ The fuller toolbar editor, shortcuts, side panels and shared layouts come later 
 - **Strength.** 0 to 100%, starting at a soft 16% for one color and 60% for a blend.
 - **Always readable.** If a color would make text hard to read, Sennit draws it weaker and says so. Text keeps a contrast of at least 4.5 to 1 and outlines at least 3 to 1, whatever is chosen. On a blend this holds at every point, with the pattern and a pointed-at row on top.
 - **Pattern.** None, braid, lines, dots, grid, waves, checks or crosses, in three strengths.
-- **Light or dark** can follow Windows or be fixed for one Space.
+- **Light or dark** can follow Windows or be fixed for one Space. Its pages follow it where a website offers both.
 - **Use in every Space** copies the theme to all of them. **Reset theme** returns to the soft color of the Space’s icon. Both can be undone.
 - A Windows contrast theme always wins, and then no Space color is drawn.
 - Color is never the only sign of a Space. Its icon and name stay visible.

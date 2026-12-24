@@ -24,6 +24,7 @@ var gSennit = {
     ({ SpaceRules: this.SpaceRules } = ChromeUtils.importESModule(
       "resource:///modules/sennit/SpaceRules.sys.mjs"
     ));
+    ({ tint: this.tint, css: this.css } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs"));
     ChromeUtils.importESModule("resource:///modules/sennit/Sleep.sys.mjs").Sleep.start();
     ChromeUtils.importESModule("resource:///modules/sennit/Accounts.sys.mjs").Accounts.start();
     ChromeUtils.importESModule("resource:///modules/sennit/Pages.sys.mjs").Pages.start();
@@ -86,6 +87,9 @@ var gSennit = {
     set("sennit-corners", now.corners == "soft" ? "" : now.corners);
     set("sennit-density", now.spacing == "comfortable" ? "" : now.spacing);
     set("sennit-bookmarks", now.bookmarks);
+    set("sennit-essentials", now.essentials == "plain" ? "" : now.essentials);
+    set("sennit-names", now.names);
+    set("sennit-close", now.close == "always" ? "always" : "");
 
     // In one column the window buttons stand at the end of the bookmarks bar, if there is one.
     document
@@ -110,6 +114,7 @@ var gSennit = {
       this.show(side, false);
     }
     if (changed) {
+      this.layEssentials();
       this.fade(document.getElementById("navigator-toolbox"));
       this.fade(document.getElementById("sidebar-container"));
     }
@@ -455,7 +460,49 @@ var gSennit = {
   layEssentials() {
     const tabs = gBrowser.tabs.filter(t => t.pinned && !t.hidden);
     const spans = this.SpaceRules.rows(tabs.length);
-    tabs.forEach((tab, i) => (tab.style.gridColumn = `span ${spans[i]}`));
+    tabs.forEach((tab, i) => {
+      tab.style.gridColumn = `span ${spans[i]}`;
+      tab.toggleAttribute("sennit-wide", spans[i] >= 6); // Room for a name.
+    });
+    this.colorEssentials(tabs);
+  },
+
+  /** Each gets the color of its site's icon, as strong as its name stays readable on it. */
+  async colorEssentials(tabs) {
+    if (this.now.essentials != "site") {
+      return;
+    }
+    for (const tab of tabs) {
+      const color = await this.siteColor(gBrowser.getIcon(tab));
+      const mixed = color && this.stripColor && this.tint(this.stripColor, [color], 0.24);
+      for (const part of ["frame", "hover", "text"]) {
+        mixed ? tab.style.setProperty(`--sennit-site-${part}`, this.css(mixed[part])) : tab.style.removeProperty(`--sennit-site-${part}`);
+      }
+    }
+  },
+
+  /** @returns {Promise<?number[]>} the middle of an icon's colors, in which gray counts little */
+  async siteColor(address) {
+    const picture = new Image();
+    picture.src = address ?? "";
+    try {
+      await picture.decode();
+    } catch (e) {
+      return null; // No icon, or a broken one.
+    }
+    const size = 16;
+    const drawing = new OffscreenCanvas(size, size).getContext("2d");
+    drawing.drawImage(picture, 0, 0, size, size);
+    const { data } = drawing.getImageData(0, 0, size, size);
+    const sum = [0, 0, 0];
+    let all = 0;
+    for (let i = 0; i < data.length; i += 4) {
+      const dot = [data[i], data[i + 1], data[i + 2]];
+      const much = (data[i + 3] / 255) * (0.02 + (Math.max(...dot) - Math.min(...dot)) / 255);
+      dot.forEach((value, n) => (sum[n] += value * much));
+      all += much;
+    }
+    return all ? sum.map(value => value / all) : null;
   },
 
   watchEssentials() {
@@ -463,10 +510,16 @@ var gSennit = {
       gBrowser.tabContainer.addEventListener(event, e => {
         if (event == "TabUnpinned") {
           e.target.style.gridColumn = "";
+          e.target.removeAttribute("sennit-wide");
         }
         setTimeout(() => this.layEssentials());
       });
     }
+    gBrowser.tabContainer.addEventListener("TabAttrModified", e => {
+      if (e.target.pinned && e.detail.changed.includes("image")) {
+        this.colorEssentials([e.target]);
+      }
+    });
     this.layEssentials();
   },
 

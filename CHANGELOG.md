@@ -6,6 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- More to choose in Customize and Settings: light or dark for each Space, three looks for Essentials and their names, the close button on tabs, and the Home and other toolbar buttons. Seen in Firefox for Linux, not yet in Windows (CUS-09, CUS-10).
 - Customize in the main menu: a panel beside the page that changes colors, blends, patterns, light or dark, corners, spacing, the place of tabs and address, and Peek. Each change shows at once and can be undone. Used by hand in Windows on 25 December 2026 (CUS-09, CUS-10).
 - One settings page. Sennit’s sections come first, Firefox’s switches for the same things are gone, and settings, add-ons and downloads have Sennit’s colors. Used by hand in Windows on 25 December 2026 (CUS-10).
 - A list of containers. Each can be named, given an icon and a color, and deleted after its Essentials, open tabs and Spaces were listed. The address bar shows the container’s own icon. Seen in Firefox for Linux, not yet in Windows (SPC-02).

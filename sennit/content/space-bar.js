@@ -77,7 +77,9 @@
       if (this.on) {
         this.build();
         this.draw();
-        matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => this.paint());
+        for (const way of ["(prefers-color-scheme: dark)", "(forced-colors: active)"]) {
+          matchMedia(way).addEventListener("change", () => this.paint());
+        }
       }
     },
 
@@ -238,12 +240,17 @@
     paint() {
       const style = gSennit.root.style;
       const { theme, color } = this.now;
+      window.browsingContext.prefersColorSchemeOverride = theme.look || "none";
+      gSennit.root.setAttribute("sennit-look", theme.look ?? "");
       const strength = (theme.strength ?? 16) / 100;
       const colors = theme.colors?.length ? theme.colors : [gSennit.token(`mark-${color}`)];
-      const plain = !(strength || theme.pattern) || matchMedia("(forced-colors: active)").matches;
+      const contrast = matchMedia("(forced-colors: active)").matches;
+      const plain = !(strength || theme.pattern) || contrast;
       gSennit.root.toggleAttribute("sennit-tint", !plain);
       gSennit.weaker = false;
+      gSennit.stripColor = contrast ? null : rgb(gSennit.token("color-frame")); // High contrast has names of colors.
       if (plain) {
+        gSennit.layEssentials();
         return;
       }
       const ink = theme.pattern ? (theme.ink ?? 9) / 100 : 0;
@@ -256,6 +263,8 @@
       };
       const mixed = layer("strip", rgb(gSennit.token("color-frame")), strength, ink);
       gSennit.weaker = mixed.strength < strength - 0.005;
+      gSennit.stripColor = mixed.frame;
+      gSennit.layEssentials();
       const images = [ink && pattern(theme.pattern, mixed.text, ink), blend(mixed.ends, theme)].filter(Boolean);
       style.setProperty("--sennit-strip-image", images.join() || "none");
       const dark = matchMedia("(prefers-color-scheme: dark)").matches; // The same part of a color shows less on a dark surface.

@@ -9,14 +9,15 @@
 
 {
   const { Layout } = ChromeUtils.importESModule("resource:///modules/sennit/Layout.sys.mjs");
+  const { CustomizableUI } = ChromeUtils.importESModule("moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { PATTERNS } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
   const { h, tile, controls } = gSennit;
   const { button, choice, colorControls, pairs, redraw, slider, tick } = controls;
 
-  const LIGHT = "ui.systemUsesDarkTheme"; // Without a value Firefox asks Windows (nsXPLookAndFeel.cpp).
   const PEEK = "sennit.peek.links";
   const PEEK_PLACE = "sennit.peek.place";
+  const HOME = "home-button";
   const SOFT = 16;
   const undos = [];
 
@@ -37,6 +38,16 @@
   const setLayout = change => {
     Layout.set(change);
     act(() => Layout.undo());
+  };
+
+  const setHomeButton = on => {
+    const before = CustomizableUI.getPlacementOfWidget(HOME);
+    if (on) {
+      CustomizableUI.addWidgetToArea(HOME, CustomizableUI.AREA_NAVBAR, CustomizableUI.getPlacementOfWidget("urlbar-container").position);
+    } else {
+      CustomizableUI.removeWidgetFromArea(HOME);
+    }
+    act(() => (before ? CustomizableUI.addWidgetToArea(HOME, before.area, before.position) : CustomizableUI.removeWidgetFromArea(HOME)));
   };
 
   /** @returns {Function} the way back */
@@ -77,19 +88,20 @@
           preview = null;
         },
       };
-      const light = Services.prefs.getIntPref(LIGHT, -1);
-      const setLight = value => {
-        if (value == -1) {
-          const before = Services.prefs.getIntPref(LIGHT, -1);
-          Services.prefs.clearUserPref(LIGHT);
-          act(() => before != -1 && Services.prefs.setIntPref(LIGHT, before));
-        } else {
-          setPref(LIGHT, value);
-        }
-      };
       return [
-        choice("light", "Light or dark", [[-1, "Like Windows"], [0, "Light"], [1, "Dark"]], light, setLight, "Also for websites that offer both."),
-        h("h3", {}, tile(space, true), h("span", { dir: "auto" }, `Colors of ${space.name}`)),
+        h("h3", {}, tile(space, true), h("span", { dir: "auto" }, space.name)),
+        button("edit-space", "Edit name, icon and logins", () => {
+          win.gSennit.customize.close();
+          spaces.openForm(space);
+        }),
+        choice(
+          "light",
+          "Light or dark",
+          [["", "Like Windows"], ["light", "Light"], ["dark", "Dark"]],
+          theme.look ?? "",
+          value => set({ look: value }),
+          "Only in this Space, also for websites that offer both."
+        ),
         ...colorControls(look, acts),
         win.gSennit.weaker && h("p", { class: "small muted" }, "Drawn weaker than chosen, so that text stays easy to read."),
         choice("pattern", "Pattern", pairs(PATTERNS), look.pattern, pattern => set({ pattern })),
@@ -98,7 +110,7 @@
           "div",
           { class: "sennit-row" },
           Spaces.all.length > 1 && button("everywhere", "Use in every Space", () => act(setTheme(Spaces.all.map(s => s.id), { ...look }))),
-          button("reset-theme", "Reset colors", () => act(setTheme([space.id], {})))
+          button("reset-theme", "Reset colors", () => act(setTheme([space.id], theme.look ? { look: theme.look } : {})))
         ),
       ];
     },
@@ -125,10 +137,22 @@
         one("hide", "Move to the window edge to bring them back.", value => value == "titles" && column),
         one("spacing"),
         one("corners"),
-        button("reset-layout", "Reset the window", () => {
-          Layout.reset();
-          act(() => Layout.undo());
-        }),
+        one("essentials"),
+        side && tick("names", "Show names of one or two Essentials", layout.names, on => setLayout({ names: on })),
+        one("close"),
+        tick("home", "Home button", !!CustomizableUI.getPlacementOfWidget(HOME), setHomeButton),
+        h(
+          "div",
+          { class: "sennit-row" },
+          button("toolbar", "Other toolbar buttons", () => {
+            win().gSennit.customize.close();
+            win().gCustomizeMode.enter();
+          }),
+          button("reset-layout", "Reset the window", () => {
+            Layout.reset();
+            act(() => Layout.undo());
+          })
+        ),
       ];
     },
 
@@ -159,13 +183,16 @@
    */
   gSennit.keepDrawn = (body, draw) => {
     const again = () => preview || redraw(body, () => body.replaceChildren(...draw().filter(Boolean))) || showUndo();
-    const prefs = [LIGHT, PEEK, PEEK_PLACE];
+    const prefs = [PEEK, PEEK_PLACE];
+    const buttons = { onWidgetAdded: again, onWidgetRemoved: again };
+    CustomizableUI.addListener(buttons);
     prefs.forEach(name => Services.prefs.addObserver(name, again));
     const stops = [Spaces.listen(again), Layout.listen(again)];
     again();
     const stop = () => {
       prefs.forEach(name => Services.prefs.removeObserver(name, again));
       stops.forEach(end => end());
+      CustomizableUI.removeListener(buttons);
       window.removeEventListener("unload", stop);
     };
     window.addEventListener("unload", stop);

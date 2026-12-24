@@ -26,7 +26,8 @@ const anchorsOf = (data, { space, container }) =>
 /** Only what the person chose. An empty theme is the soft color of the icon. */
 const cleanTheme = saved => {
   const { colors, strength, shape, angle, pattern, ink } = HomeRules.cleanLook(saved);
-  const clean = { colors, strength, shape, angle, pattern, ink };
+  const look = ["light", "dark"].includes(saved?.look) ? saved.look : "";
+  const clean = { colors, strength, shape, angle, pattern, ink, look };
   const given = name => isObject(saved) && (name == "colors" ? Array.isArray(saved.colors) && saved.colors.join() == colors.join() : saved[name] === clean[name]);
   return Object.fromEntries(Object.entries(clean).filter(([name]) => given(name)));
 };

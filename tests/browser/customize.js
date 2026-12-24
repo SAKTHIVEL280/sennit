@@ -14,7 +14,7 @@ is("nothing to undo yet", key("undo").disabled, true);
 const before = [strip(), bar()]; mouse(key("blend-Dawn")); await wait(500);
 is("a blend shows on the tabs and on the bar", [strip() != before[0], bar() != before[1], theme().colors.length], [true, true, 3]); await picture("blend");
 mouse(key("undo")); await wait(500); is("Undo brings the old colors back", [strip(), bar(), theme().colors ?? null, key("undo").disabled], [...before, null, true]);
-mouse(label("light-1")); await wait(600); is("dark is one click", [matchMedia("(prefers-color-scheme: dark)").matches, key("light-1").checked], [true, true]); await picture("dark");
+mouse(label("light-dark")); await wait(600); is("dark is one click", [matchMedia("(prefers-color-scheme: dark)").matches, key("light-dark").checked], [true, true]); await picture("dark");
 mouse(key("undo")); await wait(500); is("and one click back", matchMedia("(prefers-color-scheme: dark)").matches, false);
 mouse(label("pattern-" + gSennit.controls.pairs(ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs").PATTERNS).at(-1)[0])); await wait(500); is("a pattern is drawn", getComputedStyle(document.getElementById("TabsToolbar")).backgroundImage.startsWith("url"), true); await picture("pattern"); mouse(key("reset-theme")); await wait(400); is("Reset colors", JSON.stringify(theme()), "{}");
 mouse(panel().querySelectorAll("[role=tab]")[1]); await wait(500);

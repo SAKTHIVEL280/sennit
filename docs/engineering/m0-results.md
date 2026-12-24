@@ -18,6 +18,7 @@ The Windows VM is Windows 11 Pro, build 26200, with 8 GB of memory, on the Linux
 | 24 December 2026 | `77c491b` | 20261224142204 | The Sennit build, installed in the VM, then `tests/windows/eng-01.ps1` | **Passed.** The program and its `application.ini` carry the same build ID, and ten of ten sites opened. |
 | 24 December 2026 | `6f30008` | 20261224164807 | The first build with Spaces, Peek, Home and the new look, installed in the VM, then `tests/windows/eng-01.ps1` | **Passed.** Ten of ten sites opened, and the parts carry one build ID. An earlier build of the same code stopped at a compile error in the alerts code, fixed in `918c5ff`. |
 | 24 December 2026 | `046d5dc` | 20261224175309 | A build after small changes, then `tests/windows/eng-01.ps1` | **Passed.** Ten of ten sites opened. The build took 1 minute 52 seconds, because only scripts had changed since the one before. |
+| 25 December 2026 | `ae2cd63` | 20261224212738 | A build with the fixes of the night, then `tests/windows/eng-01.ps1` | **Passed.** Ten of ten sites opened. The build took 84 seconds. |
 
 ## ENG-02 Name, icon and own profile
 
@@ -39,6 +40,7 @@ Two earlier runs of `eng-02.ps1` stopped because of the test itself: the install
 | --- | --- | --- | --- | --- |
 | 24 December 2026 | `77c491b` | 20261224142204 | uBlock Origin 1.78.2 with its 143,486 network rules in Sennit and in stock Firefox 153.9.0, 14 checks each | **Passed**, 14 of 14 in both. Earlier runs failed in stock Firefox only, because of the test: Firefox’s terms window blocks changing tabs, and the test server still offered the list changed in the run before. |
 | 24 December 2026 | `6f30008` | 20261224164807 | The same 14 checks in both browsers | **Passed**, 14 of 14 in both. |
+| 25 December 2026 | `ae2cd63` | 20261224212738 | The same 14 checks in both browsers | **Passed**, 14 of 14 in both. |
 
 ## ENG-05 Containers
 
@@ -47,6 +49,7 @@ Two earlier runs of `eng-02.ps1` stopped because of the test itself: the install
 | 24 December 2026 | `77c491b` | 20261224142204 | Two invented accounts on one local test site in two containers: cookies, site storage, databases and service workers, a restart, then one signed out | **Passed**, 9 of 9 checks in Sennit. |
 | 24 December 2026 | `6f30008` | 20261224164807 | The same 9 checks | **Failed**, 1 of 9, because of the test. It used container number 1. Without Firefox’s example containers that number belongs to Firefox’s own container for page pictures, which Firefox wipes when it closes (`sanitizeNewTabSegregation` in `Sanitizer.sys.mjs`). Containers that people make start at number 2. |
 | 24 December 2026 | `6f30008` | 20261224164807 | The same 9 checks in containers made the way the New Space form makes them | **Passed**, 9 of 9. |
+| 25 December 2026 | `ae2cd63` | 20261224212738 | The same 9 checks | **Passed**, 9 of 9. |
 
 ## ENG-06 Alerts from Windows
 

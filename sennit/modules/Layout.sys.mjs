@@ -16,6 +16,9 @@ const CHOICES = {
   spacing: ["comfortable", "dense", "touch"],
   floating: ["column", "always", "never"],
   corners: ["soft", "square", "round"],
+  essentials: ["plain", "site", "none"],
+  names: [false, true],
+  close: ["pointer", "always"],
 };
 
 /** Width of the tab column in pixels. The limits are the owner's, see docs/layouts.md. */
@@ -41,6 +44,8 @@ export const Layout = {
     ["floating", "Floating address bar", { column: "In one column", always: "Always", never: "Never" }],
     ["corners", "Corners", { soft: "Soft", square: "Square", round: "Round" }],
     ["spacing", "Spacing", { comfortable: "Comfortable", dense: "Dense", touch: "Touch" }],
+    ["essentials", "Essentials", { plain: "Gray", site: "Site color", none: "No fill" }],
+    ["close", "Close button on tabs", { pointer: "When pointing", always: "Always" }],
   ],
 
   /** Keeps known choices with known values and fills the rest with the defaults. */
@@ -132,6 +137,9 @@ export const Layout = {
       bookmarks: layout.bookmarks && !(!side && !narrow && hide == "titles"),
       spacing: layout.spacing,
       corners: layout.corners,
+      essentials: layout.essentials,
+      names: layout.names,
+      close: layout.close,
       floating:
         layout.floating == "always" || (layout.floating == "column" && column),
     };

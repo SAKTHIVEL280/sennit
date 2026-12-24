@@ -332,9 +332,53 @@ body {
     background-color: var(--sennit-color-divider);
   }
 
-  #tabbrowser-tabs[expanded] > & .tab-background:is([selected], [multiselected]) {
+  :root[sennit-essentials="none"] #tabbrowser-tabs[expanded] > & .tabbrowser-tab:not(:hover) .tab-background {
+    background-color: transparent;
+  }
+
+  :root[sennit-essentials="site"] #tabbrowser-tabs[expanded] > & .tabbrowser-tab {
+    .tab-background {
+      background-color: var(--sennit-site-frame, var(--sennit-color-hover));
+    }
+
+    &:hover .tab-background {
+      background-color: var(--sennit-site-hover, var(--sennit-color-divider));
+    }
+
+    .tab-label {
+      color: var(--sennit-site-text, var(--sennit-color-text));
+    }
+  }
+
+  :root[sennit] #tabbrowser-tabs[expanded] > & .tabbrowser-tab .tab-background:is([selected], [multiselected]) {
     background-color: var(--sennit-color-selected);
   }
+
+  /* The name of one or two Essentials, in the middle with the icon. */
+  :root[sennit-names] #tabbrowser-tabs[expanded] > & .tabbrowser-tab[sennit-wide] {
+    .tab-content {
+      padding-inline: var(--sennit-space-2);
+      justify-content: center;
+      gap: var(--sennit-space-2);
+    }
+
+    .tab-label-container {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr); /* A long name keeps its beginning. */
+      max-width: max-content; /* Firefox makes it as wide as the tab, */
+      contain: none; /* and does not let its text give it a width. */
+      min-width: 0;
+    }
+  }
+}
+
+/* The close button, without the pointer on its tab. */
+:root[sennit]:not([sennit-close]) #tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:not(:hover, [selected]) .tab-close-button {
+  display: none;
+}
+
+:root[sennit-close] #tabbrowser-tabs:is([orient="horizontal"]:not([closebuttons="activetab"]), [expanded]) .tabbrowser-tab:not([pinned]) .tab-close-button {
+  display: revert-layer !important;
 }
 
 #vertical-pinned-tabs-splitter {

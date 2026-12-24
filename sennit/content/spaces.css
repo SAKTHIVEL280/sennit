@@ -51,6 +51,15 @@
   }
 }
 
+/* A Space that is always light or dark. Firefox would show its pages the way Windows is. */
+:root[sennit-look="light"] :is(#tabbrowser-tabpanels browser, #DateTimePickerPanel) {
+  color-scheme: light;
+}
+
+:root[sennit-look="dark"] :is(#tabbrowser-tabpanels browser, #DateTimePickerPanel) {
+  color-scheme: dark;
+}
+
 .sennit-icon {
   flex: none;
   fill: none;
