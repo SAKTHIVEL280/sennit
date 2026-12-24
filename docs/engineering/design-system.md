@@ -65,7 +65,7 @@ Do these in order for every new or restyled screen. Load the skill named in each
 4. **Choose one and say why the others lost.** Render all three at real size, in light and dark, and look at the pictures.
 5. **Add motion last.** Only rows in the [motion catalog](../motion.md). Skill: `emil-design-eng`.
 6. **Try to break it.** Long titles, one letter, right-to-left text, nothing at all, 100 tabs, 200% scaling and the smallest window. Skill: `break-ui`.
-7. **Run the six tests below**, fix what fails, then show the owner.
+7. **Run the seven tests below**, fix what fails, then show the owner.
 
 | Test | Passes when |
 | --- | --- |
@@ -74,6 +74,7 @@ Do these in order for every new or restyled screen. Load the skill named in each
 | Gray | Without color, every state can still be told apart |
 | Removal | Nothing can be taken away without losing meaning. Remove one thing and look again. |
 | Room | None of the five faults under “Using space” is visible at any of its widths |
+| Ruler | `checks/design/align.cjs` finds nothing, and enlarged pictures show no edge or center that almost meets another |
 | Next day | It still looks right after a break, with fresh eyes |
 
 An agent that has not looked at a rendered picture reports the design as unseen. The owner approves each new screen before it is built.
@@ -183,6 +184,20 @@ Build from these. A new component needs a reason the existing ones cannot serve.
 4. Gaps of the same kind that differ
 5. Edges that almost line up
 
+## Alignment
+
+**Owner decision, 24 December 2026.** Everything is aligned perfectly. Two things that look as if they belong on one line are on exactly the same line, within half a pixel. The rules below say how.
+
+- **One bar, one line.** Every icon, title and button in a bar shares one center line, and so do the window buttons.
+- **One column, one center.** Icons above each other share a center: close, pin, search and plus on one side, site icons and Back on the other.
+- **Bars above each other** start and end on the same icon line.
+- **The page margin** is 48 px at the sides and 32 px on top on every page, and 16 px and 24 px when the page is narrower than 680 px.
+- **Align what the eye sees.** A round color, a swatch or a button without a border starts where its visible part starts, not where its invisible box starts.
+- **Miss on purpose or not at all.** A difference is zero, or at least one `space` step. Anything from half a pixel to 4 px is a fault.
+- **At every state.** A selected, hovered, focused or renamed row keeps its text and icons where they were.
+
+`checks/design/align.cjs` measures the bars, columns, colors and margins of the clickable designs at four widths in both engines. It cannot judge menus, cards or the shape of letters, so look at enlarged pictures too. The built browser gets the same check when its first screen is built.
+
 ## Size and layout
 
 - Icons and text share one left edge from the first tab to the last row. Numbers that change or line up use equal-width digits.
@@ -214,7 +229,7 @@ The address, site identity, permission prompts, recording indicators, certificat
 ## Before you open a pull request
 
 1. All values come from tokens and `python3 checks/repo.py` passes.
-2. The six tests under “Designing a screen” pass.
+2. The seven tests under “Designing a screen” pass.
 3. Every required state is shown in screenshots, in light, dark and a contrast theme.
 4. The keyboard path works from start to finish.
 5. New animations have a row in the [motion catalog](../motion.md) and a frame-rate result.
