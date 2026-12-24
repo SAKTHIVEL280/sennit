@@ -19,7 +19,7 @@ Status values are **Not started**, **In progress**, **In test**, **Accepted** an
 
 M0 starts only when every line is checked. Problems found on paper cost minutes. The same problems found in a browser build cost days.
 
-- [ ] The owner has accepted the [final logo](../design/logo.html)
+- [x] The owner has accepted the [final logo](../design/logo.html)
 - [ ] The owner has approved clickable designs of the browser window, Home, Space creation and first launch, in light and dark
 - [ ] The name Skein has been checked for conflicts and the owner accepts the result
 - [ ] Every M0 feature has written test steps with an expected result
@@ -200,7 +200,7 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Nothing added from the outside-the-beta list | Decided by the owner |
 | Skein’s own code uses MPL 2.0 and the repository stays public | Decided by the owner |
 | Logo is the Stitch design, altered so it does not resemble another brand | Decided by the owner |
-| Logo color is green | Proposed |
+| Logo color is green | Decided by the owner |
 | The product is called Skein | Decided by the owner |
 | Crash reports ask every time | Decided by the owner |
 | Windows code signing only if it is free | Decided by the owner |
@@ -219,7 +219,6 @@ Owner decisions date from 24 December 2026. Proposed items are the working plan 
 | Needed | For | By |
 | --- | --- | --- |
 | Go-ahead to start building | Downloading Firefox’s source and making the first build | M0 |
-| Acceptance of the final logo | App icon in the first build | M0 |
 | Restarting the dual-boot laptop into Windows for a test session | Frame-rate, touchpad, battery and acceptance tests | End of M0, then each milestone |
 | One tester with an 8 GB Windows PC | Proof that Skein is smooth on modest hardware | Before M10 |
 | A decision on the name after a proper trademark search | Everything that carries the name | Before M0 |
