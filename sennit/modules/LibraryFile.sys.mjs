@@ -8,6 +8,8 @@
  *   const file = new LibraryFile(folder);         // opens library.sqlite at the first call
  *   await file.read("SELECT * FROM records WHERE id = ?", [id])         // rows
  *   await file.write(async db => { await db.execute(...); return x; })  // one transaction
+ *   await file.forget(work);                      // like write, and renews the copy at once. With { all: true }
+ *                                                 // files that were set aside are deleted too
  *   await file.close();                           // renews the copy first
  *
  * `write` puts all of its work on the disk, or nothing and throws NotSaved. A failed opening is tried again
@@ -91,6 +93,24 @@ export class LibraryFile {
     this.#changedSinceCopy = true;
     if (Date.now() - this.#copied > COPY_AFTER) {
       await this.#renewCopy(db);
+    }
+    return result;
+  }
+
+  async forget(work, { all = false } = {}) {
+    const db = await this.#open();
+    const result = await this.write(work);
+    await this.#renewCopy(db);
+    if (this.#changedSinceCopy) {
+      throw new NotSaved("The copy still holds what was cleared");
+    }
+    if (all) {
+      for (const path of await IOUtils.getChildren(this.#folder)) {
+        if (/^library-.*damaged-\d+\.sqlite$/.test(PathUtils.filename(path))) {
+          await IOUtils.remove(path);
+        }
+      }
+      this.problem = null;
     }
     return result;
   }

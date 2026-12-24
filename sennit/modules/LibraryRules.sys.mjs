@@ -89,6 +89,30 @@ export const LibraryRules = {
     return this.check(kind, { ...now, ...change });
   },
 
+  /** Reads an exported file as strangers' data: only known fields, and nothing larger than it has to be. */
+  readExport(content) {
+    let data;
+    try {
+      data = JSON.parse(content.length <= 200_000_000 ? content : "");
+    } catch {
+      fail("not an export");
+    }
+    if (data?.format != "sennit-library" || data.version !== 1 || !Array.isArray(data.records) || data.records.length > 100000) {
+      fail("not an export this version reads");
+    }
+    const records = [];
+    for (const record of data.records) {
+      try {
+        const { id: own, kind, revision, state, created, changed, ...fields } = record;
+        if (!Object.hasOwn(NEXT, state) || ![created, changed].every(t => Number.isSafeInteger(t) && t >= 0)) {
+          fail("record");
+        }
+        records.push({ ...this.check(kind, fields), id: id(own), kind, state, created, changed });
+      } catch {}
+    }
+    return { records, refused: data.records.length - records.length };
+  },
+
   canGo: (from, to) => !!NEXT[from]?.includes(to),
 
   /** Every word has to appear somewhere in the record, in any case and with or without accents. */

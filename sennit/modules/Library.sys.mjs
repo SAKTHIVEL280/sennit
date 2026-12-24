@@ -8,7 +8,7 @@
  * In a window:
  *
  *   const library = Library.for(window);          // null in a private window, which never gets one
- *   const stop = library.listen(({ kind, id }) => draw());   // after every change; kind is null after clearing
+ *   const stop = library.listen(({ kind, id }) => draw());   // after every change; no id: many changed. No kind: all is cleared
  *   window.addEventListener("unload", stop);
  *
  *   await library.list("task", { state: "open", space: id })  // records in the person's own order
@@ -33,6 +33,11 @@
  * Library.Conflict with the newer record in `current`, and nothing is overwritten. If the disk is full or
  * the file cannot be written, it throws Library.NotSaved: keep the person's text and say it is not saved.
  * LibraryRules.Invalid means a wrong field.
+ *
+ * `await library.export()` gives everything as JSON. `const plan = await library.import(text)` only looks and
+ * counts: plan.fresh, same, changed, refused. `await plan.apply()` adds them and resolves to { undo }. A
+ * record that is different here is added beside it. `await library.clear(kind)` deletes for good, from every
+ * file, and without a kind it clears all. Ask the person first.
  *
  * To type in a note, use a draft. It saves by itself and survives its window:
  *
@@ -79,6 +84,7 @@ const print = async value => {
 };
 
 const listeners = new Set();
+let clearings = 0; // an undo from before a clearing must not bring anything back
 const drafts = new Set();
 const file = new LibraryFile(PathUtils.join(PathUtils.profileDir, "sennit"));
 let closing = false;
@@ -140,15 +146,17 @@ async function write(work) {
   return result;
 }
 
-function tell(kind, id) {
+function tell(kind, id, cleared = false) {
   for (const listener of [...listeners]) {
     try {
-      listener({ kind, id });
+      listener({ kind, id, cleared });
     } catch (error) {
       console.error(error);
     }
   }
 }
+
+const tellAbout = records => new Set(records.map(r => r.kind)).forEach(kind => tell(kind, null));
 
 /** The record if it is still the one that was shown, otherwise a Conflict. */
 async function same(db, { id, revision }) {
@@ -306,17 +314,94 @@ export const LibraryStore = {
       return now;
     });
     tell(gone.kind, gone.id);
+    const then = clearings;
     return {
       undo: async () => {
         const back = { ...gone, revision: gone.revision + 1 };
         await write(async db => {
           const [row] = await db.execute("SELECT * FROM records WHERE id = ?", [back.id]);
-          return row ? new Conflict(toRecord(row)) : put(db, back, position);
+          if (row || then != clearings) {
+            return new Conflict(row ? toRecord(row) : null);
+          }
+          return put(db, back, position);
         });
         tell(back.kind, back.id);
         return { record: back, undo: () => this.remove(back) };
       },
     };
+  },
+
+  /** Everything as readable JSON. Records that were set aside come along as they were found. */
+  async export() {
+    const broken = await file.read("SELECT id, kind, CAST(fields AS TEXT) AS text FROM set_aside");
+    return JSON.stringify(
+      {
+        format: "sennit-library",
+        version: 1,
+        records: await this.list(null),
+        damaged: broken.map(row => ["id", "kind", "text"].map(name => row.getResultByName(name))),
+      },
+      null,
+      1
+    );
+  },
+
+  /** Looks at a file without changing anything. `apply()` adds what is new and gives { undo }. */
+  async import(text) {
+    const { records, refused } = LibraryRules.readExport(text);
+    const known = new Map((await this.list(null)).map(r => [r.id, r]));
+    const content = r => JSON.stringify([r.kind, r.state, fieldsOf(r)]);
+    const fresh = records.filter(r => !known.has(r.id));
+    const changed = records.filter(r => known.has(r.id) && content(r) != content(known.get(r.id)));
+    return {
+      fresh: fresh.length,
+      same: records.length - fresh.length - changed.length,
+      changed: changed.length,
+      refused,
+      apply: async () => {
+        const added = [...fresh, ...changed.map(r => ({ ...r, id: newId() }))].map(r => ({ ...r, revision: 1 }));
+        await write(async db => {
+          for (const record of added) {
+            const [row] = await db.execute("SELECT * FROM records WHERE id = ?", [record.id]);
+            if (row) {
+              return new Conflict(toRecord(row));
+            }
+          }
+          for (const record of added) {
+            await put(db, record);
+          }
+          return null;
+        });
+        tellAbout(added);
+        return {
+          undo: async () => {
+            await write(db => db.executeCached("DELETE FROM records WHERE id = :id AND revision = 1", added.map(({ id }) => ({ id }))));
+            tellAbout(added);
+          },
+        };
+      },
+    };
+  },
+
+  /** Deletes every record, or those of one kind, from every file. There is no undo. */
+  async clear(kind = null) {
+    const ids = kind ? "(SELECT id FROM records WHERE kind = ?1)" : "(SELECT id FROM records)";
+    const values = kind ? [kind] : [];
+    clearings++;
+    await file.forget(
+      async db => {
+        await db.execute(`DELETE FROM receipts WHERE record IN ${ids}`, values);
+        await db.execute(`DELETE FROM alerts WHERE record IN ${ids}`, values);
+        await db.execute(`DELETE FROM set_aside ${kind ? "WHERE kind = ?1" : ""}`, values);
+        await db.execute(`DELETE FROM records ${kind ? "WHERE kind = ?1" : ""}`, values);
+        if (!kind) {
+          await db.execute("DELETE FROM receipts");
+          await db.execute("UPDATE profile SET lifetime = ?", [newId()]);
+        }
+      },
+      { all: !kind }
+    );
+    tell(kind, null, true);
   },
 
   async edit(id, onChange) {
@@ -414,16 +499,16 @@ class Draft {
     return this.#end();
   }
 
-  async #hear({ kind, id }) {
-    if (kind && id != this.#note.id) {
+  async #hear({ kind, id, cleared }) {
+    if ((kind && kind != this.#note.kind) || (id && id != this.#note.id)) {
       return;
     }
-    const now = kind ? await LibraryStore.get(this.#note.id).catch(() => this.#note) : null;
-    if (kind && now?.revision == this.#note.revision) {
+    const now = !cleared ? await LibraryStore.get(this.#note.id).catch(() => this.#note) : null;
+    if (now?.revision == this.#note.revision) {
       return;
     }
     // Something typed and not yet saved is sorted out when it is saved. Clearing everything clears it too.
-    if (kind && this.text != this.#note.text) {
+    if (!cleared && this.text != this.#note.text) {
       return;
     }
     if (now) {
