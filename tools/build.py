@@ -22,22 +22,27 @@ origin = engine / 'firefox.sha256'  # the checksum of the archive that engine/fi
 applied = engine / 'applied'  # a copy of every patch that engine/firefox already has
 
 
-def fetch():
-    archive = engine / pin['source'].rpartition('/')[2]
+def download(address, sha256, engine=engine):
+    archive = engine / address.rpartition('/')[2]
     engine.mkdir(exist_ok=True)
     if not archive.is_file():
-        print('Downloading', pin['source'], flush=True)
+        print('Downloading', address, flush=True)
         part = archive.with_name(archive.name + '.part')
-        with urllib.request.urlopen(pin['source'], timeout=60) as remote, part.open('wb') as local:
+        with urllib.request.urlopen(address, timeout=60) as remote, part.open('wb') as local:
             shutil.copyfileobj(remote, local)
         part.rename(archive)
     with archive.open('rb') as file:
         found = hashlib.file_digest(file, 'sha256').hexdigest()
-    if found != pin['sha256']:
+    if found != sha256:
         sys.exit(f'{archive} does not match engine.json, so it was not unpacked.\n'
-                 f'  SHA-256 expected {pin["sha256"]}\n  SHA-256 found    {found}\n'
+                 f'  SHA-256 expected {sha256}\n  SHA-256 found    {found}\n'
                  'Delete the file and try again. If it fails twice, do not build.')
     print('SHA-256 matches engine.json', flush=True)
+    return archive
+
+
+def fetch():
+    archive = download(pin['source'], pin['sha256'])
     if source.exists():
         sys.exit(f'{source} already exists. Delete it to unpack a fresh copy.')
     # Unpack beside the final name, so an interrupted run is never mistaken for a complete tree.
@@ -116,7 +121,8 @@ def build():
     print('Installer:', shutil.copy(installer, root / 'dist'))
 
 
-commands = {'fetch': fetch, 'patch': patch, 'build': build}
-if len(sys.argv) != 2 or sys.argv[1] not in commands:
-    sys.exit(__doc__)
-commands[sys.argv[1]]()
+if __name__ == '__main__':
+    commands = {'fetch': fetch, 'patch': patch, 'build': build}
+    if len(sys.argv) != 2 or sys.argv[1] not in commands:
+        sys.exit(__doc__)
+    commands[sys.argv[1]]()
