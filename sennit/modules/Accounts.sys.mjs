@@ -29,7 +29,11 @@ export const Accounts = {
     }
   },
 
-  name: container => ContextualIdentityService.getUserContextLabel(container) || "No container",
+  /** For a sentence: "with Work" or "without a container". */
+  how(container) {
+    const name = ContextualIdentityService.getUserContextLabel(container);
+    return name ? `with ${name}` : "without a container";
+  },
 
   /** @returns {?number} the container someone chose for this site, unless it was deleted since */
   ruleFor(uri) {
@@ -75,17 +79,17 @@ export const Accounts = {
       const triggeringPrincipal = Services.scriptSecurityManager.createNullPrincipal({ userContextId: where });
       return { triggeringPrincipal, userContextId: where };
     };
-    const [there, here] = [this.name(to), this.name(from)];
+    const [there, here] = [this.how(to), this.how(from)];
     const lost = isForm ? " What you were sending was not sent." : "";
     const bar = await box.appendNotification(
       BAR,
       {
-        label: `You chose ${there} for ${uri.displayHostPort}. This tab uses ${here}.${lost}`,
+        label: `You chose to open ${uri.displayHostPort} ${there}. This tab is ${here}.${lost}`,
         priority: box.PRIORITY_WARNING_MEDIUM,
       },
       [
         {
-          label: `Open with ${there}`,
+          label: `Open ${there}`,
           primary: true,
           callback: () => {
             const isFresh = browser.currentURI.spec == "about:blank" && !browser.canGoBack;
@@ -96,7 +100,7 @@ export const Accounts = {
           },
         },
         {
-          label: `Stay with ${here}`,
+          label: `Stay ${here}`,
           callback: () => {
             staying.set(browser, (staying.get(browser) ?? new Set()).add(uri.hostPort));
             if (!isForm) {

@@ -1,5 +1,6 @@
 // SPC-03: no page opens with another account silently. "localhost" is the site with a rule, 127.0.0.1 is not.
 const { Accounts } = ChromeUtils.importESModule("resource:///modules/sennit/Accounts.sys.mjs");
+const { Containers } = ChromeUtils.importESModule("resource:///modules/sennit/Containers.sys.mjs");
 const { ContextualIdentityService } = ChromeUtils.importESModule("resource://gre/modules/ContextualIdentityService.sys.mjs");
 const work = ContextualIdentityService.create("Work", "briefcase", "orange").userContextId;
 const site = name => `http://localhost:8765/${name}?teal`;
@@ -27,7 +28,7 @@ gBrowser.selectedTab = home; gBrowser.removeTab(mine); await wait(200); await as
 
 await go(site("Inbox"));
 is("the page stays and nothing was sent", [now(), await asked()], [["Reading", 0, 1], []]);
-is("both accounts are named", bar()?.shadowRoot.textContent.includes("You chose Work for localhost:8765. This tab uses No container.") || bar()?.messageText?.textContent, true);
+is("both accounts are named", bar()?.shadowRoot.textContent.includes("You chose to open localhost:8765 with Work. This tab is without a container.") || bar()?.messageText?.textContent, true);
 await picture("account");
 bar().close(); await wait(500);
 is("closing the bar changes nothing", [now(), await asked()], [["Reading", 0, 1], []]);
@@ -47,7 +48,7 @@ const tabs = gBrowser.tabs.length;
 const form = `document.body.innerHTML='<form method=post action="${site("Send")}"><input name=secret value=marigold></form>'; document.forms[0].submit()`;
 await go(`${url("Form")}#${encodeURIComponent(form)}`);
 is("a form is not sent", [now()[0], !!bar(), (await asked()).filter(p => p.startsWith("/Send"))], ["Form", true, []]);
-await press("Stay with No container");
+await press("Stay without a container");
 is("nor sent again by itself", (await asked()).filter(p => p.startsWith("/Send")), []);
 
 await go(site("Mine"));
@@ -55,7 +56,7 @@ is("staying holds for this tab", [now(), !!bar()], [["Mine", 0, 1], false]);
 const second = await open("Second"); gBrowser.selectedTab = second; await wait(300);
 await go(site("Mine"));
 is("and for no other", [now()[0], !!bar()], ["Second", true]);
-await press("Stay with No container");
+await press("Stay without a container");
 is("where it opens too once chosen", now(), ["Mine", 0, 2]);
 gBrowser.removeTab(second); gBrowser.selectedTab = home; await wait(300);
 
@@ -77,5 +78,5 @@ secret.close();
 ContextualIdentityService.remove(work); await wait(300);
 const later = gBrowser.addTrustedTab(site("Later")); await until("a rule for a deleted container is no rule", () => later.label == "Later");
 gBrowser.selectedTab = later; await wait(200); await show(later);
-is("and the menu offers what there is", [entry.getAttribute("label"), entry.hasAttribute("checked")], ["Always open this site with No container", false]);
+is("without containers there is no choice to offer", [Containers.all.length, entry.hidden], [0, true]);
 menu.hidePopup();
