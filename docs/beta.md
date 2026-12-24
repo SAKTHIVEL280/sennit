@@ -19,7 +19,7 @@ Status values are **Not started**, **In progress**, **In test**, **Accepted** an
 
 M0 starts only when every line is checked. Problems found on paper cost minutes. The same problems found in a browser build cost days.
 
-- [ ] The owner has chosen the logo and its color
+- [ ] The owner has chosen the logo and its color from the [three options](../design/logo-options.html)
 - [ ] The owner has approved clickable designs of the browser window, Home, Space creation and first launch, in light and dark
 - [ ] The name Skein has been checked for conflicts and the owner accepts the result
 - [ ] Every M0 feature has written test steps with an expected result
