@@ -10,6 +10,8 @@
 {
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { SpaceRules } = ChromeUtils.importESModule("resource:///modules/sennit/SpaceRules.sys.mjs");
+  const { TabStateFlusher } = ChromeUtils.importESModule("resource:///modules/sessionstore/TabStateFlusher.sys.mjs");
+  const { TabGroupState } = ChromeUtils.importESModule("resource:///modules/sessionstore/TabGroupState.sys.mjs");
 
   // Notes on a tab. Firefox keeps them with the session.
   const SPACE = "sennit.space"; // the Space it belongs to
@@ -46,6 +48,9 @@
       on("TabUnpinned", e => this.unpinned(e.target));
       on("TabMove", () => this.saveOrder());
       on("SSTabRestoring", e => this.restored(e.target));
+      on("TabGroupCollapse", e => this.groupCollapsed(e.target));
+      // Firefox is still putting the tab into the group when it says so.
+      on("TabGrouped", e => read(e.detail, ANCHOR) && setTimeout(() => this.refresh()));
       window.addEventListener("SSWindowRestored", () => this.refresh());
       gBrowser.addProgressListener({
         QueryInterface: ChromeUtils.generateQI(["nsIWebProgressListener", "nsISupportsWeakReference"]),
@@ -109,6 +114,9 @@
       for (const tab of gBrowser.tabs) {
         const show = !this.isEmptyPage(tab) && SpaceRules.isShown(this.describe(tab), this.now);
         this.setHidden(tab, !show);
+      }
+      for (const group of gBrowser.tabGroups) {
+        group.hidden = group.tabs.every(tab => tab.hidden);
       }
       gSennit.layEssentials();
     },
@@ -381,22 +389,52 @@
       gSennit.say("Unpinned", undo);
     },
 
+    /** A tab leaves its group when it goes to another Space alone. */
     moveTo(tab, space) {
-      const from = read(tab, SPACE);
+      const { group } = tab;
       if (tab.ownerDocument != document || read(tab, ANCHOR)) {
         return;
       }
-      if (tab.selected) {
-        gBrowser._blurTab(tab);
+      if (group) {
+        gBrowser.ungroupTab(tab);
       }
-      write(tab, SPACE, space.id);
-      this.showTabs();
-      this.draw();
+      this.moveTabs([tab], space, () => group?.isConnected && gBrowser.moveTabToExistingGroup(tab, group));
+    },
+
+    moveGroupTo(group, space) {
+      this.moveTabs(group.tabs, space);
+    },
+
+    moveTabs(tabs, space, before = () => {}) {
+      const from = read(tabs[0], SPACE);
+      const put = id => {
+        tabs.forEach(tab => write(tab, SPACE, id));
+        const tab = gBrowser.selectedTab;
+        this.switchTo(this.now, tabs.includes(tab) || this.isEmptyPage(tab) ? null : tab);
+      };
+      put(space.id);
       gSennit.say(`Moved to ${space.name}`, () => {
-        write(tab, SPACE, from);
-        this.showTabs();
-        this.draw();
+        before();
+        put(from);
       });
+    },
+
+    /** The active tab is never inside a closed group. The next tab becomes active, and without one the group stays open. */
+    groupCollapsed(group) {
+      if (gBrowser.selectedTab.group != group) {
+        return;
+      }
+      const all = gBrowser.visibleTabs;
+      const at = all.indexOf(group.tabs.at(-1));
+      const next = [...all.slice(at + 1), ...all.slice(0, at).reverse()].find(tab => {
+        const what = this.describe(tab);
+        return !tab.group?.collapsed && tab.group != group && !what.essential && what.live;
+      });
+      if (next) {
+        gBrowser.selectedTab = next;
+      } else {
+        group.collapsed = false;
+      }
     },
 
     /** Makes this window's tabs agree with the saved Spaces, pins and Essentials. */
@@ -426,6 +464,9 @@
         const want = wanted.get(id);
         if (want && !have.has(id) && !!want.space != tab.pinned) {
           have.add(id);
+          if (tab.group) {
+            gBrowser.ungroupTab(tab);
+          }
         } else if (read(tab, IDLE) && !tab.selected) {
           this.remove(tab);
         } else {
@@ -508,7 +549,13 @@
       if (await gBrowser.runBeforeUnloadForTabs(tabs.filter(tab => tab.linkedPanel))) {
         return;
       }
-      const closed = tabs.filter(tab => !read(tab, ANCHOR)).map(tab => SessionStore.getTabState(tab));
+      // Firefox hears of a page's address and scroll position a little late, and without them Undo brings back blank
+      // tabs. A page that hangs must not hold this up.
+      const asked = tabs.filter(tab => tab.linkedPanel).map(tab => TabStateFlusher.flush(tab.linkedBrowser));
+      await Promise.race([Promise.all(asked), new Promise(done => setTimeout(done, 2000))]);
+      const closed = tabs
+        .filter(tab => !tab.closing && !read(tab, ANCHOR))
+        .map(tab => ({ state: SessionStore.getTabState(tab), group: tab.group && TabGroupState.collect(tab.group) }));
       const at = Spaces.all.findIndex(s => s.id == space.id);
       if (this.now.id == space.id) {
         this.switchTo(Spaces.all[at + 1] ?? Spaces.all[at - 1]);
@@ -517,13 +564,21 @@
       const undo = Spaces.change(data => SpaceRules.removeSpace(data, space.id));
       gSennit.say(`Deleted ${space.name}`, () => {
         undo();
-        for (const state of closed) {
+        const groups = new Map();
+        for (const { state, group } of closed) {
           const tab = gBrowser.addTrustedTab("about:blank", {
             createLazyBrowser: true,
             skipAnimation: true,
             userContextId: JSON.parse(state).userContextId ?? 0,
           });
           SessionStore.setTabState(tab, state);
+          if (group) {
+            const together = groups.getOrInsertComputed(group.id, () => ({ ...group, tabs: [] }));
+            together.tabs.push(tab);
+          }
+        }
+        for (const { id, name, color, collapsed, tabs: members } of groups.values()) {
+          gBrowser.addTabGroup(members, { id, label: name, color, insertBefore: members[0] }).collapsed = collapsed;
         }
         this.switchTo(Spaces.get(space.id));
       });

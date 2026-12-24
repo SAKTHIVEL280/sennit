@@ -158,6 +158,7 @@
         });
       }
       this.addTabMenu();
+      this.addGroupMenu();
     },
 
     draw() {
@@ -336,6 +337,24 @@
         pin.hidden = what.essential;
         pin.setAttribute("label", what.pin ? "Unpin" : `Pin to ${this.now.name}`);
         send.hidden = what.essential || what.pin || Spaces.all.length < 2;
+      });
+    },
+
+    /** Firefox's panel for a tab group gets the same way to another Space as a tab has. */
+    addGroupMenu() {
+      const send = document.createXULElement("toolbarbutton");
+      send.id = "sennit-move-group";
+      send.className = "subviewbutton";
+      send.setAttribute("tabindex", "0");
+      send.setAttribute("label", "Move to another Space");
+      byId("tabGroupEditor_moveGroupToNewWindow").after(send);
+      const panel = send.closest("panel");
+      panel.addEventListener("popupshowing", () => (send.hidden = Spaces.all.length < 2));
+      send.addEventListener("command", () => {
+        const group = gBrowser.tabGroupMenu.activeGroup;
+        panel.hidePopup();
+        const others = Spaces.all.filter(s => s.id != this.now.id);
+        this.openPopup(others.map(s => item(s.name, () => this.moveGroupTo(group, s))), group.labelElement);
       });
     },
 

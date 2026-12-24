@@ -6,6 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- Tab groups that belong to a Space, move to another one whole and come back in order with Undo (SPC-06).
 - Undo takes back only its own change, a broken file of Spaces is restored from the save before, and a window with 40 Spaces opens tabs without delay (SPC-01, SPC-04, SPC-05).
 - Spaces with their own tabs, logins, pins and color, and Essentials for each container. Seen in Firefox for Linux, also after a restart and in a second window, not yet in Windows (SPC-01, SPC-04, SPC-05, SPC-12).
 - Sennit's own look in the browser window, with tabs on any of the four edges, one column, compact mode and a View → Layout menu. Seen in Firefox for Linux, not yet in Windows (DSN-01, LAY-01, LAY-02, LAY-09 to LAY-11).
