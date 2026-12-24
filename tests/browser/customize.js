@@ -9,6 +9,7 @@ await open("Sample sizes");
 const menu = document.getElementById("PanelUI-menu-button"); mouse(menu); const item = await until("Customize is in the main menu", () => { const b = document.getElementById("sennit-menu-customize"); return b?.getBoundingClientRect().height && PanelUI.panel.state == "open" && b; });
 await wait(400); await picture("menu"); mouse(item); await until("the panel opens from the menu", panel); await wait(400);
 const page = document.getElementById("tabbrowser-tabpanels").getBoundingClientRect(); is("the page stays beside the panel", page.right <= panel().getBoundingClientRect().left + 0.5, true);
+is("nothing to undo looks like it", getComputedStyle(key("undo")).opacity, "0.4");
 is("nothing to undo yet", key("undo").disabled, true);
 const before = [strip(), bar()]; mouse(key("blend-Dawn")); await wait(500);
 is("a blend shows on the tabs and on the bar", [strip() != before[0], bar() != before[1], theme().colors.length], [true, true, 3]); await picture("blend");
@@ -37,3 +38,6 @@ is("no switch of Firefox for tabs at a side", d.querySelectorAll("#browserLayout
 Services.prefs.setIntPref("ui.systemUsesDarkTheme", 1); await go("paneSennitLook"); await picture("settings-dark"); Services.prefs.clearUserPref("ui.systemUsesDarkTheme");
 const site = await open("A website"); gBrowser.selectedTab = site; await wait(300);
 const { Pages } = ChromeUtils.importESModule("resource:///modules/sennit/Pages.sys.mjs"); is("the page style is on", typeof Pages.start, "function");
+// After making a Space a person types an address at once.
+S.openForm(); await wait(300); document.getElementById("sennit-name").value = "Garden"; document.getElementById("sennit-name").dispatchEvent(new Event("input", { bubbles: true })); mouse(document.querySelector("#sennit-sheet .sennit-button.main")); await wait(500);
+is("a new Space is ready for typing", [S.now.name, gURLBar.focused, !!document.getElementById("sennit-sheet")], ["Garden", true, false]);

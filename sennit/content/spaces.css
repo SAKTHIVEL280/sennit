@@ -4,6 +4,10 @@
 
 /* Spaces: the row of icons, the name above the tabs, the form, the message and the Space's color. */
 
+:root {
+  --sennit-own-surface: var(--sennit-color-surface); /* The same under every theme. */
+}
+
 :root[sennit][sennit-tint] {
   #nav-bar,
   #PersonalToolbar,
@@ -67,7 +71,7 @@
 
   &.full {
     background: var(--mark);
-    color: var(--sennit-color-surface);
+    color: var(--sennit-own-surface);
   }
 
   /* A strong theme can come close to an icon's color. Then the icons use the color of the text. */
@@ -208,7 +212,7 @@
     width: 24px;
     height: 24px;
     background: var(--mark);
-    color: var(--sennit-color-frame);
+    color: var(--sennit-own-surface);
   }
 
   &.over {
@@ -434,7 +438,11 @@
     display: none;
   }
 
-  &:hover {
+  &:disabled {
+    opacity: 0.4;
+  }
+
+  &:hover:enabled {
     background: var(--sennit-color-hover);
   }
 

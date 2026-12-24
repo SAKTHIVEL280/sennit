@@ -32,6 +32,8 @@
     }
     pane.groupIds.splice(0, Infinity, ...groups);
   }
+  const INFO = "chrome://global/skin/icons/info.svg";
+  CONFIG_PANES.about.iconSrc = INFO; // Instead of a drawing of the fox.
 
   const without = items => items.filter(item => !DROP.has(item.id)).map(item => (item.items ? { ...item, items: without(item.items) } : item));
   const { registerGroups } = SettingGroupManager;
@@ -78,6 +80,7 @@
     const nav = document.getElementById("categories");
     const panes = document.getElementById("mainPrefPane");
     const first = nav.firstElementChild;
+    document.getElementById("category-about-firefox").setAttribute("iconsrc", INFO);
     for (const [id, [name, about, draw]] of Object.entries(SECTIONS)) {
       const link = h("moz-page-nav-button", { view: paneOf(id), iconsrc: icon(id) });
       link.textContent = name;

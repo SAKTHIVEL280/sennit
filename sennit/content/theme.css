@@ -390,6 +390,9 @@ body {
 
 /* Firefox's own list of open and recent pages. Sennit's tab search and Spaces do its work. */
 #firefox-view-button,
+#appMenu-report-broken-site-button,
+#appMenu_help_reportBrokenSite,
+#help_reportBrokenSite,
 #nav-bar #alltabs-button {
   display: none;
 }

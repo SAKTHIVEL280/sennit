@@ -173,7 +173,6 @@
       gURLBar.focus();
     },
 
-    /** Leaves Home for the page it was opened over. */
     /** Shows Home, ready to be changed, from anywhere. */
     customize() {
       spaces.closeForm();
@@ -183,6 +182,7 @@
       this.edit(true);
     },
 
+    /** Leaves Home for the page it was opened over. */
     goBack() {
       const tab = this.below;
       this.below = null;

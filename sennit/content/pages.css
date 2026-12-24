@@ -65,6 +65,10 @@ img[src*="illustrations/shield-"],
   display: none !important;
 }
 
+.pane-container {
+  width: min(100%, 720px) !important;
+}
+
 /* Firefox Labs offers unfinished Firefox features. Firefox shows and hides the link by itself, so it cannot be removed. */
 #category-experimental {
   display: none !important;

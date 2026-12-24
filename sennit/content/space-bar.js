@@ -569,6 +569,7 @@
           gSennit.say(`Changed ${title}`, undo);
         } else {
           this.create({ name: title, icon: drawing, color, container, home });
+          gURLBar.focus(); // A new Space is empty, so the next thing is an address.
         }
       };
       const parts = [
