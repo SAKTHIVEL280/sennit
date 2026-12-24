@@ -8,6 +8,7 @@
  * and Space, beside a copy of the address and title (docs/adr/0006-firefox-keeps-the-bookmarks.md).
  *
  *   const { bookmark, existed, undo } = await Bookmarks.save({ url, title, container, space });
+ *       // An address that is there gives the bookmark there is, with existed: true. another: true saves a copy.
  *   await Bookmarks.list({ search, collection, unread });    // newest first
  *   await Bookmarks.find(url);                               // or null
  *   await Bookmarks.change(bookmark, { title, url, folder, tags, reason, collections, unread });
@@ -36,39 +37,25 @@ ChromeUtils.defineESModuleGetters(lazy, {
 const ADDED = ["reason", "collections", "unread", "container", "space"];
 const EVENTS = ["bookmark-added", "bookmark-removed", "bookmark-title-changed", "bookmark-url-changed", "bookmark-moved", "bookmark-tags-changed"];
 const listeners = new Set();
-const ours = new Set(); // guids Sennit itself is deleting right now
 let started = false;
 
 const pick = (from, names) => Object.fromEntries(names.filter(n => from[n] !== undefined).map(n => [n, from[n]]));
-const undoAll = undos => async () => {
-  for (const undo of undos.toReversed()) {
-    await undo();
-  }
-};
 
-/** Firefox's half of every bookmark, by guid. */
-async function fromFirefox() {
+/** Firefox's half of the bookmarks, by guid. Its saved searches (place:) are no bookmarks. */
+async function fromFirefox(where = "TRUE", values = {}) {
   const db = await lazy.PlacesUtils.promiseDBConnection();
-  const tags = Map.groupBy(
-    await db.executeCached(
-      `SELECT b.fk, t.title FROM moz_bookmarks b JOIN moz_bookmarks t ON t.id = b.parent JOIN moz_bookmarks r ON r.id = t.parent
-       WHERE r.guid = :tags ORDER BY t.title`,
-      { tags: lazy.PlacesUtils.bookmarks.tagsGuid }
-    ),
-    row => row.getResultByIndex(0)
-  );
   const rows = await db.executeCached(
-    `SELECT b.guid, h.url, b.title, p.guid AS folder, p.title AS folderName, b.dateAdded / 1000 AS added, b.fk
+    `SELECT b.guid, h.url, IFNULL(b.title, '') AS title, p.guid AS folder, p.title AS folderName, b.dateAdded / 1000 AS added,
+       (SELECT json_group_array(t.title ORDER BY t.title) FROM moz_bookmarks x JOIN moz_bookmarks t ON t.id = x.parent
+        JOIN moz_bookmarks r ON r.id = t.parent WHERE x.fk = b.fk AND r.guid = :tags) AS tags
      FROM moz_bookmarks b JOIN moz_places h ON h.id = b.fk JOIN moz_bookmarks p ON p.id = b.parent JOIN moz_bookmarks r ON r.id = p.parent
-     WHERE r.guid <> :tags ORDER BY b.dateAdded DESC, b.id DESC`,
-    { tags: lazy.PlacesUtils.bookmarks.tagsGuid }
+     WHERE r.guid <> :tags AND h.url NOT BETWEEN 'place:' AND 'place;' AND ${where} ORDER BY b.dateAdded DESC, b.id DESC`,
+    { tags: lazy.PlacesUtils.bookmarks.tagsGuid, ...values }
   );
   return new Map(
     rows.map(row => {
       const own = Object.fromEntries(["guid", "url", "title", "folder", "folderName", "added"].map(n => [n, row.getResultByName(n)]));
-      own.title ??= "";
-      own.tags = (tags.get(row.getResultByName("fk")) ?? []).map(tag => tag.getResultByIndex(1));
-      return [own.guid, own];
+      return [own.guid, { ...own, tags: JSON.parse(row.getResultByName("tags")) }];
     })
   );
 }
@@ -87,12 +74,33 @@ const join = (own, record) => ({
   record: record ?? null,
 });
 
-async function all() {
-  const [firefox, library] = await Promise.all([fromFirefox(), records()]);
+const lostOne = record => join(pick(record, ["guid", "url", "title"]), record);
+
+async function read(where, values) {
+  const [firefox, library] = await Promise.all([fromFirefox(where, values), records()]);
   return [...firefox.values()].map(own => join(own, library.get(own.guid)));
 }
 
-const byGuid = async guid => (await all()).find(b => b.guid == guid) ?? null;
+async function byGuid(guid) {
+  const [found] = await read("b.guid = :guid", { guid });
+  const record = found ? null : (await records()).get(guid);
+  return found ?? (record ? lostOne(record) : null);
+}
+
+/** Refuses a copy that is out of date, so nothing newer is overwritten or deleted. */
+async function mustBeCurrent(bookmark) {
+  const now = await byGuid(bookmark.guid);
+  const print = b => JSON.stringify([b.record?.revision, b.url, b.title, b.folder, b.tags]);
+  if (!now || print(now) != print(bookmark)) {
+    throw new LibraryStore.Conflict(now);
+  }
+}
+
+/** The folder, or Firefox's folder for everything else when that one is gone. */
+async function folderFor(guid) {
+  const { bookmarks } = lazy.PlacesUtils;
+  return guid && (await bookmarks.fetch(guid)) ? guid : bookmarks.unfiledGuid;
+}
 
 /** Brings Firefox to what a pending record says, then clears the mark. */
 async function finish(record, folder) {
@@ -101,7 +109,7 @@ async function finish(record, folder) {
   if (await bookmarks.fetch(guid)) {
     await bookmarks.update({ guid, url, title });
   } else {
-    await bookmarks.insert({ guid, url, title, parentGuid: folder ?? bookmarks.unfiledGuid });
+    await bookmarks.insert({ guid, url, title, parentGuid: await folderFor(folder) });
   }
   await LibraryStore.change(record, { pending: false, lost: false });
 }
@@ -120,45 +128,150 @@ function setTags(url, tags) {
   }
 }
 
+/** Brings a record to what Firefox has. A bookmark that went away is only asked about when there is something to lose. */
+async function follow(record, own) {
+  if (own && (record.lost || own.title != record.title || own.url != record.url)) {
+    try {
+      await LibraryStore.change(record, { title: own.title, url: own.url, lost: false });
+    } catch (error) {
+      if (!(error instanceof LibraryRules.Invalid)) {
+        throw error; // Firefox takes addresses the Library does not. The copy then stays as it was.
+      }
+    }
+  } else if (!own && !record.lost) {
+    await (record.reason || record.collections.length || record.unread ? LibraryStore.change(record, { lost: true }) : LibraryStore.remove(record));
+  }
+}
+
+async function catchUp() {
+  const [firefox, library] = await Promise.all([fromFirefox(), records()]);
+  for (const record of library.values()) {
+    await (record.pending ? finish(record) : follow(record, firefox.get(record.guid)));
+  }
+}
+
 /** Extensions, imports and the bookmarks bar change Firefox's half directly. */
 async function heard(events) {
   const known = await records();
-  for (const event of events) {
-    const record = known.get(event.guid);
-    if (!record || event.isTagging || ours.has(event.guid)) {
-      continue;
-    }
-    const now = await lazy.PlacesUtils.bookmarks.fetch(event.guid);
-    const [title, url] = [now?.title ?? record.title, now?.url.href ?? record.url];
-    if (!now && !record.pending && !record.lost) {
-      await (record.reason || record.collections.length || record.unread ? LibraryStore.change(record, { lost: true }) : LibraryStore.remove(record));
-    } else if (now && !record.pending && (record.lost || title != record.title || url != record.url)) {
-      await LibraryStore.change(record, { title, url, lost: false }).catch(() => {}); // an address the Library does not take
+  const changed = [...new Set(events.filter(e => !e.isTagging).map(e => e.guid))].map(guid => known.get(guid));
+  if (changed.some(record => record && !record.pending)) {
+    const firefox = await fromFirefox();
+    for (const record of changed) {
+      if (record && !record.pending) {
+        await follow(record, firefox.get(record.guid));
+      }
     }
   }
 }
 
-let hearing = Promise.resolve();
-const onEvents = events => {
-  hearing = hearing.then(() => heard(events)).catch(error => console.error("Sennit: bookmarks", error.name));
-  hearing.then(() => listeners.forEach(listener => listener()));
-};
+// Every write waits for the one before, so pressing Ctrl+D twice finds what the first press saved, and what Sennit
+// does itself is complete before the news of it from Firefox is read.
+let last = Promise.resolve();
+function inTurn(work) {
+  const done = last.then(work);
+  last = done.catch(() => {});
+  return done;
+}
+
+const onEvents = events =>
+  inTurn(() => heard(events))
+    .catch(error => console.error("Sennit: bookmarks", error.name))
+    .then(() => listeners.forEach(listener => listener()));
+
+async function save({ url, title = "", container, space, folder, another = false }) {
+  url = URL.parse(url)?.href ?? url;
+  const fields = LibraryRules.check("bookmark", {
+    guid: lazy.PlacesUtils.history.makeGuid(),
+    url,
+    title,
+    container,
+    space,
+    pending: true,
+  });
+  const there = another ? null : await Bookmarks.find(url);
+  if (there) {
+    return { bookmark: there, existed: true, undo: null };
+  }
+  const { record } = await LibraryStore.add("bookmark", fields);
+  await finish(record, folder);
+  const bookmark = await byGuid(record.guid);
+  return { bookmark, existed: false, undo: () => Bookmarks.remove(bookmark) };
+}
+
+async function change(bookmark, wanted) {
+  await mustBeCurrent(bookmark);
+  const { bookmarks, tagging } = lazy.PlacesUtils;
+  const { guid } = bookmark;
+  const added = pick(wanted, ADDED);
+  const own = pick(wanted, ["url", "title"]);
+  let { record } = bookmark;
+  if (Object.keys(added).length || record) {
+    const fields = { ...added, ...own, pending: !!Object.keys(own).length };
+    ({ record } = record
+      ? await LibraryStore.change(record, fields)
+      : await LibraryStore.add("bookmark", { guid, ...pick(bookmark, ["url", "title"]), ...fields }));
+    if (record.pending) {
+      await finish(record);
+    }
+  } else if (Object.keys(own).length) {
+    await bookmarks.update({ guid, ...own });
+  }
+  if (wanted.folder && wanted.folder != bookmark.folder) {
+    await bookmarks.update({ guid, parentGuid: wanted.folder, index: -1 });
+  }
+  const now = await byGuid(guid);
+  if (wanted.tags) {
+    setTags(now.url, wanted.tags);
+  } else if (now.url != bookmark.url) {
+    setTags(now.url, [...now.tags, ...bookmark.tags]);
+  }
+  if (now.url != bookmark.url && !(await Bookmarks.find(bookmark.url))) {
+    setTags(bookmark.url, []);
+  }
+  const after = await byGuid(guid);
+  return { bookmark: after, undo: () => Bookmarks.change(after, pick(bookmark, Object.keys(wanted))) };
+}
+
+async function remove(bookmark, tasks) {
+  await mustBeCurrent(bookmark);
+  const { bookmarks } = lazy.PlacesUtils;
+  const own = await bookmarks.fetch(bookmark.guid);
+  const undos = [];
+  const undo = async () => {
+    for (const step of undos.toReversed()) {
+      await step();
+    }
+  };
+  try {
+    for (const task of await Bookmarks.uses(bookmark)) {
+      undos.push((await (tasks ? LibraryStore.remove(task) : LibraryStore.change(task, { bookmark: null }))).undo);
+    }
+    // Firefox first. A stop here leaves the reason in the Library, and the next start asks what to do with it.
+    if (own) {
+      await bookmarks.remove(bookmark.guid);
+      undos.push(async () => {
+        await bookmarks.insert({ ...pick(own, ["guid", "index", "url", "title", "dateAdded"]), parentGuid: await folderFor(own.parentGuid) });
+        setTags(bookmark.url, bookmark.tags);
+      });
+    }
+    if (bookmark.record) {
+      undos.push((await LibraryStore.remove(bookmark.record)).undo);
+    }
+  } catch (error) {
+    await undo();
+    throw error;
+  }
+  return { undo: () => inTurn(undo) };
+}
 
 export const Bookmarks = {
-  /** Finishes what a sudden stop left half done, and notices what was deleted meanwhile. */
-  async start() {
-    const [firefox, library] = await Promise.all([fromFirefox(), records()]);
-    for (const record of library.values()) {
-      if (record.pending) {
-        await finish(record);
-      } else if (!firefox.has(record.guid) != record.lost) {
-        await LibraryStore.change(record, { lost: !record.lost });
-      }
-    }
+  /** Finishes what a sudden stop left half done, and notices what changed meanwhile. */
+  start() {
     if (!started) {
       started = true;
       lazy.PlacesUtils.observers.addListener(EVENTS, onEvents);
     }
+    return inTurn(catchUp);
   },
 
   listen(listener) {
@@ -168,7 +281,7 @@ export const Bookmarks = {
 
   async list({ search = "", collection, unread } = {}) {
     const names = new Map((await LibraryStore.list("collection")).map(c => [c.id, c.title]));
-    return (await all()).filter(
+    return (await read()).filter(
       b =>
         (collection === undefined || b.collections.includes(collection)) &&
         (unread === undefined || b.unread == unread) &&
@@ -178,97 +291,24 @@ export const Bookmarks = {
   },
 
   async find(url) {
-    return (await all()).find(b => b.url == url) ?? null;
+    return (await read("h.url_hash = hash(:url) AND h.url = :url", { url }))[0] ?? null;
   },
 
-  async save({ url, title = "", container, space, folder }) {
-    url = URL.parse(url)?.href ?? url;
-    const fields = LibraryRules.check("bookmark", {
-      guid: lazy.PlacesUtils.history.makeGuid(),
-      url,
-      title,
-      container,
-      space,
-      pending: true,
-    });
-    const there = await this.find(url);
-    if (there) {
-      return { bookmark: there, existed: true, undo: null };
-    }
-    const { record } = await LibraryStore.add("bookmark", fields);
-    await finish(record, folder);
-    const bookmark = await byGuid(record.guid);
-    return { bookmark, existed: false, undo: async () => this.remove(await byGuid(record.guid)) };
-  },
-
-  async change(bookmark, change) {
-    const { guid } = bookmark;
-    const before = bookmark;
-    const added = pick(change, ADDED);
-    const own = pick(change, ["url", "title"]);
-    let { record } = bookmark;
-    if (Object.keys(added).length || record) {
-      const fields = { ...added, ...own, pending: !!Object.keys(own).length };
-      ({ record } = record
-        ? await LibraryStore.change(record, fields)
-        : await LibraryStore.add("bookmark", { guid, ...pick(bookmark, ["url", "title"]), ...fields }));
-      if (record.pending) {
-        await finish(record);
-      }
-    } else if (Object.keys(own).length) {
-      await lazy.PlacesUtils.bookmarks.update({ guid, ...own });
-    }
-    if (change.folder && change.folder != before.folder) {
-      await lazy.PlacesUtils.bookmarks.update({ guid, parentGuid: change.folder, index: -1 });
-    }
-    if (change.tags || (change.url && before.tags.length)) {
-      setTags(change.url ?? before.url, change.tags ?? before.tags);
-    }
-    const names = Object.keys(change);
-    return {
-      bookmark: await byGuid(guid),
-      undo: async () => this.change(await byGuid(guid), pick(before, names)),
-    };
-  },
+  save: page => inTurn(() => save(page)),
+  change: (bookmark, wanted) => inTurn(() => change(bookmark, wanted)),
+  remove: (bookmark, { tasks = false } = {}) => inTurn(() => remove(bookmark, tasks)),
 
   async uses(bookmark) {
     return bookmark.id ? (await LibraryStore.list("task")).filter(t => t.bookmark == bookmark.id) : [];
   },
 
-  async remove(bookmark, { tasks = false } = {}) {
-    const { bookmarks } = lazy.PlacesUtils;
-    const undos = [];
-    const own = await bookmarks.fetch(bookmark.guid);
-    for (const task of await this.uses(bookmark)) {
-      undos.push((await (tasks ? LibraryStore.remove(task) : LibraryStore.change(task, { bookmark: null }))).undo);
-    }
-    ours.add(bookmark.guid);
-    try {
-      // Firefox first. A stop here leaves the reason in the Library, and the next start asks what to do with it.
-      if (own) {
-        await bookmarks.remove(bookmark.guid);
-        undos.push(async () => {
-          await bookmarks.insert(pick(own, ["guid", "parentGuid", "index", "url", "title", "dateAdded"]));
-          setTags(bookmark.url, bookmark.tags);
-        });
-      }
-      if (bookmark.record) {
-        undos.push((await LibraryStore.remove(bookmark.record)).undo);
-      }
-      await hearing;
-    } finally {
-      ours.delete(bookmark.guid);
-    }
-    return { undo: undoAll(undos) };
-  },
-
   async lost() {
-    return [...(await records()).values()].filter(r => r.lost).map(record => join(pick(record, ["guid", "url", "title"]), record));
+    return [...(await records()).values()].filter(r => r.lost).map(lostOne);
   },
 
-  async recover({ record }) {
-    const { record: pending } = await LibraryStore.change(record, { pending: true });
-    await finish(pending);
-    return byGuid(record.guid);
-  },
+  recover: ({ record }) =>
+    inTurn(async () => {
+      await finish((await LibraryStore.change(record, { pending: true })).record);
+      return byGuid(record.guid);
+    }),
 };
