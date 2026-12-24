@@ -1,0 +1,291 @@
+"""Try Sennit's window in Firefox for Linux: seconds instead of a Windows build.
+
+  python3 tests/browser/run.py                       every test
+  python3 tests/browser/run.py spaces align          some tests
+  python3 tests/browser/run.py --pictures out align  also save the pictures the tests take
+
+Firefox comes from engine.json. Our files and every patch for its scripts are put into a copy, and each test gets a new
+profile. There is no way out to the internet, only invented pages on 127.0.0.1:8765. This proves nothing about Windows.
+
+A test is JavaScript that runs in the browser window. `kit.js` gives it its helpers. name.after.js runs after name.js and
+a restart. A test fails when a check fails, when it stops early, when it returns anything, or when one of our files reports
+an error.
+"""
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import unquote, urlparse
+import argparse
+import html
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+
+here = Path(__file__).resolve().parent
+root = here.parents[1]
+sys.path.insert(0, str(root / 'tools'))
+import build  # noqa: E402
+
+# Work trees share the engine folder of the main one.
+shared = subprocess.run(['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'],
+                        cwd=root, capture_output=True, text=True, check=True).stdout.strip()
+engine = Path(shared).parent / 'engine'
+PORT, PAGES = 2929, 8765
+
+# Quiet and repeatable. Everything else is what Sennit ships.
+SETTINGS = {
+    'app.normandy.enabled': False,
+    'browser.dom.window.dump.enabled': True,
+    'browser.newtabpage.enabled': False,
+    'browser.shell.checkDefaultBrowser': False,
+    'browser.startup.homepage': 'about:blank',
+    'browser.startup.page': 0,
+    'browser.tabs.inTitlebar': 1,
+    'browser.theme.native-theme': False,
+    'browser.toolbars.bookmarks.visibility': 'never',
+    'datareporting.policy.dataSubmissionEnabled': False,
+    'devtools.console.stdout.chrome': True,
+    'marionette.port': PORT,
+    'remote.prefs.recommended': False,
+    'sennit.layout': '{"edge":"left"}',
+    'ui.prefersReducedMotion': 1,
+    'ui.systemUsesDarkTheme': 0,
+}
+
+
+def unpack():
+    """Firefox and its two packages of scripts, unpacked once for each version."""
+    plain = engine / f'linux-{build.pin["linux-sha256"][:12]}'
+    if not plain.exists():
+        archive = build.download(build.pin['linux'], build.pin['linux-sha256'], engine)
+        fresh = plain.with_name(plain.name + '.unpacking')
+        shutil.rmtree(fresh, ignore_errors=True)
+        fresh.mkdir()
+        subprocess.run(['tar', '-xf', archive, '-C', fresh], check=True)
+        for name, package in PACKAGES.items():
+            # Mozilla orders these zip files for speed. unzip reads them and says so with exit code 1 or 2, but zip
+            # damages them when it replaces a file, so each is packed again in the usual order.
+            package = fresh / 'firefox' / package
+            run = subprocess.run(['unzip', '-q', package, '-d', fresh / name], capture_output=True)
+            if run.returncode > 2:
+                sys.exit(f'{package} cannot be unpacked: {run.stderr.decode()}')
+            package.unlink()
+            subprocess.run(['zip', '-q', '-0', '-r', '-D', '-X', package, '.'], cwd=fresh / name, check=True)
+        fresh.rename(plain)
+    return plain
+
+
+PACKAGES = {'browser': 'browser/omni.ja', 'toolkit': 'omni.ja'}
+
+
+def packaged(plain, path):
+    """Where a script or window ends up in the packages. None for everything else, which only a real build shows."""
+    if not path.endswith(('.js', '.mjs', '.xhtml')):
+        return None
+    name = path.rpartition('/')[2]
+    found = [(package, file) for package in PACKAGES for file in (plain / package).rglob(name)]
+    if len(found) != 1:
+        sys.exit(f'{path} was found {len(found)} times in Firefox for Linux, expected once')
+    return found[0][0], found[0][1].relative_to(plain / found[0][0])
+
+
+def put_together(plain, work):
+    """A copy of Firefox with our files and patches in it."""
+    shutil.copytree(plain / 'firefox', work / 'firefox', symlinks=True, copy_function=copy)
+    changed = {package: set() for package in PACKAGES}
+
+    def place(package, file, data):
+        target = work / package / file
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(data)
+        changed[package].add(str(file))
+
+    for patch in sorted((root / 'patches').glob('*.patch')):
+        for part in re.split(r'^(?=--- a/)', patch.read_text(encoding='latin-1'), flags=re.M)[1:]:
+            place_of = packaged(plain, re.match(r'--- a/(\S+)', part)[1])
+            if not place_of:
+                continue
+            package, file = place_of
+            if str(file) not in changed[package]:
+                place(package, file, (plain / package / file).read_bytes())
+            run = subprocess.run(['patch', '--no-backup-if-mismatch', work / package / file], input=part.encode('latin-1'),
+                                 capture_output=True)
+            if run.returncode:
+                sys.exit(f'{patch.name} does not fit {file}\n{run.stdout.decode()}')
+    ours = Path('chrome/browser/content/browser/sennit')
+    for file in (root / 'sennit/content').rglob('*'):
+        if file.is_file():
+            place('browser', ours / file.relative_to(root / 'sennit/content'), file.read_bytes())
+    place('browser', ours / 'tokens.css', (root / 'design/tokens.css').read_bytes())
+    for file in (root / 'sennit/modules').glob('*.mjs'):
+        place('browser', Path('modules/sennit') / file.name, file.read_bytes())
+    for package, files in changed.items():
+        subprocess.run(['zip', '-q', '-0', '-X', work / 'firefox' / PACKAGES[package], *sorted(files)],
+                       cwd=work / package, check=True)
+
+
+def copy(source, target):
+    subprocess.run(['cp', '--reflink=auto', '--preserve=mode', source, target], check=True)
+
+
+class Pages(BaseHTTPRequestHandler):
+    """/Any title?color is a page with that title. /seen-requests lists what was asked for since the last look."""
+    seen = []
+
+    def do_GET(self):
+        kind, status = 'text/html', 200
+        if self.path == '/seen-requests':
+            kind, body = 'application/json', json.dumps(self.seen)
+            self.seen.clear()
+        elif self.path == '/favicon.ico':
+            status, body = 404, ''
+        else:
+            self.seen.append(self.path)
+            address = urlparse(self.path)
+            title, color = html.escape(unquote(address.path[1:])), html.escape(address.query or 'teal')
+            body = (f'<!doctype html><title>{title}</title><link rel=icon href="data:image/svg+xml,%3Csvg xmlns='
+                    f"'http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='{color}'"
+                    f'/%3E%3C/svg%3E"><style>body{{font:18px serif;margin:32px 48px}}</style><h1>{title}</h1>'
+                    '<p>Trials that run for more than one season lose plots at a steady rate.')
+        self.send_response(status)
+        self.send_header('Content-Type', f'{kind}; charset=utf-8')
+        self.send_header('Cache-Control', 'no-store')  # so that every load shows up in the list
+        self.end_headers()
+        self.wfile.write(body.encode())
+
+    def log_message(self, *_):
+        pass
+
+
+class Browser:
+    """One run of Firefox, driven through its own test interface."""
+
+    def __init__(self, program, profile, log):
+        environment = os.environ | {'MOZ_GTK_TITLEBAR_DECORATION': 'client', 'MOZ_HEADLESS_WIDTH': '1280',
+                                    'MOZ_HEADLESS_HEIGHT': '768'}
+        self.process = subprocess.Popen(
+            [program, '--headless', '--no-remote', '--purgecaches', '--marionette', '--remote-allow-system-access',
+             '--profile', profile], stdout=log, stderr=log, env=environment)
+        self.count = 0
+        for _ in range(120):
+            try:
+                wire = socket.create_connection(('127.0.0.1', PORT), 1)
+                wire.settimeout(150)
+                self.wire = wire.makefile('rwb')
+                break
+            except OSError:
+                time.sleep(.25)
+        else:
+            self.stop()
+            raise TimeoutError('the browser did not start')
+        self.read()
+        self.ask('WebDriver:NewSession', capabilities={})
+        self.ask('Marionette:SetContext', value='chrome')
+        self.ask('WebDriver:SetTimeouts', script=120_000)
+
+    def read(self):
+        size = b''
+        while (character := self.wire.read(1)) != b':':
+            if not character:
+                raise ConnectionError('the browser closed')
+            size += character
+        return json.loads(self.wire.read(int(size)))
+
+    def ask(self, name, **values):
+        self.count += 1
+        message = json.dumps([0, self.count, name, values]).encode()
+        self.wire.write(b'%d:%s' % (len(message), message))
+        self.wire.flush()
+        _, _, error, result = self.read()
+        if error:
+            raise RuntimeError(error['message'])
+        return result
+
+    def run(self, script, pictures):
+        kit = (here / 'kit.js').read_text(encoding='utf8').replace('PICTURES', json.dumps(pictures))
+        return self.ask('WebDriver:ExecuteAsyncScript', args=[], script=(
+            'const [done] = arguments;' + kit + '(async () => { await until("Spaces start", () => S.row);' + script + '\n})()'
+            '.catch(e => `${e} ${e.stack}`).then(result => done(result === undefined ? bad : [...bad, result]));'))['value']
+
+    def quit(self):
+        self.ask('Marionette:Quit', flags=['eAttemptQuit'])
+        self.process.wait(30)
+
+    def stop(self):
+        self.process.terminate()
+        self.process.wait(20)
+
+
+def run_test(name, program, work, settings, pictures):
+    """Returns what went wrong."""
+    profile = Path(tempfile.mkdtemp(dir=work))
+    log_file = work / f'{name}.log'
+    wrong = []
+    with log_file.open('w', encoding='utf8') as log:
+        for step in (here / f'{name}.js', here / f'{name}.after.js'):
+            if not step.exists():
+                continue
+            again = step.name.endswith('.after.js')
+            write_settings(profile, settings | ({'browser.startup.page': 3} if again else {}))
+            browser = None
+            try:
+                browser = Browser(program, profile, log)
+                wrong += [f'{step.name}: {text}' for text in browser.run(step.read_text(encoding='utf8'), pictures)]
+                if not again and (here / f'{name}.after.js').exists():
+                    browser.quit()
+            except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
+                last = log_file.read_text(encoding='utf8', errors='replace').strip().splitlines()[-5:]
+                wrong += [f'{step.name}: {error}. The end of its log:', *last]
+            finally:
+                if browser:
+                    browser.stop()
+    ours = re.compile(r'^JavaScript error: .*/sennit/.*', re.M)
+    return wrong + sorted(set(ours.findall(log_file.read_text(encoding='utf8', errors='replace'))))
+
+
+def write_settings(profile, settings):
+    (profile / 'user.js').write_text(''.join(
+        f'user_pref({json.dumps(name)}, {json.dumps(value)});\n' for name, value in settings.items()), encoding='utf8')
+
+
+def main():
+    options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    options.add_argument('tests', nargs='*')
+    options.add_argument('--pictures', type=Path, help='folder for pictures')
+    asked = options.parse_args()
+    every = sorted(f.stem for f in here.glob('*.js') if f.name != 'kit.js' and not f.name.endswith('.after.js'))
+    if unknown := set(asked.tests) - set(every):
+        sys.exit(f'No such test: {", ".join(sorted(unknown))}. There are {", ".join(every)}.')
+    plain = unpack()
+    if 'SENNIT_SEALED' not in os.environ:
+        # Everything after this line runs in a network of its own, which has nothing but this computer in it.
+        os.execvpe('unshare', ['unshare', '--user', '--map-root-user', '--net', 'sh', '-c',
+                               'ip link set lo up && exec "$@"', 'sh', sys.executable, *sys.argv],
+                   os.environ | {'SENNIT_SEALED': '1'})
+    pictures = str(asked.pictures.resolve()) if asked.pictures else None
+    if pictures:
+        asked.pictures.mkdir(parents=True, exist_ok=True)
+    shipped = re.findall(r'^pref\("([^"]+)", (.+)\);', (root / 'sennit/branding/pref/firefox-branding.js').read_text(
+        encoding='utf8'), re.M)
+    settings = {name: json.loads(value) for name, value in shipped} | SETTINGS
+    threading.Thread(target=ThreadingHTTPServer(('127.0.0.1', PAGES), Pages).serve_forever, daemon=True).start()
+    failed = False
+    with tempfile.TemporaryDirectory(dir=engine, prefix='trial-') as folder:
+        work = Path(folder)
+        put_together(plain, work)
+        for name in asked.tests or every:
+            Pages.seen.clear()
+            wrong = run_test(name, work / 'firefox/firefox', work, settings, pictures)
+            print('\n  '.join([f'FAIL {name}', *wrong]) if wrong else f'PASS {name}', flush=True)
+            failed |= bool(wrong)
+    sys.exit(failed)
+
+
+if __name__ == '__main__':
+    main()

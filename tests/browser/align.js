@@ -1,5 +1,15 @@
 // "Alignment" in docs/engineering/design-system.md, measured in the real window with tabs on the left.
-const bad = [];
+const names = [["Mail", "teal"], ["Calendar", "firebrick"], ["Library", "olive"], ["Reading list", "chocolate"], ["Sample size and drift in long field trials", "purple"], ["Trial data, 2019 to 2026", "slategray"]];
+S.create({ name: "Garden plans", icon: "plant-2", color: "leaf", container: 0 });
+S.create({ name: "Thesis", icon: "school", color: "violet", container: 0 });
+const all = [];
+for (const [name, color] of names) {
+  all.push(await open(name, {}, color));
+}
+gBrowser.selectedTab = all[4];
+all.slice(0, 3).forEach(tab => gBrowser.pinTab(tab));
+S.pin(all[3]); await wait(500);
+document.getElementById("sennit-message")?.remove();
 const box = (of, inside) => {
   const element = typeof of == "string" ? document.querySelector(of) : of;
   const r = (inside ? element.querySelector(inside) : element).getBoundingClientRect();
@@ -37,4 +47,9 @@ icons.slice(1).forEach((r, i) => near("gap of Essentials", r.left - icons[i].rig
 icons.forEach(r => near("width of an Essential", r.width, icons[0].width));
 const bar = [...document.querySelectorAll("#nav-bar .toolbarbutton-icon, #urlbar")].filter(e => e.getBoundingClientRect().width);
 bar.forEach(e => near(`top bar: ${e.closest("toolbarbutton")?.id || e.id}`, box(e).y, box(bar[0]).y));
-return bad.length ? bad : `PASS ${bar.length} parts of the top bar and ${tabs.length} tabs on their lines`;
+is("parts of the top bar were found", bar.length >= 5, true);
+await picture("column");
+await layout({ edge: "top" });
+const strip = [...document.querySelectorAll("#TabsToolbar .tab-icon-image, #TabsToolbar .sennit-space-button .sennit-tile, #tabs-newtab-button .toolbarbutton-icon, #alltabs-button .toolbarbutton-icon")].filter(e => e.getBoundingClientRect().width);
+strip.forEach(e => near(`strip on top: ${e.closest("[id]")?.id || e.className}`, box(e).y, box(strip[0]).y));
+await picture("top");

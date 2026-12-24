@@ -19,4 +19,13 @@ for (const frame of ["#e6eae8", "#161a19"]) {
     }
   }
 }
+// Known numbers, worked out by hand: 16 % of the way from the frame to violet, and a dark blue that stays as it is.
+const soft = tint(rgb("#e6eae8"), [rgb("#7a3e9d")], 0.16);
+assert.deepEqual(soft.frame.map(Math.round), [213, 206, 220]);
+assert.deepEqual(soft.text, [25, 33, 31]);
+const full = tint(rgb("#e6eae8"), [rgb("#1d3a6b")], 1);
+assert.deepEqual([full.frame, full.text], [[29, 58, 107], [255, 255, 255]]);
+// No text is readable on this gray, so less of it is used, and only as much less as needed.
+const gray = tint(rgb("#e6eae8"), [rgb("#808080")], 1);
+assert.ok(gray.frame[0] > 128 && gray.frame[0] < 170, `gray became ${gray.frame}`);
 console.log("PASS Space colors: text and borders stay readable on 512 blends");
