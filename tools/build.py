@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -94,6 +95,18 @@ def place():
             shutil.copyfile(file, target / name)
 
 
+def check_styles():
+    """A CSS variable that Firefox renamed does nothing and says nothing, so its own colors come back unseen."""
+    def read(folder, *kinds):
+        return '\n'.join(f.read_text(encoding='utf8', errors='ignore') for f in folder.rglob('*') if f.suffix in kinds and f.is_file())
+
+    files = [read(source / name, '.css', '.js', '.mjs', '.xhtml', '.html') for name in ('browser', 'toolkit')]
+    used = set(re.findall(r'(?:var\(\s*|["\'`])(--[\w-]+)', '\n'.join(files)))
+    styles = re.sub(r'/\*.*?\*/', '', read(root / 'sennit', '.css'), flags=re.S)
+    if unknown := set(re.findall(r'(?<![\w-])(--[a-z][\w-]*)\s*:', styles)) - used:
+        sys.exit(f'Nothing in Firefox or Sennit reads {", ".join(sorted(unknown))}. Look up the new names.')
+
+
 def build():
     if not source.is_dir():
         fetch()
@@ -103,6 +116,7 @@ def build():
     if free < 20:
         sys.exit(f'Only {free} GB of disk is free. Stop below 20 GB, see R-14 in docs/engineering/risks.md.')
     patch()
+    check_styles()
     (engine / 'home').mkdir(exist_ok=True)
     output = engine / 'obj/dist'
     for old in output.glob('*.installer.exe'):

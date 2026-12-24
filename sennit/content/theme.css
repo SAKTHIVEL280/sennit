@@ -24,13 +24,13 @@
   --sidebar-background-color: var(--sennit-color-surface);
   --sidebar-text-color: var(--sennit-color-text);
   --sidebar-border-color: var(--sennit-color-divider);
-  --urlbar-box-bgcolor: transparent;
+  --urlbar-box-background-color: transparent;
   --toolbar-field-background-color: var(--sennit-color-surface);
-  --toolbar-field-color: var(--sennit-color-text);
+  --toolbar-field-text-color: var(--sennit-color-text);
   --toolbar-field-border-color: var(--sennit-color-control-border);
-  --toolbar-field-focus-background-color: var(--sennit-color-surface);
-  --toolbar-field-focus-color: var(--sennit-color-text);
-  --toolbar-field-focus-border-color: var(--sennit-color-focus-ring);
+  --toolbar-field-background-color-focus: var(--sennit-color-surface);
+  --toolbar-field-text-color-focus: var(--sennit-color-text);
+  --toolbar-field-border-color-focus: var(--sennit-color-focus-ring);
   --panel-background-color: var(--sennit-color-surface);
   --panel-text-color: var(--sennit-color-text);
   --panel-border-color: var(--sennit-color-divider);
@@ -57,8 +57,6 @@
   --tab-block-margin: 0px;
   --tab-icon-end-margin: var(--sennit-space-2);
   --tab-inner-inline-margin: var(--sennit-space-2);
-  --toolbarbutton-outer-padding: 2px;
-  --toolbar-start-end-padding: 0px;
   --toolbarbutton-padding-inner: calc((var(--sennit-control-height) - 16px) / 2); /* Firefox adds 16px in every spacing. */
   --urlbar-min-height: var(--sennit-control-height);
   --urlbar-padding-block: calc(var(--sennit-space-3) / 2);
@@ -1124,6 +1122,13 @@ body {
       font-size: var(--sennit-text-body);
     }
   }
+}
+
+/* The mask of a private window, without Firefox's purple */
+.private-browsing-indicator-icon {
+  list-style-image: url("chrome://browser/skin/privateBrowsing.svg");
+  -moz-context-properties: fill;
+  fill: var(--sennit-color-text);
 }
 
 /* What a private window does not offer, see private.js */
