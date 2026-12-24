@@ -135,7 +135,8 @@
       this.popup.id = "sennit-space-menu";
       byId("mainPopupSet").append(this.popup);
       this.name.addEventListener("contextmenu", e => this.openMenu(this.now, e.currentTarget, e));
-      const drop = tab => tab && !tab.pinned && !read(tab);
+      // Only this window's own ordinary tabs. A tab of another window is first moved here by Firefox's own dragging.
+      const drop = tab => tab?.ownerDocument == document && !tab.pinned && !this.describe(tab).pin;
       this.dock.addEventListener("dragover", e => {
         const tab = e.dataTransfer.mozGetDataAt("application/x-moz-tabbrowser-tab", 0);
         const over = e.target.closest?.(".sennit-space");
@@ -164,8 +165,12 @@
         return;
       }
       const { now } = this;
+      const open = new Map();
       for (const tab of this.tabs) {
         const what = this.describe(tab);
+        if (!what.essential && what.live) {
+          open.set(what.space, (open.get(what.space) ?? 0) + 1);
+        }
         tab.toggleAttribute("sennit-pin", what.pin);
         tab.toggleAttribute("sennit-idle", !what.live);
       }
@@ -185,8 +190,9 @@
               class: `sennit-space${space.id == now.id ? " on" : ""}`,
               "data-space": space.id,
               title: space.name,
-              "aria-label": `${space.name}, ${count(this.openCount(space), "open tab", "open tabs")}`,
+              "aria-label": `${space.name}, ${count(open.get(space.id) ?? 0, "open tab", "open tabs")}`,
               "aria-current": space.id == now.id ? "true" : null,
+              tabindex: space.id == now.id ? 0 : -1,
               onclick: () => this.switchTo(space),
               oncontextmenu: e => this.openMenu(space, e.currentTarget, e),
             },
@@ -203,8 +209,15 @@
     },
 
     fitDock() {
-      this.more.hidden = this.dock.scrollWidth <= this.dock.clientWidth + 1;
-      this.dock.querySelector(".on")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+      const { dock, more } = this;
+      more.hidden = true;
+      dock.classList.remove("full");
+      if (dock.scrollWidth > dock.clientWidth + 1) {
+        more.hidden = false;
+        dock.classList.add("full");
+        dock.style.setProperty("--rest", `${(dock.clientWidth - 4) % 24}px`); // 4 px before the first icon, 24 px each
+      }
+      dock.querySelector(".on")?.scrollIntoView({ block: "nearest", inline: "nearest" });
     },
 
     /** Left and right move between the icons, and only one of them is a stop for Tab. */
@@ -328,11 +341,20 @@
 
     // The form for a new Space, or for changing one
 
+    closeForm() {
+      const inside = this.sheet?.contains(document.activeElement);
+      this.sheet?.remove();
+      this.sheet = null;
+      if (inside) {
+        this.formClosed();
+      }
+    },
+
     openForm(space = null) {
       const first = Spaces.all.length;
       const form = space
         ? { ...space }
-        : { name: "", icon: "folder", color: SpaceRules.COLORS[first % 7], container: this.now.container, own: false };
+        : { name: "", icon: "folder", color: SpaceRules.COLORS[first % 7], container: this.now.container };
       const choice = (name, value, on, text, note, act) =>
         h(
           "label",
@@ -368,13 +390,14 @@
       const wrong = h("p", { class: "sennit-wrong", role: "alert", hidden: true }, "Give the Space a name.");
       const icons = h("div", { class: "sennit-icons", hidden: true });
       const find = h("input", { class: "sennit-field", type: "search", placeholder: "Search icons", "aria-label": "Search icons" });
+      const results = h("div", {});
+      icons.append(find, results);
       const drawIcons = () => {
         const words = find.value.trim().toLowerCase();
         const groups = Object.entries(ICON_GROUPS)
           .map(([topic, all]) => [topic, Object.keys(all).filter(n => `${topic} ${n} ${all[n][1]}`.toLowerCase().includes(words))])
           .filter(([, found]) => found.length);
-        icons.replaceChildren(
-          find,
+        results.replaceChildren(
           ...groups.flatMap(([topic, found]) => [
             h("h3", {}, topic),
             h(
@@ -403,10 +426,7 @@
           !groups.length && h("p", {}, "No icon has that name.")
         );
       };
-      find.addEventListener("input", () => {
-        drawIcons();
-        find.focus();
-      });
+      find.addEventListener("input", drawIcons);
       const change = h(
         "button",
         {
@@ -422,11 +442,6 @@
         },
         look
       );
-      const close = () => {
-        this.sheet?.remove();
-        this.sheet = null;
-        gSennit.root.removeAttribute("sennit-sheet");
-      };
       const save = event => {
         event.preventDefault();
         form.name = name.value.trim();
@@ -440,7 +455,7 @@
           const label = newName.value.trim() || form.name;
           form.container = ContextualIdentityService.create(label, "fingerprint", "toolbar").userContextId;
         }
-        close();
+        this.closeForm();
         const { name: title, icon: drawing, color, container } = form;
         if (space) {
           const undo = this.edit(space, { name: title, icon: drawing, color, container });
@@ -449,10 +464,12 @@
           this.create({ name: title, icon: drawing, color, container });
         }
       };
-      close();
+      this.closeForm();
+      const before = document.activeElement;
+      this.formClosed = () => before?.isConnected && before.focus();
       this.sheet = h(
         "form",
-        { id: "sennit-sheet", novalidate: true, onsubmit: save, onkeydown: e => e.key == "Escape" && close() },
+        { id: "sennit-sheet", novalidate: true, onsubmit: save, onkeydown: e => e.key == "Escape" && this.closeForm() },
         h("h1", {}, space ? "Edit Space" : "New Space"),
         h("div", {}, h("label", { class: "name", for: "sennit-name" }, "Name"), name, wrong),
         h(
@@ -500,15 +517,13 @@
           "div",
           { class: "sennit-row" },
           h("button", { class: "sennit-button main" }, space ? "Save changes" : "Create Space"),
-          h("button", { type: "button", class: "sennit-button", onclick: close }, "Cancel")
+          h("button", { type: "button", class: "sennit-button", onclick: () => this.closeForm() }, "Cancel")
         )
       );
       byId("tabbrowser-tabbox").append(this.sheet);
-      gSennit.root.setAttribute("sennit-sheet", "");
       gSennit.fade(this.sheet);
       name.focus();
     },
   });
 
-  const read = tab => SessionStore.getCustomTabValue(tab, "sennit.anchor");
 }

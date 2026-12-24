@@ -16,6 +16,11 @@ for (let i = 0; i < 40 && !S.row; i++) await wait(100);
 
 is("a new profile has one Space", Spaces.all.map(s => s.name), ["Personal"]);
 const first = S.now;
+const begin = gBrowser.selectedTab;
+S.create({ name: "Short stay", icon: "folder", color: "leaf", container: 0 }); await wait(200);
+is("the first tab of a window stays in its Space", [shown(), S.tabsOf(first).includes(begin)], [[], true]);
+await S.delete(S.now); await wait(300);
+is("and is there again", [S.now.name, gBrowser.selectedTab == begin], ["Personal", true]);
 for (let i = 0; i < 9 && gBrowser.visibleTabs.length; i++) { gBrowser.selectedTab = gBrowser.visibleTabs[0]; close(); await wait(100); }
 is("closing the last tab shows no tab", shown(), []);
 is("and the Space is empty", S.isEmpty, true);
@@ -82,6 +87,32 @@ is("with its tab", gBrowser.tabs.some(t => t.label == "Data"), false);
 document.querySelector("#sennit-message button").click(); await wait(700);
 is("one Undo brings back both", [Spaces.all.map(s => s.name), shown().length, S.tabsOf(S.now)[0]?.userContextId], [["Personal", "Thesis"], 1, box]);
 await S.delete(first); await S.delete(Spaces.get(thesis.id)); await wait(300);
+// Undo takes back its own change and nothing after it
+const added = await open("Added"); gBrowser.pinTab(added); await wait(200);
+const undoAdded = document.querySelector("#sennit-message button");
+const later = S.create({ name: "Made later", icon: "folder", color: "teal", container: 0 }); await wait(200);
+undoAdded.click(); await wait(300);
+is("a Space made after an Essential survives its Undo", [Spaces.all.some(s => s.id == later.id), Spaces.essentials(0).some(e => e.title == "Added")], [true, false]);
+
+// The form gives way to the page a person chooses, and hands the keyboard back
+const plus = document.querySelector(".sennit-add"); plus.focus(); S.openForm(); await wait(100);
+document.getElementById("sennit-sheet").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+is("Escape closes the form and returns to the button", [!!S.sheet, document.activeElement == plus], [false, true]);
+S.openForm(); gBrowser.selectedTab = await open("Chosen"); await wait(200);
+is("choosing a tab closes the form", [!!S.sheet, document.querySelectorAll("#sennit-sheet").length], [false, 0]);
+is("one Space is a stop for Tab", [...document.querySelectorAll(".sennit-space")].filter(b => b.tabIndex >= 0).map(b => b.dataset.space), [S.now.id]);
+S.dock.querySelector(".on").focus();
+document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+is("arrows reach the others", document.activeElement.dataset.space != S.now.id && S.dock.contains(document.activeElement), true);
+
+await S.delete(Spaces.get(later.id)); await wait(200);
+// Another window deletes the Space whose tabs are open here
+const lone = S.now; const extra = S.create({ name: "Elsewhere", icon: "folder", color: "rose", container: 0 }); await wait(200);
+const kept = await open("Kept"); gBrowser.selectedTab = kept; await wait(200);
+const second = OpenBrowserWindow(); await wait(2500);
+await second.gSennit.spaces.delete(Spaces.get(extra.id)); await wait(400);
+is("a tab is never lost when another window deletes its Space", [S.now.name, shown().includes("Kept")], [lone.name, true]);
+second.close(); await wait(200);
 is("the last Space stays", Spaces.all.length, 1);
 is("no error message is left behind", document.querySelectorAll("#sennit-message").length <= 1, true);
 return bad.length ? bad : "PASS";

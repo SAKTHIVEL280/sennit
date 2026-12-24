@@ -77,6 +77,7 @@
   }
 
   > span[dir] {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -89,7 +90,8 @@
   display: flex;
   align-items: center;
   height: calc(var(--sennit-tab-height) - 6px);
-  margin-inline: 0 var(--sennit-space-2);
+  contain: inline-size; /* A long name ends in dots and never makes the column wider. */
+  margin-inline-end: var(--sennit-space-2);
   padding-inline: var(--sennit-space-4) var(--sennit-space-2);
   font-weight: var(--sennit-weight-strong);
 
@@ -124,6 +126,7 @@
   :root[sennit-rail] & {
     > .sennit-space-button {
       display: grid;
+      place-items: center;
       width: var(--sennit-tab-height);
       height: var(--sennit-tab-height);
 
@@ -144,6 +147,18 @@
   display: flex;
   overflow: auto hidden;
   scrollbar-width: none;
+  scroll-snap-type: x mandatory;
+
+  /* Too many to fit: whole icons only. space-bar.js says how much room is left over after the last one. */
+  &.full {
+    padding-inline: var(--sennit-space-1) var(--rest);
+    scroll-padding-inline: var(--sennit-space-1) var(--rest);
+    clip-path: inset(0 var(--rest) 0 0);
+
+    &:-moz-locale-dir(rtl) {
+      clip-path: inset(0 0 0 var(--rest));
+    }
+  }
 }
 
 .sennit-space {
@@ -151,8 +166,14 @@
   min-width: 24px;
   max-width: var(--sennit-control-height);
   height: var(--sennit-control-height);
+  scroll-snap-align: start;
   display: grid;
   place-items: center;
+
+  .full > & {
+    flex: none;
+    width: 24px;
+  }
 
   &.on .sennit-tile {
     width: 24px;
@@ -424,18 +445,27 @@
 
 .sennit-icons {
   margin-block-start: var(--sennit-space-3);
-  max-height: 320px;
-  overflow: auto;
-  padding: var(--sennit-focus-width) var(--sennit-space-1) var(--sennit-space-1) var(--sennit-focus-width);
 
   &[hidden] {
     display: none;
+  }
+
+  > div {
+    max-height: 280px;
+    overflow: auto;
+    margin-block-start: var(--sennit-space-2);
   }
 
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, 36px);
     justify-content: space-between;
+    margin-inline-start: calc((20px - 36px) / 2); /* The drawing starts on the page's line, not its invisible box. */
+  }
+
+  > div {
+    padding-inline-start: 8px;
+    margin-inline-start: -8px;
   }
 
   button {
@@ -449,6 +479,10 @@
     border-radius: var(--sennit-radius-control);
     background: none;
     color: inherit;
+
+    &:focus-visible {
+      outline-offset: calc(-1 * var(--sennit-focus-width));
+    }
 
     &:hover {
       background: var(--sennit-color-hover);

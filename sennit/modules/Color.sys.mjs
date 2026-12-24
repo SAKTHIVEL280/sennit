@@ -56,7 +56,6 @@ export function tint(base, colors, strength, ink = 0) {
       muted: fade(4.6),
       divider: mix(frame, text, 0.18),
       "control-border": fade(3.1),
-      weaker: s < strength - 0.01,
     };
   }
 }

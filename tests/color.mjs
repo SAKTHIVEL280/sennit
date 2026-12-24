@@ -11,6 +11,7 @@ for (const frame of ["#e6eae8", "#161a19"]) {
         const mixed = tint(rgb(frame), [rgb(a), rgb(b)], strength);
         for (const behind of mixed.all) {
           assert.ok(ratio(mixed.text, behind) >= 4.5, `text on ${a} and ${b} at ${strength}`);
+          assert.ok(ratio(mixed.muted, behind) >= 4.5, `quiet text on ${a} and ${b} at ${strength}`);
           assert.ok(ratio(mixed["control-border"], behind) >= 3, `borders on ${a} and ${b} at ${strength}`);
         }
         assert.ok(ratio(mixed.text, mixed.hover) >= 4.5, `a pointed-at row on ${a} and ${b}`);
