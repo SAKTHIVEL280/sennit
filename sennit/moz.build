@@ -9,8 +9,10 @@ JAR_MANIFESTS += ["jar.mn"]
 
 EXTRA_JS_MODULES.sennit += [
     "modules/Color.sys.mjs",
+    "modules/HomeRules.sys.mjs",
     "modules/Icons.sys.mjs",
     "modules/Layout.sys.mjs",
+    "modules/Paint.sys.mjs",
     "modules/SpaceRules.sys.mjs",
     "modules/Spaces.sys.mjs",
 ]

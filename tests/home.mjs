@@ -1,0 +1,115 @@
+// The rules of Home. The two decision tables are read from docs/home.md. Run with: node tests/home.mjs
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { HomeRules } from "../sennit/modules/HomeRules.sys.mjs";
+
+const doc = readFileSync(new URL("../docs/home.md", import.meta.url), "utf8");
+const table = header => {
+  const lines = doc.slice(doc.indexOf(header)).split("\n").slice(2);
+  return lines.slice(0, lines.findIndex(l => !l.startsWith("|"))).map(l => l.split("|").slice(1, -1).map(c => c.trim()));
+};
+
+// Which Home appears
+const rows = table("| Event | Here | Elsewhere | Private | Last exit | Target | Outcome |");
+assert.equal(rows.length, 22);
+let cases = 0;
+for (const [event, targets] of [["enter", ["-"]], ["closed", ["-"]], ["home", ["local", "site"]], ["new", ["blank", "site", "local"]]]) {
+  for (const here of ["empty", "awake", "asleep"]) {
+    for (const elsewhere of ["no", "yes"]) {
+      for (const secret of ["no", "yes"]) {
+        for (const lastExit of ["no", "yes"]) {
+          for (const target of targets) {
+            const now = [event, here, elsewhere, secret, lastExit, target];
+            const hits = rows.filter(row => now.every((value, i) => row[i] == "*" || row[i] == value));
+            assert.equal(hits.length, 1, `one row for ${now}`);
+            const got = HomeRules.outcome(event, {
+              here,
+              elsewhere: elsewhere == "yes",
+              private: secret == "yes",
+              lastExit: lastExit == "yes",
+              target,
+            });
+            assert.equal(got, hits[0][6], String(now));
+            cases++;
+          }
+        }
+      }
+    }
+  }
+}
+
+// What Ctrl+W does
+for (const [surface, stable, replaced] of table("| Surface | Stable target | Replaced target |")) {
+  assert.equal(HomeRules.close(surface, true), stable, surface);
+  assert.equal(HomeRules.close(surface, false), replaced, surface);
+}
+
+// A new profile is not empty, and a blank Home stays blank
+const kinds = home => home.cards.map(c => c.kind);
+assert.deepEqual(kinds(HomeRules.clean(undefined)), ["next", "clock", "tasks", "notes"]);
+assert.deepEqual(HomeRules.clean({ cards: [] }).cards, []);
+
+// Damaged data becomes something that can be drawn
+const odd = HomeRules.clean({
+  cards: [
+    { kind: "clock", w: 99, h: -4, style: "none", frame: "x", tint: "red;}" },
+    { kind: "malware" },
+    null,
+    { kind: "notes", id: "a" },
+    { kind: "notes", id: "a", tint: "#a99be0" },
+  ],
+  look: { mode: "own", colors: ["#zzz", "#7a3e9d", 4], strength: 900, scale: 7, pattern: "url(x)", picture: "../../key4.db" },
+});
+assert.deepEqual(kinds(odd), ["clock", "notes", "notes"]);
+assert.deepEqual([odd.cards[0].w, odd.cards[0].h, odd.cards[0].style, odd.cards[0].frame, odd.cards[0].tint], [8, 1, "digits", "plain", ""]);
+assert.equal(new Set(odd.cards.map(c => c.id)).size, 3, "every card has its own id");
+assert.equal(odd.cards[2].tint, "#a99be0");
+assert.deepEqual(odd.look.colors, ["#7a3e9d"]);
+assert.deepEqual([odd.look.strength, odd.look.scale, odd.look.pattern, odd.look.picture], [100, 1, "", ""]);
+
+// Cards never overlap, never leave the grid and keep their size. Growing leaves no gap.
+const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+let seed = 7;
+const random = most => 1 + ((seed = (seed * 48271) % 2147483647) % most);
+for (let round = 0; round < 400; round++) {
+  const cols = [8, 4, 2][round % 3];
+  const sizes = Array.from({ length: random(12) }, () => [random(8), random(8)]);
+  for (const grow of [false, true]) {
+    const out = HomeRules.pack(sizes, cols, grow);
+    out.forEach((a, i) => {
+      assert.ok(a.x >= 0 && a.x + a.w <= cols);
+      assert.ok(out.every((b, j) => i == j || !overlap(a, b)));
+      if (!grow) {
+        assert.deepEqual([a.w, a.h], [Math.min(cols, sizes[i][0]), sizes[i][1]]);
+      }
+    });
+    if (grow) {
+      const high = Math.max(...out.map(b => b.y + b.h));
+      assert.equal(out.reduce((n, b) => n + b.w * b.h, 0), high * cols, "no cell stays empty");
+    }
+  }
+}
+
+// The calculator reads arithmetic only, and never answers for half of what was typed
+for (const [text, want] of [
+  ["366 - 263", "103"], ["2 + 3 × 4", "14"], ["(2+3)*4", "20"], ["1,200 ÷ 4", "300"], ["-3 + 5", "2"], ["50 % * 80", "40"],
+  ["0.1 + 0.2", "0.3"], ["1 / 0", ""], ["", ""], ["2 +", ""], ["alert(1)", ""], ["constructor", ""], ["1.2.3", ""], ["((((", ""],
+  ["(".repeat(5000), ""], ["1+".repeat(300) + "1", ""],
+]) {
+  assert.equal(HomeRules.sum(text), want, text.slice(0, 20));
+}
+
+// Words of the clock
+for (const [h, m, want] of [
+  [14, 30, "Half past two"], [0, 0, "Twelve o’clock"], [12, 58, "One o’clock"], [9, 14, "A quarter past nine"], [23, 40, "Twenty to twelve"],
+]) {
+  assert.equal(HomeRules.spoken(h, m), want);
+}
+
+// A month starts on the chosen first day of the week and shows whole weeks
+const days = HomeRules.month(new Date(2026, 11, 24), 1);
+assert.deepEqual([days.length, days[0].getDate(), days[0].getMonth(), days.at(-1).getDate()], [35, 30, 10, 3]);
+assert.equal(HomeRules.month(new Date(2026, 1, 10), 0)[0].getDay(), 0);
+assert.equal(HomeRules.month(new Date(2026, 1, 10), 1, true).length, 7);
+
+console.log(`PASS Home: ${cases} situations, ${rows.length} rows, 800 arrangements of cards`);
