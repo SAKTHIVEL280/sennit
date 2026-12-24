@@ -11,6 +11,7 @@
 #include <wrl/client.h>
 #include <wrl/wrappers/corewrappers.h>
 
+#include "nsAppRunner.h"
 #include "nsString.h"
 #include "nsTArray.h"
 #include "nsXREDirProvider.h"
