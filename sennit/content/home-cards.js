@@ -161,7 +161,7 @@
                   h(
                     "div",
                     { class: "line" },
-                    h("span", { class: "cut" }, h("span", {}, city), day && h("span", { class: "small muted" }, ` ${day}`)),
+                    h("span", { class: "city" }, h("span", {}, city), day && h("span", { class: "small muted" }, ` ${day}`)),
                     card.style == "day" && hours(hour),
                     h("span", { class: "num" }, time)
                   )

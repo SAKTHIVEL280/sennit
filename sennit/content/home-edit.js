@@ -8,6 +8,7 @@
 "use strict";
 
 {
+  const { HomePictures } = ChromeUtils.importESModule("resource:///modules/sennit/HomePictures.sys.mjs");
   const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs");
   const { PAINTS, BLENDS, PATTERNS, blend } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
   const { rgb, ratio } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs");
@@ -136,7 +137,6 @@
       }
       this.undos = [];
       this.slot = 0;
-      this.dropOldPictures();
       this.panelBody = h("div", { class: "body" });
       this.undoButton = button("undo", "Undo", () => this.undoLast());
       this.panel = h(
@@ -167,9 +167,10 @@
 
     /** Changes Home and remembers the way back. With a text, a message offers Undo as well. */
     alter(change, text) {
-      this.undos.push(this.change(change));
+      const undo = this.change(change);
+      this.undos.push(undo);
       if (text) {
-        gSennit.say(text, () => this.undoLast());
+        gSennit.say(text, () => this.takeBack(undo));
       } else {
         document.getElementById("sennit-message")?.remove(); // Its Undo was for the change before this one.
       }
@@ -177,8 +178,15 @@
     },
 
     undoLast() {
-      const undo = this.undos.pop();
-      if (undo && !undo()) {
+      if (this.undos.length) {
+        this.takeBack(this.undos.at(-1));
+      }
+    },
+
+    /** One change, also when it was made before Home was opened for editing again. */
+    takeBack(undo) {
+      this.undos = this.undos.filter(other => other != undo);
+      if (!undo()) {
         gSennit.say("Home was changed since, so this stays as it is");
       }
       this.drawPanel();
@@ -717,28 +725,7 @@
       if (!type) {
         return "";
       }
-      const name = `home-${Services.uuid.generateUUID().toString().slice(1, -1)}.${type}`;
-      const path = this.pictureFile(name);
-      await IOUtils.makeDirectory(PathUtils.parent(path));
-      await IOUtils.write(path, new Uint8Array(await file.arrayBuffer()), { tmpPath: `${path}.part` });
-      return name;
-    },
-
-    /** Deletes pictures that no Home shows and no Undo of an open window can bring back. */
-    async dropOldPictures() {
-      const windows = [...Services.wm.getEnumerator("navigator:browser")];
-      if (windows.some(win => win.gSennit.home.undos?.length)) {
-        return;
-      }
-      const folder = PathUtils.parent(this.pictureFile("home"));
-      const paths = (await IOUtils.exists(folder)) ? await IOUtils.getChildren(folder) : [];
-      const used = [Spaces.data.home, ...Spaces.all.map(space => space.home)].map(home => home?.look.picture);
-      for (const path of paths) {
-        const name = PathUtils.filename(path);
-        if (/^home-[\w-]+\.\w+$/.test(name) && !used.includes(name)) {
-          await IOUtils.remove(path);
-        }
-      }
+      return HomePictures.save(new Uint8Array(await file.arrayBuffer()), type);
     },
   });
 }

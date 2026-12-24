@@ -8,6 +8,7 @@
 "use strict";
 
 {
+  const { HomePictures } = ChromeUtils.importESModule("resource:///modules/sennit/HomePictures.sys.mjs");
   const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs");
   const { HomePage } = ChromeUtils.importESModule("resource:///modules/HomePage.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
@@ -73,6 +74,7 @@
       this.drawEditButton();
       this.watchPointer();
       this.addShortcutItem();
+      HomePictures.dropOld();
       new ResizeObserver(() => this.place()).observe(this.scroller);
       const refresh = () => this.refresh();
       window.addEventListener("activate", refresh);
@@ -328,15 +330,13 @@
       page.toggleAttribute("bare", !look.names);
       page.setAttribute("face", look.face);
       this.weaker = mixed.weaker;
-      const picture = mode == "picture" && look.picture ? PathUtils.toFileURI(this.pictureFile(look.picture)) : "";
+      const picture = mode == "picture" && look.picture ? PathUtils.toFileURI(HomePictures.path(look.picture)) : "";
       if (this.wall?.src != picture) {
         this.wall?.remove();
         this.wall = picture ? h("img", { class: "wall", src: picture, alt: "" }) : null;
         page.prepend(...(this.wall ? [this.wall] : []));
       }
     },
-
-    pictureFile: name => PathUtils.join(PathUtils.profileDir, "sennit", name),
 
     /** Draws the cards that have something new to show, and waits for the next minute or second if one shows the time. */
     refresh() {
@@ -383,6 +383,7 @@
      */
     place() {
       const { grid, scroller } = this;
+      this.element.toggleAttribute("low", this.element.clientWidth < 760);
       const width = grid.clientWidth;
       if (!width) {
         return;

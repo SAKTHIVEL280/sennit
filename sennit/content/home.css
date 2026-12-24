@@ -10,7 +10,6 @@
   z-index: 2;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  container: sennit-home / inline-size;
   background: var(--sennit-color-surface);
   color: var(--sennit-color-text);
   font: var(--sennit-weight-regular) var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
@@ -304,8 +303,16 @@
   /* City, day and night, time: every line has the same three columns. */
   .cities {
     display: grid;
-    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+    grid-template-columns: minmax(min-content, auto) minmax(0, 1fr) auto;
     column-gap: var(--sennit-space-3);
+
+    .city {
+      overflow-wrap: break-word;
+    }
+
+    .num {
+      white-space: nowrap;
+    }
 
     > .line {
       grid-column: 1 / -1;
@@ -419,14 +426,34 @@
   }
 }
 
-/* A narrow card gives the name of a habit a line of its own. */
+/* A narrow card gives the name of a habit a line of its own, and a city the room of its day and night. */
 @container card (width < 300px) {
+  #sennit-home .cities .hours {
+    display: none;
+  }
+
   #sennit-home .habit > .name {
     grid-column: 1 / -1;
   }
 
   #sennit-home .habits:not(.streaks) .week {
     grid-column: 1 / -1;
+  }
+}
+
+/* A city keeps its whole name, so the time goes below it. */
+@container card (width < 200px) {
+  #sennit-home .card .cities > .line {
+    padding-block: 4px;
+
+    > .city {
+      grid-column: 1 / -1;
+    }
+
+    > .num {
+      grid-column: 1 / -1;
+      text-align: start;
+    }
   }
 }
 
@@ -1115,12 +1142,14 @@
 }
 
 /* In a small window the choices take the whole place, and closing them shows the cards again. */
-@container sennit-home (width < 640px) {
-  #sennit-home > aside {
-    position: absolute;
-    inset: 0;
+/* In a narrow window the panel goes below the cards, so every change can still be seen. */
+#sennit-home[editing][low] {
+  grid-template: minmax(0, 1fr) minmax(0, 1fr) / minmax(0, 1fr);
+
+  > aside {
     width: auto;
-    border: 0;
+    border-inline-start: 0;
+    border-block-start: var(--sennit-border-width) solid var(--sennit-color-divider);
   }
 }
 
