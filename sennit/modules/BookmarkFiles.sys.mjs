@@ -283,10 +283,12 @@ async function apply(nodes) {
         }
       }
     }
+    // A record that is still there was changed since, so its bookmark stays too.
+    const changed = new Set((await LibraryStore.list("bookmark")).map(record => record.guid));
     for (const { guid, type } of made.toReversed()) {
       // Gone already, or a folder that something was saved into since.
       const stays = type == bookmarks.TYPE_FOLDER && (await bookmarks.fetch({ parentGuid: guid, index: 0 }));
-      if (!stays && (await bookmarks.fetch(guid))) {
+      if (!stays && !changed.has(guid) && (await bookmarks.fetch(guid))) {
         await bookmarks.remove(guid, { preventRemovalOfNonEmptyFolders: true });
       }
     }

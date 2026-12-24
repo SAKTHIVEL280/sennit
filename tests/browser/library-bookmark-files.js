@@ -43,6 +43,12 @@ await taken.undo(); await wait(300);
 is("a bookmark saved since stays, in its folder", (await B.list()).map(b => [b.title, b.folderName]), [["Saved since", "Field trials"]]);
 is("and nothing is mistaken for a loss", (await B.lost()).length, 0);
 
+await empty();
+const later = await (await X.read(json)).apply();
+await B.change(await B.find("https://plots.example/"), { reason: "edited since" });
+await later.undo(); await wait(300);
+is("an imported one that was edited since stays whole", [await details().then(l => l.map(d => d.slice(0, 2))), (await B.lost()).length], [[["Plots", "edited since"]], 0]);
+
 // A bookmark that is there keeps its folder, and gets a reason only if it has none.
 await empty(); await F.insert({ parentGuid: F.unfiledGuid, url: "https://plots.example/", title: "Mine" });
 await (await X.read(json)).apply();
