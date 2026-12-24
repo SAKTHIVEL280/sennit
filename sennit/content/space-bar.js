@@ -260,7 +260,8 @@
       }
     },
 
-    // The Space's color on the strip. The selected tab, the address and every page keep Sennit's own.
+    // The Space's color on the whole window: strong on the strip, lighter on the toolbar, the selected tab and Home.
+    // Menus, prompts and warnings keep Sennit's own, so no theme can disguise them.
 
     paint() {
       const style = gSennit.root.style;
@@ -272,10 +273,16 @@
       if (plain) {
         return;
       }
-      const mixed = tint(rgb(gSennit.token("color-frame")), colors.map(rgb), strength);
-      for (const name of ["frame", "text", "hover", "muted", "divider", "control-border"]) {
-        style.setProperty(`--sennit-strip-${name}`, css(mixed[name]));
-      }
+      const layer = (part, base, much) => {
+        const mixed = tint(rgb(gSennit.token(base)), colors.map(rgb), much);
+        for (const name of ["frame", "text", "hover", "muted", "divider", "control-border"]) {
+          style.setProperty(`--sennit-${part}-${name}`, css(mixed[name]));
+        }
+        return mixed;
+      };
+      const mixed = layer("strip", "color-frame", strength);
+      const dark = matchMedia("(prefers-color-scheme: dark)").matches; // The same part of a color shows less on a dark surface.
+      layer("bar", "color-surface", strength * (dark ? 1 : 0.6));
       const seen = Spaces.all.every(s => mixed.all.every(f => ratio(rgb(gSennit.token(`mark-${s.color}`)), f) >= 3));
       gSennit.root.toggleAttribute("sennit-plain-marks", !seen);
     },
@@ -309,6 +316,7 @@
           separator(),
           item("New Space", () => this.openForm()),
           item("Containers", () => this.openContainers()),
+          ...(gSennit.library.store ? [item("Your data", () => gSennit.data.open())] : []),
         ],
         anchor
       );
@@ -325,6 +333,7 @@
           separator(),
           item("New Space", () => this.openForm()),
           item("Containers", () => this.openContainers()),
+          ...(gSennit.library.store ? [item("Your data", () => gSennit.data.open())] : []),
           item("Delete Space", () => this.delete(space), { disabled: Spaces.all.length < 2 }),
         ],
         anchor,

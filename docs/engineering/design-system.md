@@ -8,7 +8,7 @@ How Sennit looks and behaves, for anyone who writes or reviews interface code. R
 
 - The active Space is a filled icon in the bottom row, with its name in bold above its tabs. The Home button is pressed while Home shows.
 - An open Essential in the full column takes the tab color but does not touch the page, because it sits in a row of icons.
-- A Space’s color tints the tab strip, and Home if the person chooses that. The selected tab keeps the color of the page, so rule 1 holds in every theme.
+- A Space’s color tints the tab strip, and more lightly the top bar, the selected tab and Home. These three always share one color, so rule 1 holds in every theme. Menus, prompts and warnings are never tinted.
 - Cards on Home have no box unless the person chooses one. They keep the size they were given, and numbers grow with them.
 - A corner mark on a card appears on pointing, on keyboard focus and while editing. It is the handle for resizing.
 - Three things may lie over a website: Peek, the floating address bar, and a hidden bar while it is open. Peek darkens the page. The floating address bar darkens the whole window, tabs included, which no page can do.

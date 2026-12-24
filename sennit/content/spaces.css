@@ -5,6 +5,29 @@
 /* Spaces: the row of icons, the name above the tabs, the form, the message and the Space's color. */
 
 :root[sennit][sennit-tint] {
+  #nav-bar,
+  #PersonalToolbar,
+  #sennit-home,
+  #sennit-sheet {
+    --sennit-color-surface: var(--sennit-bar-frame);
+    --sennit-color-text: var(--sennit-bar-text);
+    --sennit-color-hover: var(--sennit-bar-hover);
+    --sennit-color-text-muted: var(--sennit-bar-muted);
+    --sennit-color-divider: var(--sennit-bar-divider);
+    --sennit-color-control-border: var(--sennit-bar-control-border);
+  }
+
+  .tabbrowser-tab {
+    --sennit-color-selected: var(--sennit-bar-frame);
+    --tab-background-color-selected: var(--sennit-bar-frame);
+    --tab-selected-textcolor: var(--sennit-bar-text);
+
+    &:is([selected], [multiselected]) {
+      --sennit-color-text: var(--sennit-bar-text);
+      color: var(--sennit-bar-text);
+    }
+  }
+
   #sidebar-container,
   #TabsToolbar,
   &[sennit-column] #nav-bar {

@@ -1,0 +1,132 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The data manager: what Sennit itself keeps on this computer, with export and deletion (HOM-08). */
+
+"use strict";
+
+{
+  const { Stored } = ChromeUtils.importESModule("resource:///modules/sennit/Stored.sys.mjs");
+  const { Layout } = ChromeUtils.importESModule("resource:///modules/sennit/Layout.sys.mjs");
+  const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
+  const { h, button, library, spaces } = gSennit;
+
+  const AT_ONCE = 100;
+  const WORDS = {
+    note: ["note", "notes"],
+    task: ["task", "tasks"],
+    habit: ["habit", "habits"],
+    countdown: ["countdown", "countdowns"],
+    collection: ["collection of bookmarks", "collections of bookmarks"],
+    bookmark: ["reason or mark on a bookmark", "reasons and marks on bookmarks"],
+  };
+  const counted = (kind, n) => `${n} ${WORDS[kind][n == 1 ? 0 : 1]}`;
+  const size = bytes => DownloadUtils.convertByteUnits(bytes).join(" ");
+  const line = (text, note, ...buttons) =>
+    h("li", {}, h("span", { class: "text" }, h("span", { class: "cut", dir: "auto" }, text), note && h("span", { class: "note", dir: "auto" }, note)), ...buttons);
+
+  gSennit.data = {
+    async open() {
+      const { records, files, folder } = await Stored.list();
+      const old = files.filter(file => file.old);
+      const done = button("Done", () => spaces.closeForm(), { class: "sennit-button main" });
+      const kinds = Object.entries(records).filter(([, n]) => n);
+      spaces.openSheet(
+        [
+          h("h1", {}, "Your data"),
+          h("p", {}, "This is what Sennit itself keeps, only on this computer. Tabs, logins, history and bookmarks are kept by Firefox’s part of the browser."),
+          h(
+            "ul",
+            { class: "sennit-list" },
+            ...kinds.map(([kind, n]) =>
+              line(
+                counted(kind, n),
+                "",
+                button("Show", () => (kind == "bookmark" ? gSennit.bookmarks.open() : this.show(kind)), { "aria-label": `Show ${WORDS[kind][1]}` }),
+                button("Delete all", () => this.askToClear(kind, n), { "aria-label": `Delete all ${WORDS[kind][1]}` })
+              )
+            ),
+            line(`${Spaces.all.length} ${Spaces.all.length == 1 ? "Space" : "Spaces"}`, "With their pins and Homes. Delete one in its own menu."),
+            line("Layout", "", button("Reset", () => this.resetLayout(), { "aria-label": "Reset the layout" }))
+          ),
+          !kinds.length && h("p", { class: "note" }, "You have written nothing down yet."),
+          h("h3", {}, "Files"),
+          h("p", { class: "note", dir: "ltr" }, folder),
+          h("ul", { class: "sennit-list" }, ...files.map(file => line(file.what, `${file.name}, ${size(file.size)}`))),
+          h(
+            "div",
+            { class: "sennit-row" },
+            done,
+            button("Export", () => this.export()),
+            old.length > 0 && button("Delete old copies", () => this.removeOld()),
+            kinds.length > 0 && button("Delete everything you wrote", () => this.askToClear(), { class: "sennit-button danger" })
+          ),
+        ],
+        done
+      );
+    },
+
+    /** Also what no card on Home shows, such as finished tasks. */
+    async show(kind, most = AT_ONCE) {
+      const all = await library.store.list(kind);
+      const back = button("Back", () => this.open(), { class: "sennit-button main" });
+      spaces.openSheet(
+        [
+          h("h1", {}, counted(kind, all.length)),
+          h(
+            "ul",
+            { class: "sennit-list" },
+            ...all.slice(0, most).map(record => {
+              const name = record.title || record.text.trim().split("\n")[0].slice(0, 200) || "Empty note";
+              const remove = async () => {
+                await library.did(`Deleted the ${kind}`, library.store.remove(record));
+                this.show(kind, most);
+              };
+              return line(name, { done: "Done", archived: "Archived" }[record.state], button("Delete", remove, { "aria-label": `Delete ${name}` }));
+            })
+          ),
+          h("div", { class: "sennit-row" }, back, all.length > most && button(`Show more of ${all.length}`, () => this.show(kind, most + AT_ONCE))),
+        ],
+        back
+      );
+    },
+
+    /** @param {string} [kind] everything when left out */
+    askToClear(kind = null, n = 0) {
+      const cancel = button("Cancel", () => this.open());
+      const clear = async () => {
+        if ((await library.tried(library.store.clear(kind))) !== null) {
+          gSennit.say(kind ? `Deleted all ${WORDS[kind][1]}` : "Deleted everything you wrote");
+        }
+        this.open();
+      };
+      spaces.openSheet(
+        [
+          h("h1", {}, kind ? `Delete ${counted(kind, n)}?` : "Delete everything you wrote?"),
+          h("p", {}, "This also deletes them from Sennit’s own copy. It cannot be undone."),
+          (!kind || kind == "bookmark" || kind == "collection") && h("p", {}, "The bookmarks themselves stay."),
+          h("div", { class: "sennit-row" }, cancel, button("Delete for good", clear, { class: "sennit-button danger" })),
+        ],
+        cancel
+      );
+    },
+
+    resetLayout() {
+      Layout.reset();
+      gSennit.say("The layout is as it was at first", () => Layout.undo());
+    },
+
+    async removeOld() {
+      await Stored.removeOld();
+      gSennit.say("Deleted the old copies");
+      this.open();
+    },
+
+    async export(path = null) {
+      const all = async () =>
+        JSON.stringify({ format: "sennit-data", version: 1, library: JSON.parse(await library.store.export()), layout: Layout.get(), spaces: Spaces.data }, null, 1);
+      await library.saveFile({ title: "Export your data", kind: "Sennit data", name: "Sennit data.json", text: all, done: "Exported your data, without the pictures behind Home" }, path);
+    },
+  };
+}

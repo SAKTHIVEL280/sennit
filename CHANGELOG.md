@@ -27,6 +27,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - Browser checks of the clickable designs, run with one command in Chromium and Gecko
 - A proposed decision that Firefox keeps the bookmarks and Sennit adds to them
 - Bookmarks with a reason, collections, tags and folders, one list with search, and import and export with Undo. Firefox’s own windows and sidebar for bookmarks no longer open. Seen in Firefox for Linux, not yet in Windows (BKM-01 to BKM-04).
+- “Your data” in the menu of Spaces lists, exports and deletes what Sennit itself keeps. Seen in Firefox for Linux, not yet in Windows (HOM-08).
+- The top bar, the selected tab and Home take the color of the Space, lighter than the tab strip. Seen in Firefox for Linux, not yet in Windows (CUS-09).
 - M0 now turns off Mozilla’s usage reports, studies, crash uploads and sponsored content
 - Rules for using space, in the design system and the agent guide
 - Alignment rules, and a check that measures them in the clickable designs in Chromium and Gecko

@@ -1,0 +1,19 @@
+// The owner's rule: the top bar matches the theme. Toolbar, selected tab and Home share one color of the Space.
+const { rgb, ratio } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs");
+const color = (e, what = "backgroundColor") => getComputedStyle(e)[what].match(/[\d.]+/g).slice(0, 3).map(Number);
+const colorful = c => Math.max(...c) - Math.min(...c);
+const tab = await open("One"); gBrowser.selectedTab = tab;
+for (const edge of ["top", "left"]) for (const dark of [0, 1]) {
+  Services.prefs.setIntPref("ui.systemUsesDarkTheme", dark); await layout({ edge }); await wait(500);
+  for (const mark of ["blue", "violet", "leaf", "rose"]) {
+    Spaces.change(data => { data.spaces.find(s => s.id == S.now.id).color = mark; }); await wait(250);
+    const name = `${edge} ${dark ? "dark" : "light"} ${mark}`, bar = document.getElementById("nav-bar"), back = tab.querySelector(".tab-background");
+    is(`${name}: the bar has the Space's color`, colorful(color(bar)) > 6 || color(bar), true);
+    is(`${name}: the tab is one piece with it`, color(back), color(bar));
+    is(`${name}: text can be read`, [ratio(color(bar, "color"), color(bar)) >= 4.5, ratio(color(tab.querySelector(".tab-label"), "color"), color(back)) >= 4.5], [true, true]);
+    if (mark == "violet") await picture(`tint-${edge}-${dark ? "dark" : "light"}`);
+  }
+}
+BrowserCommands.openTab(); await wait(700);
+is("Home too", color(document.getElementById("sennit-home")), color(document.getElementById("nav-bar")));
+await picture("tint-home");

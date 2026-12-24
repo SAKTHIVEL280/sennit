@@ -25,7 +25,7 @@ The fuller toolbar editor, shortcuts, side panels and shared layouts come later 
 
 ### A theme for each Space
 
-- **Color.** One of 24, or any color the person picks. The first seven also color the Space’s icon and its container. The theme tints the tab strip, and Home if the person chooses **Like the Space** there. In the one-column layout that includes the navigation buttons. The selected tab, the address bar, menus and pages keep Sennit’s colors, so warnings always look the same.
+- **Color.** One of 24, or any color the person picks. The first seven also color the Space’s icon and its container. The theme colors the whole window: strongly on the tab strip and more lightly on the top bar, the selected tab, Home and Sennit’s forms, which share one surface (owner decision, 25 December 2026: the top bar matches the theme). Menus, permission prompts and warnings keep Sennit’s own colors, so no theme can disguise them.
 - **Blends.** Up to three colors can be mixed into each other, straight in any direction or outward from a corner. Twelve blends are ready-made. A blend is always the person’s choice. Sennit’s own controls stay flat.
 - **Strength.** 0 to 100%, starting at a soft 16% for one color and 60% for a blend.
 - **Always readable.** If a color would make text hard to read, Sennit draws it weaker and says so. Text keeps a contrast of at least 4.5 to 1 and outlines at least 3 to 1, whatever is chosen. On a blend this holds at every point, with the pattern and a pointed-at row on top.

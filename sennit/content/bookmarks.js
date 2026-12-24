@@ -344,20 +344,8 @@
       );
     },
 
-    /** Firefox's file window. Gives null when it was closed. */
-    pick(title, mode, name = "") {
-      const picker = Cc["@mozilla.org/filepicker;1"].createInstance(Ci.nsIFilePicker);
-      picker.init(window.browsingContext, title, mode);
-      picker.defaultString = name;
-      if (name) {
-        picker.defaultExtension = name.split(".").at(-1);
-      }
-      picker.appendFilter("Bookmarks", name ? `*.${picker.defaultExtension}` : "*.html; *.htm; *.json");
-      return new Promise(done => picker.open(result => done(result == picker.returnCancel ? null : picker.file.path)));
-    },
-
     async importFile(path = null) {
-      path ??= await this.pick("Import bookmarks", Ci.nsIFilePicker.modeOpen);
+      path ??= await library.pickFile("Import bookmarks", "Bookmarks", "*.html; *.htm; *.json");
       if (!path) {
         return;
       }
@@ -397,16 +385,8 @@
     },
 
     async exportFile(format, path = null) {
-      path ??= await this.pick("Export bookmarks", Ci.nsIFilePicker.modeSave, `Sennit bookmarks.${format}`);
-      if (!path) {
-        return;
-      }
-      try {
-        await IOUtils.writeUTF8(path, await BookmarkFiles.write(format), { tmpPath: `${path}.part` });
-        gSennit.say("Exported your bookmarks");
-      } catch (error) {
-        gSennit.say("Not exported. The file could not be written");
-      }
+      const text = () => BookmarkFiles.write(format);
+      await library.saveFile({ title: "Export bookmarks", kind: "Bookmarks", name: `Sennit bookmarks.${format}`, text, done: "Exported your bookmarks" }, path);
     },
   };
 }

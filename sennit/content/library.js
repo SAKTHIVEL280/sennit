@@ -40,6 +40,33 @@
       }
     },
 
+    /** Firefox's file window, to save when there is a name. Gives null when it was closed. */
+    pickFile(title, kind, pattern, name = "") {
+      const picker = Cc["@mozilla.org/filepicker;1"].createInstance(Ci.nsIFilePicker);
+      picker.init(window.browsingContext, title, name ? picker.modeSave : picker.modeOpen);
+      if (name) {
+        picker.defaultString = name;
+        picker.defaultExtension = name.split(".").at(-1);
+      }
+      picker.appendFilter(kind, pattern);
+      return new Promise(done => picker.open(result => done(result == picker.returnCancel ? null : picker.file.path)));
+    },
+
+    /** Asks for a place unless there is a path. A half-written file never replaces a whole one. */
+    async saveFile({ title, kind, name, text, done }, path = null) {
+      path ??= await this.pickFile(title, kind, `*.${name.split(".").at(-1)}`, name);
+      if (!path) {
+        return;
+      }
+      try {
+        await IOUtils.writeUTF8(path, await text(), { tmpPath: `${path}.part` });
+        gSennit.say(done);
+      } catch (error) {
+        console.error(error);
+        gSennit.say("Not exported. The file could not be written");
+      }
+    },
+
     explain(error) {
       if (error.name == "Invalid") {
         return "Not saved. Sennit can only keep web addresses and short texts here";

@@ -1,0 +1,37 @@
+// HOM-08: one screen lists, exports and clears what Sennit itself stores.
+const { LibraryRules: R } = ChromeUtils.importESModule("resource:///modules/sennit/LibraryRules.sys.mjs");
+const L = gSennit.library.store, D = gSennit.data, folder = PathUtils.join(PathUtils.profileDir, "sennit");
+const sheet = () => document.getElementById("sennit-sheet"), heading = () => sheet()?.querySelector("h1").textContent;
+const said = () => document.getElementById("sennit-message")?.querySelector("span").textContent;
+const press = async words => { [...sheet().querySelectorAll("button")].find(b => (b.getAttribute("aria-label") || b.textContent) == words).click(); await wait(500); };
+const lines = () => [...sheet().querySelectorAll("ul")][0].innerText.split("\n").filter(Boolean);
+await L.clear();
+await D.open();
+is("nothing written yet", [heading(), sheet().innerText.includes("You have written nothing down yet."), sheet().innerText.includes("Delete everything")], ["Your data", true, false]);
+const samples = { note: { text: "Marigold note\nsecond line" }, task: { title: "Marigold task" }, habit: { title: "Marigold habit", days: [] }, countdown: { title: "Marigold day", date: "2027-01-08" }, collection: { title: "Marigold set" }, bookmark: { guid: "abcdefghijkl", url: "https://example.org/", title: "x", reason: "Marigold reason" } };
+is("every kind of record is known here", Object.keys(samples).sort(), [...R.kinds].sort());
+for (const [kind, fields] of Object.entries(samples)) await L.add(kind, fields);
+const { record: done } = await L.add("task", { title: "Finished one" }); await L.change(done, { state: "done" });
+await IOUtils.writeUTF8(PathUtils.join(folder, "spaces.json.corrupt"), "{}");
+await D.open();
+is("no kind goes without words", /undefined|NaN/.test(sheet().innerText), false);
+is("each is counted", ["1 note", "2 tasks", "1 habit", "1 countdown", "1 collection of bookmarks", "1 reason or mark on a bookmark"].filter(w => !lines().includes(w)), []);
+await wait(400); await picture("data");
+await press("Show tasks");
+is("finished ones are listed too", [heading(), lines().filter(l => l != "Delete")], ["2 tasks", ["Marigold task", "Finished one", "Done"]]); await picture("tasks");
+await press("Delete Finished one"); is("one can be deleted", [heading(), said()], ["1 task", "Deleted the task"]);
+await press("Back"); await press("Delete all notes");
+is("deleting many asks first", [heading(), document.activeElement.textContent, (await L.list("note")).length], ["Delete 1 note?", "Cancel", 1]); await picture("ask");
+await press("Delete for good"); is("then they are gone", [(await L.list("note")).length, said(), heading()], [0, "Deleted all notes", "Your data"]);
+const file = PathUtils.join(PathUtils.tempDir, `sennit-data-${Date.now()}.json`);
+await D.export(file); const out = JSON.parse(await IOUtils.readUTF8(file)); await IOUtils.remove(file);
+is("the export holds all of it", [out.library.records.map(r => r.kind).sort(), out.layout.edge, out.spaces.spaces?.length ?? out.spaces.length], [["bookmark", "collection", "countdown", "habit", "task"], "left", Spaces.all.length]);
+await press("Delete old copies"); is("old copies go on request", await IOUtils.exists(PathUtils.join(folder, "spaces.json.corrupt")), false);
+await press("Reset the layout"); is("the layout goes back", gSennit.Layout.get().edge, gSennit.Layout.DEFAULTS.edge); gSennit.Layout.undo(); await wait(300);
+await press("Delete everything you wrote"); await press("Delete for good");
+is("nothing is left", (await L.list(null)).length, 0);
+const left = []; for (const path of await IOUtils.getChildren(folder)) { const bytes = await IOUtils.read(path); if (new TextDecoder("latin1").decode(bytes).includes("Marigold")) left.push(PathUtils.filename(path)); }
+is("no file still holds the words", left, []);
+for (let i = 0; i < 101; i++) await L.add("task", { title: `Task ${i}` });
+await D.show("task"); is("long lists come in parts", sheet().querySelectorAll("li").length, 100); await press("Show more of 101"); is("and go on", sheet().querySelectorAll("li").length, 101);
+await layout({ edge: "left" }, 700, 600); await D.open(); await wait(400); await picture("small");

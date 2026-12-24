@@ -130,7 +130,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | HOM-05 | Notes | Two windows editing one note never lose text | In progress |
 | HOM-06 | Tasks | Removing the card keeps the tasks | In progress |
 | HOM-07 | Local library | Storage passes every drill in [resilience](resilience.md) | In progress |
-| HOM-08 | Data manager | Lists, exports and clears everything Sennit stores | Not started |
+| HOM-08 | Data manager | Lists, exports and clears everything Sennit stores | In progress |
 | HOM-09 | Quick tools | Calculator, pinned sites, saved tasks and reading list open on demand | In progress |
 | HOM-10 | Shared Home or own Home, chosen when creating a Space | Changing the choice can be undone and never deletes notes or tasks | In progress |
 | HOM-11 | [Card styles, sizes and backgrounds](home.md) | Every style of every card fits at every size, a card keeps the size it was given, and a card’s data never depends on its style | In progress |
@@ -263,7 +263,7 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Compact mode hides both bars unless the person chooses otherwise | Proposed |
 | No fixed limit on Spaces | Proposed |
 | The set of 15 cards and their styles | Proposed |
-| A Space’s theme colors the tab strip, and Home only if the person wants, and is weakened when text would be hard to read | Proposed |
+| A Space’s theme colors the tab strip, the top bar, the selected tab and Home, and is weakened when text would be hard to read | Decided by the owner on 25 December 2026 |
 | Setup’s ten questions, their order and first answers, beside a small live picture of the browser | Proposed |
 | Window buttons stay visible in the one-column layout, unlike in Zen | Proposed |
 | The floating address bar is used only in one column unless the person chooses otherwise, and a new tab still shows Home | Proposed |
