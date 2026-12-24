@@ -36,7 +36,13 @@ is("and dark, all of it", [parseFloat(shade.width), parseFloat(shade.height)], [
 await picture("peek");
 await layout({}, 700, 700); await picture("peek-narrow"); await layout({}, 1280, 800);
 
-const press = key => window.windowUtils && document.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+// A genuine key: it goes to what has the focus, so a website gets it first.
+const press = key => {
+  const keys = Cc["@mozilla.org/text-input-processor;1"].createInstance(Ci.nsITextInputProcessor);
+  keys.beginInputTransactionForTests(window, () => true);
+  const event = new KeyboardEvent("", { key, code: key, keyCode: KeyboardEvent[`DOM_VK_${key.toUpperCase()}`] });
+  keys.keydown(event); keys.keyup(event);
+};
 press("Escape"); await wait(600);
 is("Escape closes it", now(), [null, ["Reading"]]);
 is("and the page is as before", [gBrowser.selectedTab == home, gBrowser.getPanel(home.linkedBrowser).inert, home.linkedBrowser.docShellIsActive], [true, false, true]);

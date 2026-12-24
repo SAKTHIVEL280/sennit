@@ -682,6 +682,10 @@
     &.plain {
       width: calc(100% + 2 * var(--sennit-space-2));
       margin-inline: calc(-1 * var(--sennit-space-2));
+
+      &:focus {
+        background-color: transparent; /* The ring says enough around a field this large. */
+      }
     }
 
     &.lined {

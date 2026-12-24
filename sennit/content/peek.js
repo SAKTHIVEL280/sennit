@@ -304,7 +304,8 @@
       if (event.key != "Escape" || !this.shown || event.defaultPrevented || document.fullscreenElement) {
         return;
       }
-      if (event.target == this.shown.linkedBrowser && !event.isReplyEventFromRemoteContent) {
+      if (event.target == this.shown.linkedBrowser && event.target.isRemoteBrowser && !event.isReplyEventFromRemoteContent) {
+        event.requestReplyFromRemoteContent(); // It comes back here unless the page used it.
         return;
       }
       const popup = [...document.querySelectorAll("panel, menupopup")].some(p => p.state == "open");
