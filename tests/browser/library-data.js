@@ -1,6 +1,4 @@
 // Listing, exporting, importing and clearing. docs/home.md and docs/resilience.md.
-const bad = [];
-const is = (what, got, want) => (window.sennitStep = what, JSON.stringify(got) == JSON.stringify(want) || bad.push(`${what}: got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`));
 const L = gSennit.library.store, MARK = "zebra-quartz-marker";
 const folder = PathUtils.join(PathUtils.profileDir, "sennit");
 const holds = async () => { const found = []; for (const p of await IOUtils.getChildren(folder)) if (new TextDecoder("latin1").decode(await IOUtils.read(p)).includes(MARK)) found.push(PathUtils.filename(p)); return found; };
@@ -64,4 +62,3 @@ is("an older undo does not bring a cleared record back", [await refused(() => re
 other.set("not saved yet"); await L.clear("note"); await wait(700);
 is("clearing notes ends a note that is being typed", [other.state, (await L.list("note")).length], ["gone", 0]);
 is("the empty Library takes new records", (await L.add("task", { title: "new" })).record.revision, 1);
-return bad.length ? bad : "PASS";

@@ -1,6 +1,4 @@
 // The data manager's list: every file and setting of Sennit's has a row. HOM-08.
-const bad = [];
-const is = (what, got, want) => (window.sennitStep = what, JSON.stringify(got) == JSON.stringify(want) || bad.push(`${what}: got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`));
 const { Stored } = ChromeUtils.importESModule("resource:///modules/sennit/Stored.sys.mjs");
 const L = gSennit.library.store, folder = PathUtils.join(PathUtils.profileDir, "sennit");
 await L.add("note", { text: "a" }); await L.add("task", { title: "b" }); await L.add("task", { title: "c" });
@@ -14,4 +12,3 @@ is("a file nobody expected is named as unknown", files.filter(f => /^Unknown/.te
 is("old copies are the ones that may go", files.filter(f => f.old).map(f => f.name).sort(), OLD);
 await Stored.removeOld();
 is("removing them leaves the rest", (await Stored.list()).files.map(f => f.name).sort(), ["library-copy.sqlite", "library.sqlite", "spaces.json", "spaces.json.backup", "surprise.bin"]);
-return bad.length ? bad : "PASS";
