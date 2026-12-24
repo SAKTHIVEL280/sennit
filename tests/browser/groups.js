@@ -55,3 +55,40 @@ for (const edge of ["top", "right", "bottom", "left"]) {
   await layout({ edge });
   is(`tabs ${edge}: the group is whole`, [shown(), gBrowser.tabGroups[0].tabs.length], [order, 3]);
 }
+
+// The tab in use is never inside a closed group, however it came to be used.
+const undo = async () => { document.querySelector("#sennit-message button").click(); await wait(300); };
+const inside = () => { const g = gBrowser.tabGroups[0]; return g.tabs.map(t => t.label); };
+[group] = gBrowser.tabGroups;
+const start = gBrowser.visibleTabs[0];
+gBrowser.selectedTab = start; group.collapsed = true; await wait(200);
+gBrowser.selectedTab = group.tabs[1]; await wait(200);
+is("choosing a tab of a closed group opens the group", group.collapsed, false);
+gBrowser.selectedTab = start; group.collapsed = true; await wait(200);
+const elsewhere = Spaces.all.find(s => s.id != S.now.id), here = S.now;
+gBrowser.removeTab(start); await wait(400);
+is("so does closing the last tab outside", [gBrowser.selectedTab.group == group, group.collapsed], [true, false]);
+S.switchTo(elsewhere); await wait(200); group.collapsed = true; S.switchTo(here); await wait(300);
+is("and coming back to a Space with nothing else", [gBrowser.selectedTab.group == group, group.collapsed], [true, false]);
+
+const dragged = gBrowser.selectedTab;
+group.labelElement._dragData = {}; group.collapsed = true; group.collapsed = false; delete group.labelElement._dragData;
+is("dragging a group keeps the tab in use", gBrowser.selectedTab == dragged, true);
+
+// Undo is exact
+const was = inside(), middle = group.tabs[1];
+S.moveTo(middle, elsewhere); await wait(300); await undo();
+is("a moved tab returns to its place in the group", inside(), was);
+S.pin(middle); await wait(300); await undo();
+is("so does a pinned one", [inside(), S.describe(middle).pin], [was, false]);
+for (const tab of [...group.tabs].slice(1)) { gBrowser.ungroupTab(tab); }
+const [last] = group.tabs;
+S.moveTo(last, elsewhere); await wait(300); await undo();
+is("a group that lost its only tab returns too", gBrowser.tabGroups.map(g => [g.label, g.color, g.tabs.length]), [["Field trials", "purple", 1]]);
+
+// Delete Space chosen twice, and two at once
+const all = Spaces.all.length, open1 = S.tabsOf(here).length;
+await Promise.all([S.delete(here), S.delete(here)]); await wait(300); await undo(); await wait(500);
+is("deleting twice deletes once, and Undo works", [Spaces.all.length, S.tabsOf(Spaces.get(here.id)).length], [all, open1]);
+await Promise.all(Spaces.all.map(s => S.delete(s))); await wait(300);
+is("one Space always stays", [Spaces.all.length, S.now?.id == Spaces.all[0].id], [1, true]);

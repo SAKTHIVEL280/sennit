@@ -6,6 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- Unused tabs sleep after two hours and busy ones stay awake (SPC-09).
 - Tab groups that belong to a Space, move to another one whole and come back in order with Undo (SPC-06).
 - Undo takes back only its own change, a broken file of Spaces is restored from the save before, and a window with 40 Spaces opens tabs without delay (SPC-01, SPC-04, SPC-05).
 - Spaces with their own tabs, logins, pins and color, and Essentials for each container. Seen in Firefox for Linux, also after a restart and in a second window, not yet in Windows (SPC-01, SPC-04, SPC-05, SPC-12).

@@ -10,6 +10,7 @@
 {
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { SpaceRules } = ChromeUtils.importESModule("resource:///modules/sennit/SpaceRules.sys.mjs");
+  const { Sleep } = ChromeUtils.importESModule("resource:///modules/sennit/Sleep.sys.mjs");
   const { ICONS, ICON_GROUPS } = ChromeUtils.importESModule("resource:///modules/sennit/Icons.sys.mjs");
   const { tint, rgb, css, ratio } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs");
   const { ContextualIdentityService } = ChromeUtils.importESModule(
@@ -162,6 +163,16 @@
       this.addGroupMenu();
     },
 
+    /** A tab without a loaded page sleeps. An empty pin or Essential is not open at all. */
+    showSleep(tab, live = this.describe(tab).live) {
+      const asleep = live && !tab.linkedPanel;
+      if (tab.toggleAttribute("sennit-asleep", asleep)) {
+        tab.setAttribute("aria-description", "Sleeping");
+      } else {
+        tab.removeAttribute("aria-description");
+      }
+    },
+
     draw() {
       gSennit.home.draw();
       if (!this.row) {
@@ -176,6 +187,7 @@
         }
         tab.toggleAttribute("sennit-pin", what.pin);
         tab.toggleAttribute("sennit-idle", !what.live);
+        this.showSleep(tab, what.live);
       }
       this.name.replaceChildren(h("span", { dir: "auto" }, now.name));
       this.name.setAttribute("aria-label", `Space: ${now.name}`);
@@ -316,10 +328,16 @@
       pin.id = "sennit-pin-tab";
       const send = document.createXULElement("menu");
       send.id = "sennit-move-tab";
+      const awake = item("Keep this site awake", () => {
+        const tab = TabContextMenu.contextTab;
+        Sleep.keep(tab, !Sleep.isKept(tab));
+      });
+      awake.id = "sennit-keep-awake";
+      awake.setAttribute("type", "checkbox");
       send.setAttribute("label", "Move to another Space");
       const popup = document.createXULElement("menupopup");
       send.append(popup);
-      loose.after(pin, send);
+      loose.after(pin, send, awake);
       popup.addEventListener("popupshowing", event => {
         event.stopPropagation();
         const tab = TabContextMenu.contextTab;
@@ -334,7 +352,10 @@
           element.removeAttribute("data-l10n-id");
           element.setAttribute("label", text);
         }
-        const what = this.describe(TabContextMenu.contextTab);
+        const tab = TabContextMenu.contextTab;
+        const what = this.describe(tab);
+        awake.hidden = !Sleep.canKeep(tab);
+        awake.toggleAttribute("checked", !awake.hidden && Sleep.isKept(tab));
         pin.hidden = what.essential;
         pin.setAttribute("label", what.pin ? "Unpin" : `Pin to ${this.now.name}`);
         send.hidden = what.essential || what.pin || Spaces.all.length < 2;

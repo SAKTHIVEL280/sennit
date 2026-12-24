@@ -135,11 +135,14 @@ def copy(source, target):
 
 
 class Pages(BaseHTTPRequestHandler):
-    """/Any title?color is a page with that title. /seen-requests lists what was asked for since the last look."""
+    """/Any title?color is a page with that title. The part after # runs as a script of that page.
+    /slow answers after a minute. /seen-requests lists what was asked for since the last look."""
     seen = []
 
     def do_GET(self):
         kind, status = 'text/html', 200
+        if self.path == '/slow':
+            time.sleep(60)
         if self.path == '/seen-requests':
             kind, body = 'application/json', json.dumps(self.seen)
             self.seen.clear()
@@ -152,12 +155,15 @@ class Pages(BaseHTTPRequestHandler):
             body = (f'<!doctype html><title>{title}</title><link rel=icon href="data:image/svg+xml,%3Csvg xmlns='
                     f"'http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='{color}'"
                     f'/%3E%3C/svg%3E"><style>body{{font:18px serif;margin:32px 48px}}</style><h1>{title}</h1>'
-                    '<p>Trials that run for more than one season lose plots at a steady rate.')
+                    '<p>Trials that run for more than one season lose plots at a steady rate.'
+                    '<script>if (location.hash) (0, eval)(decodeURIComponent(location.hash.slice(1)))</script>')
         self.send_response(status)
         self.send_header('Content-Type', f'{kind}; charset=utf-8')
         self.send_header('Cache-Control', 'no-store')  # so that every load shows up in the list
         self.end_headers()
         self.wfile.write(body.encode())
+
+    do_POST = do_GET
 
     def log_message(self, *_):
         pass

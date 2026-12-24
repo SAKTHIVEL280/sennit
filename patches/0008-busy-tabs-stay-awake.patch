@@ -1,0 +1,24 @@
+Purpose: When Windows is short of memory, Firefox puts tabs to sleep. Busy pages stay awake then too.
+Feature: SPC-09
+Remove:  when Firefox keeps pages with uploads and typed text awake itself.
+
+--- a/browser/components/tabbrowser/TabUnloader.sys.mjs
++++ b/browser/components/tabbrowser/TabUnloader.sys.mjs
+@@ -12,6 +12,7 @@
+ 
+ ChromeUtils.defineESModuleGetters(lazy, {
+   PrivateBrowsingUtils: "resource://gre/modules/PrivateBrowsingUtils.sys.mjs",
++  Sleep: "resource:///modules/sennit/Sleep.sys.mjs",
+   webrtcUI: "resource:///modules/webrtcUI.sys.mjs",
+ });
+ 
+@@ -330,6 +331,9 @@
+         // no need to continue the loop.
+         return false;
+       }
++      if (await lazy.Sleep.isBusy(tabInfo.tab)) {
++        continue;
++      }
+ 
+       const remoteType = tabInfo.tab?.linkedBrowser?.remoteType;
+       await tabInfo.gBrowser.prepareDiscardBrowser(tabInfo.tab);

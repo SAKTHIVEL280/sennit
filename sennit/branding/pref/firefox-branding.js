@@ -4,9 +4,6 @@
 
 // Sennit's default settings. Firefox reads this file last, so these values win over its own.
 
-// Sites see Firefox's name after Gecko's, as they do in Firefox. Without it many refuse or break.
-pref("general.useragent.compatMode.firefox", true);
-
 // No usage reports, studies or messages from Mozilla.
 pref("datareporting.policy.dataSubmissionEnabled", false);
 pref("datareporting.healthreport.uploadEnabled", false);
@@ -99,5 +96,7 @@ pref("browser.ai.control.linkPreviewKeyPoints", "blocked");
 pref("browser.ai.control.sidebarChatbot", "blocked");
 pref("browser.ai.control.smartWindow", "blocked");
 pref("browser.ml.chat.enabled", false);
+pref("browser.ml.chat.menu", false);
+pref("browser.ml.chat.page", false);
 pref("browser.ml.linkPreview.enabled", false);
 pref("browser.tabs.groups.smart.enabled", false);

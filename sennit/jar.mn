@@ -3,6 +3,7 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 browser.jar:
+    content/browser/sennit/asleep.svg   (content/asleep.svg)
     content/browser/sennit/home-cards.js (content/home-cards.js)
     content/browser/sennit/home-edit.js (content/home-edit.js)
     content/browser/sennit/home-library.js (content/home-library.js)

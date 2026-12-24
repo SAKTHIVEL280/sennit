@@ -36,7 +36,8 @@
     leaving: new WeakSet(),
 
     async init() {
-      await SessionStore.promiseInitialized;
+      // Firefox replaces the tabs of every window it brings back. Icons added before that would be lost or come twice.
+      await SessionStore.promiseAllWindowsRestored;
       const start = await gBrowserInit.uriToLoadPromise;
       if (window.closed) {
         return;
@@ -65,6 +66,8 @@
       on("TabUnpinned", e => this.unpinned(e.target));
       on("TabMove", () => this.saveOrder());
       on("SSTabRestoring", e => this.restored(e.target));
+      on("TabBrowserDiscarded", e => this.showSleep(e.target));
+      on("TabBrowserInserted", e => this.showSleep(e.target));
       on("TabGroupCollapse", e => this.groupCollapsed(e.target));
       // Firefox is still putting the tab into the group when it says so.
       on("TabGrouped", e => read(e.detail, ANCHOR) && setTimeout(() => this.refresh()));
@@ -207,8 +210,20 @@
     },
 
     restored(tab) {
-      if (!read(tab, SPACE) && !tab.pinned && !this.isEmptyPage(tab)) {
+      if (tab.pinned || this.isEmptyPage(tab)) {
+        this.update();
+        return;
+      }
+      const space = read(tab, SPACE);
+      if (!Spaces.all.some(s => s.id == space)) {
         write(tab, SPACE, this.now.id);
+        if (space) {
+          gSennit.say(`Its Space was deleted, so it opened in ${this.now.name}`);
+        }
+      }
+      // A closed tab that comes back takes the window to its own Space.
+      if (tab.selected) {
+        this.selected(tab);
       }
       this.update();
     },
@@ -225,6 +240,9 @@
     /** A tab that something else selected, such as Undo or a notification, brings its Space along. */
     selected(tab) {
       this.closeForm();
+      if (tab.group?.collapsed) {
+        tab.group.collapsed = false;
+      }
       if (read(tab, IDLE)) {
         write(tab, IDLE, "");
       }
@@ -400,11 +418,12 @@
       const anchor = { id: Spaces.newId(), url, title: tab.label };
       const space = read(tab, SPACE);
       write(tab, ANCHOR, anchor.id);
-      if (tab.group) {
-        gBrowser.ungroupTab(tab);
-      }
+      const rejoin = this.leaveGroup(tab);
       const undo = Spaces.change(data => SpaceRules.addAnchor(data, { space }, anchor));
-      gSennit.say(`Pinned to ${Spaces.get(space).name}`, undo);
+      gSennit.say(`Pinned to ${Spaces.get(space).name}`, () => {
+        undo();
+        rejoin();
+      });
     },
 
     unpin(tab) {
@@ -415,14 +434,30 @@
 
     /** A tab leaves its group when it goes to another Space alone. */
     moveTo(tab, space) {
-      const { group } = tab;
       if (tab.ownerDocument != document || read(tab, ANCHOR)) {
         return;
       }
-      if (group) {
-        gBrowser.ungroupTab(tab);
+      this.moveTabs([tab], space, this.leaveGroup(tab));
+    },
+
+    /** Takes a tab out of its group. @returns {Function} puts it back in its place, also when the group is gone */
+    leaveGroup(tab) {
+      const { group } = tab;
+      if (!group) {
+        return () => {};
       }
-      this.moveTabs([tab], space, () => group?.isConnected && gBrowser.moveTabToExistingGroup(tab, group));
+      const { id, name: label, color } = TabGroupState.collect(group);
+      const next = group.tabs[group.tabs.indexOf(tab) + 1];
+      gBrowser.ungroupTab(tab);
+      return () => {
+        if (!group.isConnected) {
+          gBrowser.addTabGroup([tab], { id, label, color, insertBefore: tab });
+        } else if (next?.group == group) {
+          gBrowser.moveTabBefore(tab, next);
+        } else {
+          gBrowser.moveTabToExistingGroup(tab, group);
+        }
+      };
     },
 
     moveGroupTo(group, space) {
@@ -445,7 +480,8 @@
 
     /** The active tab is never inside a closed group. The next tab becomes active, and without one the group stays open. */
     groupCollapsed(group) {
-      if (gBrowser.selectedTab.group != group) {
+      // Firefox also closes a group while it is dragged, and opens it again after.
+      if (gBrowser.selectedTab.group != group || group.labelElement._dragData) {
         return;
       }
       const all = gBrowser.visibleTabs;
@@ -581,6 +617,10 @@
       // tabs. A page that hangs must not hold this up.
       const asked = tabs.filter(tab => tab.linkedPanel).map(tab => TabStateFlusher.flush(tab.linkedBrowser));
       await Promise.race([Promise.all(asked), new Promise(done => setTimeout(done, 2000))]);
+      // Someone may have deleted it, or every other Space, while the pages answered.
+      if (!Spaces.get(space.id) || Spaces.all.length < 2) {
+        return;
+      }
       const closed = tabs
         .filter(tab => !tab.closing && !read(tab, ANCHOR))
         .map(tab => ({ state: SessionStore.getTabState(tab), group: tab.group && TabGroupState.collect(tab.group) }));

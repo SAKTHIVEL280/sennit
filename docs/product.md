@@ -163,7 +163,9 @@ Switch from Personal to Study. The chosen container opens the university site. C
 
 - A tab sleeps after two hours unused, or sooner when Windows is short of memory. People can change the time, turn sleeping off or keep one site awake.
 - These never sleep: the active tab, both halves of a split view, playing or recording media, calls, uploads, downloads, pages with unsaved text, and pages holding a permission such as screen sharing.
-- If Sennit cannot tell whether a page is busy, it stays awake.
+- If Sennit cannot tell whether a page is busy, it stays awake. That covers pages with a worker, an open connection, a rich text editor or a leave warning, and pages that do not answer. So many chat and mail pages stay awake.
+- Tabs in private windows never sleep, because Firefox’s own rule is the same.
+- **Keep this site awake** is in the tab’s menu.
 - A sleeping tab still counts as open. It is dimmed and named “sleeping” for screen readers.
 - Before a tab sleeps its address and scroll position are saved. Waking offline shows the saved address and a retry, never an empty page.
 

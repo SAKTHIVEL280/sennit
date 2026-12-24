@@ -6,6 +6,7 @@ for (const name of ["Mail", "Calendar"]) {
   gBrowser.pinTab(await open(name));
 }
 S.pin(await open("Draft")); await wait(200);
+gBrowser.addTabGroup([await open("Oak"), await open("Elm")], { label: "Trees", color: "green" }).collapsed = true;
 const box = C.create("University", "fingerprint", "toolbar").userContextId;
 S.create({ name: "Thesis", icon: "school", color: "violet", container: box }); await wait(200);
 BrowserCommands.openTab({ url: url("Journal") });

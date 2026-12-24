@@ -240,6 +240,33 @@
   opacity: 0.6;
 }
 
+/* A sleeping tab keeps its place, steps back a little and carries a mark, so it does not depend on color. */
+.tabbrowser-tab[sennit-asleep] {
+  .tab-icon-image {
+    opacity: 0.6;
+  }
+
+  .tab-label {
+    color: var(--sennit-color-text-muted);
+  }
+
+  &:not([pinned]) .tab-content::after {
+    content: url("chrome://browser/content/sennit/asleep.svg");
+    -moz-context-properties: fill;
+    fill: var(--sennit-color-text-muted);
+    width: 16px;
+    height: 16px;
+    margin-inline: var(--sennit-space-1);
+  }
+
+  /* The close button takes the place of the mark. The icon rail and narrow tabs have no room for it. */
+  &:hover .tab-content::after,
+  #tabbrowser-tabs[orient="horizontal"][closebuttons="activetab"] & .tab-content::after,
+  :root[sennit-rail] & .tab-content::after {
+    display: none;
+  }
+}
+
 /* The message with Undo */
 #sennit-message {
   position: absolute;

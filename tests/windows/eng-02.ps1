@@ -39,6 +39,10 @@ function New-DefaultProfile([string]$Exe, [string]$Profiles) {
 $firefox, $sennit = "$env:ProgramFiles\Mozilla Firefox\firefox.exe", "$env:ProgramFiles\Sennit\sennit.exe"
 $read = 'return Services.prefs.getStringPref("test.marker", "none") + " | " + PathUtils.profileDir'
 
+# The installer updates a Sennit it finds, and eng-01.ps1 leaves one in its own folder.
+$old = 'C:\Sennit-test\browser\uninstall\helper.exe'
+if (Test-Path $old) { Start-Process $old '/S' -Wait; Start-Sleep 8 }
+
 Install 'firefox.exe' 'Firefox'
 New-DefaultProfile $firefox "$env:APPDATA\Mozilla\Firefox\Profiles"
 Start-Browser $firefox | Out-Null
@@ -53,8 +57,9 @@ Install 'installer.exe' 'Sennit'
 Check 'Firefox entries unchanged' ((Get-Entries 'Firefox') -join "`n") ($entries -join "`n")
 
 # Both open at once, each started like a person would.
+(New-Object -ComObject Shell.Application).MinimizeAll() # so the test runner's window covers nothing in the pictures
 New-DefaultProfile $sennit "$env:APPDATA\Sennit\Profiles"
-$other = Start-Process $firefox 'https://example.com' -PassThru
+Start-Process $firefox 'https://example.com'
 Start-Sleep 8
 $about = Start-Browser $sennit
 "$($about.browserName) $($about.browserVersion), build $($about.'moz:buildID')"
@@ -81,11 +86,11 @@ Check 'reports, studies, crash reports and updater in the build' $state.reportin
 Check 'settings that should be off but are on' $state.on.Count 0
 Get-Process firefox, sennit -ErrorAction SilentlyContinue | Where-Object MainWindowTitle | ForEach-Object { "window: $($_.ProcessName) | $($_.MainWindowTitle) | $($_.Description) | $($_.Company)" }
 Save-Screen 'eng-02-both'
+Get-Process firefox | Where-Object MainWindowHandle -ne 0 | ForEach-Object { $_.CloseMainWindow() | Out-Null }; Start-Sleep 4
+Get-Process firefox -ErrorAction SilentlyContinue | Stop-Process -Force
 Invoke-Script -Chrome 'window.openAboutDialog(); await new Promise(r => setTimeout(r, 2500)); return 1' | Out-Null
 Save-Screen 'eng-02-about'
 Stop-Browser
-$other.CloseMainWindow() | Out-Null; Start-Sleep 4
-Get-Process firefox -ErrorAction SilentlyContinue | Stop-Process -Force
 
 # Removing Sennit
 $run = Start-Process "$env:ProgramFiles\Sennit\uninstall\helper.exe" '/S' -PassThru -Wait
