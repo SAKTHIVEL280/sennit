@@ -102,3 +102,5 @@ Write a short record in `docs/adr/` when a choice is costly to reverse. Number i
 ## Releases
 
 Versions, tags and Firefox upgrades follow [the release guide](docs/engineering/releases.md).
+
+This sentence links to a [page that does not exist](docs/nowhere.md).
