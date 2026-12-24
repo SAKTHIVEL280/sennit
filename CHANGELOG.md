@@ -36,7 +36,9 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - Glossary, leak-prevention guide and engineering skills for agents
 - Checks that run before each commit and on GitHub, including a scan for secrets and personal paths
 - Mozilla Public License 2.0 for Sennit’s own code
-- Pinned Firefox ESR version and checksum. Nothing has been downloaded or built.
+- Pinned Firefox ESR version and checksum
+- A command that builds Firefox for Windows on Linux, in a container, from the pinned and checked source (ENG-01)
+- Tests that install a build in the Windows VM and use it
 
 ### Changed
 

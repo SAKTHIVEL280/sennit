@@ -1,6 +1,6 @@
 # M0 test steps
 
-How each M0 feature is proven. Nothing here has been run. Record the date, Git commit, build ID and result of every run, and keep failures.
+How each M0 feature is proven. What happened is in the [results](m0-results.md). Record the date, Git commit, build ID and result of every run, and keep failures.
 
 ## Order of work
 

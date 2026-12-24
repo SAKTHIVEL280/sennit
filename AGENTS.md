@@ -25,6 +25,7 @@ If something unexpected appears, stop and find the cause before changing anythin
 | Name a concept in code or interface text | `GLOSSARY.md` |
 | Design a screen, write or restyle interface code, or choose icons | `docs/engineering/design-system.md`, and follow “Designing a screen” in order |
 | Add or change an animation | `docs/motion.md` |
+| Build the browser or test it in Windows | `docs/engineering/build.md` |
 | Commit, branch, open a pull request or tag | `CONTRIBUTING.md` |
 | Add a file, module, database access or Firefox patch | `docs/engineering/architecture.md` |
 | Log, send, export, delete or show user data, or add a listener or timer | `docs/engineering/leaks.md` |
@@ -70,6 +71,7 @@ python3 -m pip install -r checks/requirements.txt  # once, in a virtual environm
 python3 checks/repo.py            # links, feature IDs, tokens, leaks, review page
 python3 checks/review.py          # product rules, demos and storage prototype (needs Node.js)
 npm ci --prefix checks/design && node checks/design/run.cjs  # after editing design/screens.html, in Chromium and Gecko
+python3 tools/build.py build       # Windows build in a container, about 45 minutes, close the Windows VM first
 python3 tools/build_review.py     # rebuild Sennit-review.html after editing README.md or docs/*.md
 ```
 

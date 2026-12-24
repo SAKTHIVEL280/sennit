@@ -12,10 +12,12 @@ Folders marked “M0” do not exist yet.
 | `design/logo/` | Logo files. Source for the Windows app icon. |
 | `docs/engineering/m0-tests.md` | Test steps for the first milestone |
 | `engine.json` | Exact Firefox ESR version, source address and SHA-256 |
+| `tools/build.py`, `tools/Containerfile`, `tools/mozconfig` | The build command, its container and Firefox’s build options. See the [build guide](build.md). |
 | `patches/` (M0) | Small changes to Firefox’s own files, one purpose per patch |
 | `sennit/` (M0) | Our own files, copied into the Firefox tree at build time |
+| `tests/windows/` | Test scripts that run in the Windows VM, and the runner that starts them |
 | `tests/` (M0) | Browser, storage and frame-rate tests |
-| `engine/` (M0, ignored by git) | Downloaded Firefox source and build output |
+| `engine/` (ignored by git) | Downloaded Firefox source and build output |
 | `checks/design/` | Browser checks of the clickable designs. `design/screens.html` holds its own source, so edit it directly. |
 | `prototype/`, `checks/` | Executable rules from the review. Reference for the real code, never shipped. |
 
@@ -63,14 +65,14 @@ Never attach a personal computer to this public repository as a GitHub build mac
 
 Windows 11 x64 is the only platform that counts for test results. Mozilla documents native [Windows builds](https://source.firefox.dev/docs/setup/windows_build.html), with 8 GB or more of memory recommended and at least 40 GB of free disk space.
 
-Two routes need proof in M0 before anyone relies on them:
+Two routes needed proof in M0:
 
-- **Building for Windows from Linux.** Mozilla builds [ESR 153 for Windows this way](https://github.com/mozilla-firefox/firefox/blob/esr153/taskcluster/kinds/build/windows.yml). Its step-by-step page was written for [ESR 115](https://source.firefox.dev/docs/contributing/build/working_with_esr_115.html), so version numbers there may be wrong for us. See the build environment below.
-- **Artifact builds.** These download Mozilla’s compiled parts, so only script, style and markup can change. The [guide](https://source.firefox.dev/docs/contributing/build/artifact_builds.html) calls them delicate and does not mention forks.
+- **Building for Windows from Linux.** Mozilla builds [ESR 153 for Windows this way](https://github.com/mozilla-firefox/firefox/blob/esr153/taskcluster/kinds/build/windows.yml). Its step-by-step page was written for [ESR 115](https://source.firefox.dev/docs/contributing/build/working_with_esr_115.html), so version numbers there may be wrong for us. **Proven here on 24 December 2026**, see the build environment below.
+- **Artifact builds.** These download Mozilla’s compiled parts, so only script, style and markup can change. The [guide](https://source.firefox.dev/docs/contributing/build/artifact_builds.html) calls them delicate and does not mention forks. Not tried.
 
 ### Build environment
 
-Read from Mozilla’s ESR 153 source on 24 December 2026. Not yet tried here.
+Read from Mozilla’s ESR 153 source and proven here on 24 December 2026. The steps are in the [build guide](build.md), the evidence in the [M0 results](m0-results.md).
 
 | Need | Reason |
 | --- | --- |

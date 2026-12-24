@@ -1,0 +1,22 @@
+# Everything the PC itself must supply to build Firefox for Windows.
+# Mozilla's own tool downloads the compilers, Wine and the Windows files at versions fixed by the source.
+FROM docker.io/library/ubuntu:24.04@sha256:2cdbdced2e493da98397988c0b9d4da21e8d4e4294a9bda51ee17d2df95e246a
+
+# Mozilla's list for its build machines (taskcluster/docker/debian-build/Dockerfile), plus msitools,
+# which unpacks the Windows files. Python 3.12 is the newest that mach accepts.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      bash binutils bzip2 ca-certificates cpio curl file findutils gawk git gzip \
+      lib32atomic1 lib32gcc-s1 lib32stdc++6 lib32z1 libasound2t64 libc6-i386 libgtk-3-0t64 \
+      m4 make msitools perl procps python3 python3-venv rsync tar unzip uuid xz-utils zip zstd \
+    && rm -rf /var/lib/apt/lists/*
+
+# The Rust version Mozilla builds this ESR with (taskcluster/kinds/toolchain/rust.yml).
+ENV RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo PATH=/opt/cargo/bin:/usr/sbin:/usr/bin:/sbin:/bin
+RUN curl -fsSL https://static.rust-lang.org/rustup/archive/1.28.2/x86_64-unknown-linux-gnu/rustup-init -o /tmp/rustup-init \
+    && echo "20a06e644b0d9bd2fbdbfd52d42540bdde820ea7df86e92e533c073da0cdd43c  /tmp/rustup-init" | sha256sum -c - \
+    && chmod +x /tmp/rustup-init \
+    && /tmp/rustup-init -y --no-modify-path --profile minimal --default-toolchain 1.94.1 --target x86_64-pc-windows-msvc \
+    && rm /tmp/rustup-init
+
+# Mozilla's downloader retries failures but waits forever on a connection that died, for example when Wi-Fi drops.
+RUN echo 'import socket; socket.setdefaulttimeout(60)' >> /etc/python3.12/sitecustomize.py

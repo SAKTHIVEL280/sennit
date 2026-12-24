@@ -34,7 +34,8 @@ Open [the interactive review](Sennit-review.html) in a browser, or go straight t
 | --- | --- |
 | [Contributing](CONTRIBUTING.md) | Branches, commits, reviews and the definition of done |
 | [Architecture](docs/engineering/architecture.md) | Where code goes, and which machine builds and tests it |
-| [M0 test steps](docs/engineering/m0-tests.md) | How the first milestone is proven |
+| [Build guide](docs/engineering/build.md) | Making a Windows build on Linux and testing it |
+| [M0 test steps](docs/engineering/m0-tests.md) and [results](docs/engineering/m0-results.md) | How the first milestone is proven, and what happened |
 | [Design system](docs/engineering/design-system.md) | Logo, tokens, components, accessibility and wording |
 | [Leak prevention](docs/engineering/leaks.md) | Data, network, memory and repository leaks |
 | [Reliability and recovery](docs/resilience.md) | Failed saves, migration and release checks |
