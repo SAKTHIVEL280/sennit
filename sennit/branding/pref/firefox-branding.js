@@ -45,6 +45,10 @@ pref("browser.newtabpage.activity-stream.showWeather", false);
 // No promotion of Mozilla's other products. Sync is outside the beta, so its account is off too.
 pref("identity.fxaccounts.enabled", false);
 pref("browser.aboutwelcome.enabled", false);
+
+// Firefox asks people to accept Mozilla's terms and says that it sends data to Mozilla. Neither is true of Sennit.
+pref("browser.preonboarding.enabled", false);
+pref("termsofuse.bypassNotification", true);
 pref("browser.preferences.moreFromMozilla", false);
 pref("browser.vpn_promo.enabled", false);
 pref("browser.promo.focus.enabled", false);
