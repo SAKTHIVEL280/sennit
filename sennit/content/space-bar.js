@@ -374,7 +374,7 @@
       const first = Spaces.all.length;
       const form = space
         ? { ...space }
-        : { name: "", icon: "folder", color: SpaceRules.COLORS[first % 7], container: this.now.container };
+        : { name: "", icon: "folder", color: SpaceRules.COLORS[first % 7], container: this.now.container, home: null };
       const choice = (name, value, on, text, note, act) =>
         h(
           "label",
@@ -476,12 +476,18 @@
           form.container = ContextualIdentityService.create(label, "fingerprint", "toolbar").userContextId;
         }
         this.closeForm();
-        const { name: title, icon: drawing, color, container } = form;
+        const { name: title, icon: drawing, color, container, home } = form;
         if (space) {
-          const undo = this.edit(space, { name: title, icon: drawing, color, container });
+          const undo = this.edit(space, {
+            name: title,
+            icon: drawing,
+            color,
+            container,
+            ...(home != space.home && { home }), // Otherwise another window may have changed it meanwhile.
+          });
           gSennit.say(`Changed ${title}`, undo);
         } else {
-          this.create({ name: title, icon: drawing, color, container });
+          this.create({ name: title, icon: drawing, color, container, home });
         }
       };
       this.closeForm();
@@ -532,6 +538,13 @@
           choice("container", "new", false, "New container", "Starts signed out of every site", () => setContainer("new")),
           newBox,
           space && h("p", { class: "note" }, "Open tabs keep the logins they have now.")
+        ),
+        h(
+          "fieldset",
+          {},
+          h("legend", {}, "Home"),
+          choice("home", "", !form.home, "Same Home", "The same cards as your other Spaces", () => (form.home = null)),
+          choice("home", "own", !!form.home, "Its own Home", "Starts as a copy. Changes stay in this Space.", () => (form.home = space?.home ?? gSennit.home.copy()))
         ),
         h(
           "div",
