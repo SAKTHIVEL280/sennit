@@ -254,12 +254,15 @@
       return this.hasHome ? this.emptyPage() : null;
     },
 
-    /** Closing an Essential or a pin puts its page away and keeps the icon. Home has nothing to close. */
+    /** Closing an Essential or a pin puts its page away and keeps the icon. Closing Home only leaves it. */
     keeps(tab) {
       if (!this.hasHome || this.leaving.has(tab)) {
         return false;
       }
       if (this.isEmptyPage(tab)) {
+        if (tab.selected) {
+          gSennit.home.close();
+        }
         return true;
       }
       if (!this.on || !read(tab, ANCHOR)) {

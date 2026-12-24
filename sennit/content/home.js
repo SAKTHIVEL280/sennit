@@ -22,11 +22,8 @@
     init() {
       this.element = h("div", { id: "sennit-home", role: "region", "aria-label": "Home", hidden: true });
       byId("tabbrowser-tabbox").append(this.element);
-      // Firefox's menu, button and shortcut for Home all end here, and so does every way to close a tab.
+      // Firefox's menu, button and shortcut for Home all end here.
       BrowserCommands.home = event => event?.button != 2 && this.command();
-      const close = BrowserCommands.closeTabOrWindow;
-      BrowserCommands.closeTabOrWindow = event =>
-        HomeRules.close(this.surface, true) == "dismiss" ? this.goBack() : close.call(BrowserCommands, event);
       window.addEventListener("keydown", event => this.key(event), true);
       gBrowser.tabContainer.addEventListener("TabClose", event => this.closed(event));
       const widgets = { onWidgetAdded: id => id == "home-button" && this.drawButton() };
@@ -87,9 +84,21 @@
       }
     },
 
+    /** Something was asked to close the page behind Home. Only Home over a page has anything to leave. */
+    close() {
+      if (HomeRules.close(this.surface, true) == "dismiss") {
+        this.goBack();
+      }
+    },
+
+    /** Escape leaves Home once nothing in front of it, such as a form, a menu or a text field, needs the key. */
     key(event) {
-      const typing = gURLBar.focused && (gURLBar.value || gURLBar.view.isOpen);
-      if (event.key == "Escape" && this.isOver && !typing) {
+      const popup = () => [...document.querySelectorAll("panel, menupopup")].some(p => p.state == "open");
+      if (event.key != "Escape" || !this.isOver || spaces.sheet || popup()) {
+        return;
+      }
+      const inAddress = gURLBar.focused && !gURLBar.value && !gURLBar.view.isOpen;
+      if (inAddress || !event.target.closest("input, textarea, [contenteditable]")) {
         event.preventDefault();
         this.goBack();
       }
