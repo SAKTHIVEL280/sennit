@@ -15,16 +15,17 @@ root = Path(__file__).resolve().parents[1]
 engine = root / 'engine'
 source = engine / 'firefox'
 image = 'localhost/sennit-build'
+pin = json.loads((root / 'engine.json').read_text(encoding='utf8'))
+origin = engine / 'firefox.sha256'  # the checksum of the archive that engine/firefox came from
 
 
 def fetch():
-    pin = json.loads((root / 'engine.json').read_text(encoding='utf8'))
     archive = engine / pin['source'].rpartition('/')[2]
     engine.mkdir(exist_ok=True)
     if not archive.is_file():
         print('Downloading', pin['source'], flush=True)
         part = archive.with_name(archive.name + '.part')
-        with urllib.request.urlopen(pin['source']) as remote, part.open('wb') as local:
+        with urllib.request.urlopen(pin['source'], timeout=60) as remote, part.open('wb') as local:
             shutil.copyfileobj(remote, local)
         part.rename(archive)
     with archive.open('rb') as file:
@@ -41,6 +42,7 @@ def fetch():
     shutil.rmtree(fresh, ignore_errors=True)
     fresh.mkdir()
     subprocess.run(['tar', '-xf', archive, '--strip-components=1', '-C', fresh], check=True)
+    origin.write_text(pin['sha256'], encoding='utf8')
     fresh.rename(source)
     print('Unpacked', source)
 
@@ -48,6 +50,8 @@ def fetch():
 def build():
     if not source.is_dir():
         fetch()
+    if not origin.is_file() or origin.read_text(encoding='utf8') != pin['sha256']:
+        sys.exit(f'{source} came from an older engine.json. Delete it and run build again.')
     free = shutil.disk_usage(engine).free // 10**9
     if free < 20:
         sys.exit(f'Only {free} GB of disk is free. Stop below 20 GB, see R-14 in docs/engineering/risks.md.')

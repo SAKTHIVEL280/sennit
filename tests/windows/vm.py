@@ -24,8 +24,10 @@ shutil.copy(sys.argv[1], share / 'job.part')
 deadline = time.monotonic() + float(sys.argv[2] if len(sys.argv) == 3 else 120)
 while not done.exists():
     if time.monotonic() > deadline:
+        # The script may still finish. Without a fresh runner its late answer would pass for the next test's.
         job.unlink(missing_ok=True)
-        sys.exit('No answer from the VM in time.')
+        (share / 'ready').unlink()
+        sys.exit('No answer from the VM in time. Start the runner in the VM again.')
     time.sleep(0.5)
 time.sleep(0.2)
 print(output.read_text(encoding='utf-8-sig'), end='')

@@ -5,6 +5,7 @@ Copy-Item "$share\installer.exe" $installer -Force
 $folder = 'C:\Sennit-test\browser'
 $run = Start-Process $installer "/S /InstallDirectoryPath=$folder" -PassThru -Wait
 "installer exit code $($run.ExitCode)"
+if ($run.ExitCode) { throw 'The installer failed, so anything in the folder is an older build.' }
 $exe = (Get-ChildItem $folder -Filter *.exe | Where-Object Name -in 'firefox.exe', 'sennit.exe').FullName
 $about = Start-Browser $exe "$env:TEMP\eng-01-$(Get-Random)"
 "started $exe"

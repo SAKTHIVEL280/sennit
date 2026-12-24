@@ -1,4 +1,4 @@
-"""Check that tools/build.py only unpacks Firefox source that matches engine.json.
+"""Check that tools/build.py only unpacks and builds Firefox source that matches engine.json.
 
 Uses a tiny invented archive. Needs no network and no Firefox source.
 """
@@ -30,8 +30,18 @@ def fetch(change_checksum):
             checksum = ('1' if checksum[0] == '0' else '0') + checksum[1:]
         (repo / 'engine.json').write_text(json.dumps(
             {'version': '1.0esr', 'source': archive.as_uri(), 'sha256': checksum}), encoding='utf8')
-        run = subprocess.run([sys.executable, 'tools/build.py', 'fetch'], cwd=repo, capture_output=True, text=True)
-        return run.returncode, run.stdout + run.stderr, (repo / 'engine/firefox/mach').is_file()
+        def command(name):
+            # No podman on this path, so a build that is wrongly allowed fails without starting one.
+            return subprocess.run([sys.executable, 'tools/build.py', name], cwd=repo, capture_output=True, text=True, env={'PATH': '/nowhere'} if name == 'build' else None)
+        run = command('fetch')
+        unpacked = (repo / 'engine/firefox/mach').is_file()
+        if unpacked:
+            pin = json.loads((repo / 'engine.json').read_text(encoding='utf8'))
+            (repo / 'engine.json').write_text(json.dumps(pin | {'sha256': '0' * 64}), encoding='utf8')
+            later = command('build')
+            if 'older engine.json' not in later.stderr:
+                sys.exit(f'FAIL source from an older engine.json was not refused\n{later.stderr}')
+        return run.returncode, run.stdout + run.stderr, unpacked
 
 
 code, output, unpacked = fetch(change_checksum=False)
@@ -40,4 +50,4 @@ if code or not unpacked:
 code, output, unpacked = fetch(change_checksum=True)
 if not code or unpacked or 'SHA-256' not in output:
     sys.exit(f'FAIL source with a wrong checksum was accepted\n{output}')
-print('PASS source is unpacked only when its SHA-256 matches engine.json')
+print('PASS source is unpacked and built only when it matches engine.json')
