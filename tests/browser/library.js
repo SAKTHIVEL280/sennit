@@ -1,6 +1,4 @@
-// The Library's records in a real window. The runner gives wait(ms).
-const bad = [];
-const is = (what, got, want) => (window.sennitStep = what, JSON.stringify(got) == JSON.stringify(want) || bad.push(`${what}: got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`));
+// The Library's records in a real window.
 const { Library } = ChromeUtils.importESModule("resource:///modules/sennit/Library.sys.mjs");
 const L = Library.for(window);
 const fails = async (what, work, name) => { try { await work(); bad.push(`${what}: nothing was refused`); } catch (e) { is(what, e.name, name); return e; } };
@@ -83,6 +81,8 @@ is("a note deleted elsewhere is gone here", [watching.state, watching.text], ["g
 
 const long = "x".repeat(200001), torn = await L.edit((await L.add("note", { text: "short" })).record.id);
 torn.set(long); await torn.flush();
+const tries = L.change; let tried = 0; L.change = (...all) => (tried++, tries.apply(L, all)); await wait(5600); L.change = tries;
+is("and not tried again until it changes", tried, 0);
 is("a text that cannot be saved is kept and named", [torn.state, torn.text.length], ["failed", 200001]);
 torn.set("short"); await torn.flush();
 is("typed back to what is saved, it is saved", torn.state, "saved");
@@ -93,4 +93,3 @@ const secret = OpenBrowserWindow({ private: true }); await wait(2000);
 is("a private window gets no Library", [Library.for(secret), secret.gSennit.library.store], [null, null]);
 secret.close();
 const last = await L.edit((await L.add("note", { text: "" })).record.id); last.set("typed while quitting");
-return bad.length ? bad : "PASS";

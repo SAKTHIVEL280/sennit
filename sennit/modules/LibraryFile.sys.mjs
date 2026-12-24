@@ -8,6 +8,8 @@
  *   const file = new LibraryFile(folder);         // opens library.sqlite at the first call
  *   await file.read("SELECT * FROM records WHERE id = ?", [id])         // rows
  *   await file.write(async db => { await db.execute(...); return x; })  // one transaction
+ *   await file.forget(work);                      // like write, and renews the copy at once. With { all: true }
+ *                                                 // files that were set aside are deleted too
  *   await file.close();                           // renews the copy first
  *
  * `write` puts all of its work on the disk, or nothing and throws NotSaved. A failed opening is tried again
@@ -23,8 +25,6 @@ const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
   Sqlite: "resource://gre/modules/Sqlite.sys.mjs",
 });
-
-const COPY_AFTER = 60 * 60 * 1000;
 
 /** The change is not on the disk. */
 export class NotSaved extends Error {
@@ -57,6 +57,7 @@ const newLifetime = () => Services.uuid.generateUUID().toString().slice(1, -1);
 export class LibraryFile {
   problem = null;
   #folder;
+  #copyAfter;
   #path;
   #copy;
   #fresh;
@@ -64,7 +65,8 @@ export class LibraryFile {
   #copied = 0;
   #changedSinceCopy = false;
 
-  constructor(folder) {
+  constructor(folder, { copyAfter = 60 * 60 * 1000 } = {}) {
+    this.#copyAfter = copyAfter;
     this.#folder = folder;
     this.#path = PathUtils.join(folder, "library.sqlite");
     this.#copy = PathUtils.join(folder, "library-copy.sqlite");
@@ -89,8 +91,26 @@ export class LibraryFile {
       throw new NotSaved("The change was not saved", { cause: error });
     }
     this.#changedSinceCopy = true;
-    if (Date.now() - this.#copied > COPY_AFTER) {
+    if (Date.now() - this.#copied > this.#copyAfter) {
       await this.#renewCopy(db);
+    }
+    return result;
+  }
+
+  async forget(work, { all = false } = {}) {
+    const db = await this.#open();
+    const result = await this.write(work);
+    await this.#renewCopy(db);
+    if (this.#changedSinceCopy) {
+      throw new NotSaved("The copy still holds what was cleared");
+    }
+    if (all) {
+      for (const path of await IOUtils.getChildren(this.#folder)) {
+        if (/^library-.*damaged-\d+\.sqlite$/.test(PathUtils.filename(path))) {
+          await IOUtils.remove(path);
+        }
+      }
+      this.problem = null;
     }
     return result;
   }

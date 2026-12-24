@@ -61,6 +61,21 @@ const KINDS = {
   task: { title, due: maybe(date), space, source: maybe(address), bookmark: maybe(id) },
   habit: { title, days: value => [...new Set(list(date, 20000)(value))].sort(), space },
   countdown: { title, date, space },
+  collection: { title },
+  // What Sennit adds to a bookmark of Firefox's, with a copy of its address and title (ADR 6). `pending`: Firefox
+  // does not have this address and title yet. `lost`: the bookmark was deleted without Sennit.
+  bookmark: {
+    guid: value => (/^[\w-]{12}$/.test(value) ? value : fail("guid")),
+    url: address,
+    title: text(4096),
+    reason: text(2000),
+    collections: value => [...new Set(list(id, 1000)(value))],
+    unread: yes,
+    container: value => (value === undefined ? 0 : Number.isSafeInteger(value) && value >= 0 ? value : fail("container")),
+    space,
+    pending: yes,
+    lost: yes,
+  },
 };
 
 const NEXT = { open: ["done", "archived"], done: ["open", "archived"], archived: ["open"] };
@@ -87,6 +102,42 @@ export const LibraryRules = {
 
   merge(kind, now, change) {
     return this.check(kind, { ...now, ...change });
+  },
+
+  /** Reads an exported file as strangers' data: only known fields, and nothing larger than it has to be. */
+  readExport(content) {
+    let data;
+    try {
+      data = JSON.parse(content.length <= 200_000_000 ? content : "");
+    } catch {
+      fail("not an export");
+    }
+    if (data?.format != "sennit-library" || data.version !== 1 || !Array.isArray(data.records) || data.records.length > 100000) {
+      fail("not an export this version reads");
+    }
+    const records = [];
+    const seen = new Set();
+    for (const record of data.records) {
+      try {
+        const { id: own, kind, revision, state, created, changed, ...fields } = record;
+        if (!Object.hasOwn(NEXT, state) || ![created, changed].every(t => Number.isSafeInteger(t) && t >= 0)) {
+          fail("record");
+        }
+        if (seen.size == seen.add(id(own)).size) {
+          fail("an id twice");
+        }
+        records.push({ ...this.check(kind, fields), id: id(own), kind, state, created, changed });
+      } catch {}
+    }
+    return { records, refused: data.records.length - records.length };
+  },
+
+  /** Whether a link may carry a login, so the person sees it before it is saved. A hint, not a guarantee. */
+  looksPrivate(url) {
+    const { searchParams, hash } = new URL(url);
+    return [...searchParams.keys(), ...new URLSearchParams(hash.slice(1)).keys()].some(name =>
+      /(^|[_.-])(token|secret|password|passwd|pwd|auth|session|sessionid|sid|signature|sig|apikey|key|otp|ticket|jwt)$/i.test(name)
+    );
   },
 
   canGo: (from, to) => !!NEXT[from]?.includes(to),

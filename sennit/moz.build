@@ -8,6 +8,8 @@ DIRS += ["alerts"]
 JAR_MANIFESTS += ["jar.mn"]
 
 EXTRA_JS_MODULES.sennit += [
+    "modules/BookmarkFiles.sys.mjs",
+    "modules/Bookmarks.sys.mjs",
     "modules/Color.sys.mjs",
     "modules/HomeRules.sys.mjs",
     "modules/Icons.sys.mjs",
@@ -20,4 +22,5 @@ EXTRA_JS_MODULES.sennit += [
     "modules/SleepChild.sys.mjs",
     "modules/SpaceRules.sys.mjs",
     "modules/Spaces.sys.mjs",
+    "modules/Stored.sys.mjs",
 ]
