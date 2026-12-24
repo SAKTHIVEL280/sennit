@@ -71,6 +71,7 @@ Review in this order: data loss and privacy, correct behavior, accessibility, mo
 - [ ] The “Accepted when” line in the beta scope is met and shown
 - [ ] A test fails without the change and passes with it
 - [ ] `python3 checks/review.py` and `python3 checks/repo.py` pass
+- [ ] `python3 tests/browser/run.py` passes when the window changed
 - [ ] Failure, empty and long-content cases are handled
 - [ ] The [leak rules](docs/engineering/leaks.md) are followed
 - [ ] The diff was reviewed and every finding is fixed or listed

@@ -230,6 +230,11 @@
   }
 }
 
+/* A group whose Space is not on show. */
+#tabbrowser-tabs tab-group[hidden] {
+  display: none;
+}
+
 /* A pin or an Essential without an open page steps back. */
 .tabbrowser-tab[sennit-idle] .tab-stack {
   opacity: 0.6;
