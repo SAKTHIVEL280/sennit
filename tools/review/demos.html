@@ -1,0 +1,180 @@
+<section id="setup" aria-label="Optional setup demonstration">
+<style>
+#setup{scroll-margin-top:65px;background:#123d3d;color:#fff;padding:clamp(16px,4vw,36px);border-radius:18px;margin:30px 0}
+#setup h2{font:normal 34px Georgia;margin:0}#setup p{font-size:16px}
+#setup small{color:#b7e6d3;letter-spacing:.08em}
+#setup button,#setup select{font:inherit;border-radius:9px;padding:9px 13px;border:1px solid #77aaa0;color:#fff;background:#205353;max-width:100%;cursor:pointer}
+#setup :focus-visible{outline:3px solid #ffbf58;outline-offset:2px}
+#setup label{display:grid;gap:4px;font-size:15px}
+#setup .choices{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:6px 0}
+#setup [aria-pressed=true],#setup .go{background:#bfead8;color:#123d3d}
+#setup .sample{background:#fffaf1;border-radius:12px;color:#123d3d;padding:18px;margin-top:14px;overflow-wrap:anywhere}
+#setup h3,#setup .sample p{margin:0 0 10px}
+#setup .sample div{overflow:visible}#setup div{overflow:visible}
+#setup #note{width:100%;box-sizing:border-box;border:1px solid #98a5a1;border-radius:7px;padding:10px;font:inherit;color:#123d3d;background:white}
+#setup button[hidden],#setup [hidden]{display:none}
+@media(max-width:550px){nav{flex-wrap:wrap;font-size:13px}}
+</style>
+<small>OPTIONAL SETUP</small>
+<h2>Make Skein yours</h2>
+<p>Try a role and a personal interest together. Every tool remains available. This sample keeps one saved step until reload. Skip discards unsaved edits and keeps that step.</p>
+<div id="setupFields">
+<div class="choices">
+<label>What do you do here?
+<select autocomplete="off" id="role"><option value="">Leave blank</option><option value="check">Develop software</option><option value="question">Study or write</option><option value="compare">Plan projects</option></select></label>
+<label>What do you enjoy?
+<select autocomplete="off" id="interest"><option value="">Leave blank</option><option value="compare">Travel</option><option value="question">Reading</option><option value="check">Building websites</option></select></label>
+<button id="skipSetup">Skip setup</button>
+</div>
+<p id="why" aria-live="polite"></p>
+<strong>Try any tool</strong>
+<div class="choices" role="group" aria-label="All sample tools">
+<button id="check">Reopen a check</button><button id="question">Return to a question</button><button id="compare">Compare two sources</button>
+</div>
+<div class="sample">
+<h3 id="sampleTitle"></h3><p id="sampleLinks"></p>
+<label>What should you do next?<input id="note" maxlength="160" autocomplete="off"></label>
+<div class="choices"><button id="saveStep" class="go">Save and see Home</button><button id="automatic">Follow suggestions again</button></div>
+</div></div>
+<div id="homeSample" class="sample" hidden>
+<h3 id="sampleState" tabindex="-1"></h3><p id="pending"></p><p id="picked" aria-live="polite"></p>
+<div class="choices"><button id="resumeStep">Pick up here</button><button id="editSetup">Back to setup</button></div></div>
+<noscript>Open the personalization chapter below for the same examples without JavaScript.</noscript>
+</section>
+<script>
+(()=>{
+const el=id=>document.getElementById(id)
+const catalog={
+ check:['Reopen a check','Issue 42 · Menu wraps at 390 px','issues.example + preview.example','Check whether the menu fits on one line.','Test page at 390 px beside issue 42. Record pass or fail after checking the menu.'],
+ question:['Return to a question','Field notes · Coastal paths','reading.example · paragraph 4','Why does the route change in spring?','Paragraph 4 · “The lower path floods during spring tides.” Compare your answer with the passage.'],
+ compare:['Compare two sources','Friday hike · Return journey','trails.example + trains.example','Can we catch the final train after the walk?','Trail ends at 16:10 · Walk to station takes 18 min · Last train leaves at 16:40. That leaves 12 minutes.']
+}
+let manual='',active='',saved=null
+const drafts={}
+function update(){
+ if(active)drafts[active]=el('note').value
+ const role=el('role').value,interest=el('interest').value
+ const matches=[...new Set([interest,role].filter(Boolean))]
+ active=manual||matches[0]||'question'
+ el('why').textContent=matches.length?matches.map(key=>catalog[key][0]+' — '+(key===role&&key===interest?'matches both choices':key===interest?'matches your interest':'matches your role')).join(' · '):'No answers needed. Here is an example you can change.'
+ for(const k of Object.keys(catalog))el(k).setAttribute('aria-pressed',String(active===k))
+ const [,title,links,note]=catalog[active]
+ el('sampleTitle').textContent=title
+ el('sampleLinks').textContent=links
+ el('note').value=drafts[active]??note
+ el('automatic').hidden=!manual
+}
+function home(item){
+ saved=item
+ el('setupFields').hidden=true;el('homeSample').hidden=false
+ el('sampleState').textContent=item?'Home · One next step':'Home · Ready to browse'
+ el('pending').textContent=item?item.note:'No setup required. All tools remain available.'
+ el('picked').textContent=item?catalog[item.key][2]:''
+ el('resumeStep').hidden=!item
+ el('sampleState').focus()
+}
+for(const key of Object.keys(catalog))el(key).onclick=()=>{manual=key;update()}
+el('note').oninput=()=>{
+ manual=active
+ drafts[active]=el('note').value
+ el('automatic').hidden=false
+}
+el('role').onchange=el('interest').onchange=update
+el('automatic').onclick=()=>{manual='';update();el(active).focus()}
+el('saveStep').onclick=()=>home({key:active,note:el('note').value.trim()||catalog[active][1]})
+el('resumeStep').onclick=()=>{if(saved)el('picked').textContent=catalog[saved.key][2]+' · '+catalog[saved.key][4]}
+el('editSetup').onclick=()=>{
+ el('homeSample').hidden=true;el('setupFields').hidden=false
+ el('saveStep').textContent=saved?'Replace saved sample and see Home':'Save and see Home'
+ el('role').focus()
+}
+el('skipSetup').onclick=()=>{
+ el('role').value=el('interest').value=manual=active=''
+ for(const k of Object.keys(drafts))delete drafts[k]
+ if(saved)drafts[saved.key]=saved.note
+ update();home(saved)
+}
+update()
+})()
+</script></section>
+<section id="preview" aria-label="Layout preview">
+<style>
+#preview{scroll-margin-top:65px;background:#e3ebe7;border:1px solid #bed0c6;border-radius:18px;padding:clamp(10px,3vw,28px);margin:2em 0;color:#183b35}
+#preview h2{margin:0 0 8px}#preview p{font-size:15px;margin:6px 0 16px}
+#preview button,#preview select{font:inherit;border:1px solid #adbfba;background:#fff;color:inherit;padding:7px 12px;border-radius:9px;cursor:pointer}
+#preview :focus-visible{outline:3px solid #a53f13;outline-offset:-3px}
+#controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px;margin:1em 0;font-size:15px}
+#controls select{display:block}#controls input{width:18px;height:18px;vertical-align:middle}
+#controls label:has(input){padding:7px 0}
+#controls button:disabled{opacity:.48;cursor:default}
+#scene{border:1px solid #b7c6bf;border-radius:12px;display:flex;min-height:340px;overflow:hidden;background:#f4f6f4;--hit:38px;font-size:14px}
+#scene[data-edge=top]{flex-direction:column}#scene[data-edge=bottom]{flex-direction:column-reverse}#scene[data-edge=right]{flex-direction:row-reverse}
+#scene[data-size=dense]{--hit:30px}#scene[data-size=touch]{--hit:48px}
+#strip{display:flex;gap:4px;padding:6px;background:#cfddd7;flex-shrink:0;overflow:auto}
+#scene:is([data-edge=left],[data-edge=right]) #strip{flex-direction:column;max-width:38%}
+#strip button{flex-shrink:0;white-space:nowrap;display:flex;align-items:center;gap:8px;min-height:var(--hit);min-width:var(--hit);padding:2px 8px;background:transparent;border:0}
+#strip button[aria-pressed=true]{background:#fff;box-shadow:inset 0 -3px #08655b;font-weight:bold}
+#strip b{background:#275b52;color:white;display:grid;place-items:center;width:20px;height:20px;border-radius:6px;flex:none}
+#strip button:nth-child(2) b{background:#9e5133}#strip button:nth-child(3) b{background:#6b598c}#strip button:nth-child(4) b{background:#38638d}
+#scene[data-small=yes] #strip span{display:none}#scene[data-small=yes] #strip button{justify-content:center;padding:2px}
+#scene[data-small=yes]:is([data-edge=top],[data-edge=bottom]) #strip button[aria-pressed=true] span{display:inline}
+#paper{flex:1;min-width:0;background:white;overflow-wrap:anywhere}
+#location{padding:10px 14px;background:#f4f6f4;font-size:13px}#paper section{padding:clamp(12px,4vw,42px)}
+#paper h3{font:normal clamp(22px,3vw,38px) Georgia;margin:12px 0}
+#preview output{display:block;margin-top:10px;font-size:14px}
+@media print{#controls{display:none}}
+</style>
+<h2>Try a layout</h2>
+<p>Choose a sample page, then move the tabs. Compact mode changes visible labels. Spacing controls the size of each target. This offline mockup keeps no data.</p>
+<div id="controls">
+<label>Tab position<select id="edge"><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option></select></label>
+<label>Spacing<select id="size"><option value="comfortable">Comfortable</option><option value="dense">Dense</option><option value="touch">Touch</option></select></label>
+<label><input type="checkbox" id="compact"> Compact</label>
+<button id="undo" disabled>Undo layout</button><button id="reset">Reset</button></div>
+<div id="scene" data-edge="top" data-small="no" data-size="comfortable">
+<div id="strip" role="group" aria-label="Sample pages"></div>
+<div id="paper"><div id="location"></div><section><small>STUDY &nbsp; / &nbsp; SAMPLE PAGE</small><h3 id="heading"></h3><p id="desc"></p></section></div></div>
+<output id="status" aria-live="polite"></output>
+<noscript>Enable JavaScript for the interactive example. All documents are available below without it.</noscript>
+<script>
+(()=>{
+const get=id=>document.getElementById(id)
+const pages=[['Reading','A field guide to coastlines','Look for the high tide mark before choosing your route.'],['Notes','Questions for Friday','Which path is accessible at high tide? Check the last return train.'],['Map','The coastal path','Start at the station. Walk east to the lighthouse and return through the village.'],['Schedule','Friday afternoon','13:30   Meet at the station · 16:00   Return train']]
+let active=0, layout=['top','comfortable',false], previous=[]
+const strip=get('strip'),edge=get('edge'),size=get('size'),compact=get('compact'),scene=get('scene')
+function render(){
+ const [e,s,c]=layout
+ edge.value=e;size.value=s;compact.checked=c
+ Object.assign(scene.dataset,{edge:e,size:s,small:c?'yes':'no'})
+ const undo=get('undo')
+ if(!previous.length&&document.activeElement===undo)edge.focus()
+ undo.disabled=!previous.length
+ const [name,title,copy]=pages[active]
+ get('location').textContent=name.toLowerCase()+'.example'
+ get('heading').textContent=title;get('desc').textContent=copy
+ Array.from(strip.children).forEach((b,i)=>b.setAttribute('aria-pressed',String(active===i)))
+ revealSelection()
+ get('status').textContent=name+' selected · '+e+' tabs · '+s+' spacing · compact '+(c?'on':'off')
+}
+function revealSelection(){
+ if(!strip.clientWidth)return
+ const frame=strip.getBoundingClientRect()
+ const tab=strip.children[active].getBoundingClientRect()
+ if(tab.left<frame.left)strip.scrollLeft+=tab.left-frame.left
+ else if(tab.right>frame.right)strip.scrollLeft+=Math.min(tab.right-frame.right,tab.left-frame.left)
+}
+pages.forEach(([name],i)=>{
+ const b=document.createElement('button')
+ b.title=name;b.setAttribute('aria-label',name)
+ b.innerHTML='<b>'+name[0]+'</b><span>'+name+'</span>'
+ b.onclick=()=>{active=i;render()}
+ strip.appendChild(b)
+})
+function change(next){if(String(next)!==String(layout)){previous.push(layout);layout=next;render()}}
+for(const control of [edge,size,compact])control.onchange=()=>change([edge.value,size.value,compact.checked])
+get('reset').onclick=()=>change(['top','comfortable',false])
+get('undo').onclick=()=>{if(previous.length){layout=previous.pop();render()}}
+render()
+if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observe(strip)
+})()
+</script></section>
