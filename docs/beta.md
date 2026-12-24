@@ -31,7 +31,7 @@ Status values are **Not started**, **In progress**, **In test**, **Accepted** an
 M0 starts only when every line is checked. Problems found on paper cost minutes. The same problems found in a browser build cost days.
 
 - [x] The owner has accepted the [final logo](../design/logo.html)
-- [ ] The owner has approved clickable designs of the browser window, Home, Space creation and first launch, in light and dark
+- [ ] The owner has approved [clickable designs](../design/screens.html) of the browser window, Home, Space creation and first launch, in light and dark
 - [x] The name has been searched for on the web and the owner has chosen Sennit
 - [x] Every M0 feature has [written test steps](engineering/m0-tests.md) with an expected result
 - [x] Every document has been read from start to end and the contradictions found are fixed (24 December 2026)
@@ -100,7 +100,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | SPC-02 | Containers people create, name, color and delete | A link opens in the container the rules predict and its label is visible | Not started |
 | SPC-03 | Destination and account rules | No case in the routing tests opens another account silently | Not started |
 | SPC-04 | [Essentials that work as in Zen](product.md) | Every rule in the Essentials section passes, including separate sets per container | Not started |
-| SPC-05 | Pinned tabs | Unpinning, closing and changing the address stay separate actions | Not started |
+| SPC-05 | [Pinned tabs](product.md) | A tab can be pinned by menu, keyboard and dragging. Unpinning, closing and changing the address stay separate actions | Not started |
 | SPC-06 | [Tab groups](product.md) | Groups survive layout changes and restart | Not started |
 | SPC-07 | Separate profiles | One profile cannot see another’s titles, notes or logins | Not started |
 | SPC-08 | Close, undo and session restore | The [Home decision table](home.md) passes in the real browser | Not started |
@@ -165,7 +165,8 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | CUS-04 | Shortcuts, mouse actions and gestures | Conflicts are shown and each action can be reset | Not started |
 | CUS-05 | [Side panels](customization.md) | Bookmarks, history, downloads, notes and reading list work on either side | Not started |
 | CUS-06 | Saved, shared and imported layouts | Import previews changes and never runs code | Not started |
-| CUS-07 | [First launch](product.md) with tab layout, uBlock Origin and [optional setup](personalization.md) | Each step can be skipped and skipping ends setup permanently | Not started |
+| CUS-07 | [First launch](product.md) in its own window, before the browser starts | All seven questions work by mouse and keyboard, Back keeps every answer, skipping keeps the answers already given, and setup never returns by itself | Not started |
+| CUS-08 | [Role and interest suggestions](personalization.md) from Settings | Nothing changes until the person accepts a suggestion | Not started |
 
 ### M9 Daily use
 
@@ -205,6 +206,8 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Every listed feature in the first beta, tested one at a time | Decided by the owner |
 | 60 FPS or better with smooth curves | Decided by the owner |
 | First launch asks for vertical or horizontal tabs | Decided by the owner |
+| Setup is a window of its own that asks everything before the browser starts, as in Zen | Decided by the owner |
+| Tabs become Essentials or pins by dragging or right-clicking | Decided by the owner |
 | uBlock Origin offered during setup | Decided by the owner |
 | Essentials work as in Zen, one set per container | Decided by the owner |
 | New Spaces use the same Home unless the person chooses otherwise | Decided by the owner |
@@ -224,6 +227,8 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Microsoft’s license terms for the Visual Studio and Windows SDK build files are accepted | Decided by the owner |
 | The look is premium, clean and original, never generic | Decided by the owner |
 | Sennit follows its [own design rules](engineering/design-system.md) and is not modeled on another browser | Decided by the owner |
+| Setup’s seven questions, beside a small live picture of the browser | Proposed |
+| Role and interest suggestions move from setup to Settings | Proposed |
 | Hanken Grotesk, the logo’s typeface, ships with Sennit for large text on Home and in setup | Proposed |
 | Full uBlock Origin must work before M0 is accepted | Proposed |
 | Tabler Icons as the icon collection | Proposed |

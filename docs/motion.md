@@ -51,6 +51,8 @@ Every animation in the beta appears here. Add a row before adding an animation.
 | Tab opens | Tab fades in as neighbors slide aside | opacity, transform | base, out |
 | Tab closes | Tab fades and neighbors close the gap | opacity, transform | fast then base, out |
 | Tab dragged | Tab follows the pointer exactly, then settles on release | transform | base, out |
+| Site chosen in setup | Its icon travels to its place in the small browser | transform | moderate, out |
+| Setup ends | The small browser grows into the real window | transform | slow, out |
 | Menu or popover | Fades in from its button | opacity, transform | base, out |
 | Compact rail expands | Overlay slides from the window edge. The page stays still. | transform | moderate, out |
 | Docked sidebar or panel opens | Panel slides in. The page resizes once. | transform | moderate, out |

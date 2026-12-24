@@ -8,7 +8,27 @@
 
 ## First launch
 
-Show two pictures, vertical tabs and horizontal tabs, and let the person pick one. Next, offer uBlock Origin as its own clearly labeled choice. Then offer [optional role and interest suggestions](personalization.md). The address bar works immediately and every step can be skipped. Skipping finishes setup with horizontal tabs and no extension added. All three choices stay available in Settings. The proposed [Pick up here](identity.md) action works with or without personalization.
+**Owner decision, 24 December 2026.** Setup is a window of its own, as in Zen. It asks everything first, and the browser starts after the last answer. This replaces the earlier plan to ask inside an open browser window. Try it in the [clickable designs](../design/screens.html).
+
+**Proposed.** The window asks one question at a time. Beside the question is a small, live picture of the person’s own browser that changes with every answer. After the last answer it grows into the real window.
+
+| Question | Already selected | What the small browser shows |
+| --- | --- | --- |
+| Where do you want your tabs? | On top | Tabs move to the chosen side |
+| Bring your things along? | Start fresh | Nothing changes. Copying starts when Sennit opens. |
+| Which sites do you open every day? | None | Each chosen site becomes an Essential |
+| Block ads and trackers? | No | The uBlock Origin shield appears in the toolbar |
+| Where should searches go? | Firefox’s own default for that country | The address bar names the search engine |
+| Open links from other apps in Sennit? | Not now | Nothing changes. Windows asks for confirmation later. |
+| What do you want to do first? | Empty | The words appear as a task on Home |
+
+- Every question has a safe answer selected, so accepting all seven as they are is fine. **Back** keeps every answer.
+- **Skip setup** starts the browser at once. Answers already given are kept and the rest use the selected answer above. Skipping on the first question without choosing gives tabs on top and no extension.
+- Setup never opens by itself again, including after its window is closed halfway. The menu item **Set up Sennit again** and Settings hold every choice.
+- Setup makes no network request before the person chooses something that needs one. The icons of the suggested sites ship with Sennit.
+- Which data each browser allows Sennit to copy, passwords above all, is unproven until M9.
+
+The proposed [Pick up here](identity.md) action works with or without personalization.
 
 ## Imagine an ordinary morning
 
@@ -38,7 +58,17 @@ Switch from Personal to Study. The chosen container opens the university site. C
 - Each container has its own set. Two Spaces that share a container show the same Essentials. Changing to a Space with another container changes the set.
 - After a restart an Essential loads on the first click. It then stays live while the person moves between Spaces.
 - Ctrl+W resets the Essential to its saved address, unloads it and moves to another tab. Page warnings about unsaved work come first. If no tab is open in the Space, Home appears.
-- Add or remove one from the tab menu, by dragging or with the keyboard. Only a tab in the same container can be added. Offer to reopen a page from another container instead of moving its login.
+- Add one by dragging a tab onto the icons, or by right-clicking a tab and choosing **Add to Essentials**. **Remove from Essentials** is in the same menu, which also opens from the keyboard and from **This tab** in the main menu. Every change offers Undo.
+- Removing one whose page is open keeps the page as an ordinary tab.
+- Only a tab in the same container can be added. Offer to reopen a page from another container instead of moving its login.
+
+### Pins
+
+**Proposed.** Pins sit below the Essentials and above the tabs, and belong to one Space.
+
+- Right-click a tab and choose **Pin to** followed by the Space’s name, or drag the tab onto the pins. **Unpin** is in the same menu.
+- While a tab is dragged, both areas are outlined and a label beside the pointer says what letting go will do: “Add to Essentials”, “Pin to Thesis” or “Unpin”. Escape, or letting go over the page, cancels.
+- If a Space has no pins or Essentials yet, a labeled empty area appears during the drag.
 
 ### Containers and Spaces belong to the user
 

@@ -225,8 +225,8 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <td>uBlock Origin, permissions and data controls</td>
 </tr>
 <tr>
-<td><a href="#personalization">Optional setup</a></td>
-<td>First-run choices and 13 use cases</td>
+<td><a href="#personalization">Suggestions</a></td>
+<td>Optional tools for 13 situations, offered from Settings</td>
 </tr>
 <tr>
 <td><a href="#identity">What makes it recognizable</a></td>
@@ -624,8 +624,8 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>SPC-05</td>
-<td>Pinned tabs</td>
-<td>Unpinning, closing and changing the address stay separate actions</td>
+<td><a href="#product">Pinned tabs</a></td>
+<td>A tab can be pinned by menu, keyboard and dragging. Unpinning, closing and changing the address stay separate actions</td>
 <td>Not started</td>
 </tr>
 <tr>
@@ -929,8 +929,14 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>CUS-07</td>
-<td><a href="#product">First launch</a> with tab layout, uBlock Origin and <a href="#personalization">optional setup</a></td>
-<td>Each step can be skipped and skipping ends setup permanently</td>
+<td><a href="#product">First launch</a> in its own window, before the browser starts</td>
+<td>All seven questions work by mouse and keyboard, Back keeps every answer, skipping keeps the answers already given, and setup never returns by itself</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>CUS-08</td>
+<td><a href="#personalization">Role and interest suggestions</a> from Settings</td>
+<td>Nothing changes until the person accepts a suggestion</td>
 <td>Not started</td>
 </tr>
 </tbody>
@@ -1080,6 +1086,14 @@ python3 checks/review.py
 <td>Decided by the owner</td>
 </tr>
 <tr>
+<td>Setup is a window of its own that asks everything before the browser starts, as in Zen</td>
+<td>Decided by the owner</td>
+</tr>
+<tr>
+<td>Tabs become Essentials or pins by dragging or right-clicking</td>
+<td>Decided by the owner</td>
+</tr>
+<tr>
 <td>uBlock Origin offered during setup</td>
 <td>Decided by the owner</td>
 </tr>
@@ -1154,6 +1168,14 @@ python3 checks/review.py
 <tr>
 <td>Sennit follows its own design rules and is not modeled on another browser</td>
 <td>Decided by the owner</td>
+</tr>
+<tr>
+<td>Setup’s seven questions, beside a small live picture of the browser</td>
+<td>Proposed</td>
+</tr>
+<tr>
+<td>Role and interest suggestions move from setup to Settings</td>
+<td>Proposed</td>
 </tr>
 <tr>
 <td>Hanken Grotesk, the logo’s typeface, ships with Sennit for large text on Home and in setup</td>
@@ -1355,6 +1377,18 @@ python3 checks/review.py
 <td>Tab follows the pointer exactly, then settles on release</td>
 <td>transform</td>
 <td>base, out</td>
+</tr>
+<tr>
+<td>Site chosen in setup</td>
+<td>Its icon travels to its place in the small browser</td>
+<td>transform</td>
+<td>moderate, out</td>
+</tr>
+<tr>
+<td>Setup ends</td>
+<td>The small browser grows into the real window</td>
+<td>transform</td>
+<td>slow, out</td>
 </tr>
 <tr>
 <td>Menu or popover</td>
@@ -1678,10 +1712,11 @@ python3 checks/review.py
 <li>At four weeks ask users to find a forgotten item, clear stale items and export their work. Count accidental resurfacing and reminders ignored. Separate novelty from durable usefulness.</li>
 </ol>
 <p>Track each outcome by task and device. Treat these as directional tests until recruitment and sample size justify broader claims. No interviews, uniqueness audit, trademark review or performance benchmarks have been completed. For rollout and safety see <a href="#resilience">implementation checks</a>.</p>
-</article><article id="personalization"><small>Chapter 5</small><h1>A first run people can skip, change or combine</h1>
-<p><a href="#README">Review index</a> · <a href="#setup">Try the setup example</a></p>
+</article><article id="personalization"><small>Chapter 5</small><h1>Suggestions people can skip, change or combine</h1>
+<p><a href="#README">Review index</a> · <a href="#setup">Try the suggestions example</a></p>
 <h2>From installation to a useful first page</h2>
-<p>The installer installs Sennit. The first window is ready to browse. It first offers a <a href="#product">tab layout and uBlock Origin</a>, each as a separate choice. An optional <strong>Make it yours</strong> card offers three equally reachable choices. Start with a task, browse all tools or keep the clean default. Dismissal completes setup permanently for this profile. Reopen it from Settings whenever desired.</p>
+<p>The installer installs Sennit. A <a href="#product">setup window</a> then asks seven short questions and starts the browser. Its last question lets a person write a first task and choose what Home shows. Setup never returns by itself.</p>
+<p><strong>Proposed.</strong> Role and interest suggestions are not part of setup, which is long enough. The prompts below open from <strong>Find tools for me</strong> in Settings, whenever the person wants them.</p>
 <p><a href="https://developer.apple.com/design/human-interface-guidelines/onboarding">Apple’s onboarding guidance</a> favors brief, optional, hands-on experiences. <a href="https://design-system.service.gov.uk/patterns/question-pages/">GOV.UK’s question design</a> calls for a reason behind each question. A <a href="https://connect.mozilla.org/t5/ideas/setup-nagging-quot-finish-setup-quot-message/idc-p/100482">Firefox user’s complaint</a> describes a persistent setup reminder for an import they did not want. These support a simple rule. Skipping is a finished state.</p>
 <div><table>
 <thead>
@@ -1719,7 +1754,7 @@ python3 checks/review.py
 </tr>
 </tbody>
 </table></div>
-<p>Roles and interests are hints for this setup session. Keep only chosen tools and placements. Never infer a role from visited sites, names, email domains, installed software or other profiles. No role should lock a capability, set a privacy level, switch identity or choose the side of the tab strip. Keep <strong>All tools</strong> in the same location.</p>
+<p>Roles and interests are hints for this one session. Keep only chosen tools and placements. Never infer a role from visited sites, names, email domains, installed software or other profiles. No role should lock a capability, set a privacy level, switch identity or choose the side of the tab strip. Keep <strong>All tools</strong> in the same location.</p>
 <p>The offline example simplifies the flow to one role, one interest and one sample action. Save the sample, go back, edit the text and skip. The last committed sample remains visible for this session and the unsaved edit disappears. Reload clears all demo data. In the product, skipping setup never deletes a saved bookmark or task. The proposed product also supports multiple selections, placement controls and an empty selection.</p>
 <h2>Tool catalog to validate</h2>
 <p>Every row is available to everyone. The left column names a situation in which to demonstrate it. The middle column is the smallest useful action. The last column limits scope and identifies the trap to test.</p>
@@ -1802,7 +1837,7 @@ python3 checks/review.py
 <p><strong>Shared features.</strong> All users retain <a href="#home">Home and widgets</a>, <a href="#layouts">tab and toolbar controls</a>, <a href="#product">Spaces, pins, containers and Focus</a>, <a href="#privacy">privacy and extensions</a> and <a href="#requirements">ordinary browser functions</a>. Accessibility is part of every workflow. The <a href="https://www.w3.org/WAI/WCAG2/supplemental/patterns/o8p04-interface/">W3C familiarity pattern</a> supports a route back to a known interface.</p>
 <h2>Recommendation rules and edge cases</h2>
 <ol>
-<li>Use a bundled, reviewed catalog with stable identifiers. Show the stated task first, then interest matches, then role matches. Break ties by fixed catalog order. Merge duplicates, preserve manual choices and cap first-run suggestions at three. Provide a reason beside each one. Typing in a sample counts as a manual choice. Changing answers cannot silently switch an edited sample. Keep separate drafts until explicit discard or session end.</li>
+<li>Use a bundled, reviewed catalog with stable identifiers. Show the stated task first, then interest matches, then role matches. Break ties by fixed catalog order. Merge duplicates, preserve manual choices and cap suggestions at three. Provide a reason beside each one. Typing in a sample counts as a manual choice. Changing answers cannot silently switch an edited sample. Keep separate drafts until explicit discard or session end.</li>
 <li>Keep existing preferences when several tools request the same location. Show a placement conflict and offer command-only access. A person choosing “blank Home” always wins over a suggested card.</li>
 <li>Store selections per profile. Allow Space-level overrides. A developer who plays music can use both tools in one Space or put practice in Personal. Switching Spaces never transports a signed-in session.</li>
 <li>If a tool is unavailable, explain why and offer a local alternative. Skip unavailable items when applying changes only after the person accepts the revised preview. An update cannot silently activate a previously unavailable feature.</li>
@@ -1943,7 +1978,7 @@ python3 checks/review.py
 </tr>
 </tbody>
 </table></div>
-<p>Offer an optional label for each saved layout, a thumbnail drawn from generic shapes, and a <strong>Try in this window</strong> action. No screenshot of a real page should enter a layout file. The first launch asks people to choose vertical or horizontal tabs from two pictures. Skipping gives horizontal top tabs. Both start with comfortable spacing. No evidence establishes a universal default.</p>
+<p>Offer an optional label for each saved layout, a thumbnail drawn from generic shapes, and a <strong>Try in this window</strong> action. No screenshot of a real page should enter a layout file. The <a href="#product">setup window</a> asks people to choose vertical or horizontal tabs from two pictures. Skipping without choosing gives horizontal top tabs. Both start with comfortable spacing. No evidence establishes a universal default.</p>
 <p>Every layout change follows the <a href="#motion">motion requirement</a>: 60 FPS or better, smooth curves and at most one page resize.</p>
 <h2>Four equally supported experiences</h2>
 <div><table>
@@ -2043,7 +2078,62 @@ python3 checks/review.py
 <p><strong>Owner requirements.</strong> Deep customization, a quiet interface, horizontal and vertical tabs, compact mode, separate Spaces, Focus mode, containers, Essentials, pinned tabs, a better way to use bookmarks and a homepage whenever there are no open tabs. Include clock, notes, timers, tasks, reminders and scheduling. Every animation runs at <a href="#motion">60 FPS or better with smooth curves</a>. The engine is Gecko and the <a href="#beta">first beta</a> contains the full feature list. Windows only for this phase. Revisit Linux and macOS after measuring adoption.</p>
 <p><strong>Proposed defaults.</strong> Everything below is a design recommendation for review. The owner has not prescribed exact shortcuts, widget placements or storage behavior.</p>
 <h2>First launch</h2>
-<p>Show two pictures, vertical tabs and horizontal tabs, and let the person pick one. Next, offer uBlock Origin as its own clearly labeled choice. Then offer <a href="#personalization">optional role and interest suggestions</a>. The address bar works immediately and every step can be skipped. Skipping finishes setup with horizontal tabs and no extension added. All three choices stay available in Settings. The proposed <a href="#identity">Pick up here</a> action works with or without personalization.</p>
+<p><strong>Owner decision, 24 December 2026.</strong> Setup is a window of its own, as in Zen. It asks everything first, and the browser starts after the last answer. This replaces the earlier plan to ask inside an open browser window. Try it in the clickable designs.</p>
+<p><strong>Proposed.</strong> The window asks one question at a time. Beside the question is a small, live picture of the person’s own browser that changes with every answer. After the last answer it grows into the real window.</p>
+<div><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Already selected</th>
+<th>What the small browser shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where do you want your tabs?</td>
+<td>On top</td>
+<td>Tabs move to the chosen side</td>
+</tr>
+<tr>
+<td>Bring your things along?</td>
+<td>Start fresh</td>
+<td>Nothing changes. Copying starts when Sennit opens.</td>
+</tr>
+<tr>
+<td>Which sites do you open every day?</td>
+<td>None</td>
+<td>Each chosen site becomes an Essential</td>
+</tr>
+<tr>
+<td>Block ads and trackers?</td>
+<td>No</td>
+<td>The uBlock Origin shield appears in the toolbar</td>
+</tr>
+<tr>
+<td>Where should searches go?</td>
+<td>Firefox’s own default for that country</td>
+<td>The address bar names the search engine</td>
+</tr>
+<tr>
+<td>Open links from other apps in Sennit?</td>
+<td>Not now</td>
+<td>Nothing changes. Windows asks for confirmation later.</td>
+</tr>
+<tr>
+<td>What do you want to do first?</td>
+<td>Empty</td>
+<td>The words appear as a task on Home</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Every question has a safe answer selected, so accepting all seven as they are is fine. <strong>Back</strong> keeps every answer.</li>
+<li><strong>Skip setup</strong> starts the browser at once. Answers already given are kept and the rest use the selected answer above. Skipping on the first question without choosing gives tabs on top and no extension.</li>
+<li>Setup never opens by itself again, including after its window is closed halfway. The menu item <strong>Set up Sennit again</strong> and Settings hold every choice.</li>
+<li>Setup makes no network request before the person chooses something that needs one. The icons of the suggested sites ship with Sennit.</li>
+<li>Which data each browser allows Sennit to copy, passwords above all, is unproven until M9.</li>
+</ul>
+<p>The proposed <a href="#identity">Pick up here</a> action works with or without personalization.</p>
 <h2>Imagine an ordinary morning</h2>
 <p>Sennit opens to Home. In this example the student has chosen vertical tabs. A narrow left column shows the current Space and four Essentials. The page has a clock, today's next task and a button to add a widget. Press Ctrl+L and start typing immediately. Open a website and Home gives way to the page. The sidebar now shows live tabs. Nothing else has to move.</p>
 <p>Switch from Personal to Study. The chosen container opens the university site. Check the signed-in account on the page. A saved article carries the note “Compare the sample sizes”. Turn that into a task for 4 pm. Start a 25-minute focus session with the article and a PDF side by side. When the final tab closes, Study Home shows that task and its source if the student enabled the Tasks card. Returning to Personal restores its previous active tab.</p>
@@ -2110,7 +2200,16 @@ python3 checks/review.py
 <li>Each container has its own set. Two Spaces that share a container show the same Essentials. Changing to a Space with another container changes the set.</li>
 <li>After a restart an Essential loads on the first click. It then stays live while the person moves between Spaces.</li>
 <li>Ctrl+W resets the Essential to its saved address, unloads it and moves to another tab. Page warnings about unsaved work come first. If no tab is open in the Space, Home appears.</li>
-<li>Add or remove one from the tab menu, by dragging or with the keyboard. Only a tab in the same container can be added. Offer to reopen a page from another container instead of moving its login.</li>
+<li>Add one by dragging a tab onto the icons, or by right-clicking a tab and choosing <strong>Add to Essentials</strong>. <strong>Remove from Essentials</strong> is in the same menu, which also opens from the keyboard and from <strong>This tab</strong> in the main menu. Every change offers Undo.</li>
+<li>Removing one whose page is open keeps the page as an ordinary tab.</li>
+<li>Only a tab in the same container can be added. Offer to reopen a page from another container instead of moving its login.</li>
+</ul>
+<h3>Pins</h3>
+<p><strong>Proposed.</strong> Pins sit below the Essentials and above the tabs, and belong to one Space.</p>
+<ul>
+<li>Right-click a tab and choose <strong>Pin to</strong> followed by the Space’s name, or drag the tab onto the pins. <strong>Unpin</strong> is in the same menu.</li>
+<li>While a tab is dragged, both areas are outlined and a label beside the pointer says what letting go will do: “Add to Essentials”, “Pin to Thesis” or “Unpin”. Escape, or letting go over the page, cancels.</li>
+<li>If a Space has no pins or Essentials yet, a labeled empty area appears during the drag.</li>
 </ul>
 <h3>Containers and Spaces belong to the user</h3>
 <ul>
@@ -3003,7 +3102,7 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>2. Interface prototype</td>
-<td><a href="#personalization">Optional setup</a>, fictional pages, <a href="#layouts">four tab positions with independent compact mode</a>, Home, Essentials, pins, Space switcher and reset</td>
+<td><a href="#product">Setup window</a>, <a href="#personalization">optional suggestions</a>, fictional pages, <a href="#layouts">four tab positions with independent compact mode</a>, Home, Essentials, pins, Space switcher and reset</td>
 <td>First-time users can predict where pages open, undo changes and recover a missing panel. No credentials required.</td>
 </tr>
 <tr>

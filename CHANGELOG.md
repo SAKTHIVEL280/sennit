@@ -6,6 +6,10 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- [Clickable designs](design/screens.html) of the browser window, Home, New Space and first launch, waiting for the owner’s approval. One offline page, with the directions that were not chosen. Tabs can be dragged or right-clicked to pin them or make them Essentials.
+- Setup is a window of its own that asks seven questions, shows the browser taking shape beside them, and then starts it
+- Role and interest suggestions moved from setup to Settings as CUS-08
+- A check that the clickable designs use the current tokens and load nothing from the network
 - Requirement that every interface animation runs at 60 FPS or better with smooth curves
 - Full first-beta scope with milestones and acceptance checks
 - Design system, architecture, release, risk and contribution guides

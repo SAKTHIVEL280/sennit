@@ -2,7 +2,17 @@
 
 How Sennit looks and behaves, for anyone who writes or reviews interface code. Raw values live in [`design/tokens.css`](../../design/tokens.css). Motion rules live in [motion](../motion.md).
 
-**Status.** Version 1, 24 December 2026. The owner asked for Sennit’s own rules instead of following another browser. They have used Chrome, Zen, Edge, Brave and Helium and find them good, but none premium. These rules were tried in rough still pictures, in light and dark, with tabs on the left and on top. The owner has not yet approved a screen, and nothing has been seen in the real browser on Windows.
+**Status.** Version 1, 24 December 2026. The owner asked for Sennit’s own rules instead of following another browser. They have used Chrome, Zen, Edge, Brave and Helium and find them good, but none premium. These rules were tried in rough still pictures, in light and dark, with tabs on the left and on top. [Clickable designs](../../design/screens.html) of the browser window, Home, New Space and first launch are ready to review. The owner looked at the first round on 24 December 2026: good overall, but parts still feel generic and need refining along the way. Setup was then redrawn as a window of its own at their request. No screen is approved yet, and nothing has been seen in the real browser on Windows.
+
+**Proposed in the clickable designs.** These become rules only if the owner approves them.
+
+- The active Space joins Home the way a selected tab joins its page. While a page is open, the Space is marked by a filled icon and a bold name.
+- An open Essential in the full column takes the tab color but does not touch the page, because it sits in a row of icons.
+- People choose from seven colors for Spaces and containers. Each has a light and a dark value with at least 3 to 1 contrast. They need tokens before M3.
+- Below 720 pixels, tabs on the left become the icon rail, and tabs on top use two rows even in compact mode. The saved layout does not change.
+- A dragged tab carries a short label that says what letting go will do. A thin accent line shows where it will land.
+- Setup shows the person’s real browser beside each question instead of an illustration.
+- “Pick up here” and extension buttons leave the toolbar below 900 pixels. “Pick up here” stays in the menu.
 
 ## Direction
 

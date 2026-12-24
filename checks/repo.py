@@ -114,6 +114,14 @@ def banned(css, name):
             yield f'{name}:{number}: {found[0]} is banned by the design rules'
 
 
+def screens(html, css):
+    """The clickable designs must use the current tokens and work without a network."""
+    if f'<style id="tokens">\n{css}</style>' not in html:
+        yield 'screens.html: its copy of the tokens differs from design/tokens.css'
+    for found in re.finditer(r'<link\b|@import|\b(?:src|href)="(?!data:|\$)|url\((?!data:)', html):
+        yield f'screens.html: {found[0]} would load another file'
+
+
 def leaks(text, name):
     for kind, pattern in LEAKS.items():
         for found in re.finditer(pattern, text):
@@ -150,6 +158,8 @@ def self_test():
         raw_values('a {\n  transition: opacity 200ms ease;\n}', 'x'),
         banned('a { background: linear-gradient(red, blue); }', 'x'),
         banned('a { transition: all 1s; }', 'x'),
+        screens('<style id="tokens">\n' + css.replace('#ffffff', '#fffffe') + '</style>', css),
+        screens('<style id="tokens">\n' + css + '</style><img src="https://example.com/a.png">', css),
         # Joined here so this file does not trip its own check.
         leaks('-----BEGIN ' + 'PRIVATE KEY-----', 'x'),
         leaks('ghp_' + 'a' * 36, 'x'),
@@ -178,6 +188,8 @@ for sheet in (root / 'sennit').rglob('*.css'):
     problems += raw_values(sheet.read_text(encoding='utf8'), sheet.relative_to(root))
 for page in [*(root / 'sennit').rglob('*.css'), *(root / 'design').rglob('*.css'), *(root / 'design').rglob('*.html')]:
     problems += banned(page.read_text(encoding='utf8'), page.relative_to(root))
+problems += screens((root / 'design/screens.html').read_text(encoding='utf8'),
+                    (root / 'design/tokens.css').read_text(encoding='utf8'))
 scanned, found = staged_leaks() if (root / '.git').exists() else (0, [])
 problems += found
 if problems:

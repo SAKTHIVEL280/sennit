@@ -25,7 +25,7 @@ Open [the interactive review](Sennit-review.html) in a browser, or go straight t
 | [Customization](docs/customization.md) | Themes, toolbars, shortcuts and panels |
 | [Motion](docs/motion.md) | The 60 FPS requirement, curves, animation catalog and tests |
 | [Privacy and extensions](docs/privacy.md) | uBlock Origin, permissions and data controls |
-| [Optional setup](docs/personalization.md) | First-run choices and 13 use cases |
+| [Suggestions](docs/personalization.md) | Optional tools for 13 situations, offered from Settings |
 | [What makes it recognizable](docs/identity.md) | The idea behind Pick up here and how to test it |
 
 ## Build and quality

@@ -1,10 +1,12 @@
-# A first run people can skip, change or combine
+# Suggestions people can skip, change or combine
 
-[Review index](../README.md) · [Try the setup example](../Sennit-review.html#setup)
+[Review index](../README.md) · [Try the suggestions example](../Sennit-review.html#setup)
 
 ## From installation to a useful first page
 
-The installer installs Sennit. The first window is ready to browse. It first offers a [tab layout and uBlock Origin](product.md), each as a separate choice. An optional **Make it yours** card offers three equally reachable choices. Start with a task, browse all tools or keep the clean default. Dismissal completes setup permanently for this profile. Reopen it from Settings whenever desired.
+The installer installs Sennit. A [setup window](product.md) then asks seven short questions and starts the browser. Its last question lets a person write a first task and choose what Home shows. Setup never returns by itself.
+
+**Proposed.** Role and interest suggestions are not part of setup, which is long enough. The prompts below open from **Find tools for me** in Settings, whenever the person wants them.
 
 [Apple’s onboarding guidance](https://developer.apple.com/design/human-interface-guidelines/onboarding) favors brief, optional, hands-on experiences. [GOV.UK’s question design](https://design-system.service.gov.uk/patterns/question-pages/) calls for a reason behind each question. A [Firefox user’s complaint](https://connect.mozilla.org/t5/ideas/setup-nagging-quot-finish-setup-quot-message/idc-p/100482) describes a persistent setup reminder for an import they did not want. These support a simple rule. Skipping is a finished state.
 
@@ -16,7 +18,7 @@ The installer installs Sennit. The first window is ready to browse. It first off
 | “Where should it appear?” | Offer command only, a current-Space shortcut or a Home card. Show the exact change. | Default to command only. Leave all other settings untouched. |
 | “Try it with sample pages” | Demonstrate one action and the resulting saved item. | Back keeps the current choices in memory. Skip discards uncommitted edits only. No account, sync, import or default-browser prompt. |
 
-Roles and interests are hints for this setup session. Keep only chosen tools and placements. Never infer a role from visited sites, names, email domains, installed software or other profiles. No role should lock a capability, set a privacy level, switch identity or choose the side of the tab strip. Keep **All tools** in the same location.
+Roles and interests are hints for this one session. Keep only chosen tools and placements. Never infer a role from visited sites, names, email domains, installed software or other profiles. No role should lock a capability, set a privacy level, switch identity or choose the side of the tab strip. Keep **All tools** in the same location.
 
 The offline example simplifies the flow to one role, one interest and one sample action. Save the sample, go back, edit the text and skip. The last committed sample remains visible for this session and the unsaved edit disappears. Reload clears all demo data. In the product, skipping setup never deletes a saved bookmark or task. The proposed product also supports multiple selections, placement controls and an empty selection.
 
@@ -44,7 +46,7 @@ Every row is available to everyone. The left column names a situation in which t
 
 ## Recommendation rules and edge cases
 
-1. Use a bundled, reviewed catalog with stable identifiers. Show the stated task first, then interest matches, then role matches. Break ties by fixed catalog order. Merge duplicates, preserve manual choices and cap first-run suggestions at three. Provide a reason beside each one. Typing in a sample counts as a manual choice. Changing answers cannot silently switch an edited sample. Keep separate drafts until explicit discard or session end.
+1. Use a bundled, reviewed catalog with stable identifiers. Show the stated task first, then interest matches, then role matches. Break ties by fixed catalog order. Merge duplicates, preserve manual choices and cap suggestions at three. Provide a reason beside each one. Typing in a sample counts as a manual choice. Changing answers cannot silently switch an edited sample. Keep separate drafts until explicit discard or session end.
 2. Keep existing preferences when several tools request the same location. Show a placement conflict and offer command-only access. A person choosing “blank Home” always wins over a suggested card.
 3. Store selections per profile. Allow Space-level overrides. A developer who plays music can use both tools in one Space or put practice in Personal. Switching Spaces never transports a signed-in session.
 4. If a tool is unavailable, explain why and offer a local alternative. Skip unavailable items when applying changes only after the person accepts the revised preview. An update cannot silently activate a previously unavailable feature.

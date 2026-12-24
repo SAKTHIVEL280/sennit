@@ -26,6 +26,10 @@ _Avoid_: New tab page, dashboard, start page
 One item on Home, such as the clock or notes. It shows records and never owns them.
 _Avoid_: Widget (in the interface), tile
 
+**Setup**:
+The window that asks a few questions before the browser starts for the first time.
+_Avoid_: Onboarding, wizard, welcome screen
+
 ### Pages
 
 **Tab**:
