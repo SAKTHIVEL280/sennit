@@ -1,0 +1,52 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/** What Sennit itself keeps on this computer, for the data manager. Everything of its own is in one folder. */
+
+import { LibraryRules } from "./LibraryRules.sys.mjs";
+import { LibraryStore } from "./Library.sys.mjs";
+
+const folder = () => PathUtils.join(PathUtils.profileDir, "sennit");
+
+// The first match counts. `old` marks what Sennit no longer needs, and only the person may want.
+const FILES = [
+  [/^library\.sqlite$/, "Your notes, tasks, bookmark notes and reminders"],
+  [/^library-copy\.sqlite$/, "A copy of them, used if the first file is damaged"],
+  [/^library\.sqlite-journal$/, "A change that is being saved"],
+  [/^library-fresh\.sqlite/, "A copy that is being made"],
+  [/^library-.*damaged-\d+\.sqlite$/, "A damaged library that was replaced", true],
+  [/^spaces\.json$/, "Your Spaces, pins and Essentials"],
+  [/^spaces\.json\.backup$/, "The Spaces as they were one save before"],
+  [/^spaces\.json(-\d+)?\.corrupt$/, "A damaged file of Spaces that was replaced", true],
+  [/^spaces\.json(-\d+)?\.kept(-\d+)?$/, "An earlier file of Spaces with parts this version cannot read", true],
+];
+
+export const Stored = {
+  /** { records: { note: 3, ... }, files: [{ name, what, old, size }], folder } */
+  async list() {
+    const records = Object.fromEntries(LibraryRules.kinds.map(kind => [kind, 0]));
+    for (const { kind } of await LibraryStore.list(null)) {
+      records[kind]++;
+    }
+    const files = [];
+    for (const path of await IOUtils.getChildren(folder())) {
+      const name = PathUtils.filename(path);
+      const [, what = "Unknown to this version of Sennit", old = false] = FILES.find(([test]) => test.test(name)) ?? [];
+      // A file can go away while this looks, such as the one of a change being saved.
+      const { size } = await IOUtils.stat(path).catch(() => ({}));
+      if (size !== undefined) {
+        files.push({ name, what, old, size });
+      }
+    }
+    return { records, files, folder: folder() };
+  },
+
+  async removeOld() {
+    for (const { name, old } of (await this.list()).files) {
+      if (old) {
+        await IOUtils.remove(PathUtils.join(folder(), name));
+      }
+    }
+  },
+};

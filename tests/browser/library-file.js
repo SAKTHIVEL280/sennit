@@ -1,6 +1,4 @@
 // The Library's file under faults, each in a folder of its own. docs/resilience.md, "Prove recovery with faults".
-const bad = [];
-const is = (what, got, want) => (window.sennitStep = what, JSON.stringify(got) == JSON.stringify(want) || bad.push(`${what}: got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`));
 const { LibraryFile } = ChromeUtils.importESModule("resource:///modules/sennit/LibraryFile.sys.mjs");
 const { Sqlite } = ChromeUtils.importESModule("resource://gre/modules/Sqlite.sys.mjs");
 const root = await IOUtils.createUniqueDirectory(PathUtils.tempDir, "sennit-library");
@@ -92,5 +90,12 @@ const made = async (name, ...notes) => {
   file = k.again(); await texts(file); 
   is("after a crash the next start renews the copy", await holds(k.copy), false);
   await file.close(); }
+{ // The copy is renewed while Sennit runs, not only when it quits
+  const k = await made("hourly", "one"), often = new LibraryFile(k.folder, { copyAfter: 0 }), hourly = k.again();
+  await add(often, "n5", MARK);
+  is("a change after the pause renews the copy", await holds(k.copy), true);
+  await often.close(); const old = await IOUtils.read(k.copy);
+  await add(hourly, "n6", "soon after");
+  is("a change soon after does not", (await IOUtils.read(k.copy)).length == old.length && !new TextDecoder("latin1").decode(await IOUtils.read(k.copy)).includes("soon after"), true);
+  await hourly.close(); }
 await IOUtils.remove(root, { recursive: true });
-return bad.length ? bad : "PASS";
