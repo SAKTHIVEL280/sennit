@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+
+# Built by tools/build_review.py --zip
+Skein-review.zip
+
+# Firefox source and build output are fetched, never committed
+/engine/
+/obj-*/
+/dist/
+
+# Signing keys and local settings
+*.pfx
+*.p12
+*.pem
+.env*
+.claude/settings.local.json
