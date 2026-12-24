@@ -231,6 +231,7 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Essentials fill their row, at most four in a row | Decided by the owner |
 | Spaces are icons in a row at the bottom, named on hover | Decided by the owner |
 | Tabs and top bar can both hide and come back on hover | Decided by the owner |
+| The tab column can be resized, [never under 200 or over 360 pixels](layouts.md) | Decided by the owner, with the limits of the approved design |
 | A layout with everything in the tab column and only bookmarks on top, as in Zen | Decided by the owner |
 | In one column, clicking the address opens it large in the middle, as in Zen | Decided by the owner |
 | Setup asks about every one of these choices | Decided by the owner |
