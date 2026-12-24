@@ -69,6 +69,7 @@ export const Sleep = {
       tab.undiscardable ||
       tab.hasAttribute("busy") ||
       !browser.isRemoteBrowser ||
+      browser.currentURI.schemeIs("about") || // the blank page behind Home, for one
       !top ||
       lazy.PrivateBrowsingUtils.isBrowserPrivate(browser) ||
       lazy.webrtcUI.browserHasStreams(browser) ||
