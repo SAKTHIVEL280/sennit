@@ -11,6 +11,7 @@
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { SpaceRules } = ChromeUtils.importESModule("resource:///modules/sennit/SpaceRules.sys.mjs");
   const { Accounts } = ChromeUtils.importESModule("resource:///modules/sennit/Accounts.sys.mjs");
+  const { SessionStartup } = ChromeUtils.importESModule("resource:///modules/sessionstore/SessionStartup.sys.mjs");
   const { Sleep } = ChromeUtils.importESModule("resource:///modules/sennit/Sleep.sys.mjs");
   const { ICON_GROUPS } = ChromeUtils.importESModule("resource:///modules/sennit/Icons.sys.mjs");
   const { blend, pattern } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
@@ -73,9 +74,16 @@
 
   Object.assign(spaces, {
     async init() {
+      if (!PrivateBrowsingUtils.isWindowPrivate(window)) {
+        // The session comes back after the first paint. Its Space is shown before that.
+        const session = SessionStartup.willRestore() && SessionStartup.state?.windows[0];
+        this.now = Spaces.get(session?.extData?.["sennit.space"]);
+        this.build();
+        this.drawName();
+        this.paint();
+      }
       await start.call(this);
       if (this.on) {
-        this.build();
         this.draw();
         for (const way of ["(prefers-color-scheme: dark)", "(forced-colors: active)"]) {
           matchMedia(way).addEventListener("change", () => this.paint());
@@ -148,6 +156,17 @@
       }
     },
 
+    drawName() {
+      const { now } = this;
+      this.name.replaceChildren(h("span", { dir: "auto" }, now.name));
+      this.name.setAttribute("aria-label", `Space: ${now.name}`);
+      for (const button of [this.button, this.railButton]) {
+        button.replaceChildren(tile(now, true), h("span", { dir: "auto" }, now.name));
+        button.setAttribute("aria-label", `Space: ${now.name}`);
+        button.title = now.name;
+      }
+    },
+
     draw() {
       gSennit.home.draw();
       if (!this.row) {
@@ -177,13 +196,7 @@
         byId("userContext-label").textContent = login.name;
         byId("userContext-icons").append(h("span", { id: "sennit-login" }, tile(login)));
       }
-      this.name.replaceChildren(h("span", { dir: "auto" }, now.name));
-      this.name.setAttribute("aria-label", `Space: ${now.name}`);
-      for (const button of [this.button, this.railButton]) {
-        button.replaceChildren(tile(now, true), h("span", { dir: "auto" }, now.name));
-        button.setAttribute("aria-label", `Space: ${now.name}`);
-        button.title = now.name;
-      }
+      this.drawName();
       const focused = this.dock.contains(document.activeElement) && document.activeElement.dataset.space;
       this.dock.replaceChildren(
         ...Spaces.all.map(space =>
@@ -248,7 +261,7 @@
       const plain = !(strength || theme.pattern) || contrast;
       gSennit.root.toggleAttribute("sennit-tint", !plain);
       gSennit.weaker = false;
-      gSennit.stripColor = contrast ? null : rgb(gSennit.token("color-frame")); // High contrast has names of colors.
+      gSennit.essentialColor = contrast ? null : rgb(gSennit.token("color-hover")); // High contrast has names of colors.
       if (plain) {
         gSennit.layEssentials();
         return;
@@ -263,7 +276,7 @@
       };
       const mixed = layer("strip", rgb(gSennit.token("color-frame")), strength, ink);
       gSennit.weaker = mixed.strength < strength - 0.005;
-      gSennit.stripColor = mixed.frame;
+      gSennit.essentialColor = mixed.hover;
       gSennit.layEssentials();
       const images = [ink && pattern(theme.pattern, mixed.text, ink), blend(mixed.ends, theme)].filter(Boolean);
       style.setProperty("--sennit-strip-image", images.join() || "none");

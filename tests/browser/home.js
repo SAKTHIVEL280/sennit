@@ -164,3 +164,10 @@ last.gBrowser.selectedTab = last.gBrowser.addTrustedTab(url("Only")); await wait
 last.BrowserCommands.closeTabOrWindow({ ctrlKey: true }); await wait(900);
 is("the window closes with its last tab if they chose that", last.closed, true);
 Services.prefs.clearUserPref("browser.tabs.closeWindowWithLastTab");
+
+// Firefox's own start pages are empty in Sennit. Home covers them, also when an old session brings one back.
+for (const page of ["about:newtab", "about:home"]) {
+  gBrowser.selectedTab = gBrowser.addTrustedTab(page); await wait(800);
+  is(`${page} shows Home`, !!document.getElementById("sennit-home")?.getBoundingClientRect().width, true);
+  gBrowser.removeTab(gBrowser.selectedTab);
+}

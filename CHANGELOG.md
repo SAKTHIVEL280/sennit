@@ -64,6 +64,10 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- A new window has its final look from the first frame. Before, Firefox’s own window was visible for about a tenth of a second and everything then jumped into place. Measured in six layouts in Firefox for Linux, not yet seen in Windows (DSN-01).
+- `about:home`, also from an old session, shows Home instead of an empty page (HOM-01).
+- In one column the address stands in the middle, 8 pixels from both edges. It was 4 pixels too wide on the right (LAY-10).
+- The downloads page has a heading, the width of Settings and plain rows (CUS-10).
 - Compact mode with tabs at the bottom hid only the address and left both bars standing. Every bar now hides and comes back on every edge, also the bookmarks bar, and the address moves with its bar (LAY-09, LAY-11).
 - The bookmarks bar has the color of the bar above it and follows the spacing, and its first icon stands under Back. With touch spacing every toolbar button is 44 pixels (LAY-11, DSN-01).
 - Firefox’s “Customize sidebar” panel, its density, toolbar and theme menus, its buttons for the sidebar and library, and the help and feedback pages of Mozilla no longer appear. Restore Defaults for toolbar buttons leaves the layout alone (CUS-10, LAY-07).

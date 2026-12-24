@@ -36,6 +36,8 @@ Folders marked “M0” do not exist yet.
 
 Interface code asks a module for data. It never opens the database or the Windows scheduler itself.
 
+**First frame.** `window.js` sets a window up in its `load` event, because Firefox shows the window right after that. The colors, name and button of the Space are drawn there too, before Firefox has brought back the tabs. Code that changes how the window looks belongs there. `tests/browser/first-paint.js` compares the first frame with the settled window.
+
 ## Rules that already have executable examples
 
 | Rule | Source | Example |

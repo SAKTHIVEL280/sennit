@@ -115,3 +115,68 @@ img[src*="illustrations/shield-"],
     color: var(--sennit-color-text-muted);
   }
 }
+
+/* The downloads page: a heading like the one in Settings, and plain rows */
+
+#contentAreaDownloadsView {
+  padding: var(--sennit-space-8) max(var(--sennit-space-4), (100% - 720px) / 2) !important;
+  background-color: var(--sennit-color-surface) !important;
+  color: var(--sennit-color-text) !important;
+
+  &::before {
+    content: attr(title);
+    margin-block-end: var(--sennit-space-4);
+    font: var(--sennit-weight-strong) var(--sennit-text-title) / var(--sennit-line-title) var(--sennit-font-ui);
+  }
+}
+
+#downloadsListEmptyDescription {
+  margin: 0 !important;
+  text-align: start !important;
+}
+
+#downloadsListBox {
+  border: none !important;
+  background: none !important;
+
+  > richlistitem {
+    min-height: calc(var(--sennit-control-height) + var(--sennit-space-6)) !important;
+    border: none !important;
+    border-radius: var(--sennit-radius-control) !important;
+
+    &:hover {
+      background-color: var(--sennit-color-frame) !important;
+    }
+
+    &[selected] {
+      outline-width: 0 !important;
+      background: var(--sennit-color-hover) !important;
+      color: inherit !important;
+    }
+  }
+
+  /* The focus ring stands on the chosen row, or around the list when no row is chosen. */
+  &:has(> [selected]) {
+    outline-width: 0 !important;
+  }
+
+  &:focus-visible > richlistitem[selected] {
+    outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring) !important;
+    outline-offset: calc(-1 * var(--sennit-focus-width)) !important;
+  }
+}
+
+.downloadTypeIcon {
+  margin: 0 var(--sennit-space-3) !important;
+}
+
+.downloadDetails {
+  opacity: 1 !important;
+  color: var(--sennit-color-text-muted) !important;
+  font-size: inherit !important;
+  margin: var(--sennit-space-1) 0 0 !important;
+}
+
+.downloadButton {
+  padding: 0 calc(var(--sennit-space-3) - 8px) !important; /* Its box adds 8 px, so the icon ends as far in as the first one starts. */
+}

@@ -44,6 +44,7 @@ var gSennit = {
     this.watchDivider();
     this.addMenu();
     this.addFindButton();
+    this.hideFirefoxTools();
     this.private.init();
     this.apply();
     this.watchEdges();
@@ -101,7 +102,6 @@ var gSennit = {
     if (now.side) {
       prefs.setBoolPref("sidebar.position_start", now.edge == "left");
       this.whenColumnReady(() => {
-        this.hideFirefoxTools();
         SidebarController._state.launcherExpanded = !this.now.rail;
       });
     }
@@ -429,11 +429,8 @@ var gSennit = {
   },
 
   /** Firefox lists its panels below the tabs. They stay in View > Sidebar, and Spaces stand there. */
-  hideFirefoxTools() {
-    if (this.toolsHidden) {
-      return;
-    }
-    this.toolsHidden = true;
+  async hideFirefoxTools() {
+    await customElements.whenDefined("sidebar-main"); // before the first paint
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(
       ".buttons-wrapper, #sidebar-tools-and-extensions-splitter { display: none } .wrapper { width: 100% !important }"
@@ -467,21 +464,21 @@ var gSennit = {
     this.colorEssentials(tabs);
   },
 
-  /** Each gets the color of its site's icon, as strong as its name stays readable on it. */
+  /** The color of each site's icon goes into the gray tile, as strong as the name stays readable on it. */
   async colorEssentials(tabs) {
     if (this.now.essentials != "site") {
       return;
     }
     for (const tab of tabs) {
       const color = await this.siteColor(gBrowser.getIcon(tab));
-      const mixed = color && this.stripColor && this.tint(this.stripColor, [color], 0.24);
+      const mixed = color && this.essentialColor && this.tint(this.essentialColor, [color], 0.24);
       for (const part of ["frame", "hover", "text"]) {
         mixed ? tab.style.setProperty(`--sennit-site-${part}`, this.css(mixed[part])) : tab.style.removeProperty(`--sennit-site-${part}`);
       }
     }
   },
 
-  /** @returns {Promise<?number[]>} the middle of an icon's colors, in which gray counts little */
+  /** @returns {Promise<?number[]>} the middle of an icon's colors. Null for one in black, white and gray. */
   async siteColor(address) {
     const picture = new Image();
     picture.src = address ?? "";
@@ -495,14 +492,16 @@ var gSennit = {
     drawing.drawImage(picture, 0, 0, size, size);
     const { data } = drawing.getImageData(0, 0, size, size);
     const sum = [0, 0, 0];
-    let all = 0;
+    let [all, drawn] = [0, 0];
     for (let i = 0; i < data.length; i += 4) {
       const dot = [data[i], data[i + 1], data[i + 2]];
-      const much = (data[i + 3] / 255) * (0.02 + (Math.max(...dot) - Math.min(...dot)) / 255);
-      dot.forEach((value, n) => (sum[n] += value * much));
-      all += much;
+      const solid = data[i + 3] / 255;
+      const colorful = (solid * (Math.max(...dot) - Math.min(...dot))) / 255;
+      dot.forEach((value, n) => (sum[n] += value * colorful));
+      all += colorful;
+      drawn += solid;
     }
-    return all ? sum.map(value => value / all) : null;
+    return all > drawn * 0.05 ? sum.map(value => value / all) : null;
   },
 
   watchEssentials() {
@@ -636,12 +635,5 @@ var gSennit = {
   },
 };
 
-{
-  const start = (subject, topic) => {
-    if (subject == window) {
-      Services.obs.removeObserver(start, topic);
-      gSennit.init();
-    }
-  };
-  Services.obs.addObserver(start, "browser-delayed-startup-finished");
-}
+// Firefox shows the window after this event, so its own look is never seen.
+window.addEventListener("load", () => gSennit.init(), { once: true });

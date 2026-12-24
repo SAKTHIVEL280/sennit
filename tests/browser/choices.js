@@ -18,6 +18,9 @@ await until("the Essential takes the color of its site", () => css(back(first), 
 const site = css(back(first), "backgroundColor").match(/\d+/g).map(Number); is("teal, so less red than the others", site[0] < site[1] && site[0] < site[2], true);
 const style = () => first.style.getPropertyValue("--sennit-site-frame"); window.browsingContext.forcedColorsOverride = "active"; await wait(500);
 is("high contrast has no site colors", [matchMedia("(forced-colors: active)").matches, style()], [true, ""]); window.browsingContext.forcedColorsOverride = "none"; await until("they come back after it", () => style().startsWith("rgb(") && !style().includes("NaN"));
+const old = gBrowser.getIcon(first); gBrowser.setIcon(first, "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='white'/%3E%3C/svg%3E"); await wait(500);
+const far = (a, b) => a.match(/\d+/g).slice(0, 3).reduce((sum, v, i) => sum + Math.abs(v - b.match(/\d+/g)[i]), 0), strip = css(document.getElementById("sidebar-container"), "backgroundColor");
+is("a gray or white icon still leaves a tile to see", far(css(back(first), "backgroundColor"), strip) >= 20, true); gBrowser.setIcon(first, old); await wait(300);
 await pick("essentials", "No fill"); is("no fill", css(back(first), "backgroundColor"), "rgba(0, 0, 0, 0)");
 await undo(); await undo(); is("undo twice brings the gray back", css(back(first), "backgroundColor"), plain);
 

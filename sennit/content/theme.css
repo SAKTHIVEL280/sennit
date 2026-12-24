@@ -694,10 +694,10 @@ body {
 
   #urlbar-container {
     order: 1;
-    flex: 1 0 100%;
-    width: 100% !important;
-    margin: 0;
-    padding-inline: 2px;
+    --width: calc(100% - 4px); /* Its edges stand under those of the menu and the tabs. */
+    flex: 1 0 var(--width);
+    width: var(--width) !important;
+    margin: 0 2px;
   }
 
   #PersonalToolbar {

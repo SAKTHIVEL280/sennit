@@ -140,7 +140,7 @@
         const event = spaces.isEmpty ? "enter" : "home";
         return HomeRules.outcome(event, { here: spaces.isEmpty ? "empty" : "awake", private: this.private });
       }
-      if (["about:newtab", "about:privatebrowsing"].includes(gBrowser.currentURI.spec)) {
+      if (["about:newtab", "about:home", "about:privatebrowsing"].includes(gBrowser.currentURI.spec)) {
         const target = Services.prefs.getBoolPref("sennit.newtab.blank", false) ? "blank" : "local";
         return HomeRules.outcome("new", { private: this.private, target });
       }
