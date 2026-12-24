@@ -98,7 +98,7 @@ Follow the Windows animation setting and offer the same choice inside Sennit. Re
 | Fast | The owner’s 144 Hz laptop in Windows on mains power, tested at 144 Hz and again at 60 Hz |
 | Modest | The same laptop on battery with Windows power saving, integrated graphics and memory limited to 8 GB |
 
-The modest setup is a stand-in. Its processor is still faster than a budget laptop’s, so one tester’s real 8 GB PC must pass before the beta. A virtual machine never counts.
+The modest setup is a stand-in. Its processor is still faster than a budget laptop’s, so a borrowed 8 GB PC must pass before the beta, tested by the owner. A virtual machine never counts.
 
 Run the frame-rate check on both setups. Repeat it with 1, 20 and 100 tabs, while a video plays and on the first run after launch.
 

@@ -15,6 +15,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - Sennit logo in light, dark, one-color and 16-pixel versions
 - Test steps for every M0 feature, a security policy and a bug report form
 - Risks for browser services that need their own keys and for the update signing key
+- Rules for tab groups, sleeping tabs and the reading list
 - Glossary, leak-prevention guide and engineering skills for agents
 - Checks that run before each commit and on GitHub, including a scan for secrets and personal paths
 - Mozilla Public License 2.0 for Sennit’s own code
@@ -22,6 +23,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Changed
 
+- Profile, Space and window layouts (LAY-06) moved from M2 to M3, because they need Spaces. Checks that reach into a later milestone are now listed.
+- Pre-beta hardware tests use borrowed PCs, so no build leaves the project early.
 - The product is now called Sennit. It was called Skein.
 - The accent color is the logo’s green.
 - Builds are made on Linux and tested on Windows. Earlier chapters said to work entirely from Windows.

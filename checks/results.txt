@@ -48,6 +48,6 @@ test_same_path_rewind_after_delete (__main__.Persistence.test_same_path_rewind_a
 test_stale_action_cannot_dismiss_a_new_alert (__main__.Persistence.test_stale_action_cannot_dismiss_a_new_alert) ... ok
 
 ----------------------------------------------------------------------
-Ran 18 tests in 0.223s
+Ran 18 tests in 0.246s
 
 OK

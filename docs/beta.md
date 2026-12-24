@@ -15,6 +15,15 @@ This page is the only place that records feature status. Other chapters explain 
 
 Status values are **Not started**, **In progress**, **In test**, **Accepted** and **Blocked**. Only the owner’s test moves a feature to Accepted.
 
+**Checks that reach into a later milestone.** Accept the feature on what exists, then run the remaining part when its other half arrives.
+
+| Feature | Accepted first on | Finished in |
+| --- | --- | --- |
+| LAY-05 Equal commands | Every command that exists in M2 | M3 for Spaces and containers, M7 for split view |
+| SPC-08 Close and restore | Tabs, undo and restore, with a plain empty view | M4, with the full Home decision table |
+| HOM-08 Data manager | Notes, tasks and layouts | Every milestone that stores something new |
+| HOM-09 Quick tools | Calculator, pinned sites and saved tasks | M5, with the reading list |
+
 ## Ready to build
 
 M0 starts only when every line is checked. Problems found on paper cost minutes. The same problems found in a browser build cost days.
@@ -50,7 +59,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
 | ENG-01 | Repeatable Windows build from pinned Firefox ESR source | A clean environment, holding nothing from earlier builds, produces a working build from the written steps | Not started |
-| ENG-02 | Sennit name, icon and separate profile folder | No Mozilla trademark remains and an installed Firefox or older Skein is untouched | Not started |
+| ENG-02 | Sennit name, icon and separate profile folder | No Mozilla trademark remains and an installed Firefox is untouched | Not started |
 | ENG-03 | Patch and upgrade process | A real Firefox ESR point release is merged and rebuilt | Not started |
 | ENG-04 | Full uBlock Origin compatibility | Every operation in the [extension test](privacy.md) passes | Not started |
 | ENG-05 | Container isolation | Two test accounts stay signed in separately on one site after restart | Not started |
@@ -77,7 +86,6 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | LAY-03 | Comfortable, dense and touch spacing | Works independently of compact mode | Not started |
 | LAY-04 | Overflow and all-tabs search | 100 tabs stay reachable and the selected tab stays visible | Not started |
 | LAY-05 | Equal commands in every layout | The parity list in the layout chapter passes in all four modes | Not started |
-| LAY-06 | Profile, Space and single-window layouts | The worked example in [field tests](field-tests.md) passes | Not started |
 | LAY-07 | Undo, reset and safe layout | A broken layout is recoverable with the keyboard alone | Not started |
 | LAY-08 | Windows Snap, mixed display scaling, touch and pen | The Windows checks in field tests pass | Not started |
 
@@ -86,14 +94,15 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
 | SPC-01 | [Spaces](product.md) | Returning to a Space restores its tabs, layout and Home | Not started |
+| LAY-06 | Profile, Space and single-window layouts | The worked example in [field tests](field-tests.md) passes | Not started |
 | SPC-02 | Containers people create, name, color and delete | A link opens in the container the rules predict and its label is visible | Not started |
 | SPC-03 | Destination and account rules | No case in the routing tests opens another account silently | Not started |
 | SPC-04 | [Essentials that work as in Zen](product.md) | Every rule in the Essentials section passes, including separate sets per container | Not started |
 | SPC-05 | Pinned tabs | Unpinning, closing and changing the address stay separate actions | Not started |
-| SPC-06 | Tab groups | Groups survive layout changes and restart | Not started |
+| SPC-06 | [Tab groups](product.md) | Groups survive layout changes and restart | Not started |
 | SPC-07 | Separate profiles | One profile cannot see another’s titles, notes or logins | Not started |
 | SPC-08 | Close, undo and session restore | The [Home decision table](home.md) passes in the real browser | Not started |
-| SPC-09 | Sleeping tabs | Calls, uploads and unsaved forms are never put to sleep | Not started |
+| SPC-09 | [Sleeping tabs](product.md) | Calls, uploads and unsaved forms are never put to sleep | Not started |
 | SPC-10 | Private windows | Nothing personal is shown in them or saved from them | Not started |
 | SPC-11 | Icon collection for containers and Spaces | Any icon is found by search or keyboard, offline, and scrolling holds 60 FPS | Not started |
 
@@ -183,6 +192,7 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Third-party widgets, network cards such as weather, linked calendars and email | Each needs its own privacy and permission review |
 | Page comparison table and recorded routines | [Experiments](design.md) that must first prove they save time |
 | Tree-style tabs, multi-row tabs and screenshot capture | Proposed for separate experiments |
+| Websites in side panels | The panel would need its own address, permissions and login rules |
 | AI features, shared workspaces and a phone app | Outside the owner’s feature list |
 
 ## Decisions
@@ -220,7 +230,8 @@ Owner decisions date from 24 December 2026. Proposed items are the working plan 
 | --- | --- | --- |
 | Go-ahead to start building | Downloading Firefox’s source and making the first build | M0 |
 | Restarting the dual-boot laptop into Windows for a test session | Frame-rate, touchpad, battery and acceptance tests | End of M0, then each milestone |
-| One tester with an 8 GB Windows PC | Proof that Sennit is smooth on modest hardware | Before M10 |
+| A touch-screen Windows PC to borrow for a day | Touch and pen checks for LAY-08 | M2 |
+| An 8 GB Windows PC to borrow for a day | Proof that Sennit is smooth on modest hardware. The owner runs the test, so no build leaves the project. | Before M10 |
 | A proper trademark search for the name and logo | Any release beyond invited friends | Before a public release |
 | A Google account for a Safe Browsing key, if M0 shows one is needed | Phishing and malware warnings | M9 |
 | A small server for crash reports and a place to host updates | Crash reports and updates | M9 |

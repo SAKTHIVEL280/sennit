@@ -4,6 +4,8 @@
 
 A student working on a small laptop, a researcher with 90 tabs and a person navigating by keyboard can all want a less crowded browser. Their preferred layouts may be completely different. Let users change one part without having to adopt an entire theme or workflow.
 
+**Beta scope.** This chapter explores more than the first beta contains. Tree-style tabs, repeatable actions, websites in panels, sync, device tabs, and calendar, email, weather or feed cards are outside it. The [feature list](beta.md) decides.
+
 Use the [layout specification](layouts.md) for the required combinations. Compact mode controls what stays visible. Density controls spacing independently.
 
 ## Choosing where tabs live
@@ -46,24 +48,24 @@ A user may want to restore yesterday’s windows on launch, open a company site 
 
 **Proposed starting choices**
 
-- **Blank** opens immediately with focus in the address bar. No content feed, history tiles, background fetches or dashboard suggestions.
+- **Blank** opens immediately with focus in the address bar. No content feed, history tiles, background fetches or suggested cards.
 - **Shortcuts** adds user-pinned sites and optional search. Allow folders, labels, keyboard numbers, custom icons and an optional local wallpaper. Keep frequently visited sites separate from deliberate pins.
-- **Dashboard** opens a grid with an edit mode. Add, duplicate, resize, move, lock or remove widgets by keyboard or pointer. Offer per-profile arrangements, restore defaults and undo. Never add a module after an update without consent.
+- **Cards** opens a grid with an edit mode. Add, duplicate, resize, move, lock or remove widgets by keyboard or pointer. Offer per-profile arrangements, restore defaults and undo. Never add a module after an update without consent.
 
 | Widget family | User value | Data and behavior to test |
 | --- | --- | --- |
 | Clock, time zones, timer, calculator | Quick utilities without a web search | Work offline. One timer survives opening multiple tabs without duplicate alerts. |
 | Tasks, notes, scratchpad | Remember a detail before switching context | Store locally, export and clear. Provide a hide switch for shared screens. |
-| Saved work, reading queue, pinned groups | Return to something intentionally saved | Reveal titles only when enabled. No private-window entries. |
+| Saved work, reading list, pinned groups | Return to something intentionally saved | Reveal titles only when enabled. No private-window entries. |
 | Bookmarks, recent downloads, device tabs | Reach frequently used resources | Explicitly enable sensitive lists. Show device and last sync time. |
 | Calendar and email | See the next appointment or unread count | Request minimum access only after setup. Hide details, revoke access and purge cache. |
 | Weather, feeds, exchange rates | Glance at chosen information | Manual city before location, named provider, refresh limit, stale timestamp and offline fallback. |
 | Website panels and extension widgets | Keep a preferred tool close | Defer until origin, sign-in, isolation, memory use and permission controls are proven. |
 
-**Dashboard test.** Open twenty new tabs while offline and then reconnect. Check that typing works immediately, widgets share refreshes, hidden cards stop rendering and fetching, and disabled providers receive no requests. Profile-level timers and alerts continue independently of card visibility. Test at 200% scaling and with all network widgets removed. A custom page that slows every new tab has failed its primary job.
+**Card test.** Open twenty new tabs while offline and then reconnect. Check that typing works immediately, widgets share refreshes, hidden cards stop rendering and fetching, and disabled providers receive no requests. Profile-level timers and alerts continue independently of card visibility. Test at 200% scaling and with all network widgets removed. A custom page that slows every new tab has failed its primary job.
 
 ## Three Windows exercises
 
-1. On a small screen, give a participant a dense dashboard and ask them to get back to an empty new tab, keeping their pinned sites saved.
+1. On a small screen, give a participant a Home full of cards and ask them to get back to an empty new tab, keeping their pinned sites saved.
 2. On a wide screen, ask them to put tabs on the right, retain a visible bookmarks panel on the left and compare two listings. Observe whether the page remains usable.
 3. With keyboard only, ask them to recreate a favorite setup, export it, import it into a clean profile and undo it. Record lost settings, misclicks and surprises.

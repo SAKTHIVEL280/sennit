@@ -48,6 +48,12 @@ def features(markdown):
             yield f'beta.md: {name} has unknown status "{status}"'
 
 
+def unknown_features(text, name, markdown):
+    known = set(re.findall(r'^\| ([A-Z]{3}-\d\d) \|', markdown, flags=re.M))
+    for found in sorted(set(re.findall(r'\b[A-Z]{3}-\d\d\b', text)) - known):
+        yield f'{name}: {found} is not in the feature list'
+
+
 def luminance(color):
     channels = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
     r, g, b = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
@@ -126,6 +132,7 @@ def self_test():
         tokens(css, motion.replace('| 160 ms |', '| 200 ms |')),
         features(beta + '\n| LAY-01 | Again | Never | Not started |\n'),
         features(beta.replace('| Not started |', '| Done |', 1)),
+        unknown_features('See LAY-99.', 'x', beta),
         raw_values('a { color: #fff; }', 'x'),
         raw_values('a {\n  transition: opacity 200ms ease;\n}', 'x'),
         # Joined here so this file does not trip its own check.
@@ -146,7 +153,10 @@ def self_test():
 documents = [p for p in root.rglob('*.md')
              if not {'engine', 'dist', 'node_modules', '.venv'} & set(p.relative_to(root).parts)]
 problems = list(links(documents))
-problems += features((root / 'docs/beta.md').read_text(encoding='utf8'))
+beta = (root / 'docs/beta.md').read_text(encoding='utf8')
+problems += features(beta)
+for path in documents:
+    problems += unknown_features(path.read_text(encoding='utf8'), path.relative_to(root), beta)
 problems += tokens((root / 'design/tokens.css').read_text(encoding='utf8'),
                    (root / 'docs/motion.md').read_text(encoding='utf8'))
 for sheet in (root / 'sennit').rglob('*.css'):
