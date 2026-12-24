@@ -180,3 +180,17 @@ img[src*="illustrations/shield-"],
 .downloadButton {
   padding: 0 calc(var(--sennit-space-3) - 8px) !important; /* Its box adds 8 px, so the icon ends as far in as the first one starts. */
 }
+
+/* History beside the page: its days are plain rows, with their edges under the search field and their text under each other */
+
+.sidebar-panel-scrollable-content {
+  margin-inline: calc(-1 * var(--space-xsmall)) !important; /* Its padding, which leaves room for focus rings */
+}
+
+moz-card.date-card {
+  --card-gap: var(--sennit-space-2) !important;
+  --card-padding: 0px !important;
+  --card-heading-padding-inline: var(--sennit-space-2) !important;
+  border: none !important;
+  background: none !important;
+}
