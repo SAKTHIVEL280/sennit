@@ -113,6 +113,7 @@ A sennit is braided cord. The mark is four strands, plaited, with the right side
 | Text | `color-text`, `color-text-muted` | Muted is for secondary facts. Never for errors or the only label. |
 | Interactive outline | `color-control-border` | Fields, checkboxes and anything a person must locate |
 | Decorative line | `color-divider` | Never the only sign that something is a control |
+| Under the pointer, the chosen row of a list | `color-hover`, on the tab strip `color-frame-hover` | It differs from what it lies on in both themes. In dark mode one value cannot do both. |
 | Selected tab | `color-selected` with `weight-strong` | Always equal to `color-surface`, so the tab joins the page |
 | Main action | `color-action` with `color-on-action` | One filled button per view. Darker than the accent in dark mode, so it does not shout. |
 | Pick up here line, checked marks | `color-accent` with `color-on-accent` | Small marks only, never a background |

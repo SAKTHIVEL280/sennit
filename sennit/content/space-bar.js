@@ -263,7 +263,7 @@
       const plain = !(strength || theme.pattern) || contrast;
       gSennit.root.toggleAttribute("sennit-tint", !plain);
       gSennit.weaker = false;
-      gSennit.essentialColor = contrast ? null : rgb(gSennit.token("color-hover")); // High contrast has names of colors.
+      gSennit.essentialColor = contrast ? null : rgb(gSennit.token("color-frame-hover")); // High contrast has names of colors.
       if (plain) {
         gSennit.layEssentials();
         return;

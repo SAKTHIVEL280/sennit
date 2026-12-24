@@ -8,6 +8,12 @@
   --sennit-own-surface: var(--sennit-color-surface); /* The same under every theme. */
 }
 
+#sidebar-container,
+#TabsToolbar,
+:root[sennit-column] #nav-bar {
+  --sennit-color-hover: var(--sennit-color-frame-hover);
+}
+
 :root[sennit][sennit-tint] {
   #nav-bar,
   #PersonalToolbar,

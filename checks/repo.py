@@ -10,12 +10,13 @@ import tempfile
 
 root = Path(__file__).resolve().parents[1]
 STATUSES = {'Not started', 'In progress', 'In test', 'Accepted', 'Blocked'}
-SURFACES = ['frame', 'surface', 'hover', 'selected']
+SURFACES = ['frame', 'surface', 'hover', 'frame-hover', 'selected']
 # (foreground, background, minimum contrast)
 PAIRS = [(text, on, 4.5) for on in SURFACES for text in ('text', 'text-muted')]
 PAIRS += [(text, on, 4.5) for on in ('frame', 'surface') for text in ('accent', 'warning', 'danger')]
 PAIRS += [(line, on, 3) for on in SURFACES for line in ('control-border', 'focus-ring')]
 PAIRS += [('on-action', 'action', 4.5), ('action', 'surface', 3)]
+PAIRS += [('hover', 'surface', 1.1), ('frame-hover', 'frame', 1.1)]  # Otherwise nobody sees the pointer arrive.
 RAW_VALUE = re.compile(r'#[0-9a-fA-F]{3,8}\b(?=[^{}]*[;}])|\b(?:rgba?|hsla?|oklch|cubic-bezier|steps|linear)\('
                        r'|(?<![\w.-])\d*\.?\d+m?s\b|(?<![\w-])(?:ease|ease-in|ease-out|ease-in-out|linear)(?![\w(-])')
 

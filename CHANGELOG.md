@@ -69,6 +69,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - `about:home`, also from an old session, shows Home instead of an empty page (HOM-01).
 - In one column the address stands in the middle, 8 pixels from both edges. It was 4 pixels too wide on the right (LAY-10).
 - The downloads page has a heading, the width of Settings and plain rows (CUS-10).
+- In the dark look, what the pointer is on and the chosen section in Settings are clearly visible. Both had nearly the color of what they lie on (DSN-01).
 - The address field keeps the color of the Space while someone types. It turned white, and purple-gray in dark Spaces and private windows. The mask of a private window is no longer purple (DSN-01, CUS-09).
 - “Import bookmarks…” and “Import from another browser” opened an empty Settings page. Both open the import window again, and no command can end on a section Sennit took out (CUS-10).
 - An empty bookmarks bar says which folder fills it, and the screen for toolbar buttons no longer offers Firefox’s “Recent browsing” (LAY-11, CUS-10).

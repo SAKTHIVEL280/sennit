@@ -51,6 +51,15 @@
   --content-area-shadow: none;
 }
 
+/* The rows under the address. High contrast keeps Firefox's, which mark the chosen one with the system's color. */
+@media not (forced-colors: active) {
+  :root:not([lwtheme]) {
+    --urlbarview-background-color-hover: color-mix(in srgb, var(--sennit-color-hover) 50%, transparent);
+    --urlbarview-background-color-selected: var(--sennit-color-hover);
+    --urlbarview-text-color-selected: var(--sennit-color-text);
+  }
+}
+
 /* Sizes. Comfortable, dense and touch come from the tokens. */
 :root:root:root {
   --tab-min-height: var(--sennit-tab-height);

@@ -8,6 +8,7 @@
   --sennit-color-frame: #e6eae8;
   --sennit-color-surface: #ffffff;
   --sennit-color-hover: #d9dfdc;
+  --sennit-color-frame-hover: #d9dfdc;
   --sennit-color-selected: #ffffff;
   --sennit-color-text: #19211f;
   --sennit-color-text-muted: #4d5a56;
@@ -79,7 +80,8 @@
   :root {
     --sennit-color-frame: #161a19;
     --sennit-color-surface: #242928;
-    --sennit-color-hover: #1f2423;
+    --sennit-color-hover: #303735;
+    --sennit-color-frame-hover: #1f2423;
     --sennit-color-selected: #242928;
     --sennit-color-text: #e8edeb;
     --sennit-color-text-muted: #a6b1ad;
@@ -129,6 +131,7 @@
     --sennit-color-frame: Canvas;
     --sennit-color-surface: Canvas;
     --sennit-color-hover: Canvas;
+    --sennit-color-frame-hover: Canvas;
     --sennit-color-selected: Highlight;
     --sennit-color-text: CanvasText;
     --sennit-color-text-muted: CanvasText;

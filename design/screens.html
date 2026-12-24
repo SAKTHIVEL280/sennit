@@ -44,6 +44,7 @@ SOFTWARE.
   --sennit-color-frame: #e6eae8;
   --sennit-color-surface: #ffffff;
   --sennit-color-hover: #d9dfdc;
+  --sennit-color-frame-hover: #d9dfdc;
   --sennit-color-selected: #ffffff;
   --sennit-color-text: #19211f;
   --sennit-color-text-muted: #4d5a56;
@@ -115,7 +116,8 @@ SOFTWARE.
   :root {
     --sennit-color-frame: #161a19;
     --sennit-color-surface: #242928;
-    --sennit-color-hover: #1f2423;
+    --sennit-color-hover: #303735;
+    --sennit-color-frame-hover: #1f2423;
     --sennit-color-selected: #242928;
     --sennit-color-text: #e8edeb;
     --sennit-color-text-muted: #a6b1ad;
@@ -165,6 +167,7 @@ SOFTWARE.
     --sennit-color-frame: Canvas;
     --sennit-color-surface: Canvas;
     --sennit-color-hover: Canvas;
+    --sennit-color-frame-hover: Canvas;
     --sennit-color-selected: Highlight;
     --sennit-color-text: CanvasText;
     --sennit-color-text-muted: CanvasText;
@@ -250,7 +253,7 @@ h1,h2,h3{font-size:inherit;font-weight:var(--sennit-weight-strong)}
 .head .wb button{width:48px;flex:0 1 auto;min-width:24px}.head .addr>.ib:first-child{margin-inline-start:-1px}.head .box{justify-content:flex-end}
 .head .addr{flex:none;width:100%;margin:0;background:var(--strip-field,var(--sennit-color-surface));color:var(--page-text);--sennit-color-text:var(--page-text);--sennit-color-text-muted:var(--page-muted);--sennit-color-focus-ring:var(--page-text)}
 .head .box .cut{display:none}
-.strip{min-width:0;min-height:0;display:flex;background:var(--sennit-color-frame);color:var(--sennit-color-text)}
+.strip{min-width:0;min-height:0;display:flex;background:var(--sennit-color-frame);color:var(--sennit-color-text);--sennit-color-hover:var(--sennit-color-frame-hover)}
 /* The theme of a Space is strong on the strip and lighter on the top bar, the selected tab and a plain Home, which share one surface. */
 .win{--page-text:var(--sennit-color-text);--page-muted:var(--sennit-color-text-muted);--page-divider:var(--sennit-color-divider);--page-border:var(--sennit-color-control-border);--page-surface:var(--sennit-color-surface);--page-hover:var(--sennit-color-hover);--page-accent:var(--sennit-color-accent)}
 [data-tint]>.strip{--sennit-color-frame:var(--strip-frame);--sennit-color-text:var(--strip-text);--sennit-color-hover:var(--strip-hover);--sennit-color-text-muted:var(--strip-muted);--sennit-color-divider:var(--strip-divider);--sennit-color-control-border:var(--strip-control-border);--sennit-color-focus-ring:var(--strip-text);--sennit-color-accent:var(--strip-text);background-image:var(--strip-image)}
