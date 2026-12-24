@@ -36,7 +36,8 @@
     leaving: new WeakSet(),
 
     async init() {
-      await SessionStore.promiseInitialized;
+      // Firefox replaces the tabs of every window it brings back. Icons added before that would be lost or come twice.
+      await SessionStore.promiseAllWindowsRestored;
       const start = await gBrowserInit.uriToLoadPromise;
       if (window.closed) {
         return;
@@ -209,8 +210,20 @@
     },
 
     restored(tab) {
-      if (!read(tab, SPACE) && !tab.pinned && !this.isEmptyPage(tab)) {
+      if (tab.pinned || this.isEmptyPage(tab)) {
+        this.update();
+        return;
+      }
+      const space = read(tab, SPACE);
+      if (!Spaces.all.some(s => s.id == space)) {
         write(tab, SPACE, this.now.id);
+        if (space) {
+          gSennit.say(`Its Space was deleted, so it opened in ${this.now.name}`);
+        }
+      }
+      // A closed tab that comes back takes the window to its own Space.
+      if (tab.selected) {
+        this.selected(tab);
       }
       this.update();
     },
