@@ -7,6 +7,14 @@
 
 @import url("chrome://browser/content/sennit/tokens.css");
 
+/* The maker's own file, fonts/webfonts/HankenGrotesk-Medium.woff2 at commit eff37d1 of github.com/marcologous/hanken-grotesk.
+   The one weight text in --sennit-font-display has. */
+@font-face {
+  font-family: "Hanken Grotesk";
+  font-weight: 500;
+  src: url("chrome://browser/content/sennit/hanken-grotesk-medium.woff2") format("woff2");
+}
+
 /* Firefox's names for the same things. Its menus, panels and fields follow from these. */
 :root:not([lwtheme]) {
   --toolbox-background-color: var(--sennit-color-frame);

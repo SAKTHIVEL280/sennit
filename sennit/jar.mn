@@ -10,6 +10,8 @@ browser.jar:
     content/browser/sennit/controls.js (content/controls.js)
     content/browser/sennit/customize.js (content/customize.js)
     content/browser/sennit/data.js (content/data.js)
+    content/browser/sennit/hanken-grotesk-medium.woff2 (content/hanken-grotesk-medium.woff2)
+    content/browser/sennit/hanken-grotesk-OFL.txt (content/hanken-grotesk-OFL.txt)
     content/browser/sennit/home-cards.js (content/home-cards.js)
     content/browser/sennit/home-edit.js (content/home-edit.js)
     content/browser/sennit/home-library.js (content/home-library.js)

@@ -94,6 +94,7 @@ A sennit is braided cord. The mark is four strands, plaited, with the right side
 - Use the files as drawn, without rotating, outlining, stretching or adding effects.
 - Keep the stagger. The first version had level sides, which looked too much like the Chevron oil company’s logo.
 - The name is set in [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), under the SIL Open Font License, and saved as shapes.
+- The browser carries the maker’s own file for the one weight it uses, `sennit/content/hanken-grotesk-medium.woff2`, with its license beside it. It holds Latin with Vietnamese, and Greek. Other scripts use the letters of Windows.
 
 **Similarity check, 24 December 2026.** The mark was compared by eye with the Chevron and Citroën logos, and web searches found no close match. This was not a trademark or image-database search.
 
