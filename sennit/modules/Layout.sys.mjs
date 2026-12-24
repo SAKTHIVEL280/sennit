@@ -17,15 +17,20 @@ const CHOICES = {
   floating: ["column", "always", "never"],
 };
 
+/** Width of the tab column in pixels. The limits are the owner's, see docs/layouts.md. */
+const WIDTH = { min: 200, max: 360, start: 256 };
+
 const listeners = new Set();
 let undoStack = [];
 
 export const Layout = {
   CHOICES,
+  WIDTH,
 
-  DEFAULTS: Object.freeze(
-    Object.fromEntries(Object.entries(CHOICES).map(([k, v]) => [k, v[0]]))
-  ),
+  DEFAULTS: Object.freeze({
+    ...Object.fromEntries(Object.entries(CHOICES).map(([k, v]) => [k, v[0]])),
+    width: WIDTH.start,
+  }),
 
   /** Keeps known choices with known values and fills the rest with the defaults. */
   clean(saved) {
@@ -35,7 +40,14 @@ export const Layout = {
         layout[name] = saved[name];
       }
     }
+    if (Number.isFinite(saved?.width)) {
+      layout.width = this.clampWidth(saved.width);
+    }
     return layout;
+  },
+
+  clampWidth(width) {
+    return Math.round(Math.min(WIDTH.max, Math.max(WIDTH.min, width)));
   },
 
   /** The profile's layout. A damaged setting gives the default layout instead of an error. */
@@ -102,6 +114,7 @@ export const Layout = {
       short: !side && !narrow && hide == "titles",
       hideTabs,
       hideBar: hide == "both" || hide == "bar",
+      width: layout.width,
       bookmarks: layout.bookmarks && !(!side && !narrow && hide == "titles"),
       spacing: layout.spacing,
       floating:

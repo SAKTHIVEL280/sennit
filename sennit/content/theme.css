@@ -105,13 +105,13 @@ body {
   box-shadow: none;
 }
 
-/* How much width the tab column takes from the page. window.js measures --sennit-side. */
+/* How much width the tab column takes from the page. window.js sets --sennit-side. */
 :root[sennit] {
   --rail: calc(var(--sennit-tab-height) + 2 * var(--sennit-space-2));
   --column: 0px;
 
   &:is([sennit-edge="left"], [sennit-edge="right"]):not([sennit-hide-tabs]) {
-    --column: var(--sennit-side, 256px);
+    --column: var(--sennit-side);
   }
 
   &[sennit-rail] {
@@ -204,8 +204,8 @@ body {
   color: var(--sennit-color-text);
   padding-block-start: var(--sennit-space-1);
 
-  &[sidebar-launcher-expanded]:not([style*="width"]) {
-    width: var(--sennit-side, 256px);
+  &[sidebar-launcher-expanded] {
+    width: var(--sennit-side) !important; /* Firefox writes its own width on the element. */
   }
 }
 
@@ -452,6 +452,12 @@ body {
     }
   }
 
+  /* Left alone, the grid gives each of these a sliver of width beside the column. */
+  #toolbar-menubar,
+  #TabsToolbar {
+    grid-area: 1 / 4 / 2 / 5;
+  }
+
   #nav-bar {
     grid-area: 1 / 1 / 2 / 2;
     contain: inline-size;
@@ -478,6 +484,13 @@ body {
     margin-inline-start: auto;
   }
 
+  /* Firefox adds up the buttons as one row and moves "too many" into a menu. It leaves out what is
+     not static or relative (CustomizableUI, getOverflowInfo). Here the buttons wrap instead. */
+  #nav-bar > :not(#nav-bar-customization-target),
+  #nav-bar-customization-target > * {
+    position: sticky;
+  }
+
   #nav-bar-customization-target {
     min-width: 100%;
     flex-wrap: wrap;
@@ -495,6 +508,9 @@ body {
   #PersonalToolbar {
     grid-area: 1 / 2 / 2 / -1;
     background-color: var(--sennit-color-surface);
+  }
+
+  &[sennit-bookmarks] #PersonalToolbar {
     min-height: calc(var(--sennit-control-height) + var(--sennit-space-3));
   }
 }
@@ -521,6 +537,10 @@ body {
 }
 
 :root[sennit][sennit-column][sennit-edge="right"] {
+  body > #browser > #sidebar-container {
+    grid-column: 5 / 6;
+  }
+
   #nav-bar {
     grid-column: 5 / 6;
   }
@@ -532,18 +552,12 @@ body {
 
 /* With the bookmarks bar, the window buttons stand at its end and the menu ends the first row. */
 :root[sennit][sennit-column][sennit-bookmarks] {
-  #nav-bar > .titlebar-buttonbox-container {
-    position: fixed;
-    inset-block-start: 0;
-    inset-inline-end: 0;
-    z-index: 2;
+  #PersonalToolbar > .titlebar-buttonbox-container {
+    margin-inline-start: auto;
+    align-self: stretch;
   }
 
-  &[customtitlebar] #PersonalToolbar {
-    padding-inline-end: var(--window-controls-size);
-  }
-
-  #PanelUI-button {
+  #nav-bar > #PanelUI-button {
     position: absolute;
     inset-block-start: var(--sennit-space-1);
     inset-inline-end: calc(var(--sennit-space-2) - 2px);
@@ -624,13 +638,56 @@ body {
     box-shadow: var(--sennit-shadow-raised);
   }
 
-  &[sennit-column] #nav-bar {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-start: 0;
-    width: var(--sennit-side, 256px);
-    z-index: 6;
+  /* In one column both parts stay in the grid, so the tabs begin where the address ends. */
+  &[sennit-column] {
+    #nav-bar {
+      position: relative;
+      width: var(--sennit-side);
+      z-index: 6;
+      transition: var(--bar-move);
+    }
+
+    body > #browser > #sidebar-container {
+      position: relative;
+      grid-column: 1 / 2;
+    }
+
+    &[sennit-edge="right"] {
+      #nav-bar,
+      body > #browser > #sidebar-container {
+        justify-self: end;
+      }
+
+      body > #browser > #sidebar-container {
+        grid-column: 5 / 6;
+      }
+    }
+  }
+}
+
+/* Firefox draws the address above everything, so it has to be hidden by itself here too. */
+:root[sennit][sennit-column][sennit-hide-tabs]:not([sennit-show-tabs]) #urlbar:not([focused]) {
+  visibility: hidden;
+}
+
+/* One column with a hidden bookmarks bar: the page starts at the top and the bar slides over it. */
+:root[sennit][sennit-column][sennit-bookmarks][sennit-hide-bar] {
+  body > #browser > :not(#sidebar-container, #sidebar-launcher-splitter) {
+    grid-row: 1 / -1;
+  }
+
+  #PersonalToolbar {
+    position: relative;
+    z-index: 4;
     transition: var(--bar-move);
+  }
+
+  &:not([sennit-show-bar]) #PersonalToolbar {
+    transform: translateY(-100%);
+  }
+
+  &[sennit-show-bar] #PersonalToolbar {
+    box-shadow: var(--sennit-shadow-raised);
   }
 }
 
@@ -720,4 +777,17 @@ body {
 
 :root[sennit][sennit-rail] #sidebar-container {
   width: var(--rail) !important;
+}
+
+/* The line that changes the width of the tab column. An icon rail has one width only. */
+#sidebar-launcher-splitter {
+  cursor: ew-resize;
+
+  &:focus-visible {
+    background-color: var(--sennit-color-focus-ring);
+  }
+
+  :root[sennit-rail] & {
+    display: none;
+  }
 }

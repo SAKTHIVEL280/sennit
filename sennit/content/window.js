@@ -29,6 +29,11 @@ var gSennit = {
     window.addEventListener("unload", () => this.stopListening(), {
       once: true,
     });
+    this.windowButtons = document.querySelector(
+      "#nav-bar > .titlebar-buttonbox-container"
+    );
+    this.divider = document.getElementById("sidebar-launcher-splitter");
+    this.watchDivider();
     this.addMenu();
     this.addFindButton();
     this.hideFirefoxTools();
@@ -52,6 +57,7 @@ var gSennit = {
       value === false || value === ""
         ? this.root.removeAttribute(name)
         : this.root.setAttribute(name, value === true ? "" : value);
+    this.showWidth(now.width);
     set("sennit-edge", now.edge);
     set("sennit-column", now.column);
     set("sennit-rail", now.rail);
@@ -62,13 +68,17 @@ var gSennit = {
     set("sennit-density", now.spacing == "comfortable" ? "" : now.spacing);
     set("sennit-bookmarks", now.bookmarks);
 
+    // In one column the window buttons stand at the end of the bookmarks bar, if there is one.
+    document
+      .getElementById(now.column && now.bookmarks ? "PersonalToolbar" : "nav-bar")
+      .append(this.windowButtons);
+
     const prefs = Services.prefs;
     prefs.setBoolPref("sidebar.verticalTabs", now.side);
     if (now.side) {
       prefs.setBoolPref("sidebar.position_start", now.edge == "left");
       this.whenColumnReady(() => {
         SidebarController._state.launcherExpanded = !this.now.rail;
-        this.measureColumn();
       });
     }
     prefs.setStringPref(
@@ -84,15 +94,66 @@ var gSennit = {
     }
   },
 
-  /** The address above the tabs, and the column over the page, are as wide as the tabs. */
-  measureColumn() {
-    this.columnSize ??= new ResizeObserver(([entry]) => {
-      const width = entry.borderBoxSize[0].inlineSize;
-      if (width && !this.now.rail) {
-        this.root.style.setProperty("--sennit-side", `${width}px`);
+  /** Shows a width at once. The tabs, the address above them and the page all follow it. */
+  showWidth(width) {
+    this.width = this.Layout.clampWidth(width);
+    this.root.style.setProperty("--sennit-side", `${this.width}px`);
+    this.divider.setAttribute("aria-valuenow", this.width);
+  },
+
+  /**
+   * The line between the column and the page changes the column's width. Firefox's own divider
+   * needs a flex box around it (nsSplitterFrame.cpp, IsValidParentBox) and this window is a grid.
+   */
+  watchDivider() {
+    const { min, max, start } = this.Layout.WIDTH;
+    const divider = this.divider;
+    for (const [name, value] of Object.entries({
+      role: "separator",
+      tabindex: 0,
+      "aria-orientation": "vertical",
+      "aria-label": "Width of the tab column",
+      "aria-valuemin": min,
+      "aria-valuemax": max,
+    })) {
+      divider.setAttribute(name, value);
+    }
+    // One drag, or one held key, is saved once, so it is also one step to undo.
+    const save = () => this.Layout.set({ width: this.width });
+    const onLeft = () => {
+      const column = document.getElementById("sidebar-container");
+      return column.getBoundingClientRect().left < window.innerWidth / 2;
+    };
+    let grab = null;
+    divider.addEventListener("pointerdown", event => {
+      if (event.button == 0) {
+        grab = { x: event.clientX, width: this.width };
+        divider.setPointerCapture(event.pointerId);
       }
     });
-    this.columnSize.observe(document.getElementById("sidebar-container"));
+    divider.addEventListener("pointermove", event => {
+      if (grab) {
+        const moved = event.clientX - grab.x;
+        this.showWidth(grab.width + (onLeft() ? moved : -moved));
+      }
+    });
+    divider.addEventListener("lostpointercapture", () => {
+      grab = null;
+      save();
+    });
+    divider.addEventListener("dblclick", () => {
+      this.showWidth(start);
+      save();
+    });
+    divider.addEventListener("keydown", event => {
+      const step = { ArrowLeft: -8, ArrowRight: 8 }[event.key];
+      if (step) {
+        event.preventDefault();
+        this.showWidth(this.width + (onLeft() ? step : -step));
+      }
+    });
+    divider.addEventListener("keyup", save);
+    divider.addEventListener("blur", save);
   },
 
   whenColumnReady(callback) {
@@ -324,7 +385,7 @@ var gSennit = {
     this.whenColumnReady(() => {
       const sheet = new CSSStyleSheet();
       sheet.replaceSync(
-        ".buttons-wrapper, #sidebar-tools-and-extensions-splitter { display: none }"
+        ".buttons-wrapper, #sidebar-tools-and-extensions-splitter { display: none } .wrapper { width: 100% !important }"
       );
       document.querySelector("sidebar-main").shadowRoot.adoptedStyleSheets.push(sheet);
     });
