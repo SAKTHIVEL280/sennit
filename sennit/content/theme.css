@@ -165,6 +165,17 @@ body {
   }
 }
 
+/* A page in full screen covers the whole grid. What Firefox hides around it would still take up its row or column. */
+:root[sennit][inDOMFullscreen] body > #browser {
+  grid-area: 1 / 1 / -1 / -1 !important;
+
+  > #tabbrowser-tabbox {
+    grid-area: 1 / 1 / -1 / -1 !important;
+    margin: 0 !important;
+    border: 0 !important;
+  }
+}
+
 :root[sennit]:is([sennit-edge="left"], [sennit-edge="right"]) body {
   > #navigator-toolbox {
     grid-area: 1 / 2 / 3 / -1;
