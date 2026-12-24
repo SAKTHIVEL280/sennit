@@ -18,6 +18,17 @@ One feature ID, one branch made from `develop`, one reviewable change at a time.
 
 If something unexpected appears, stop and find the cause before changing anything else. Work you did not create may belong to the owner: look at it, then ask.
 
+## Never guess
+
+**Owner decision, 24 December 2026.** Know first, then work. This holds for code, documents, reports and answers to the owner.
+
+- **Firefox, Windows and libraries.** Read the pinned source in `engine/firefox` or the maker’s own documentation before calling, changing or describing anything. Done when you can name the file and line, or the page, that shows it.
+- **A fault.** Reproduce it and measure it until the cause is shown. Then change one thing and measure again.
+- **Sizes, colors and places.** Take them from the tokens and the approved designs, and measure the result in the running browser.
+- **A fact you cannot find.** Test it in a small trial. If that is not possible, write “unproven” beside it and put it on the owner’s list.
+- **A choice that belongs to the owner.** Ask. Say what you know and what you do not.
+- **Times and progress.** Report what was measured. Call an estimate an estimate and say what it is based on.
+
 ## Read before you work
 
 | When you are about to | Read first |

@@ -223,6 +223,7 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Gecko, the Firefox engine | Decided by the owner |
 | Every listed feature in the first beta, tested one at a time | Decided by the owner |
 | Everything is aligned perfectly, measured by a check | Decided by the owner |
+| Nothing in this project is guessed. Facts are looked up or measured first, and what is unknown is called unproven. | Decided by the owner |
 | 60 FPS or better with smooth curves, a steady 30 allowed on battery, and never any flutter | Decided by the owner |
 | First launch asks for vertical or horizontal tabs | Decided by the owner |
 | Setup is a window of its own that asks everything before the browser starts, as in Zen | Decided by the owner |
