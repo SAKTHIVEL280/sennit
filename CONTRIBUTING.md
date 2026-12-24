@@ -2,6 +2,18 @@
 
 How changes get into Skein. Applies to people and agents.
 
+## Set up a clone
+
+```sh
+git config core.hooksPath .githooks
+python3 -m pip install -r checks/requirements.txt
+python3 checks/repo.py && python3 checks/review.py
+```
+
+The first line runs both checks before every commit. Python 3 and Node.js are required. GitHub repeats the checks on every pull request.
+
+Contributions are accepted under the [Mozilla Public License 2.0](LICENSE).
+
 ## Branches
 
 `main` always works. All changes arrive through short-lived branches, ideally merged within a few days.
@@ -49,6 +61,8 @@ Review in this order: data loss and privacy, correct behavior, accessibility, mo
 - [ ] A test fails without the change and passes with it
 - [ ] `python3 checks/review.py` and `python3 checks/repo.py` pass
 - [ ] Failure, empty and long-content cases are handled
+- [ ] The [leak rules](docs/engineering/leaks.md) are followed
+- [ ] The diff was reviewed and every finding is fixed or listed
 - [ ] Keyboard use works. Names are correct in a screen reader.
 - [ ] Interface changes follow the [design system](docs/engineering/design-system.md)
 - [ ] Animations meet the [motion requirement](docs/motion.md)
