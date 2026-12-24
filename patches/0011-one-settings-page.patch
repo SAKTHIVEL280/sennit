@@ -17,6 +17,18 @@ Remove:  never. Sennit has one settings page.
    let hash = document.location.hash;
    let category = aCategory || hash.substring(1) || kDefaultCategoryInternalName;
  
+@@ -692,6 +692,11 @@
+     document.location.hash = kDefaultCategory;
+     gSearchResultsPane.query = null;
+   }
++  // Sennit took some sections out, and commands elsewhere still lead there.
++  if (category != "paneSearchResults" && !gCategoryInits.has(category)) {
++    category = kDefaultCategoryInternalName;
++    subcategory = null;
++  }
+ 
+   // Updating the hash (below) or changing the selected category
+   // will re-enter gotoPref.
 --- a/browser/components/preferences/preferences.xhtml
 +++ b/browser/components/preferences/preferences.xhtml
 @@ -38,6 +38,10 @@
@@ -40,3 +52,18 @@ Remove:  never. Sennit has one settings page.
    <script src="chrome://browser/content/preferences/extensionControlled.js"/>
    <script src="chrome://browser/content/preferences/findInPage.js"/>
    <script src="chrome://browser/content/migration/migration-wizard.mjs" type="module"></script>
+--- a/browser/components/preferences/config/LegacyPaneMappings.mjs
++++ b/browser/components/preferences/config/LegacyPaneMappings.mjs
+@@ -40,10 +40,10 @@
+     { category: "tabsBrowsing", subcategory: "link-preview" },
+   ],
+ 
+-  ["general-migrate", { category: "sync", subcategory: "migrate" }],
++  ["general-migrate", { category: "sennitData", subcategory: "migrate" }],
+   [
+     "general-migrate-autoclose",
+-    { category: "sync", subcategory: "migrate-autoclose" },
++    { category: "sennitData", subcategory: "migrate-autoclose" },
+   ],
+ 
+   ["general-drm", { category: "tabsBrowsing", subcategory: "drm" }],

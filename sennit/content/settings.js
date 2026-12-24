@@ -9,7 +9,6 @@
 "use strict";
 
 {
-  const { MigrationUtils } = ChromeUtils.importESModule("resource:///modules/MigrationUtils.sys.mjs");
   const { h, button, choices, keepDrawn, undoButton } = gSennit;
   const win = () => window.browsingContext.topChromeWindow;
 
@@ -65,9 +64,7 @@
         h(
           "div",
           { class: "sennit-row" },
-          button("Import from another browser", () =>
-            MigrationUtils.showMigrationWizard(win(), { entrypoint: MigrationUtils.MIGRATION_ENTRYPOINTS.PREFERENCES })
-          )
+          button("Import from another browser", () => window.gMainPane.showMigrationWizardDialog())
         ),
       ],
     ],
@@ -94,6 +91,13 @@
     }
     nav.insertBefore(h("hr"), first);
   };
+  // Firefox's commands for an import come here, see LegacyPaneMappings.mjs. Its own section did this before.
+  document.addEventListener("paneshown", ({ detail }) => {
+    if (detail.category == paneOf("data") && detail.subcategory?.startsWith("migrate")) {
+      window.gMainPane.showMigrationWizardDialog({ closeTabWhenDone: detail.subcategory == "migrate-autoclose" });
+    }
+  });
+
   // Firefox builds the page when this event reaches the document. Sennit's sections have to be there before, and the
   // links of the sections it took out can only go after.
   window.addEventListener("DOMContentLoaded", build, { once: true, capture: true });

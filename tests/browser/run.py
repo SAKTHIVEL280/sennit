@@ -177,8 +177,11 @@ class Browser:
     """One run of Firefox, driven through its own test interface."""
 
     def __init__(self, program, profile, log):
-        environment = os.environ | {'MOZ_GTK_TITLEBAR_DECORATION': 'client', 'MOZ_HEADLESS_WIDTH': '1280',
-                                    'MOZ_HEADLESS_HEIGHT': '768'}
+        home = Path(f'{profile}-home')  # An empty one, because Firefox offers to import from every browser it finds.
+        home.mkdir(exist_ok=True)
+        environment = {name: value for name, value in os.environ.items() if not name.startswith('XDG_')}
+        environment |= {'HOME': str(home), 'MOZ_GTK_TITLEBAR_DECORATION': 'client', 'MOZ_HEADLESS_WIDTH': '1280',
+                        'MOZ_HEADLESS_HEIGHT': '768'}
         self.process = subprocess.Popen(
             [program, '--headless', '--no-remote', '--purgecaches', '--marionette', '--remote-allow-system-access',
              '--profile', profile], stdout=log, stderr=log, env=environment)
