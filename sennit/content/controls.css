@@ -89,7 +89,31 @@
       width: 100%;
       height: 24px;
       margin: 0;
-      accent-color: var(--sennit-color-action);
+
+      @media not (forced-colors: active) {
+        appearance: none;
+        background: none;
+
+        &::-moz-range-track {
+          height: 4px;
+          border-radius: 2px;
+          background: var(--sennit-color-divider);
+        }
+
+        &::-moz-range-progress {
+          height: 4px;
+          border-radius: 2px;
+          background: var(--sennit-color-action);
+        }
+
+        &::-moz-range-thumb {
+          width: 16px;
+          height: 16px;
+          border: 0;
+          border-radius: 50%;
+          background: var(--sennit-color-action);
+        }
+      }
     }
   }
 
@@ -340,4 +364,26 @@
 .sennit-settings {
   --colors: repeat(12, 28px);
   --blends: repeat(6, minmax(0, 1fr));
+}
+
+/* Two columns where one would scroll beside empty room */
+@media (width >= 1500px) {
+  .sennit-pane:has(> .wide) {
+    width: 1136px;
+  }
+
+  :is(#sennit-customize, .sennit-pane) > .sennit-settings.wide {
+    display: block;
+    columns: 2;
+    column-gap: var(--sennit-space-8);
+
+    > * {
+      break-inside: avoid;
+      margin-block-end: var(--sennit-space-6);
+    }
+
+    > h3 {
+      break-after: avoid;
+    }
+  }
 }

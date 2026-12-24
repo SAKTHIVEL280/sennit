@@ -69,6 +69,11 @@ img[src*="illustrations/shield-"],
   width: min(100%, 720px) !important;
 }
 
+/* The same room under the search field in every section */
+#mainPrefPane {
+  padding-block-start: var(--sennit-space-3) !important;
+}
+
 /* Firefox Labs offers unfinished Firefox features. Firefox shows and hides the link by itself, so it cannot be removed. */
 #category-experimental {
   display: none !important;
@@ -83,12 +88,19 @@ img[src*="illustrations/shield-"],
     display: none;
   }
 
-  > h1 {
+  > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: var(--button-min-height); /* The heading stays where Firefox's sections have it, whatever is beside it. */
+  }
+
+  h1 {
     display: flex;
     align-items: center;
     gap: var(--sennit-space-2);
     min-height: var(--button-min-height);
-    margin: 0;
+    margin: 0 !important;
 
     > img {
       width: var(--sennit-icon-size);

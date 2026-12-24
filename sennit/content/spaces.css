@@ -425,6 +425,7 @@
   appearance: none;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: var(--sennit-control-height);
   margin: 0;
   padding: 0 var(--sennit-space-4);

@@ -45,10 +45,11 @@
   /** Opens one of Sennit's screens, which stand over the page. */
   const go = (text, open) => button(text, () => open(win().gSennit));
 
+  /** Name, explanation, what is in it, and for a section whose changes can be undone also its class. */
   const SECTIONS = {
-    look: ["Look", "Colors of the Space you are in, and light or dark", () => [...choices.look(win()), undoButton()]],
-    window: ["Window", "Where tabs and the address are, and what stays on screen", () => [...choices.window(), undoButton()]],
-    links: ["Links", "What happens when a link asks for a new tab", () => [...choices.links(), undoButton()]],
+    look: ["Look", "Colors of the Space you are in, and light or dark", () => choices.look(win()), "wide"],
+    window: ["Window", "Where tabs and the address are, and what stays on screen", () => choices.window(), "wide"],
+    links: ["Links", "What happens when a link asks for a new tab", () => choices.links(), ""],
     spaces: [
       "Spaces and Home",
       "Spaces keep the tabs of one task together. Home is what you see when nothing is open.",
@@ -81,12 +82,13 @@
     const panes = document.getElementById("mainPrefPane");
     const first = nav.firstElementChild;
     document.getElementById("category-about-firefox").setAttribute("iconsrc", INFO);
-    for (const [id, [name, about, draw]] of Object.entries(SECTIONS)) {
+    for (const [id, [name, about, draw, kind]] of Object.entries(SECTIONS)) {
       const link = h("moz-page-nav-button", { view: paneOf(id), iconsrc: icon(id) });
       link.textContent = name;
       nav.insertBefore(link, first);
-      const body = h("div", { class: "sennit-settings" });
-      const pane = h("div", { class: "sennit-pane", "data-category": paneOf(id), hidden: true }, h("h1", {}, h("img", { src: icon(id), alt: "" }), name), h("p", { class: "about" }, about), body);
+      const body = h("div", { class: `sennit-settings ${kind ?? ""}` });
+      const head = h("header", {}, h("h1", {}, h("img", { src: icon(id), alt: "" }), name), kind !== undefined && undoButton());
+      const pane = h("div", { class: "sennit-pane", "data-category": paneOf(id), hidden: true }, head, h("p", { class: "about" }, about), body);
       panes.append(pane);
       window.register_module(paneOf(id), { init: () => keepDrawn(body, draw) });
     }
