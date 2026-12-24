@@ -74,6 +74,15 @@ const zones = HomeRules.makeCard("zones", { zones: [3, "x".repeat(64), "a", "b",
 assert.deepEqual(zones, ["a", "b", "c", "d", "e", "f"], "at most six cities");
 assert.deepEqual([undefined, false, "no"].map(names => HomeRules.cleanLook({ names }).names), [true, false, true]);
 
+// Whatever cannot be kept is reported, so Spaces.sys.mjs copies the file before it is saved without it.
+const losses = saved => {
+  let n = 0;
+  HomeRules.clean(saved, () => n++);
+  return n;
+};
+assert.deepEqual([undefined, { cards: [] }, HomeRules.clean()].map(losses), [0, 0, 0]);
+assert.deepEqual([{ cards: [{ kind: "from a newer Sennit" }, null, { kind: "clock" }] }, { cards: "x" }, "x"].map(losses), [2, 1, 1]);
+
 // Cards never overlap, never leave the grid and keep their size. Growing leaves no gap.
 const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 let seed = 7;

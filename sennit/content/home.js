@@ -10,7 +10,12 @@
 {
   const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs");
   const { HomePage } = ChromeUtils.importESModule("resource:///modules/HomePage.sys.mjs");
+  const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
+  const { SpaceRules } = ChromeUtils.importESModule("resource:///modules/sennit/SpaceRules.sys.mjs");
   const { h, spaces } = gSennit;
+
+  /** What can change a card although no tab or Space did. */
+  const NEWS = ["sessionstore-closed-objects-changed", "wake_notification", "intl:app-locales-changed"];
 
   const byId = id => document.getElementById(id);
 
@@ -18,10 +23,15 @@
     private: PrivateBrowsingUtils.isWindowPrivate(window),
     /** The tab that Home was opened over, while it is. */
     below: null,
+    /** The cards on the page, by id: the element, its inside, and what it showed last. */
+    boxes: new Map(),
+    /** Home while a card or a slider is being dragged. It is saved when the pointer lets go. */
+    draft: null,
 
     init() {
       this.element = h("div", { id: "sennit-home", role: "region", "aria-label": "Home", hidden: true });
       byId("tabbrowser-tabbox").append(this.element);
+      this.private ? this.element.append(this.privateNote()) : this.build();
       // Firefox's menu, button and shortcut for Home all end here.
       BrowserCommands.home = event => event?.button != 2 && this.command();
       window.addEventListener("keydown", event => this.key(event), true);
@@ -29,6 +39,60 @@
       const widgets = { onWidgetAdded: id => id == "home-button" && this.drawButton() };
       CustomizableUI.addListener(widgets);
       window.addEventListener("unload", () => CustomizableUI.removeListener(widgets), { once: true });
+    },
+
+    build() {
+      this.grid = h("div", { class: "cards" });
+      this.foot = h("div", { class: "foot" });
+      this.page = h("div", { class: "page" }, this.grid, this.foot);
+      this.scroller = h("div", { class: "scroller" }, this.page);
+      this.element.append(this.scroller);
+      new ResizeObserver(() => this.place()).observe(this.scroller);
+      const refresh = () => this.refresh();
+      window.addEventListener("activate", refresh);
+      for (const topic of NEWS) {
+        Services.obs.addObserver(refresh, topic);
+      }
+      window.addEventListener(
+        "unload",
+        () => {
+          clearTimeout(this.timer);
+          for (const topic of NEWS) {
+            Services.obs.removeObserver(refresh, topic);
+          }
+        },
+        { once: true }
+      );
+    },
+
+    /** The Home of this Space: its own, or the one that Spaces share. */
+    get saved() {
+      return this.draft ?? spaces.now.home ?? Spaces.data.home;
+    },
+
+    /**
+     * Changes the cards or the look of Home.
+     *
+     * @param {Function} change gets the saved Home and changes it
+     * @returns {Function} puts this Home back as it was. It does nothing once Home was changed again after that.
+     */
+    change(change) {
+      this.draft = null;
+      const own = spaces.now.home && spaces.now.id;
+      const homeOf = data => (own ? data.spaces.find(s => s.id == own)?.home : data.home);
+      const before = this.saved;
+      const wanted = structuredClone(before);
+      change(wanted);
+      const after = HomeRules.clean(wanted);
+      const put = (data, home) => (own ? SpaceRules.editSpace(data, own, { home }) : (data.home = home));
+      return Spaces.change(data => {
+        put(data, after);
+        return later => {
+          if (homeOf(later) == after) {
+            put(later, before);
+          }
+        };
+      });
     },
 
     get isOver() {
@@ -124,8 +188,139 @@
         this.below = null;
       }
       this.element.hidden = surface == "tabs";
-      this.element.replaceChildren(...(this.private ? [this.privateNote()] : []));
+      if (!this.private) {
+        this.page.hidden = !surface.endsWith("-local");
+        this.drawCards();
+      }
       this.drawButton();
+    },
+
+    /** Puts the cards in their order. One that is there already stays the same element, with what is typed in it. */
+    drawCards() {
+      const now = JSON.stringify([this.saved, spaces.now.color]);
+      if (this.element.hidden || this.page.hidden || now == this.drawn) {
+        this.refresh();
+        return;
+      }
+      this.drawn = now;
+      const old = this.boxes;
+      this.boxes = new Map();
+      const shown = this.saved.cards.filter(card => gSennit.cards[card.kind]);
+      for (const [at, card] of shown.entries()) {
+        const box = old.get(card.id) ?? this.makeBox(card);
+        old.delete(card.id);
+        box.card = card;
+        box.element.className = `card in-${card.frame}`;
+        box.element.style.setProperty("--tint", card.tint || `var(--sennit-mark-${spaces.now.color})`);
+        this.boxes.set(card.id, box);
+        const there = this.grid.children[at];
+        if (there != box.element) {
+          // Moving, unlike inserting again, keeps the focus and the place in a list.
+          box.element.isConnected ? this.grid.moveBefore(box.element, there) : this.grid.insertBefore(box.element, there ?? null);
+        }
+      }
+      for (const { element } of old.values()) {
+        element.remove();
+      }
+      this.refresh();
+      this.place();
+    },
+
+    makeBox(card) {
+      const { name } = HomeRules.CARDS[card.kind];
+      const inside = h("div", { class: "in" });
+      const element = h(
+        "section",
+        { "aria-label": name, "data-kind": card.kind },
+        h("header", {}, h("h3", { class: "cut" }, name)),
+        inside
+      );
+      return { element, inside };
+    },
+
+    /** Draws the cards that have something new to show, and waits for the next minute or second if one shows the time. */
+    refresh() {
+      clearTimeout(this.timer);
+      this.timer = 0;
+      if (this.element.hidden || this.page.hidden) {
+        return;
+      }
+      let grew = false;
+      let step = 0;
+      for (const box of this.boxes.values()) {
+        const { card, inside } = box;
+        const { id, w, h: height, frame, tint, ...own } = card; // Only what is left changes the inside.
+        const kind = gSennit.cards[card.kind];
+        const data = kind.read(card);
+        const now = JSON.stringify([own, data]);
+        const every = kind.every?.(card);
+        step = every == "second" ? 1000 : step || (every ? 60000 : 0);
+        if (box.showed != now) {
+          const key = inside.contains(document.activeElement) && document.activeElement.dataset.key;
+          inside.replaceChildren(...kind.draw(card, data).filter(Boolean));
+          if (key) {
+            inside.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus();
+          }
+          box.showed = now;
+          grew = true;
+        }
+      }
+      if (step) {
+        this.timer = setTimeout(() => this.refresh(), step - (Date.now() % step));
+      }
+      if (grew) {
+        this.place();
+      }
+    },
+
+    get ticking() {
+      return !!this.timer;
+    },
+
+    /**
+     * Gives every card its place. Home has eight columns, so a card keeps its share of the page in every window.
+     * Below 560 pixels there are fewer, and cards grow to fill them. The saved sizes never change here.
+     */
+    place() {
+      const { grid, scroller } = this;
+      const width = grid.clientWidth;
+      if (!width) {
+        return;
+      }
+      const { look } = this.saved;
+      const cols = width >= 560 ? HomeRules.WIDE : width >= 400 ? 4 : 2;
+      const wide = cols == HomeRules.WIDE;
+      const gap = Math.min({ little: 12, much: 40 }[look.gap] ?? 24, width < 820 ? 16 : 40);
+      const boxes = [...this.boxes.values()];
+      const sizes = boxes.map(({ card }) => [wide ? card.w : Math.max(2, Math.round((card.w * cols) / HomeRules.WIDE)), card.h]);
+      grid.style.gap = `${gap}px`;
+      grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+      grid.toggleAttribute("wide", wide);
+      const around = 120; // The margins of the page and the line below the cards.
+      // Rows stretch a little to use a tall page. A card whose words do not fit gets more rows, a list scrolls instead.
+      for (let turn = 0; turn < 6; turn++) {
+        const places = HomeRules.pack(sizes, cols, !wide || look.fill == "grow");
+        const rows = Math.max(1, ...places.map(p => p.y + p.h));
+        const room = (scroller.clientHeight - around - (rows - 1) * gap) / rows;
+        const row = wide ? Math.max(56, Math.min(76, Math.floor(room))) : 56;
+        grid.style.gridAutoRows = `${row}px`;
+        for (const [i, p] of places.entries()) {
+          boxes[i].element.style.gridArea = `${p.y + 1} / ${p.x + 1} / span ${p.h} / span ${p.w}`;
+        }
+        // All reading comes after all writing, so this lays the page out once a turn.
+        const more = boxes.map(({ inside }) => {
+          const end = Math.max(0, ...[...inside.children].map(part => part.offsetTop + part.offsetHeight));
+          return Math.max(0, end - inside.clientHeight - 1);
+        });
+        if (!more.some(Boolean)) {
+          break;
+        }
+        for (const [i, missing] of more.entries()) {
+          if (missing) {
+            sizes[i][1] = places[i].h + Math.ceil(missing / (row + gap));
+          }
+        }
+      }
     },
 
     privateNote() {

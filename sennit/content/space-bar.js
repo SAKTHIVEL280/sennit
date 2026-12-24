@@ -69,6 +69,7 @@
 
   gSennit.h = h;
   gSennit.icon = icon;
+  gSennit.tile = tile;
 
   // The message at the bottom, with Undo
 

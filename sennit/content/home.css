@@ -8,24 +8,336 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  overflow: auto;
-  box-sizing: border-box;
-  padding: var(--sennit-space-8) 48px var(--sennit-space-6);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   background: var(--sennit-color-surface);
   color: var(--sennit-color-text);
   font: var(--sennit-weight-regular) var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
 
-  &[hidden] {
+  &[hidden],
+  [hidden] {
     display: none;
   }
 
-  :is(h1, h3, h4, p) {
+  :is(h1, h2, h3, h4, p, ul, fieldset) {
     margin: 0;
+    padding: 0;
+  }
+
+  .muted {
+    color: var(--sennit-color-text-muted);
+  }
+
+  .small {
+    font-size: var(--sennit-text-small);
+    line-height: var(--sennit-line-small);
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cut {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-align: match-parent;
+  }
+
+  /* Every plain button on Home: a row in a list, a key, an icon. */
+  .plain {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--sennit-radius-control);
+    background: none;
+    color: inherit;
+    font: inherit;
+
+    &:hover {
+      background-color: var(--sennit-color-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
+      outline-offset: calc(-1 * var(--sennit-focus-width));
+    }
+  }
+
+  :is(.scroller, .scroll) {
+    scrollbar-color: var(--sennit-color-control-border) transparent;
+  }
+
+  > .scroller {
+    overflow: hidden auto;
+    container: home / inline-size;
+  }
+
+  .page {
+    box-sizing: border-box;
+    min-height: 100%;
+    display: grid;
+    align-content: space-between;
+    gap: var(--sennit-space-6);
+    padding: var(--sennit-space-8) 48px var(--sennit-space-6);
+  }
+
+  .cards {
+    position: relative;
+    display: grid;
+  }
+
+  .foot {
+    min-height: var(--sennit-control-height);
+  }
+}
+
+@container home (width < 680px) {
+  #sennit-home .page {
+    padding: var(--sennit-space-6) var(--sennit-space-4);
+  }
+}
+
+/* One card. Its inside measures itself, so numbers grow with their card. */
+#sennit-home .card {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--sennit-radius-card);
+
+  > header {
+    display: flex;
+    align-items: center;
+    min-height: 24px;
+    margin-block-end: var(--sennit-space-1);
+
+    > h3 {
+      flex: 1;
+      font: inherit;
+      font-weight: var(--sennit-weight-strong);
+    }
+  }
+
+  > .in {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    container-type: size;
+
+    > * {
+      flex-shrink: 0;
+    }
+
+    > .scroll {
+      flex: 0 1 auto;
+      min-height: 36px;
+      overflow: hidden auto;
+      scrollbar-width: thin;
+    }
+  }
+
+  .big {
+    font: var(--sennit-weight-statement) calc(var(--sennit-text-title) * var(--scale, 1)) / 1.3 var(--sennit-font-display);
+    overflow-wrap: anywhere;
+  }
+
+  .row {
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--sennit-control-height);
+    display: flex;
+    align-items: center;
+    gap: var(--sennit-space-2);
+    padding-inline: var(--sennit-space-2);
+    text-align: start;
+
+    > .cut {
+      flex: 0 1 auto;
+    }
+
+    > .end {
+      flex: 1 1 0;
+      text-align: end;
+    }
+
+    > .site {
+      flex: none;
+      border-radius: 3px;
+    }
+  }
+
+  /* The icons of a list stand under the name of the card. The part that can be pressed reaches past them. */
+  .scroll:has(> .row) {
+    margin-inline: calc(-1 * var(--sennit-space-2));
+  }
+
+  .row > .sennit-tile {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* City, day and night, time: every line has the same three columns. */
+  .cities {
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+    column-gap: var(--sennit-space-3);
+
+    > .line {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+      align-items: center;
+      min-height: 28px;
+
+      > .num {
+        grid-column: 3;
+        text-align: end;
+      }
+    }
+  }
+
+  /* The background a card can have. */
+  &:is(.in-line, .in-fill, .in-color, .in-solid) {
+    padding: var(--sennit-space-3) var(--sennit-space-4);
+  }
+
+  &.in-line {
+    box-shadow: inset 0 0 0 1px var(--sennit-color-divider);
+  }
+
+  &.in-fill {
+    background: color-mix(in srgb, var(--sennit-color-text) 5%, transparent);
+  }
+
+  &.in-color {
+    background: color-mix(in srgb, var(--tint) 15%, var(--sennit-color-surface));
+  }
+
+  &.in-solid {
+    background: var(--sennit-color-surface);
+  }
+}
+
+#sennit-home .card[data-kind="clock"] {
+  /* It says what it is. Its name stays for screen readers. */
+  > header {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  time {
+    display: block;
+    font-size: clamp(var(--sennit-text-title), min(30cqw, 40cqh) * var(--scale, 1), min(20cqw, 70cqh));
+    line-height: 1.15;
+    white-space: nowrap;
+
+    &.words {
+      font-size: clamp(16px, min(13cqw, 40cqh) * var(--scale, 1), 10cqw);
+    }
+
+    + span {
+      margin-block-start: var(--sennit-space-1);
+    }
+  }
+
+  .dial {
+    width: clamp(72px, min(100cqw, 100cqh - 28px), 420px);
+    aspect-ratio: 1;
+    margin-block-end: var(--sennit-space-2);
+    fill: none;
+    stroke: var(--sennit-color-control-border);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .hand {
+    stroke: var(--sennit-color-text);
+    stroke-width: 4;
+  }
+}
+
+#sennit-home .month {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: center;
+  text-align: center;
+
+  > .num {
+    display: grid;
+    place-items: center;
+
+    > span {
+      min-width: 24px;
+      line-height: 24px;
+      border-radius: var(--sennit-radius-control);
+    }
+  }
+
+  .today > span {
+    background: var(--sennit-color-text);
+    color: var(--sennit-color-surface);
+    font-weight: var(--sennit-weight-strong);
+  }
+}
+
+#sennit-home .hours {
+  min-width: 0;
+  display: flex;
+  gap: 1px;
+  height: 12px;
+
+  > i {
+    flex: 1;
+    background: var(--sennit-color-divider);
+  }
+
+  > .light {
+    background: var(--sennit-color-control-border);
+  }
+
+  > .here {
+    background: var(--sennit-color-accent);
+    scale: 1 1.6;
+  }
+}
+
+#sennit-home .card[data-kind="calc"] {
+  .big {
+    min-height: var(--sennit-line-title);
+    margin-block: var(--sennit-space-1);
+    line-height: var(--sennit-line-title);
+  }
+
+  .keys {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px;
+
+    > button {
+      height: 28px;
+      background-color: color-mix(in srgb, var(--sennit-color-text) 5%, transparent);
+
+      &:hover {
+        background-color: var(--sennit-color-hover);
+      }
+    }
   }
 }
 
 .sennit-private {
   max-width: 60ch;
+  padding: var(--sennit-space-8) 48px;
 
   > h1 {
     margin-block-end: var(--sennit-space-2);

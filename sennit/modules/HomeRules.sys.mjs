@@ -131,10 +131,25 @@ export const HomeRules = {
     return { empty: "stay", overlay: "dismiss" }[kind] ?? "request-close";
   },
 
-  /** Turns whatever was saved into a Home that can be drawn. An empty list of cards is a blank Home and stays one. */
-  clean(saved) {
+  /**
+   * Turns whatever was saved into a Home that can be drawn. An empty list of cards is a blank Home and stays one.
+   *
+   * @param {*} saved
+   * @param {Function} [lost] called for each part that cannot be kept
+   */
+  clean(saved, lost = () => {}) {
+    const known = card => {
+      const good = isObject(card) && Object.hasOwn(CARDS, card.kind);
+      if (!good) {
+        lost();
+      }
+      return good;
+    };
+    if (saved !== undefined && !Array.isArray(saved?.cards)) {
+      lost();
+    }
     const cards = Array.isArray(saved?.cards)
-      ? saved.cards.filter(c => isObject(c) && Object.hasOwn(CARDS, c.kind)).map(c => makeCard(c.kind, c))
+      ? saved.cards.filter(known).map(c => makeCard(c.kind, c))
       : [makeCard("next"), makeCard("clock", { w: 4, h: 2 }), makeCard("tasks", { h: 5 }), makeCard("notes", { w: 4 })];
     const ids = new Set();
     let next = 0;
