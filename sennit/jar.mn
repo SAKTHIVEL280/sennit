@@ -4,6 +4,7 @@
 
 browser.jar:
     content/browser/sennit/asleep.svg   (content/asleep.svg)
+    content/browser/sennit/containers.js (content/containers.js)
     content/browser/sennit/home-cards.js (content/home-cards.js)
     content/browser/sennit/home-edit.js (content/home-edit.js)
     content/browser/sennit/home-library.js (content/home-library.js)

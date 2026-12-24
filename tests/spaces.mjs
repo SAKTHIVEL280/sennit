@@ -118,8 +118,15 @@ assert.equal(R.removeSpace(data, "c"), null);
 assert.equal(order(data), "c");
 
 // A container that is gone takes its Essentials along, and its Spaces go on without it.
+assert.deepEqual(
+  R.clean({ spaces: [{ name: "A" }], containers: { 2: { icon: "school", color: "leaf" }, 3: { icon: 7, color: "red" }, x: {}, 4: null } }, id).containers,
+  { 2: { icon: "school", color: "leaf" }, 3: { icon: "user", color: "violet" } },
+  "containers with a damaged look get a plain one"
+);
 data = R.clean({ spaces: [{ id: "a", name: "A", container: 2 }, { id: "b", name: "B", container: 3 }], essentials: { 2: [pin("x")], 3: [pin("y")] } }, id);
+data.containers = { 2: { icon: "school", color: "leaf" }, 3: { icon: "user", color: "rose" } };
 R.dropContainer(data, 2);
+assert.deepEqual(Object.keys(data.containers), ["3"], "its icon and color go with it");
 assert.deepEqual([data.spaces.map(s => s.container), Object.keys(data.essentials)], [[0, 3], ["3"]]);
 
 // Whatever cannot be read is reported, so the file is kept before anything is saved over it.

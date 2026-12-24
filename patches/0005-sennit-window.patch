@@ -16,7 +16,7 @@ Remove:  never. This is the one door from the browser window to our code.
  
    <link rel="localization" href="branding/brand.ftl"/>
    <link rel="localization" href="browser/allTabsMenu.ftl"/>
-@@ -102,6 +106,17 @@
+@@ -102,6 +106,18 @@
  
    <script src="chrome://browser/content/global-scripts.js"></script>
    <script src="chrome://browser/content/browser-main.js"></script>
@@ -25,6 +25,7 @@ Remove:  never. This is the one door from the browser window to our code.
 +  <script src="chrome://browser/content/sennit/private.js"></script>
 +  <script src="chrome://browser/content/sennit/spaces.js"></script>
 +  <script src="chrome://browser/content/sennit/space-bar.js"></script>
++  <script src="chrome://browser/content/sennit/containers.js"></script>
 +  <script src="chrome://browser/content/sennit/peek.js"></script>
 +  <script src="chrome://browser/content/sennit/library.js"></script>
 +  <script src="chrome://browser/content/sennit/home-cards.js"></script>

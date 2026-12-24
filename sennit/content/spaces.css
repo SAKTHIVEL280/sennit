@@ -470,6 +470,64 @@
   }
 }
 
+/* The container of the page, in the address bar. */
+#userContext-label {
+  color: var(--sennit-color-text-muted);
+}
+
+#userContext-indicator {
+  display: none;
+}
+
+/* The list of containers, one line each. */
+.sennit-list {
+  display: grid;
+  gap: var(--sennit-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--sennit-space-2);
+  }
+
+  .text {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    overflow-wrap: anywhere;
+  }
+
+  .sennit-button {
+    flex: none;
+  }
+}
+
+.sennit-facts {
+  display: grid;
+  gap: var(--sennit-space-4);
+  margin: 0;
+
+  dt {
+    font-weight: var(--sennit-weight-strong);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  &:empty {
+    display: none;
+  }
+}
+
+.sennit-button.danger {
+  color: var(--sennit-color-danger);
+}
+
 .sennit-wrong {
   margin-block-start: var(--sennit-space-1) !important;
   color: var(--sennit-color-danger);

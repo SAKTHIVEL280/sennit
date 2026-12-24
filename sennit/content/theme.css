@@ -295,6 +295,11 @@ body {
   min-height: 0;
   margin-block-end: var(--sennit-space-1);
 
+  /* All of them belong to other containers. */
+  &:not(:has(> .tabbrowser-tab:not([hidden]))) {
+    display: none;
+  }
+
   #tabbrowser-tabs[expanded] > &::part(items-wrapper) {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));

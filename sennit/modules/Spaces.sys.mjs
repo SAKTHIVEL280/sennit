@@ -44,7 +44,7 @@ export const Spaces = {
       });
       file.ensureDataReady();
       Services.obs.addObserver(({ wrappedJSObject: gone }) => {
-        this.change(data => SpaceRules.dropContainer(data, Number(gone.userContextId)));
+        this.dropContainer(Number(gone.userContextId));
       }, "contextual-identity-deleted");
     }
     return file.data;
@@ -73,6 +73,10 @@ export const Spaces = {
     const back = change(this.data);
     this.tell();
     return () => this.change(back);
+  },
+
+  dropContainer(id) {
+    this.change(data => SpaceRules.dropContainer(data, id));
   },
 
   tell() {

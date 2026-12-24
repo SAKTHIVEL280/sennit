@@ -35,7 +35,7 @@ export const SpaceRules = {
    * @param {Function} [lost] called for each part that cannot be kept
    */
   clean(saved, newId, lost = nothing) {
-    const data = { version: VERSION, spaces: [], essentials: {}, home: HomeRules.clean(saved?.home, lost) };
+    const data = { version: VERSION, spaces: [], essentials: {}, containers: {}, home: HomeRules.clean(saved?.home, lost) };
     const objects = value => {
       const all = Array.isArray(value) ? value : [];
       const good = all.filter(isObject);
@@ -92,6 +92,13 @@ export const SpaceRules = {
         if (all.length > MOST_ESSENTIALS) {
           lost();
         }
+      } else {
+        lost();
+      }
+    }
+    for (const [container, look] of Object.entries(isObject(saved?.containers) ? saved.containers : {})) {
+      if (/^\d+$/.test(container) && isObject(look)) {
+        data.containers[container] = { icon: text(look.icon, 64) || "user", color: COLORS.includes(look.color) ? look.color : COLORS[0] };
       } else {
         lost();
       }
@@ -187,6 +194,7 @@ export const SpaceRules = {
   /** Its logins are gone for good, so there is no way back. Spaces that used it go on without a container. */
   dropContainer(data, container) {
     delete data.essentials[container];
+    delete data.containers[container];
     for (const space of data.spaces) {
       if (space.container == container) {
         space.container = 0;

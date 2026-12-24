@@ -14,9 +14,7 @@
   const { Sleep } = ChromeUtils.importESModule("resource:///modules/sennit/Sleep.sys.mjs");
   const { ICONS, ICON_GROUPS } = ChromeUtils.importESModule("resource:///modules/sennit/Icons.sys.mjs");
   const { tint, rgb, css, ratio } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs");
-  const { ContextualIdentityService } = ChromeUtils.importESModule(
-    "resource://gre/modules/ContextualIdentityService.sys.mjs"
-  );
+  const { Containers } = ChromeUtils.importESModule("resource:///modules/sennit/Containers.sys.mjs");
 
   const byId = id => document.getElementById(id);
   const count = (n, one, many) => `${n} ${n == 1 ? one : many}`;
@@ -161,6 +159,7 @@
         });
       }
       this.addTabMenu();
+      this.replaceSettings();
       this.addGroupMenu();
     },
 
@@ -195,6 +194,13 @@
         if (page && page.isAppTab != stays) {
           page.isAppTab = stays;
         }
+      }
+      // The address bar names the container of the page. Firefox would show the same icon for each of them.
+      byId("sennit-login")?.remove();
+      const login = Containers.all.find(c => c.id == gBrowser.selectedTab.userContextId);
+      if (login) {
+        byId("userContext-label").textContent = login.name;
+        byId("userContext-icons").append(h("span", { id: "sennit-login" }, tile(login)));
       }
       this.name.replaceChildren(h("span", { dir: "auto" }, now.name));
       this.name.setAttribute("aria-label", `Space: ${now.name}`);
@@ -301,6 +307,7 @@
           }),
           separator(),
           item("New Space", () => this.openForm()),
+          item("Containers", () => this.openContainers()),
         ],
         anchor
       );
@@ -316,6 +323,7 @@
           item("Move later", () => this.move(space, 1), { disabled: at == Spaces.all.length - 1 }),
           separator(),
           item("New Space", () => this.openForm()),
+          item("Containers", () => this.openContainers()),
           item("Delete Space", () => this.delete(space), { disabled: Spaces.all.length < 2 }),
         ],
         anchor,
@@ -408,44 +416,11 @@
       }
     },
 
-    openForm(space = null) {
-      const first = Spaces.all.length;
-      const form = space
-        ? { ...space }
-        : { name: "", icon: "folder", color: SpaceRules.COLORS[first % 7], container: this.now.container, home: null };
-      const choice = (name, value, on, text, note, act) =>
-        h(
-          "label",
-          { class: "sennit-choice" },
-          h("input", { type: "radio", name, value, checked: on, onchange: act }),
-          h("span", {}, h("span", { dir: "auto" }, text), note && h("span", { class: "note", dir: "auto" }, note))
-        );
+    /** Icon and color, for a Space or a container. Writes what is chosen into the form. */
+    lookField(form) {
       const look = h("span", { class: "sennit-look" });
       const drawLook = () => look.replaceChildren(tile(form, true), "Change icon");
       drawLook();
-      const usedBy = id => Spaces.all.filter(s => s.container == id && s.id != space?.id).map(s => s.name);
-      const note = id => {
-        const names = usedBy(id);
-        return names.length && `Shared with ${names.slice(0, 3).join(", ")}${names.length > 3 ? ` and ${names.length - 3} more` : ""}`;
-      };
-      const newName = h("input", { class: "sennit-field", id: "sennit-container-name", maxlength: 40, dir: "auto" });
-      const newBox = h("div", { hidden: true }, h("label", { class: "name", for: "sennit-container-name" }, "Container name"), newName);
-      const setContainer = value => {
-        form.container = value;
-        newBox.hidden = value != "new";
-        if (value == "new") {
-          newName.focus();
-        }
-      };
-      const containers = [
-        { userContextId: 0, name: "No container" },
-        ...ContextualIdentityService.getPublicIdentities().map(c => ({
-          ...c,
-          name: ContextualIdentityService.getUserContextLabel(c.userContextId),
-        })),
-      ];
-      const name = h("input", { class: "sennit-field", id: "sennit-name", maxlength: 80, dir: "auto", value: form.name });
-      const wrong = h("p", { class: "sennit-wrong", role: "alert", hidden: true }, "Give the Space a name.");
       const icons = h("div", { class: "sennit-icons", hidden: true });
       const find = h("input", { class: "sennit-field", type: "search", placeholder: "Search icons", "aria-label": "Search icons" });
       const results = h("div", {});
@@ -500,6 +475,81 @@
         },
         look
       );
+      return h(
+        "fieldset",
+        {},
+        h("legend", {}, "Icon and color"),
+        h(
+          "div",
+          { class: "sennit-row" },
+          change,
+          h(
+            "span",
+            { class: "sennit-dots", role: "radiogroup", "aria-label": "Color" },
+            ...SpaceRules.COLORS.map(c =>
+              h("input", {
+                type: "radio",
+                name: "color",
+                value: c,
+                title: c,
+                "aria-label": c,
+                checked: c == form.color,
+                style: `--mark: var(--sennit-mark-${c})`,
+                onchange: () => {
+                  form.color = c;
+                  drawLook();
+                },
+              })
+            )
+          )
+        ),
+        icons
+      );
+    },
+
+    /** One sheet at a time stands where the page is. Escape closes it and the focus goes back to where it was. */
+    openSheet(parts, focus, onsubmit) {
+      const before = this.sheet ? this.formClosed : (at => () => at?.isConnected && at.focus())(document.activeElement);
+      this.sheet?.remove();
+      this.formClosed = before;
+      this.sheet = h(
+        onsubmit ? "form" : "div",
+        { id: "sennit-sheet", novalidate: !!onsubmit, onsubmit, onkeydown: e => e.key == "Escape" && this.closeForm() },
+        ...parts
+      );
+      byId("tabbrowser-tabbox").append(this.sheet);
+      gSennit.fade(this.sheet);
+      focus.focus();
+    },
+
+    openForm(space = null) {
+      const first = Spaces.all.length;
+      const form = space
+        ? { ...space }
+        : { name: "", icon: "folder", color: SpaceRules.COLORS[first % 7], container: this.now.container, home: null };
+      const choice = (name, value, on, text, note, act) =>
+        h(
+          "label",
+          { class: "sennit-choice" },
+          h("input", { type: "radio", name, value, checked: on, onchange: act }),
+          h("span", {}, h("span", { dir: "auto" }, text), note && h("span", { class: "note", dir: "auto" }, note))
+        );
+      const usedBy = id => Spaces.all.filter(s => s.container == id && s.id != space?.id).map(s => s.name);
+      const note = id => {
+        const names = usedBy(id);
+        return names.length && `Shared with ${names.slice(0, 3).join(", ")}${names.length > 3 ? ` and ${names.length - 3} more` : ""}`;
+      };
+      const newName = h("input", { class: "sennit-field", id: "sennit-container-name", maxlength: 40, dir: "auto" });
+      const newBox = h("div", { hidden: true }, h("label", { class: "name", for: "sennit-container-name" }, "Container name"), newName);
+      const setContainer = value => {
+        form.container = value;
+        newBox.hidden = value != "new";
+        if (value == "new") {
+          newName.focus();
+        }
+      };
+      const name = h("input", { class: "sennit-field", id: "sennit-name", maxlength: 80, dir: "auto", value: form.name });
+      const wrong = h("p", { class: "sennit-wrong", role: "alert", hidden: true }, "Give the Space a name.");
       const save = event => {
         event.preventDefault();
         form.name = name.value.trim();
@@ -511,7 +561,7 @@
         }
         if (form.container == "new") {
           const label = newName.value.trim() || form.name;
-          form.container = ContextualIdentityService.create(label, "fingerprint", "toolbar").userContextId;
+          form.container = Containers.save(null, { name: label, icon: form.icon, color: form.color });
         }
         this.closeForm();
         const { name: title, icon: drawing, color, container, home } = form;
@@ -528,50 +578,16 @@
           this.create({ name: title, icon: drawing, color, container, home });
         }
       };
-      this.closeForm();
-      const before = document.activeElement;
-      this.formClosed = () => before?.isConnected && before.focus();
-      this.sheet = h(
-        "form",
-        { id: "sennit-sheet", novalidate: true, onsubmit: save, onkeydown: e => e.key == "Escape" && this.closeForm() },
+      const parts = [
         h("h1", {}, space ? "Edit Space" : "New Space"),
         h("div", {}, h("label", { class: "name", for: "sennit-name" }, "Name"), name, wrong),
-        h(
-          "fieldset",
-          {},
-          h("legend", {}, "Icon and color"),
-          h(
-            "div",
-            { class: "sennit-row" },
-            change,
-            h(
-              "span",
-              { class: "sennit-dots", role: "radiogroup", "aria-label": "Color" },
-              ...SpaceRules.COLORS.map(c =>
-                h("input", {
-                  type: "radio",
-                  name: "color",
-                  value: c,
-                  title: c,
-                  "aria-label": c,
-                  checked: c == form.color,
-                  style: `--mark: var(--sennit-mark-${c})`,
-                  onchange: () => {
-                    form.color = c;
-                    drawLook();
-                  },
-                })
-              )
-            )
-          ),
-          icons
-        ),
+        this.lookField(form),
         h(
           "fieldset",
           {},
           h("legend", {}, "Logins"),
-          ...containers.map(c =>
-            choice("container", c.userContextId, c.userContextId == form.container, c.name, note(c.userContextId), () => setContainer(c.userContextId))
+          ...[{ id: 0, name: "No container" }, ...Containers.all].map(c =>
+            choice("container", c.id, c.id == form.container, c.name, note(c.id), () => setContainer(c.id))
           ),
           choice("container", "new", false, "New container", "Starts signed out of every site", () => setContainer("new")),
           newBox,
@@ -589,11 +605,10 @@
           { class: "sennit-row" },
           h("button", { class: "sennit-button main" }, space ? "Save changes" : "Create Space"),
           h("button", { type: "button", class: "sennit-button", onclick: () => this.closeForm() }, "Cancel")
-        )
-      );
-      byId("tabbrowser-tabbox").append(this.sheet);
-      gSennit.fade(this.sheet);
-      name.focus();
+        ),
+      ];
+      this.closeForm();
+      this.openSheet(parts, name, save);
     },
   });
 
