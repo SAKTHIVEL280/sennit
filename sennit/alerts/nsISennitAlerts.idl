@@ -1,0 +1,30 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+#include "nsISupports.idl"
+
+/**
+ * Alerts that Windows shows at a set time, also while Sennit is closed. Windows makes no promise when the PC
+ * sleeps past the time, so the reminder list stays the record of what was due (docs/home.md).
+ */
+[scriptable, builtinclass, uuid(3f0d3b52-6f5b-4c0e-9c39-8c1f5a0b7e21)]
+interface nsISennitAlerts : nsISupports
+{
+  /** False when the person turned Sennit's notifications off in Windows, or a rule did. */
+  readonly attribute boolean allowed;
+
+  /**
+   * Asks Windows to show aText at aTime. A tag that is already waiting is replaced.
+   * @param aTag  opaque, 1 to 64 characters. Never a title or a note.
+   * @param aText generic text such as "Reminder". Never a title or a note.
+   * @param aTime milliseconds since 1970, in the future.
+   */
+  void schedule(in AString aTag, in AString aText, in long long aTime);
+
+  /** Forgets a waiting alert. Returns false when none has this tag. */
+  boolean cancel(in AString aTag);
+
+  /** Tags of the alerts that Windows still holds. */
+  Array<AString> waiting();
+};
