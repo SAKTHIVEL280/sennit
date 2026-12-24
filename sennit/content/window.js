@@ -68,6 +68,7 @@ var gSennit = {
       return;
     }
     this.applied = key;
+    const { hideTabs, hideBar } = this.now ?? {};
     this.now = now;
     this.address.close();
     const set = (name, value) =>
@@ -110,6 +111,11 @@ var gSennit = {
     if (changed) {
       this.fade(document.getElementById("navigator-toolbox"));
       this.fade(document.getElementById("sidebar-container"));
+    }
+    // Whoever hides everything is told the way back, once and in the window they are using.
+    if (changed && !hideTabs && !hideBar && (now.hideTabs || now.hideBar) && BrowserWindowTracker.getTopWindow() == window) {
+      const edges = new Set([now.hideTabs && this.tabsEdge, now.hideBar && "top"].filter(Boolean));
+      this.say(`Move to the ${[...edges].join(" or ")} edge to see the hidden bars`, () => this.Layout.set({ compact: false }));
     }
   },
 
@@ -304,22 +310,21 @@ var gSennit = {
     });
   },
 
+  /** Where the tabs are on the screen. A right-to-left window is mirrored. */
+  get tabsEdge() {
+    const { edge, side } = this.now;
+    return side && this.root.matches(":-moz-locale-dir(rtl)") ? { left: "right", right: "left" }[edge] : edge;
+  },
+
   /** @returns {string} the bar whose edge the pointer touches, or an empty text */
   edgeAt(x, y) {
-    const rtl = this.root.matches(":-moz-locale-dir(rtl)");
     const near = {
       top: y <= 1,
       bottom: y >= window.innerHeight - 2,
       left: x <= 1,
       right: x >= window.innerWidth - 2,
     };
-    const start = this.now.edge == "left" ? "left" : "right";
-    const tabsEdge = !this.now.side
-      ? this.now.edge
-      : rtl
-        ? { left: "right", right: "left" }[start]
-        : start;
-    if (this.now.hideTabs && near[tabsEdge]) {
+    if (this.now.hideTabs && near[this.tabsEdge]) {
       return "tabs";
     }
     if (this.now.hideBar && near.top) {

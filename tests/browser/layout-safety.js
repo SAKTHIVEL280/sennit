@@ -56,3 +56,10 @@ for (const [edge, address] of [["top"], ["bottom"], ["left"], ["right"], ["left"
   point(640, 400); await wait(900); is(`${edge} ${address ?? ""}: and goes when it leaves`, shows(), false);
 }
 await layout({}, 1280, 800);
+// Whoever hides the bars is told the way back (docs/layouts.md).
+const told = () => document.querySelector("#sennit-message span")?.textContent ?? "";
+for (const [edge, words] of [["top", "top edge"], ["left", "left or top edge"], ["bottom", "bottom or top edge"]]) {
+  await layout({ edge }, 1280, 800); Layout.set({ compact: true }); await wait(400); is(`${edge}: the way back`, told(), `Move to the ${words} to see the hidden bars`);
+  document.querySelector("#sennit-message button").click(); await wait(400); is(`${edge}: Undo`, Layout.get().compact, false);
+}
+await layout({}, 1280, 800);
