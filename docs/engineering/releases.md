@@ -52,6 +52,6 @@ Any one of these stops a release:
 - a hidden or imitated security warning
 - an essential task that cannot be done with the keyboard
 - an unsupported Firefox base or a failed update rehearsal
-- an animation below 60 FPS on a reference machine
+- an animation below 60 FPS on a reference setup
 
 A failed update is recovered by reinstalling the last good version and restoring the profile backup. Going back to an older version never reverses a data migration. See [resilience](../resilience.md).

@@ -15,6 +15,18 @@ This page is the only place that records feature status. Other chapters explain 
 
 Status values are **Not started**, **In progress**, **In test**, **Accepted** and **Blocked**. Only the owner’s test moves a feature to Accepted.
 
+## Ready to build
+
+M0 starts only when every line is checked. Problems found on paper cost minutes. The same problems found in a browser build cost days.
+
+- [ ] The owner has chosen the logo and its color
+- [ ] The owner has approved clickable designs of the browser window, Home, Space creation and first launch, in light and dark
+- [ ] The name Skein has been checked for conflicts and the owner accepts the result
+- [ ] Every M0 feature has written test steps with an expected result
+- [ ] A final read-through finds no two documents that disagree
+- [ ] The Linux PC has at least 60 GB free for Firefox’s source and one build
+- [ ] The owner says to start
+
 ## Milestones
 
 | Milestone | Result the owner can try | Main risk it settles |
@@ -52,7 +64,7 @@ Status values are **Not started**, **In progress**, **In test**, **Accepted** an
 | --- | --- | --- | --- |
 | DSN-01 | Design tokens for light, dark and Windows contrast themes | All interface colors, sizes and type come from tokens | Not started |
 | DSN-02 | Shared controls | Buttons, fields, menus, tabs, cards, panels and dialogs show every required state | Not started |
-| DSN-03 | [60 FPS motion with smooth curves](motion.md) | Every animation built so far passes on both reference machines. Repeated at each later milestone. | Not started |
+| DSN-03 | [60 FPS motion with smooth curves](motion.md) | Every animation built so far passes on both reference setups. Repeated at each later milestone. | Not started |
 | DSN-04 | Reduced motion | Movement disappears and every action still completes | Not started |
 | DSN-05 | Frame-rate test harness | It catches a deliberately slow animation | Not started |
 
@@ -155,7 +167,7 @@ Status values are **Not started**, **In progress**, **In test**, **Accepted** an
 | DLY-05 | Search engines, reader, translation, PDF, zoom and downloads | Firefox’s versions work in every Skein layout | Not started |
 | DLY-06 | [Privacy defaults and permissions](privacy.md) | A network capture of first launch shows only explained traffic | Not started |
 | DLY-07 | Accessibility | Main tasks pass with keyboard, Narrator and NVDA | Not started |
-| DLY-08 | Speed, memory and battery | Results against Edge are recorded on both machines and the [memory leak checks](engineering/leaks.md) pass | Not started |
+| DLY-08 | Speed, memory and battery | Results against Edge are recorded on both reference setups and the [memory leak checks](engineering/leaks.md) pass | Not started |
 | DLY-09 | Installer and clean uninstall, signed if free signing is available | Default apps change only when the person asks. If unsigned, testers are told about the Windows warning in advance. | Not started |
 | DLY-10 | Verified updates and failed-update recovery | A tampered update is refused and a bad one can be recovered without losing data | Not started |
 | DLY-11 | Crash reports that ask every time | Nothing is sent without consent and the contents are visible first | Not started |
@@ -192,7 +204,9 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Windows code signing only if it is free | Decided by the owner |
 | Protected video is attempted and does not block the beta | Decided by the owner |
 | First beta goes to at most about 20 friends | Decided by the owner |
-| Browser building waits for the owner’s explicit go-ahead | Decided by the owner |
+| Browser building waits for the checklist above and the owner’s explicit go-ahead | Decided by the owner |
+| Builds run on the owner’s Linux PC and GitHub runs the checks | Decided by the owner |
+| The look is premium, clean and original, never generic | Decided by the owner |
 | Full uBlock Origin must work before M0 is accepted | Proposed |
 | Tabler Icons as the icon collection | Proposed |
 
@@ -204,7 +218,8 @@ Owner decisions date from 24 December 2026. Proposed items are the working plan 
 | --- | --- | --- |
 | Go-ahead to start building | Downloading Firefox’s source and making the first build | M0 |
 | Choice of logo | App icon in the first build | M0 |
-| Time on the owner’s Windows PC, with its memory size and display rate | Frame-rate and speed results | M1 |
-| A second Windows PC, one with 8 GB and one with 16 GB in total | The two-machine motion and speed tests | M1 |
+| Restarting the dual-boot laptop into Windows for a test session | Frame-rate, touchpad, battery and acceptance tests | End of M0, then each milestone |
+| One tester with an 8 GB Windows PC | Proof that Skein is smooth on modest hardware | Before M10 |
+| A decision on the name after a proper trademark search | Everything that carries the name | Before M0 |
 | A small server for crash reports and a place to host updates | Crash reports and updates | M9 |
 | Names of up to 20 testers and a private contact for security reports | The beta itself | M10 |

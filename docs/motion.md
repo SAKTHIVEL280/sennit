@@ -11,9 +11,9 @@ This covers everything Skein draws in its own interface: tabs, sidebar, menus, p
 | Term | Definition |
 | --- | --- |
 | 60 FPS | A new frame at every refresh of a 60 Hz display. Each frame has 16.7 ms. Mozilla’s [front-end performance guide](https://source.firefox.dev/docs/performance/bestpractices.html) budgets 16 ms for all script, style, layout and paint work. |
-| Or better | On a 120 Hz or 144 Hz display follow the display’s rate. 60 is the floor. |
+| Or better | Match the display. The main test laptop runs at 144 Hz, which leaves 6.9 ms for each frame. 60 is the floor on any supported PC. |
 | Smooth curve | One of the three named curves below. They start and stop without a jump and never overshoot. |
-| Pass | No missed frame in ten consecutive runs on both reference machines. An average of 60 hides stutter and does not count. |
+| Pass | No missed frame in ten consecutive runs on both reference setups at 60 Hz. At 144 Hz record the result and never fall below 60. An average of 60 hides stutter and does not count. |
 | Fail | Simplify the animation until it passes. If it still fails, ship that change without animation. |
 
 **Limits outside our control.** A display running below 60 Hz, including some battery-saving modes, caps the frame rate. There the animation must keep up with the display. Other programs can also starve the PC. Record those runs as invalid and repeat them. Never record them as passes.
@@ -91,6 +91,15 @@ Follow the Windows animation setting and offer the same choice inside Skein. Rem
 | Real frame rate | Record presented frames and a Gecko profile on Windows for each catalog row | Each milestone and release |
 | Feel | Slow playback, interruption, reduced motion and a second person’s review | Each new animation |
 
-Run the frame-rate check on the 8 GB laptop and the 16 GB machine from the [Windows test plan](windows.md). Repeat it with 1, 20 and 100 tabs, while a video plays and on the first run after launch.
+**Reference setups**
+
+| Setup | What it is |
+| --- | --- |
+| Fast | The owner’s 144 Hz laptop in Windows on mains power, tested at 144 Hz and again at 60 Hz |
+| Modest | The same laptop on battery with Windows power saving, integrated graphics and memory limited to 8 GB |
+
+The modest setup is a stand-in. Its processor is still faster than a budget laptop’s, so one tester’s real 8 GB PC must pass before the beta. A virtual machine never counts.
+
+Run the frame-rate check on both setups. Repeat it with 1, 20 and 100 tabs, while a video plays and on the first run after launch.
 
 **Status.** No animation has been built or measured. The curves and durations are engineering proposals that meet the requirement on paper. The test harness is feature DSN-05 in the [beta scope](beta.md).

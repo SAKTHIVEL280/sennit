@@ -2,7 +2,33 @@
 
 How Skein looks and behaves, for anyone who writes or reviews interface code. Raw values live in [`design/tokens.css`](../../design/tokens.css). Motion rules live in [motion](../motion.md).
 
-**Status.** Version 0. The palette comes from the review page and the logo is still to be designed with the owner. The owner has not approved it on a real screen. That review is part of M1.
+**Status.** Version 0. The palette comes from the old review page and will be replaced once the owner chooses the logo color. The owner has not approved it on a real screen. That review is part of M1.
+
+## Direction
+
+Skein should feel like a well-made tool: calm at rest, exact in use and recognizable without its logo. The owner’s test is simple. It must never look generated.
+
+**What makes it ours**
+
+- **The page is the largest and brightest thing on screen.** Skein’s own surfaces sit back.
+- **Rows line up like stitches.** Tabs, pins and cards share one grid and one row height, so changing layout feels like turning the same fabric.
+- **One color, used rarely.** The brand color marks where you are and what comes next.
+- **Next steps in the person’s own words.** The most prominent text on Home is what they wrote.
+- **Real depth only.** A shadow means something floats above the page. Nothing else has one.
+
+**What gives a generated design away.** Reject any screen that shows these:
+
+| Avoid | Do instead |
+| --- | --- |
+| Gradient washes, glows, glass blur and sparkles | Flat color and good spacing |
+| Every item in an identical rounded, shadowed card | Plain rows. A card only for something a person can move. |
+| Cream paper, serif headlines and clay accents, or black with one neon color | Neutral surfaces and the brand color |
+| Small capital-letter labels above headings | A clear heading |
+| Emoji as icons, or a decorative icon beside every line | An icon only where it speeds up recognition |
+| Slogans and cheerful filler | Short facts and verbs |
+| Everything fades and slides upward | Motion only where something actually moved |
+
+Each new screen is designed, compared with two alternatives and approved by the owner before it is built.
 
 ## Principles
 
