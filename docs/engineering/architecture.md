@@ -77,5 +77,5 @@ Read from Mozilla’s ESR 153 source on 24 December 2026. Not yet tried here.
 | Python 3.12 in the container | Firefox’s build tool looks for versions up to 3.12. The PC has 3.14. |
 | `msitools` in the container | Unpacks the Windows files |
 | `--target=x86_64-pc-windows-msvc` and `--enable-bootstrap` | Build for Windows, and let Mozilla’s tool fetch the matching compilers and Windows files |
-| The owner’s agreement to Microsoft’s license terms | The build downloads about 2 GB of Microsoft’s Visual Studio and Windows SDK files. They are used to build and never enter this repository. |
+| The owner’s agreement to Microsoft’s license terms, given on 24 December 2026 | The build downloads about 2 GB of Microsoft’s Visual Studio and Windows SDK files. They are used to build and never enter this repository. |
 | Windows VM closed during a build | Both need a lot of the PC’s 32 GB of memory |
