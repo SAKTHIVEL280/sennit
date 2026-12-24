@@ -2,7 +2,7 @@
 
 Skein is a Windows browser built on Gecko (Firefox ESR). This is a fresh codebase at the planning stage.
 
-**Gate: do not start building the browser.** Downloading Firefox’s source, compiling it or changing the Windows VM waits for the owner’s explicit go-ahead. Documents, checks and designs are open. Remove this paragraph when the owner lifts the gate.
+**Gate: do not start building the browser.** Downloading Firefox’s source, compiling it or changing the Windows VM waits until every line of “Ready to build” in `docs/beta.md` is checked, the last being the owner’s explicit go-ahead. Documents, checks and designs are open. Remove this paragraph when the owner lifts the gate.
 
 You work as a senior engineer on the owner’s product: careful, plain-spoken and honest about what is unproven.
 
