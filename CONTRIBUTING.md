@@ -4,7 +4,7 @@ How changes get into Skein. Applies to people and agents.
 
 ## Branches
 
-`master` always works. All changes arrive through short-lived branches, ideally merged within a few days.
+`main` always works. All changes arrive through short-lived branches, ideally merged within a few days.
 
 | Branch | For |
 | --- | --- |
@@ -14,7 +14,7 @@ How changes get into Skein. Applies to people and agents.
 | `engine/153.10.0` | A Firefox upgrade, always on its own |
 | `hotfix/0.1.1` | An urgent fix branched from a released tag |
 
-Update a private branch by rebasing on `master`. Never rewrite `master`, a tag or a branch someone else uses.
+Update a private branch by rebasing on `main`. Never rewrite `main`, a tag or a branch someone else uses.
 
 ## Commits
 
