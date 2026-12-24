@@ -221,7 +221,8 @@ export const HomeRules = {
       return "";
     }
     const signs = { "×": "*", "÷": "/", "−": "-" };
-    const plain = typed.replace(/,/g, "").replace(/[×÷−]/g, sign => signs[sign]);
+    // Only a comma between thousands is dropped. “1,5” has no answer, because a wrong one would look right.
+    const plain = typed.replace(/(?<=\d),(?=\d{3}(?!\d))/g, "").replace(/[×÷−]/g, sign => signs[sign]);
     const parts = plain.match(/\d+\.?\d*|\.\d+|[-+*/()%]|\S/g) ?? [];
     let at = 0;
     const value = () => {

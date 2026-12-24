@@ -67,6 +67,13 @@ assert.equal(odd.cards[2].tint, "#a99be0");
 assert.deepEqual(odd.look.colors, ["#7a3e9d"]);
 assert.deepEqual([odd.look.strength, odd.look.scale, odd.look.pattern, odd.look.picture], [100, 1, "", ""]);
 
+const clock = saved => HomeRules.makeCard("clock", saved);
+assert.deepEqual([clock().hours, clock({ hours: 12 }).hours, clock({ hours: 24 }).hours, clock({ hours: 13 }).hours], [0, 12, 24, 0]);
+assert.deepEqual([clock().seconds, clock({ seconds: true }).seconds, clock({ seconds: "yes" }).seconds], [false, true, false]);
+const zones = HomeRules.makeCard("zones", { zones: [3, "x".repeat(64), "a", "b", "c", "d", "e", "f", "g"] }).zones;
+assert.deepEqual(zones, ["a", "b", "c", "d", "e", "f"], "at most six cities");
+assert.deepEqual([undefined, false, "no"].map(names => HomeRules.cleanLook({ names }).names), [true, false, true]);
+
 // Cards never overlap, never leave the grid and keep their size. Growing leaves no gap.
 const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 let seed = 7;
@@ -94,6 +101,7 @@ for (let round = 0; round < 400; round++) {
 for (const [text, want] of [
   ["366 - 263", "103"], ["2 + 3 × 4", "14"], ["(2+3)*4", "20"], ["1,200 ÷ 4", "300"], ["-3 + 5", "2"], ["50 % * 80", "40"],
   ["0.1 + 0.2", "0.3"], ["1 / 0", ""], ["", ""], ["2 +", ""], ["alert(1)", ""], ["constructor", ""], ["1.2.3", ""], ["((((", ""],
+  ["1,234,567 + 1", "1,234,568"], ["1,5 + 1", ""], ["12,34", ""], ["1,2345", ""], [",5", ""],
   ["(".repeat(5000), ""], ["1+".repeat(300) + "1", ""],
 ]) {
   assert.equal(HomeRules.sum(text), want, text.slice(0, 20));

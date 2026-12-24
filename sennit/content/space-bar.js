@@ -160,6 +160,7 @@
     },
 
     draw() {
+      gSennit.home.draw();
       if (!this.row) {
         return;
       }
@@ -199,7 +200,6 @@
       }
       this.fitDock();
       this.paint();
-      this.drawHome?.();
     },
 
     fitDock() {

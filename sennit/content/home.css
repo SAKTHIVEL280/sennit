@@ -1,0 +1,38 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Home. It has the color of the toolbar above it, so the two are one surface. */
+
+#sennit-home {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: var(--sennit-space-8) 48px var(--sennit-space-6);
+  background: var(--sennit-color-surface);
+  color: var(--sennit-color-text);
+  font: var(--sennit-weight-regular) var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
+
+  &[hidden] {
+    display: none;
+  }
+
+  :is(h1, h3, h4, p) {
+    margin: 0;
+  }
+}
+
+.sennit-private {
+  max-width: 60ch;
+
+  > h1 {
+    margin-block-end: var(--sennit-space-2);
+    font: var(--sennit-weight-statement) var(--sennit-text-title) / var(--sennit-line-title) var(--sennit-font-display);
+  }
+}
+
+#home-button[aria-pressed="true"] > .toolbarbutton-icon {
+  background-color: var(--sennit-color-divider);
+}

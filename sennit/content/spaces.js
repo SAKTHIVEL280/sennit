@@ -21,36 +21,49 @@
   const write = (tab, key, value) =>
     value ? SessionStore.setCustomTabValue(tab, key, value) : SessionStore.deleteCustomTabValue(tab, key);
 
+  /** What Firefox opens a window with when nobody asked for a page. */
+  const isStartPage = url => url == "about:blank" || url == "about:privatebrowsing" || url == "about:home";
+
   gSennit.spaces = {
     /** Private windows have no Spaces, Essentials or pins, so nothing personal shows in them. */
     on: false,
+    /** A hidden page stands behind Home, so closing the last tab never closes the window by itself. */
+    hasHome: false,
     now: null,
     last: new Map(),
     leaving: new WeakSet(),
 
     async init() {
-      if (PrivateBrowsingUtils.isWindowPrivate(window)) {
+      await SessionStore.promiseInitialized;
+      const start = await gBrowserInit.uriToLoadPromise;
+      if (window.closed) {
         return;
       }
-      await SessionStore.promiseInitialized;
-      if (window.closed) {
+      this.hasHome = true;
+      if (gBrowser.tabs.length == 1 && isStartPage(start)) {
+        // Firefox opens a window with a blank tab. It becomes the hidden page, so Home shows and no tab does.
+        write(gBrowser.selectedTab, EMPTY, "1");
+        this.setHidden(gBrowser.selectedTab, true);
+      }
+      const tabs = gBrowser.tabContainer;
+      const on = (type, act) => tabs.addEventListener(type, act);
+      on("TabSelect", e => this.selected(e.target));
+      gBrowser.addProgressListener({
+        QueryInterface: ChromeUtils.generateQI(["nsIWebProgressListener", "nsISupportsWeakReference"]),
+        onLocationChange: () => this.arrived(),
+      });
+      if (PrivateBrowsingUtils.isWindowPrivate(window)) {
+        this.draw();
         return;
       }
       this.on = true;
       this.now = Spaces.get(SessionStore.getCustomWindowValue(window, SPACE));
-      const tabs = gBrowser.tabContainer;
-      const on = (type, act) => tabs.addEventListener(type, act);
       on("TabOpen", e => this.opened(e.target));
-      on("TabSelect", e => this.selected(e.target));
       on("TabPinned", e => this.pinned(e.target));
       on("TabUnpinned", e => this.unpinned(e.target));
       on("TabMove", () => this.saveOrder());
       on("SSTabRestoring", e => this.restored(e.target));
       window.addEventListener("SSWindowRestored", () => this.refresh());
-      gBrowser.addProgressListener({
-        QueryInterface: ChromeUtils.generateQI(["nsIWebProgressListener", "nsISupportsWeakReference"]),
-        onLocationChange: () => this.leftHome(),
-      });
       const stop = Spaces.listen(() => this.refresh());
       window.addEventListener("unload", stop, { once: true });
       this.refresh();
@@ -88,8 +101,9 @@
       return this.tabsOf(space).filter(tab => this.describe(tab).live).length;
     },
 
+    /** Private windows have no Spaces, so there every tab counts. */
     get isEmpty() {
-      return SpaceRules.isEmpty(this.tabs.map(tab => this.describe(tab)), this.now);
+      return !this.on ? !this.tabs.length : SpaceRules.isEmpty(this.tabs.map(tab => this.describe(tab)), this.now);
     },
 
     // Showing
@@ -136,12 +150,12 @@
     /** Firefox always needs a selected tab, so behind Home is a hidden blank one with the Space's logins. */
     emptyPage() {
       const old = gBrowser.tabs.filter(tab => !tab.closing && this.isEmptyPage(tab));
-      let page = old.find(tab => tab.userContextId == this.now.container);
+      let page = old.find(tab => tab.userContextId == this.container);
       if (!page) {
         this.adding = true;
         page = gBrowser.addTrustedTab("about:blank", {
           skipAnimation: true,
-          userContextId: this.now.container,
+          userContextId: this.container,
         });
         this.adding = false;
         write(page, EMPTY, "1");
@@ -155,15 +169,20 @@
       return page;
     },
 
-    /** An address typed on Home opened in the hidden page, so that page is a tab now. */
-    leftHome() {
+    /** Another page is in front. One that opened from Home did so in the hidden page, which is a tab from now on. */
+    arrived() {
       const tab = gBrowser.selectedTab;
-      if (this.isEmptyPage(tab) && gBrowser.currentURI.spec != "about:blank") {
-        write(tab, EMPTY, "");
+      if (!this.isEmptyPage(tab) || isStartPage(gBrowser.currentURI.spec)) {
+        gSennit.home.draw();
+        return;
+      }
+      write(tab, EMPTY, "");
+      this.setHidden(tab, false);
+      if (this.on) {
         write(tab, SPACE, this.now.id);
         this.showTabs();
-        this.draw();
       }
+      this.draw();
     },
 
     // Firefox tells us what happened to a tab
@@ -194,6 +213,8 @@
       }
       if (this.isEmptyPage(tab)) {
         this.setHidden(tab, true); // Firefox shows every tab that gets selected.
+      }
+      if (!this.on || this.isEmptyPage(tab)) {
         this.draw();
         return;
       }
@@ -219,29 +240,29 @@
 
     /** Tabs that closing another one must not land on: Essentials, and pins without a page. */
     skipped(closing) {
-      if (!this.on) {
-        return [];
-      }
       return gBrowser.tabs.filter(tab => {
-        const what = this.describe(tab);
-        return tab != closing && (what.essential || !what.live || this.isEmptyPage(tab));
+        if (tab == closing || this.isEmptyPage(tab)) {
+          return tab != closing;
+        }
+        const what = this.on && this.describe(tab);
+        return what && (what.essential || !what.live);
       });
     },
 
     /** Where closing the last tab of a Space lands. */
     get fallback() {
-      return this.on ? this.emptyPage() : null;
+      return this.hasHome ? this.emptyPage() : null;
     },
 
     /** Closing an Essential or a pin puts its page away and keeps the icon. Home has nothing to close. */
     keeps(tab) {
-      if (!this.on || this.leaving.has(tab)) {
+      if (!this.hasHome || this.leaving.has(tab)) {
         return false;
       }
       if (this.isEmptyPage(tab)) {
         return true;
       }
-      if (!read(tab, ANCHOR)) {
+      if (!this.on || !read(tab, ANCHOR)) {
         return false;
       }
       this.reset(tab);
@@ -440,7 +461,8 @@
       }
       this.sort([...wanted.keys()]);
       const tab = gBrowser.selectedTab;
-      this.switchTo(this.now, !this.isEmptyPage(tab) && this.tabsShown.includes(tab) ? tab : null);
+      const stay = this.isEmptyPage(tab) ? gSennit.home.isOver : this.tabsShown.includes(tab);
+      this.switchTo(this.now, stay ? tab : null);
     },
 
     get tabsShown() {
@@ -528,7 +550,7 @@
       });
     },
 
-    /** space-bar.js draws the Spaces. */
+    /** space-bar.js draws the Spaces and Home. */
     draw() {},
   };
 }

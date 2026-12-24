@@ -3,6 +3,8 @@
 # file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 browser.jar:
+    content/browser/sennit/home.css     (content/home.css)
+    content/browser/sennit/home.js      (content/home.js)
     content/browser/sennit/space-bar.js (content/space-bar.js)
     content/browser/sennit/spaces.css   (content/spaces.css)
     content/browser/sennit/spaces.js    (content/spaces.js)
