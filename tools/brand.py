@@ -33,8 +33,19 @@ def fill(width, height, color, radius=0):
     return f'<rect width="{width}" height="{height}" rx="{radius}" fill="{color}"/>'
 
 
-APP = svg(48, 48, shapes('mark-light'))
-SMALL = svg(48, 48, shapes('mark-16-light'))  # drawn to the 16 pixel grid
+def app_icon(size):
+    """The mark for one icon size, with its upright edges on whole pixels so that they stay sharp.
+    One icon serves light and dark taskbars, so it uses the two greens of the logo that show at 3:1 on both."""
+    drawing = shapes('mark-16-light' if size == 16 else 'mark-light').replace('#1c8a64', '#2b9a72').replace('#0f6a4c', '#1c8a64')
+    left, right = 3 if size == 16 else 4, 21 if size == 16 else 22  # edges of the left half on the 48 grid
+    new_left, new_right = (round(edge * size / 48) * 48 / size for edge in (left, right))
+    scale = (new_right - new_left) / (right - left)
+    parts = re.findall(r'<path[^>]*/>', drawing)
+    halves = ((parts[:2], new_left - left * scale), (parts[2:], 48 - new_right - (48 - right) * scale))
+    return svg(48, 48, *(f'<g transform="matrix({scale} 0 0 1 {move} 0)">{"".join(half)}</g>' for half, move in halves))
+
+
+APP = app_icon(48)
 PRIVATE = svg(48, 48, fill(48, 48, TEXT, 10), mark(9, 9, 30, 'mark-dark'))
 PAGE = svg(48, 48, f'<path d="M9 3h20l10 10v32H9z" fill="{SURFACE}" stroke="{LINE}" stroke-width="2" stroke-linejoin="round"/>',
            f'<path d="M29 3v10h10" fill="none" stroke="{LINE}" stroke-width="2"/>', mark(14, 19, 20))
@@ -49,7 +60,7 @@ vectors = {'about-logo': APP, 'about-wordmark': NAME, 'firefox-wordmark': NAME, 
 def picture(name, width, height):
     """The drawing for a bitmap of this name and shape."""
     if name.startswith('default'):
-        return SMALL if width == 16 else APP
+        return app_icon(width)
     if name.startswith('PrivateBrowsing') or 'logo-private' in name:
         return PRIVATE
     if name.startswith('wizHeader'):
@@ -74,7 +85,7 @@ def icon(drawing, output):
         sizes = [Path(folder) / f'{size}.png' for size in (256, 64, 48, 40, 32, 24, 20, 16)]
         for file in sizes:
             size = int(file.stem)
-            render(SMALL if drawing is APP and size == 16 else drawing, size, size, file)
+            render(app_icon(size) if drawing is APP else drawing, size, size, file)
         subprocess.run(['convert', *sizes, output], check=True)
 
 
