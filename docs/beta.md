@@ -221,7 +221,7 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Decision | State |
 | --- | --- |
 | Gecko, the Firefox engine | Decided by the owner |
-| Every listed feature in the first beta, tested one at a time | Decided by the owner |
+| Every listed feature in the first beta | Decided by the owner |
 | Everything is aligned perfectly, measured by a check | Decided by the owner |
 | 60 FPS or better with smooth curves, a steady 30 allowed on battery, and never any flutter | Decided by the owner |
 | First launch asks for vertical or horizontal tabs | Decided by the owner |
@@ -266,7 +266,9 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Window buttons stay visible in the one-column layout, unlike in Zen | Proposed |
 | The floating address bar is used only in one column unless the person chooses otherwise, and a new tab still shows Home | Proposed |
 | The bookmarks bar is off until the person turns it on | Proposed |
-| Firefox keeps the bookmarks and Sennit’s library adds the reason, collections and next step | Proposed, to settle before LAY-11 |
+| Firefox’s bookmarks and screens never overlap with Sennit’s. There is [one of each](engineering/architecture.md). | Decided by the owner |
+| Firefox keeps the bookmarks and Sennit’s library adds the reason, collections and next step | Chosen by the agent to meet the row above |
+| M1 to M9 are built one after another and tested in batches of about four milestones. Windows results count only from those tests. | Decided by the owner |
 | 24 theme colors, 12 ready-made blends and at most three colors in one blend | Proposed |
 | Cards keep their size and leave gaps unless the person lets them grow | Proposed |
 | Home starts with a clock, tasks and notes | Proposed |

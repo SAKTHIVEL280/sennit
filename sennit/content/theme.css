@@ -1,0 +1,723 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* How Sennit's window looks. Loaded last in browser.xhtml, so it wins over Firefox's own styles.
+   Raw values live in design/tokens.css, rules in docs/engineering/design-system.md. */
+
+@import url("chrome://browser/content/sennit/tokens.css");
+
+/* Firefox's names for the same things. Its menus, panels and fields follow from these. */
+:root:not([lwtheme]) {
+  --toolbox-background-color: var(--sennit-color-frame);
+  --toolbox-background-color-inactive: var(--sennit-color-frame);
+  --toolbox-text-color: var(--sennit-color-text);
+  --toolbox-text-color-inactive: var(--sennit-color-text);
+  --toolbar-background-color: var(--sennit-color-surface);
+  --toolbar-text-color: var(--sennit-color-text);
+  --toolbarbutton-icon-fill: var(--sennit-color-text);
+  --toolbarbutton-background-color-hover: var(--sennit-color-hover);
+  --toolbarbutton-background-color-active: var(--sennit-color-divider);
+  --toolbarbutton-border-radius: var(--sennit-radius-control);
+  --tabs-navbar-separator-color: transparent;
+  --chrome-content-separator-color: var(--sennit-color-divider);
+  --sidebar-background-color: var(--sennit-color-surface);
+  --sidebar-text-color: var(--sennit-color-text);
+  --sidebar-border-color: var(--sennit-color-divider);
+  --urlbar-box-bgcolor: transparent;
+  --toolbar-field-background-color: var(--sennit-color-surface);
+  --toolbar-field-color: var(--sennit-color-text);
+  --toolbar-field-border-color: var(--sennit-color-control-border);
+  --toolbar-field-focus-background-color: var(--sennit-color-surface);
+  --toolbar-field-focus-color: var(--sennit-color-text);
+  --toolbar-field-focus-border-color: var(--sennit-color-focus-ring);
+  --panel-background-color: var(--sennit-color-surface);
+  --panel-text-color: var(--sennit-color-text);
+  --panel-border-color: var(--sennit-color-divider);
+  --panel-border-radius: var(--sennit-radius-card);
+  --panel-box-shadow: var(--sennit-shadow-raised);
+  --color-accent-primary: var(--sennit-color-action);
+  --color-accent-primary-hover: var(--sennit-color-action);
+  --color-accent-primary-active: var(--sennit-color-action);
+  --button-text-color-primary: var(--sennit-color-on-action);
+  --focus-outline-color: var(--sennit-color-focus-ring);
+  --link-color: var(--sennit-color-accent);
+  --tab-background-color-hover: var(--sennit-color-hover);
+  --tab-background-color-selected: var(--sennit-color-selected);
+  --tab-selected-textcolor: var(--sennit-color-text);
+  --tab-border-radius: var(--sennit-radius-control);
+  --tab-box-shadow: none;
+  --tab-loading-fill: var(--sennit-color-accent);
+  --content-area-shadow: none;
+}
+
+/* Sizes. Comfortable, dense and touch come from the tokens. */
+:root:root:root {
+  --tab-min-height: var(--sennit-tab-height);
+  --tab-block-margin: 0px;
+  --tab-icon-end-margin: var(--sennit-space-2);
+  --tab-inner-inline-margin: var(--sennit-space-2);
+  --toolbarbutton-outer-padding: 2px;
+  --toolbar-start-end-padding: 0px;
+  --toolbarbutton-inner-padding: calc((var(--sennit-control-height) - var(--sennit-icon-size)) / 2);
+  --toolbarbutton-padding-inner: calc((var(--sennit-control-height) - var(--sennit-icon-size)) / 2);
+  --urlbar-min-height: var(--sennit-control-height);
+  --urlbar-padding-block: calc(var(--sennit-space-3) / 2);
+  --icon-size: var(--sennit-icon-size);
+}
+
+body {
+  font: var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
+}
+
+#nav-bar {
+  padding-inline: calc(var(--sennit-space-2) - 2px);
+}
+
+/* Rule 1: the selected tab, its toolbar and the page are one surface. */
+#navigator-toolbox {
+  border: 0;
+}
+
+#nav-bar {
+  background-color: var(--sennit-color-surface);
+  color: var(--sennit-color-text);
+  min-height: calc(var(--sennit-control-height) + var(--sennit-space-3));
+  border-block-end: var(--sennit-border-width) solid var(--sennit-color-divider);
+}
+
+.tab-background,
+.tabbrowser-tab .tab-label-container {
+  transition: background-color var(--sennit-duration-fast) var(--sennit-ease-fade);
+}
+
+.tabbrowser-tab[selected] .tab-label {
+  font-weight: var(--sennit-weight-strong);
+}
+
+/* Rule 2: the page reaches the window edge. */
+#tabbrowser-tabbox,
+#tabbrowser-tabpanels,
+.browserContainer,
+.browserStack {
+  border-radius: 0;
+  margin: 0;
+  box-shadow: none;
+}
+
+/* How much width the tab column takes from the page. window.js measures --sennit-side. */
+:root[sennit] {
+  --rail: calc(var(--sennit-tab-height) + 2 * var(--sennit-space-2));
+  --column: 0px;
+
+  &:is([sennit-edge="left"], [sennit-edge="right"]):not([sennit-hide-tabs]) {
+    --column: var(--sennit-side, 256px);
+  }
+
+  &[sennit-rail] {
+    --column: var(--rail) !important;
+  }
+}
+
+/* The window is one grid. The tab column stands beside the toolbar and reaches the top of the window.
+   #browser lays out its children on the same grid. Changing the layout moves no element in the
+   document, so no page is ever loaded again. */
+:root[sennit] body {
+  display: grid;
+  grid-template: auto auto minmax(0, 1fr) auto / var(--column) auto auto minmax(0, 1fr) 0;
+
+  > * {
+    grid-column: 1 / -1;
+  }
+
+  > #navigator-toolbox {
+    grid-area: 1 / 1 / 3 / -1;
+    z-index: auto;
+  }
+
+  > #browser {
+    grid-area: 1 / 1 / 4 / -1;
+    display: grid;
+    grid-template: subgrid / subgrid;
+    pointer-events: none;
+    background: none;
+
+    > * {
+      grid-row: 3;
+      pointer-events: auto;
+    }
+
+    > #sidebar-box {
+      grid-column: 2;
+    }
+
+    > #sidebar-splitter {
+      grid-column: 3;
+    }
+
+    > #tabbrowser-tabbox {
+      grid-column: 4;
+    }
+
+    > :is(#ai-window-splitter, #ai-window-box) {
+      display: none;
+    }
+  }
+}
+
+:root[sennit]:is([sennit-edge="left"], [sennit-edge="right"]) body {
+  > #navigator-toolbox {
+    grid-area: 1 / 2 / 3 / -1;
+  }
+
+  > #browser > #sidebar-container {
+    grid-area: 1 / 1 / -1 / 2;
+  }
+
+  > #browser > #sidebar-launcher-splitter {
+    grid-area: 1 / 2 / -1 / 3;
+    justify-self: start;
+    margin-inline: -4px 0;
+  }
+}
+
+:root[sennit][sennit-edge="right"] body {
+  grid-template-columns: 0 auto auto minmax(0, 1fr) var(--column);
+
+  > #navigator-toolbox {
+    grid-area: 1 / 1 / 3 / 5;
+  }
+
+  > #browser > #sidebar-container {
+    grid-area: 1 / 5 / -1 / 6;
+  }
+
+  > #browser > #sidebar-launcher-splitter {
+    grid-area: 1 / 4 / -1 / 5;
+    justify-self: end;
+    margin-inline: 0 -4px;
+  }
+}
+
+#sidebar-container {
+  background-color: var(--sennit-color-frame);
+  color: var(--sennit-color-text);
+  padding-block-start: var(--sennit-space-1);
+
+  &[sidebar-launcher-expanded]:not([style*="width"]) {
+    width: var(--sennit-side, 256px);
+  }
+}
+
+/* The column's tabs. The selected one reaches the page with no gap or line between. */
+#tabbrowser-tabs[orient="vertical"] {
+  gap: 0;
+
+  .tabbrowser-tab.tabbrowser-tab {
+    padding-block: 0;
+  }
+
+  .tab-close-button {
+    margin-inline-end: 0;
+  }
+
+  &[expanded] {
+    .tabbrowser-tab:not([pinned]) {
+      .tab-content {
+        padding-inline: var(--sennit-space-4) var(--sennit-space-3);
+      }
+
+      .tab-background:is([selected], [multiselected]) {
+        margin-inline-end: 0;
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+      }
+    }
+
+    tab-group > .tab-group-label-container {
+      margin-inline: 0;
+    }
+
+    tab-group > .tabbrowser-tab:not([pinned]) {
+      margin-inline-start: 0;
+
+      .tab-background.tab-background {
+        margin-inline-start: calc(var(--sennit-space-2) + var(--sennit-half-step));
+      }
+
+      .tab-content.tab-content {
+        padding-inline-start: calc(var(--sennit-space-4) + var(--sennit-half-step));
+      }
+    }
+  }
+}
+
+:root[sennit-edge="right"] #tabbrowser-tabs[expanded] .tabbrowser-tab:not([pinned]) .tab-background:is([selected], [multiselected]) {
+  margin-inline: 0 var(--sennit-space-2);
+  border-radius: var(--sennit-radius-control);
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+/* Essentials fill their rows. window.js gives each its share of twelve columns. */
+#pinned-tabs-container[orient="vertical"] {
+  min-height: 0;
+  margin-block-end: var(--sennit-space-1);
+
+  #tabbrowser-tabs[expanded] > &::part(items-wrapper) {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: calc(var(--sennit-tab-height) + var(--sennit-space-1));
+    gap: var(--sennit-space-1);
+    padding-inline: var(--sennit-space-2);
+  }
+
+  #tabbrowser-tabs[expanded] > & .tab-background {
+    margin-inline: 0;
+    background-color: var(--sennit-color-hover);
+  }
+
+  #tabbrowser-tabs[expanded] > & .tabbrowser-tab:hover .tab-background {
+    background-color: var(--sennit-color-divider);
+  }
+
+  #tabbrowser-tabs[expanded] > & .tab-background:is([selected], [multiselected]) {
+    background-color: var(--sennit-color-selected);
+  }
+}
+
+#vertical-pinned-tabs-splitter {
+  display: none;
+}
+
+/* A group's name is a plain row with an arrow. Its tabs are half a step further in. */
+.tab-group-line,
+.tab-group-label-container::after {
+  display: none !important;
+}
+
+#tabbrowser-tabs[orient="vertical"] {
+  .tab-group-label-container {
+    padding: 0;
+    margin-block: 0;
+    height: var(--sennit-tab-height);
+    padding-inline: var(--sennit-space-2);
+
+    tab-group:not(:first-child) > & {
+      margin-block-start: var(--sennit-half-step);
+    }
+  }
+
+  .tab-group-label-hover-highlight {
+    flex: 1;
+    border-radius: var(--sennit-radius-control);
+    box-shadow: none;
+    background: none;
+
+    &:hover {
+      background-color: var(--sennit-color-hover);
+    }
+  }
+
+  .tab-group-label.tab-group-label {
+    flex: 1;
+    max-width: none;
+    width: auto;
+    height: var(--sennit-tab-height);
+    line-height: var(--sennit-tab-height);
+    padding: 0 var(--sennit-space-2);
+    background: url("chrome://global/skin/icons/arrow-down.svg") no-repeat left var(--sennit-space-2) center / var(--sennit-icon-size);
+    -moz-context-properties: fill;
+    fill: var(--sennit-color-text);
+    color: var(--sennit-color-text);
+    font-weight: var(--sennit-weight-regular);
+    text-align: start;
+
+    &:-moz-locale-dir(ltr) {
+      padding-left: calc(var(--sennit-space-4) + var(--sennit-icon-size));
+    }
+
+    &:-moz-locale-dir(rtl) {
+      background-position-x: right var(--sennit-space-2);
+      padding-right: calc(var(--sennit-space-4) + var(--sennit-icon-size));
+    }
+
+    tab-group[collapsed] & {
+      background-image: url("chrome://global/skin/icons/arrow-right.svg");
+
+      &:-moz-locale-dir(rtl) {
+        background-image: url("chrome://global/skin/icons/arrow-left.svg");
+      }
+    }
+  }
+}
+
+/* Firefox's own list of open and recent pages. Sennit's tab search and Spaces do its work. */
+#firefox-view-button,
+#nav-bar #alltabs-button {
+  display: none;
+}
+
+/* Tabs on top or at the bottom: one strip across the window. */
+:root[sennit]:is([sennit-edge="top"], [sennit-edge="bottom"]) {
+  #sidebar-container.chrome-block,
+  #sidebar-launcher-splitter {
+    display: none;
+  }
+
+  #TabsToolbar {
+    background-color: var(--sennit-color-frame);
+    padding-inline-start: var(--sennit-space-2);
+  }
+
+  #tabbrowser-tabs {
+    min-height: calc(var(--sennit-tab-height) + var(--sennit-space-1));
+    align-items: end;
+
+    .tab-background {
+      border-end-start-radius: 0;
+      border-end-end-radius: 0;
+    }
+
+    .tabbrowser-tab.tabbrowser-tab {
+      padding-inline: 0;
+    }
+
+    .tab-content {
+      padding-inline: var(--sennit-space-2);
+    }
+
+    .tab-group-label-container {
+      margin: 0;
+      padding: 0;
+      height: var(--sennit-tab-height);
+    }
+
+    .tab-group-label.tab-group-label {
+      height: var(--sennit-tab-height);
+      line-height: var(--sennit-tab-height);
+      max-width: 140px;
+      padding: 0 var(--sennit-space-2);
+      background: none;
+      color: var(--sennit-color-text);
+      font-weight: var(--sennit-weight-regular);
+    }
+
+    .tab-group-label-hover-highlight {
+      padding: 0;
+      box-shadow: none;
+      background: none;
+      border-radius: var(--sennit-radius-control);
+    }
+  }
+}
+
+:root[sennit][sennit-edge="bottom"] {
+  body > #navigator-toolbox {
+    display: contents;
+  }
+
+  #toolbar-menubar {
+    grid-area: 1 / 1 / 2 / -1;
+  }
+
+  #nav-bar {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  #TabsToolbar {
+    grid-area: 4 / 1 / 5 / -1;
+  }
+
+  #tabbrowser-tabs .tab-background {
+    border-radius: 0 0 var(--sennit-radius-control) var(--sennit-radius-control);
+  }
+}
+
+/* One column: the address and its buttons stand above the tabs, only bookmarks stay on top. */
+:root[sennit][sennit-column] {
+  body {
+    grid-template-rows: auto auto minmax(0, 1fr);
+
+    > #navigator-toolbox {
+      display: contents;
+    }
+
+    > #browser > #sidebar-container {
+      grid-area: 2 / 1 / -1 / 2;
+    }
+
+    > #browser > :not(#sidebar-container, #sidebar-launcher-splitter) {
+      grid-row: 2 / -1;
+    }
+  }
+
+  #nav-bar {
+    grid-area: 1 / 1 / 2 / 2;
+    contain: inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: var(--sennit-space-1);
+    background-color: var(--sennit-color-frame);
+    border: 0;
+    padding: var(--sennit-space-1) calc(var(--sennit-space-2) - 2px) 0;
+  }
+
+  #PanelUI-button {
+    order: -3;
+    margin: 0;
+  }
+
+  #unified-extensions-button {
+    order: -2;
+  }
+
+  #nav-bar > .titlebar-buttonbox-container {
+    order: -1;
+    margin-inline-start: auto;
+  }
+
+  #nav-bar-customization-target {
+    min-width: 100%;
+    flex-wrap: wrap;
+    row-gap: var(--sennit-space-1);
+  }
+
+  #urlbar-container {
+    order: 1;
+    flex: 1 0 100%;
+    width: 100% !important;
+    margin: 0;
+    padding-inline: 2px;
+  }
+
+  #PersonalToolbar {
+    grid-area: 1 / 2 / 2 / -1;
+    background-color: var(--sennit-color-surface);
+    min-height: calc(var(--sennit-control-height) + var(--sennit-space-3));
+  }
+}
+
+/* With the bookmarks bar, the first row belongs to it alone, so the page starts below it. */
+:root[sennit][sennit-column] body > #browser > #sidebar-container {
+  grid-row: 2 / -1;
+}
+
+:root[sennit][sennit-column][sennit-bookmarks] body {
+  grid-template-rows: calc(var(--sennit-control-height) + var(--sennit-space-3)) auto minmax(0, 1fr);
+
+  #nav-bar {
+    grid-row: 1 / 3;
+  }
+
+  > #browser > #sidebar-container {
+    grid-row: 3 / -1;
+  }
+}
+
+:root[sennit][sennit-column]:not([sennit-bookmarks]) body > #browser > :not(#sidebar-container, #sidebar-launcher-splitter) {
+  grid-row: 1 / -1;
+}
+
+:root[sennit][sennit-column][sennit-edge="right"] {
+  #nav-bar {
+    grid-column: 5 / 6;
+  }
+
+  #PersonalToolbar {
+    grid-column: 1 / 5;
+  }
+}
+
+/* With the bookmarks bar, the window buttons stand at its end and the menu ends the first row. */
+:root[sennit][sennit-column][sennit-bookmarks] {
+  #nav-bar > .titlebar-buttonbox-container {
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    z-index: 2;
+  }
+
+  &[customtitlebar] #PersonalToolbar {
+    padding-inline-end: var(--window-controls-size);
+  }
+
+  #PanelUI-button {
+    position: absolute;
+    inset-block-start: var(--sennit-space-1);
+    inset-inline-end: calc(var(--sennit-space-2) - 2px);
+  }
+
+  #nav-bar {
+    position: relative;
+  }
+}
+
+/* The icon rail. */
+#tabbrowser-tabs[orient="vertical"]:not([expanded]) {
+  .tab-group-label-container {
+    padding-inline: var(--sennit-space-2);
+  }
+
+  .tab-group-label.tab-group-label {
+    width: var(--sennit-tab-height);
+    padding: 0;
+    background-position: center;
+    color: transparent;
+    overflow: hidden;
+  }
+
+  .tab-background:is([selected], [multiselected]) {
+    margin-inline-end: 0;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
+
+/* Compact mode. A hidden bar lies over the page and slides in from its edge. The page never moves. */
+:root[sennit] {
+  --bar-move: transform var(--sennit-duration-base) var(--sennit-ease-out);
+
+  &:is([sennit-show-tabs], [sennit-show-bar]) {
+    --bar-move: transform var(--sennit-duration-moderate) var(--sennit-ease-out);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    --bar-move: none;
+  }
+}
+
+:root[sennit][sennit-hide-tabs]:is([sennit-edge="left"], [sennit-edge="right"]) {
+  body > #browser > #sidebar-container {
+    position: absolute;
+    grid-column: 1 / -1;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 5;
+    transition: var(--bar-move);
+  }
+
+  &[sennit-edge="right"] body > #browser > #sidebar-container {
+    inset-inline: auto 0;
+  }
+
+  body > #browser > #sidebar-launcher-splitter {
+    display: none;
+  }
+
+  &:not([sennit-show-tabs]) {
+    #sidebar-container,
+    &[sennit-column] #nav-bar {
+      transform: translateX(-100%);
+    }
+
+    &[sennit-edge="right"] #sidebar-container,
+    &[sennit-edge="right"][sennit-column] #nav-bar,
+    &:-moz-locale-dir(rtl) #sidebar-container,
+    &:-moz-locale-dir(rtl)[sennit-column] #nav-bar {
+      transform: translateX(100%);
+    }
+  }
+
+  &[sennit-show-tabs] #sidebar-container {
+    box-shadow: var(--sennit-shadow-raised);
+  }
+
+  &[sennit-column] #nav-bar {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    width: var(--sennit-side, 256px);
+    z-index: 6;
+    transition: var(--bar-move);
+  }
+}
+
+:root[sennit][sennit-hide-bar]:not([sennit-column]):is([sennit-edge="left"], [sennit-edge="right"], [sennit-hide-tabs]) {
+  /* Firefox draws the address above everything, so it has to be hidden by itself. */
+  &:not([sennit-show-bar], [sennit-show-tabs][sennit-edge="top"]) #urlbar:not([focused]) {
+    visibility: hidden;
+  }
+
+  body > #navigator-toolbox {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    z-index: 4;
+    transition: var(--bar-move);
+  }
+
+  &:not([sennit-show-bar], [sennit-show-tabs]) body > #navigator-toolbox,
+  &:is([sennit-edge="left"], [sennit-edge="right"]):not([sennit-show-bar]) body > #navigator-toolbox {
+    transform: translateY(-100%);
+  }
+
+  &[sennit-show-bar] body > #navigator-toolbox {
+    box-shadow: var(--sennit-shadow-raised);
+  }
+}
+
+/* Only the tabs on top are hidden: the whole toolbox moves down over the page to show them. */
+:root[sennit][sennit-edge="top"][sennit-hide-tabs]:not([sennit-hide-bar]) {
+  --strip-height: calc(var(--sennit-tab-height) + var(--sennit-space-1));
+
+  #navigator-toolbox {
+    margin-block-start: calc(-1 * var(--strip-height));
+    transition: var(--bar-move);
+    z-index: 4;
+  }
+
+  &[sennit-show-tabs] #navigator-toolbox {
+    transform: translateY(var(--strip-height));
+    box-shadow: var(--sennit-shadow-raised);
+  }
+}
+
+/* Only the address bar is hidden: it comes out from under the tabs. */
+:root[sennit][sennit-edge="top"][sennit-hide-bar]:not([sennit-hide-tabs]) {
+  #navigator-toolbox {
+    position: relative;
+    z-index: 4;
+  }
+
+  #TabsToolbar {
+    position: relative;
+    z-index: 1;
+  }
+
+  #nav-bar {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 100%;
+    transition: var(--bar-move);
+  }
+
+  &:not([sennit-show-bar]) #nav-bar {
+    transform: translateY(-100%);
+  }
+}
+
+/* New tab and the tab search share a row. */
+.sennit-find {
+  list-style-image: url("chrome://global/skin/icons/search-glass.svg");
+  flex: none;
+  width: var(--sennit-control-height);
+  height: var(--sennit-control-height);
+  justify-content: center;
+  border-radius: var(--sennit-radius-control);
+
+  &:hover {
+    background-color: var(--sennit-color-hover);
+  }
+
+  #tabbrowser-tabs[orient="horizontal"] &,
+  #tabbrowser-tabs:not([overflow]) > &,
+  #tabbrowser-tabs[overflow] > #tabbrowser-arrowscrollbox & {
+    display: none;
+  }
+}
+
+:root[sennit][sennit-rail] #sidebar-container {
+  width: var(--rail) !important;
+}

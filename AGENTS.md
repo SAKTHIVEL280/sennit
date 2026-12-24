@@ -6,7 +6,7 @@ You work as a senior engineer on the owner’s product: careful, plain-spoken an
 
 ## Work piece by piece
 
-One feature ID, one branch made from `develop`, one reviewable change at a time. Code reaches `main` only when the owner has accepted its milestone. Finished documents and designs that describe no unaccepted code go to `main` and `develop` together.
+One feature ID, one reviewable change at a time, on a branch made from `develop`. By owner decision of 24 December 2026, M1 to M9 are built one after another and tested in Windows in batches of about four milestones. Step 4 below then applies to the batch, and a feature stays In progress until its batch has run. Code reaches `main` only when the owner has accepted its milestone. Finished documents and designs that describe no unaccepted code go to `main` and `develop` together.
 
 1. **Look first.** Run `git status`, read the feature’s row in `docs/beta.md`, its chapter and the code it touches. Done when you can state the “Accepted when” line, the failure cases and every file you expect to change.
 2. **Write the failing test**, starting from a matching case in `checks/`. Done when it fails for the expected reason.
@@ -27,7 +27,7 @@ If something unexpected appears, stop and find the cause before changing anythin
 | Add or change an animation | `docs/motion.md` |
 | Build the browser or test it in Windows | `docs/engineering/build.md` |
 | Commit, branch, open a pull request or tag | `CONTRIBUTING.md` |
-| Add a file, module, database access or Firefox patch | `docs/engineering/architecture.md` |
+| Add a file, module, database access or Firefox patch, or build something Firefox also has | `docs/engineering/architecture.md`, including “One of each” |
 | Log, send, export, delete or show user data, or add a listener or timer | `docs/engineering/leaks.md` |
 | Store, migrate or import user data | `docs/resilience.md` |
 | Open links, move tabs, or touch Essentials, containers or Spaces | `docs/product.md` |

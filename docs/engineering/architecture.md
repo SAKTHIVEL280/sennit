@@ -52,6 +52,23 @@ Try these in order: a Firefox setting, our own file, a hook in a Firefox file th
 
 Modified Firefox files remain under the [Mozilla Public License](https://www.mozilla.org/en-US/MPL/2.0/FAQ/). When a build is distributed, their source must be available to its recipients. A modified build cannot use the [Firefox or Mozilla names and logos](https://www.mozilla.org/en-US/foundation/trademarks/distribution-policy/) without written permission.
 
+## One of each
+
+**Owner decision, 24 December 2026.** Nothing of Firefox’s may overlap with Sennit’s. In an earlier browser two sets of bookmarks got in each other’s way. Each thing below has one store and one screen. A new feature must name its row here before it is built.
+
+| Thing | Store | What people see | What of Firefox’s is switched off |
+| --- | --- | --- | --- |
+| Bookmarks | Firefox’s, see [ADR 6](../adr/0006-firefox-keeps-the-bookmarks.md). The Library adds the reason, collections and next step. | Sennit’s save row, panel and bookmarks bar | Its save window, library window and bookmarks sidebar |
+| Home and new tab | The Library | Sennit’s Home | Firefox Home, its stories, shortcuts and search box |
+| Open tabs | Firefox’s, with each tab’s Space noted in the session | One tab strip | Recent browsing, the list of all tabs in the toolbar |
+| Essentials | Firefox’s pinned tabs | Icons above the tabs | The word “pin” for them |
+| Pins | The Library, with a live tab when open | Rows below the Essentials | None |
+| Containers | Firefox’s, with Sennit’s icon beside it | Sennit’s container list | Its four example containers |
+| Undo and session | Firefox’s session store | Sennit’s Undo | None |
+| Layout | One setting, `sennit.layout` | View → Layout, later Customize | Its sidebar settings and switch for vertical tabs |
+
+A test opens each switched-off screen by its command and shortcut and expects Sennit’s instead.
+
 ## Build platforms
 
 | Where | Job |
