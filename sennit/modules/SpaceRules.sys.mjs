@@ -5,32 +5,61 @@
 /** The rules of Spaces, pins and Essentials (docs/product.md). No browser objects, so Node can test them. */
 
 const COLORS = ["violet", "blue", "teal", "leaf", "ochre", "orange", "rose"];
+const VERSION = 1;
 const MOST_ESSENTIALS = 12;
 const MOST_IN_A_ROW = 4;
 
 const isObject = value => !!value && typeof value == "object" && !Array.isArray(value);
-const list = value => (Array.isArray(value) ? value.filter(isObject) : []);
 const text = (value, most) => (typeof value == "string" ? value.trim().slice(0, most) : "");
 
 /** Only pages that can be opened again later can be kept. */
 const canKeep = url => typeof url == "string" && /^https?:\/\/[^/]/i.test(url);
 
-const cleanAnchors = (saved, newId) =>
-  list(saved)
-    .filter(a => canKeep(a.url))
-    .map(a => ({ id: text(a.id, 64) || newId(), url: a.url, title: text(a.title, 500) }));
+const nothing = () => {};
+
+/** The pins of a Space, or the Essentials of a container. Undefined when that Space is gone. */
+const anchorsOf = (data, { space, container }) =>
+  space ? data.spaces.find(s => s.id == space)?.pins : (data.essentials[container] ??= []);
 
 export const SpaceRules = {
   COLORS,
   canKeep,
 
-  /** Turns whatever the file held into something the window can always draw. */
-  clean(saved, newId) {
-    const data = { spaces: [], essentials: {} };
+  /**
+   * Turns whatever the file held into something the window can always draw.
+   *
+   * @param {*} saved
+   * @param {Function} newId
+   * @param {Function} [lost] called for each part that cannot be kept
+   */
+  clean(saved, newId, lost = nothing) {
+    const data = { version: VERSION, spaces: [], essentials: {} };
+    const objects = value => {
+      const all = Array.isArray(value) ? value : [];
+      const good = all.filter(isObject);
+      if (value !== undefined && (!Array.isArray(value) || good.length < all.length)) {
+        lost();
+      }
+      return good;
+    };
+    const anchors = value =>
+      objects(value)
+        .filter(a => {
+          const good = canKeep(a.url);
+          if (!good) {
+            lost();
+          }
+          return good;
+        })
+        .map(a => ({ id: text(a.id, 64) || newId(), url: a.url, title: text(a.title, 500) }));
+    if (saved?.version > VERSION) {
+      lost();
+    }
     const ids = new Set();
-    for (const space of list(saved?.spaces)) {
+    for (const space of objects(saved?.spaces)) {
       const name = text(space.name, 80);
       if (!name) {
+        lost();
         continue;
       }
       let id = text(space.id, 64);
@@ -46,7 +75,7 @@ export const SpaceRules = {
         container: Number.isInteger(space.container) && space.container > 0 ? space.container : 0,
         theme: isObject(space.theme) ? space.theme : {},
         home: isObject(space.home) ? space.home : null,
-        pins: cleanAnchors(space.pins, newId),
+        pins: anchors(space.pins),
       });
     }
     if (!data.spaces.length) {
@@ -54,11 +83,15 @@ export const SpaceRules = {
         id: newId(), name: "Personal", icon: "user", color: "blue", container: 0, theme: {}, home: null, pins: [],
       });
     }
-    if (isObject(saved?.essentials)) {
-      for (const [container, anchors] of Object.entries(saved.essentials)) {
-        if (/^\d+$/.test(container)) {
-          data.essentials[container] = cleanAnchors(anchors, newId).slice(0, MOST_ESSENTIALS);
+    for (const [container, saves] of Object.entries(isObject(saved?.essentials) ? saved.essentials : {})) {
+      if (/^\d+$/.test(container)) {
+        const all = anchors(saves);
+        data.essentials[container] = all.slice(0, MOST_ESSENTIALS);
+        if (all.length > MOST_ESSENTIALS) {
+          lost();
         }
+      } else {
+        lost();
       }
     }
     return data;
@@ -101,16 +134,51 @@ export const SpaceRules = {
     return !tabs.some(tab => !tab.essential && tab.space == space.id && (!tab.pin || tab.live));
   },
 
-  /** Returns what putBack needs, or null for the last Space, which stays. */
-  remove(data, id) {
+  // Changes. Each returns its own way back, which undoes this one change and nothing that came after it.
+
+  /** @param {object} where { space: id } for a pin, { container: number } for an Essential */
+  addAnchor(data, where, anchor, index = Infinity) {
+    anchorsOf(data, where)?.splice(index, 0, anchor);
+    return later => SpaceRules.removeAnchor(later, where, anchor.id);
+  },
+
+  removeAnchor(data, where, id) {
+    const anchors = anchorsOf(data, where) ?? [];
+    const index = anchors.findIndex(a => a.id == id);
+    if (index < 0) {
+      return nothing;
+    }
+    const [anchor] = anchors.splice(index, 1);
+    return later => SpaceRules.addAnchor(later, where, anchor, index);
+  },
+
+  editSpace(data, id, change) {
+    const space = data.spaces.find(s => s.id == id);
+    if (!space) {
+      return nothing;
+    }
+    const before = Object.fromEntries(Object.keys(change).map(key => [key, space[key]]));
+    Object.assign(space, change);
+    return later => SpaceRules.editSpace(later, id, before);
+  },
+
+  moveSpace(data, id, by) {
+    const from = data.spaces.findIndex(s => s.id == id);
+    const to = from + by;
+    if (from < 0 || to < 0 || to >= data.spaces.length) {
+      return nothing;
+    }
+    data.spaces.splice(to, 0, data.spaces.splice(from, 1)[0]);
+    return later => SpaceRules.moveSpace(later, id, -by);
+  },
+
+  /** Returns null for the last Space, which stays. */
+  removeSpace(data, id) {
     const index = data.spaces.findIndex(s => s.id == id);
     if (index < 0 || data.spaces.length < 2) {
       return null;
     }
-    return { index, space: data.spaces.splice(index, 1)[0] };
-  },
-
-  putBack(data, { index, space }) {
-    data.spaces.splice(index, 0, space);
+    const [space] = data.spaces.splice(index, 1);
+    return later => later.spaces.splice(index, 0, space);
   },
 };

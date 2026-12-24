@@ -128,6 +128,7 @@
     },
 
     switchTo(space, wanted = null) {
+      this.closeForm();
       const old = this.now;
       const tab = gBrowser.selectedTab;
       if (!tab.pinned && !this.isEmptyPage(tab) && read(tab, SPACE) == old.id) {
@@ -194,20 +195,28 @@
       const from = tab.openerTab;
       const space = (from && !from.pinned && read(from, SPACE)) || this.now.id;
       write(tab, SPACE, space);
-      this.showTabs();
-      this.draw();
+      this.update();
     },
 
     restored(tab) {
       if (!read(tab, SPACE) && !tab.pinned && !this.isEmptyPage(tab)) {
         write(tab, SPACE, this.now.id);
       }
-      this.showTabs();
-      this.draw();
+      this.update();
+    },
+
+    /** Once for all the tabs that open or come back together, and still before anything is painted. */
+    update() {
+      this.updating ??= Promise.resolve().then(() => {
+        this.updating = null;
+        this.showTabs();
+        this.draw();
+      });
     },
 
     /** A tab that something else selected, such as Undo or a notification, brings its Space along. */
     selected(tab) {
+      this.closeForm();
       if (read(tab, IDLE)) {
         write(tab, IDLE, "");
       }
@@ -358,9 +367,7 @@
       const container = tab.userContextId;
       write(tab, ANCHOR, anchor.id);
       write(tab, SPACE, "");
-      const undo = Spaces.change(data => {
-        data.essentials[container] = [...(data.essentials[container] ?? []), anchor];
-      });
+      const undo = Spaces.change(data => SpaceRules.addAnchor(data, { container }, anchor));
       this.saveOrder();
       gSennit.say("Added to Essentials", undo);
     },
@@ -372,10 +379,7 @@
       }
       write(tab, ANCHOR, "");
       write(tab, SPACE, this.now.id);
-      const container = tab.userContextId;
-      const undo = Spaces.change(data => {
-        data.essentials[container] = (data.essentials[container] ?? []).filter(e => e.id != anchor);
-      });
+      const undo = Spaces.change(data => SpaceRules.removeAnchor(data, { container: tab.userContextId }, anchor));
       gSennit.say("Removed from Essentials", undo);
     },
 
@@ -391,23 +395,19 @@
       if (tab.group) {
         gBrowser.ungroupTab(tab);
       }
-      const undo = Spaces.change(data => data.spaces.find(s => s.id == space).pins.push(anchor));
+      const undo = Spaces.change(data => SpaceRules.addAnchor(data, { space }, anchor));
       gSennit.say(`Pinned to ${Spaces.get(space).name}`, undo);
     },
 
     unpin(tab) {
       const anchor = read(tab, ANCHOR);
-      const undo = Spaces.change(data => {
-        for (const space of data.spaces) {
-          space.pins = space.pins.filter(p => p.id != anchor);
-        }
-      });
+      const undo = Spaces.change(data => SpaceRules.removeAnchor(data, { space: read(tab, SPACE) }, anchor));
       gSennit.say("Unpinned", undo);
     },
 
     moveTo(tab, space) {
       const from = read(tab, SPACE);
-      if (read(tab, ANCHOR)) {
+      if (tab.ownerDocument != document || read(tab, ANCHOR)) {
         return;
       }
       if (tab.selected) {
@@ -441,6 +441,10 @@
       for (const tab of this.tabs) {
         const id = read(tab, ANCHOR);
         if (!id) {
+          // The first tab of a window, or one whose Space another window deleted. No tab may be lost from view.
+          if (!tab.pinned && !this.leaving.has(tab) && !Spaces.all.some(s => s.id == read(tab, SPACE))) {
+            write(tab, SPACE, this.now.id);
+          }
           continue;
         }
         const want = wanted.get(id);
@@ -512,14 +516,11 @@
     },
 
     edit(space, change) {
-      return Spaces.change(data => Object.assign(data.spaces.find(s => s.id == space.id), change));
+      return Spaces.change(data => SpaceRules.editSpace(data, space.id, change));
     },
 
     move(space, by) {
-      const undo = Spaces.change(data => {
-        const from = data.spaces.findIndex(s => s.id == space.id);
-        data.spaces.splice(from + by, 0, data.spaces.splice(from, 1)[0]);
-      });
+      const undo = Spaces.change(data => SpaceRules.moveSpace(data, space.id, by));
       gSennit.say(`Moved ${space.name}`, undo);
     },
 
@@ -538,7 +539,7 @@
         this.switchTo(Spaces.all[at + 1] ?? Spaces.all[at - 1]);
       }
       tabs.forEach(tab => this.remove(tab));
-      const undo = Spaces.change(data => SpaceRules.remove(data, space.id));
+      const undo = Spaces.change(data => SpaceRules.removeSpace(data, space.id));
       gSennit.say(`Deleted ${space.name}`, () => {
         undo();
         for (const state of closed) {

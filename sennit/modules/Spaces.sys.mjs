@@ -18,14 +18,26 @@ let file;
 export const Spaces = {
   newId,
 
-  /** Read once, at the first use. JSONFile sets a damaged file aside and starts with an empty one. */
+  /**
+   * Read once, at the first use. For a damaged or missing file JSONFile uses the copy from the save before. A
+   * file with parts we cannot read, or from a newer Sennit, is copied before anything is saved over it.
+   */
   get data() {
     if (!file) {
       const folder = PathUtils.join(PathUtils.profileDir, "sennit");
+      const path = PathUtils.join(folder, "spaces.json");
+      let keep = false;
       file = new lazy.JSONFile({
-        path: PathUtils.join(folder, "spaces.json"),
-        dataPostProcessor: saved => SpaceRules.clean(saved, newId),
-        beforeSave: () => IOUtils.makeDirectory(folder),
+        path,
+        backupTo: `${path}.backup`,
+        dataPostProcessor: saved => SpaceRules.clean(saved, newId, () => (keep = true)),
+        beforeSave: async () => {
+          await IOUtils.makeDirectory(folder);
+          if (keep && (await IOUtils.exists(path))) {
+            await IOUtils.copy(path, await IOUtils.createUniqueFile(folder, "spaces.json.kept", 0o600));
+            keep = false;
+          }
+        },
       });
       file.ensureDataReady();
     }
@@ -46,19 +58,15 @@ export const Spaces = {
   },
 
   /**
-   * Every change goes through here, so every window hears of it and it can be undone.
+   * Every change goes through here, so every window hears of it.
    *
-   * @param {Function} change gets the data and changes it
-   * @returns {Function} puts everything back as it was before
+   * @param {Function} change gets the data, changes it and returns its way back, see SpaceRules
+   * @returns {Function} takes that way back, once
    */
   change(change) {
-    const before = structuredClone(this.data);
-    change(this.data);
+    const back = change(this.data);
     this.tell();
-    return () => {
-      Object.assign(this.data, structuredClone(before));
-      this.tell();
-    };
+    return () => this.change(back);
   },
 
   tell() {
