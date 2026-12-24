@@ -8,6 +8,7 @@ DIRS += ["alerts"]
 JAR_MANIFESTS += ["jar.mn"]
 
 EXTRA_JS_MODULES.sennit += [
+    "modules/BookmarkFiles.sys.mjs",
     "modules/Bookmarks.sys.mjs",
     "modules/Color.sys.mjs",
     "modules/Icons.sys.mjs",
