@@ -6,6 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- Private windows show no bookmarks, history or old searches of normal windows, also not in the address bar, and save no bookmarks. Seen in Firefox for Linux, not yet in Windows (SPC-10).
 - The floating address bar: in one column the address opens in the middle of the darkened window by click, Ctrl+L or typing. Seen in Firefox for Linux, not yet in Windows. The list before typing and the name of the container are not built (LAY-12).
 - Peek opens links that ask for a new tab, and any link with Shift+click, over the page. Seen in Firefox for Linux, not yet in Windows. Opening it beside the page and its settings are not built (SPC-13).
 - Unused tabs sleep after two hours and busy ones stay awake (SPC-09).

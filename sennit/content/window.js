@@ -41,6 +41,7 @@ var gSennit = {
     this.addMenu();
     this.addFindButton();
     this.hideFirefoxTools();
+    this.private.init();
     this.apply();
     this.watchEdges();
     this.watchEssentials();
@@ -55,6 +56,7 @@ var gSennit = {
   apply(changed = false) {
     const saved = this.Layout.get();
     const now = this.Layout.resolve(saved, window.innerWidth);
+    now.bookmarks &&= !this.private.isOn;
     const key = JSON.stringify(now);
     if (key == this.applied) {
       return;
@@ -92,7 +94,7 @@ var gSennit = {
     }
     prefs.setStringPref(
       "browser.toolbars.bookmarks.visibility",
-      now.bookmarks ? "always" : "never"
+      saved.bookmarks ? "always" : "never" // for every window, so a private one must not decide it
     );
     for (const side of ["tabs", "bar"]) {
       this.show(side, false);

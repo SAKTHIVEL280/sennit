@@ -1,0 +1,28 @@
+Purpose: The address bar of a private window suggests nothing from the bookmarks, the history or old searches of
+         normal windows. Firefox does.
+Feature: SPC-10
+Remove:  when Firefox has a setting for it.
+
+--- a/browser/components/urlbar/UrlbarProvidersManager.sys.mjs
++++ b/browser/components/urlbar/UrlbarProvidersManager.sys.mjs
+@@ -481,6 +481,12 @@
+         queryContext.restrictSource = queryContext.sources[0];
+       }
+     }
++    if (queryContext.isPrivate) {
++      let { BOOKMARKS, HISTORY } = lazy.UrlbarUtils.RESULT_SOURCE;
++      queryContext.sources = queryContext.sources.filter(
++        source => source != BOOKMARKS && source != HISTORY
++      );
++    }
+     lazy.logger.debug(`Context sources ${queryContext.sources}`);
+ 
+     let query = new Query(queryContext, controller, muxer, providers);
+@@ -928,6 +934,7 @@
+       // Treat form history as searches for the purpose of acceptableSources.
+       (result.type != lazy.UrlbarUtils.RESULT_TYPE.SEARCH ||
+         result.source != lazy.UrlbarUtils.RESULT_SOURCE.HISTORY ||
++        this.context.isPrivate ||
+         !this.acceptableSources.includes(
+           lazy.UrlbarUtils.RESULT_SOURCE.SEARCH
+         )) &&

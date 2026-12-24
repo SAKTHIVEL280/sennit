@@ -894,3 +894,29 @@ body {
     }
   }
 }
+
+/* What a private window does not offer, see private.js */
+:root[sennit][sennit-private] :is(
+  #PersonalToolbar,
+  #star-button-box,
+  #bookmarks-menu-button,
+  #bookmarksMenu,
+  #history-menu,
+  #menu_bookmarksSidebar,
+  #menu_historySidebar,
+  #sidebar-switcher-bookmarks,
+  #sidebar-switcher-history,
+  #appMenu-bookmarks-button,
+  #appMenu-history-button,
+  #appMenu-library-bookmarks-button,
+  #appMenu-library-history-button,
+  #context-bookmarkpage,
+  #context-bookmarklink,
+  #context-bookmarkframe,
+  #context_bookmarkTab,
+  #context_bookmarkSelectedTabs,
+  #toolbar-context-bookmarkSelectedTab,
+  #toolbar-context-bookmarkSelectedTabs
+) {
+  display: none;
+}

@@ -709,7 +709,7 @@ python3 checks/review.py
 <td>SPC-10</td>
 <td>Private windows</td>
 <td>Nothing personal is shown in them or saved from them</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 <tr>
 <td>SPC-11</td>
@@ -2809,7 +2809,7 @@ python3 checks/review.py
 <li>For new navigation use explicit user choice, then a confirmed site rule, then the shortcut’s saved container, then the Space default. When identities disagree, show both names before navigation. Cancel leaves the original page alone.</li>
 <li>Links opened from a page inherit its container. When a site rule conflicts, offer to reopen the destination in the other container. Never transfer a submitted form, session token or cookies between contexts. Stop redirect loops and let the person decide.</li>
 <li>Moving a live tab between Spaces keeps its login and visible badge. Changing identity opens a fresh tab. Never imply that moving a page logs the person out.</li>
-<li>External links open in the selected profile. Offer a chooser for ambiguous work and personal destinations. Private sessions cannot leave persistent widget history or reminders. Keep saving from private windows unavailable in the first build.</li>
+<li>External links open in the selected profile. Offer a chooser for ambiguous work and personal destinations. Private sessions cannot leave persistent widget history or reminders. Keep saving from private windows unavailable in the first build. A private window therefore has no bookmarks bar, no star and no menus for bookmarks and history, and its address bar suggests neither.</li>
 <li>Closing the final open page in this Space reveals local Home by default. Sleeping pages still count. Shortcuts alone do not. No placeholder enters tab history. Ctrl+Shift+T restores only an eligible tab in its original context. If the original Space or container is missing, stop and ask before opening a fresh page. Deleted profiles and closed private sessions have no recovery path through normal undo. Ctrl+W on an empty view does nothing, on a Home overlay dismisses it, and on a real new tab requests a normal close. Follow the <a href="#home">Home decision table</a> for each case. Alt+F4 requests a window close. Last-tab exit is optional and requires every Space in this window to be empty, reflecting <a href="https://connect.mozilla.org/t5/ideas/when-closing-the-last-open-tab-firefox-could-default-to-a-home/idi-p/116">last-tab feedback</a>.</li>
 </ul>
 <h3>Tab groups</h3>
