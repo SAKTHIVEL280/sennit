@@ -489,6 +489,8 @@ body {
 #sidebarRevampSeparator,
 #toggle_PersonalToolbar,
 #firefox-view-button,
+#wrapper-firefox-view-button,
+:root[customizing] #personal-toolbar-empty,
 #customization-titlebar-visibility-checkbox,
 #customization-toolbar-visibility-button,
 #customization-uidensity-button,

@@ -158,3 +158,44 @@ Remove:  when these texts use the brand name in Firefox itself.
        </hbox>
        <description id="trademark" data-l10n-id="trademarkInfo"></description>
      </vbox>
+--- a/browser/locales/en-US/browser/browser.ftl
++++ b/browser/locales/en-US/browser/browser.ftl
+@@ -499,7 +499,7 @@
+     .label = Import bookmarks…
+     .tooltiptext = Import bookmarks from another browser to { -brand-short-name }.
+ 
+-bookmarks-toolbar-empty-message = For quick access, place your bookmarks here on the bookmarks toolbar. <a data-l10n-name="manage-bookmarks">Manage bookmarks…</a>
++bookmarks-toolbar-empty-message = Bookmarks in the folder “Bookmarks bar” appear here. <a data-l10n-name="manage-bookmarks">Open bookmarks</a>
+ 
+ ## WebRTC Pop-up notifications
+ 
+@@ -1086,15 +1086,15 @@
+ # such, because screen readers already know that this container is a toolbar.
+ # This avoids double-speaking.
+ bookmarks-toolbar =
+-  .toolbarname = Bookmarks Toolbar
++  .toolbarname = Bookmarks bar
+   .accesskey = B
+   .aria-label = Bookmarks
+ bookmarks-toolbar-menu =
+   .label = Bookmarks toolbar
+ bookmarks-toolbar-placeholder =
+-  .title = Bookmarks toolbar items
++  .title = Bookmarks
+ bookmarks-toolbar-placeholder-button =
+-  .label = Bookmarks toolbar items
++  .label = Bookmarks
+ 
+ # "Bookmark" is a verb, as in "Add current tab to bookmarks".
+ bookmarks-subview-bookmark-tab =
+--- a/browser/locales/en-US/browser/customkeys.ftl
++++ b/browser/locales/en-US/browser/customkeys.ftl
+@@ -21,7 +21,7 @@
+ customkeys-history-reopen-tab = Reopen Last Closed Tab
+ customkeys-history-reopen-window = Reopen Last Closed window
+ customkeys-sidebar-toggle = Toggle Sidebar
+-customkeys-view-bookmarks-toolbar = Toggle Bookmarks Toolbar
++customkeys-view-bookmarks-toolbar = Show or hide the bookmarks bar
+ customkeys-view-picture-in-picture = Picture-in-Picture
+ customkeys-view-add-split-view = Add Split View
+ # Separate is a verb
