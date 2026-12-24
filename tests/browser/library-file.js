@@ -60,6 +60,18 @@ const made = async (name, ...notes) => {
   is("and keeps both files", (await inFolder(k.folder)).filter(n => n.includes("damaged")).length, 2);
   await file.close(); }
 
+// A power cut can leave a file of nothing. SQLite takes that for a new database.
+{ const k = await made("empty", "one"), before = await IOUtils.read(k.copy); await IOUtils.write(k.path, new Uint8Array(0));
+  const file = k.again();
+  is("for an empty library the copy takes its place", [await texts(file), file.problem], [["one"], "restored"]);
+  await file.close();
+  is("and the copy still holds everything", (await IOUtils.stat(k.copy)).size >= before.length, true); }
+
+{ const k = await made("empties", "one"); for (const path of [k.path, k.copy]) await IOUtils.write(path, new Uint8Array(0));
+  const file = k.again();
+  is("without any it starts empty and says so", [await texts(file), file.problem], [[], "damaged"]);
+  await file.close(); }
+
 { const k = await made("stopped", "one"); await IOUtils.remove(k.path);
   const file = k.again();
   is("a recovery that was stopped goes on", [await texts(file), file.problem], [["one"], "restored"]);

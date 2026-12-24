@@ -52,6 +52,8 @@ const VERSIONS = [
 
 // Only this proves damage. Any other error can pass, and then the library is still the best one there is.
 const isDamage = error => error.result == Cr.NS_ERROR_FILE_CORRUPTED;
+/** SQLite takes a file of 0 bytes for a new database, so such a file counts as missing. A power cut can leave one. */
+const isEmpty = path => IOUtils.stat(path).then(({ size }) => !size, () => true);
 const newLifetime = () => Services.uuid.generateUUID().toString().slice(1, -1);
 
 export class LibraryFile {
@@ -136,7 +138,7 @@ export class LibraryFile {
   async #start() {
     await IOUtils.makeDirectory(this.#folder);
     // A stop in the middle of a recovery leaves no library, but always leaves its copy.
-    if (!(await IOUtils.exists(this.#path))) {
+    if (await isEmpty(this.#path)) {
       await this.#takeCopy();
     }
     let db;
@@ -195,7 +197,10 @@ export class LibraryFile {
 
   /** Puts the copy in place, if there is one. Alerts armed before it was made must never reach its records. */
   async #takeCopy() {
-    if (!(await IOUtils.exists(this.#copy))) {
+    if (await isEmpty(this.#copy)) {
+      if (await IOUtils.exists(this.#copy)) {
+        this.problem = "damaged";
+      }
       return;
     }
     await IOUtils.copy(this.#copy, this.#fresh);
