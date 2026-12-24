@@ -611,11 +611,15 @@ var gSennit = {
       item("Undo layout change", () => this.Layout.undo(), {
         disabled: !this.Layout.canUndo,
       }),
-      item("Reset layout", () => this.resetLayout())
+      item("Reset layout", () => this.say("The layout is reset", this.resetLayout()))
     );
   },
 
-  /** Also brings back buttons that someone took off the toolbar, or moved. */
+  /**
+   * Also brings back buttons that someone took off the toolbar, or moved.
+   *
+   * @returns {Function} the way back
+   */
   resetLayout() {
     const areas = CustomizableUI.areas.filter(area => CustomizableUI.getAreaType(area) == "toolbar");
     const before = CustomizableUI.inDefaultState ? [] : areas.map(area => [area, CustomizableUI.getWidgetIdsInArea(area)]);
@@ -624,14 +628,14 @@ var gSennit = {
     if (before.length) {
       CustomizableUI.reset();
     }
-    this.say("The layout is reset", () => {
+    return () => {
       this.Layout.set(layout);
       for (const [area, buttons] of before) {
         const gone = CustomizableUI.getWidgetIdsInArea(area).filter(id => !buttons.includes(id));
         gone.filter(id => CustomizableUI.isWidgetRemovable(id)).forEach(id => CustomizableUI.removeWidgetFromArea(id));
         buttons.forEach((id, i) => CustomizableUI.addWidgetToArea(id, area, i));
       }
-    });
+    };
   },
 };
 

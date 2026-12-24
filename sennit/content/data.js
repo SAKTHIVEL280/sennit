@@ -48,7 +48,7 @@
               )
             ),
             line(`${Spaces.all.length} ${Spaces.all.length == 1 ? "Space" : "Spaces"}`, "With their pins and Homes. Delete one in its own menu."),
-            line("Layout", "", button("Reset", () => this.resetLayout(), { "aria-label": "Reset the layout" }))
+            line("Layout", "", button("Reset", () => gSennit.say("The layout is reset", gSennit.resetLayout()), { "aria-label": "Reset the layout" }))
           ),
           !kinds.length && h("p", { class: "note" }, "You have written nothing down yet."),
           h("h3", {}, "Files"),
@@ -110,11 +110,6 @@
         ],
         cancel
       );
-    },
-
-    resetLayout() {
-      Layout.reset();
-      gSennit.say("The layout is as it was at first", () => Layout.undo());
     },
 
     async removeOld() {

@@ -148,10 +148,7 @@
             win().gSennit.customize.close();
             win().gCustomizeMode.enter();
           }),
-          button("reset-layout", "Reset the window", () => {
-            Layout.reset();
-            act(() => Layout.undo());
-          })
+          button("reset-layout", "Reset the window", () => act(win().gSennit.resetLayout()))
         ),
       ];
     },

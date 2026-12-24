@@ -42,7 +42,7 @@
         bookmarkTabs: tabs => this.saveTabs(tabs),
         showPlacesOrganizer: item => {
           if (item == "Downloads") {
-            openTrustedLinkIn("about:downloads", "tab");
+            switchToTabHavingURI("about:downloads", true);
           } else if (item == "History") {
             SidebarController.show("viewHistorySidebar");
           } else {

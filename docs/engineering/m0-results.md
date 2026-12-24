@@ -81,6 +81,8 @@ These features belong to later milestones. Nothing here counts as their test.
 | 25 December 2026 | `957c544` | 20261224193912 | Both are right. Ctrl+D, Containers, Your data, dark mode and compact mode work. **Failed:** in compact mode the bars vanished under a pointer held still at the top edge. |
 | 25 December 2026 | `9e53d24` | 20261224195044 | The bars stay under a still pointer. |
 | 25 December 2026 | `fb9a397` | 20261224200448 | The window buttons stand on top with tabs at the bottom. Settings use two columns, and Links, tab groups, an Essential, Ctrl+D, the list of bookmarks and its import screen work. **Failed:** compact mode with tabs at the bottom hid only the address. Firefox’s “Customize sidebar” panel opened from the tab column, and its own menus for density, toolbars and themes from Customize Toolbar. |
+| 25 December 2026 | `7de8f1b` | 20261224215155 | Compact mode hides and shows every bar with tabs on the left and at the bottom. The new choices in Settings work, and a dark Space makes its websites dark. **Failed:** started the normal way with a profile from the evening before, the window first looked like Firefox for about 100 ms, and the page stayed empty instead of showing Home. An Essential with a gray icon was nearly invisible with “Site color”. |
+| 25 December 2026 | `647d639` | 20261224221757 | The first frame with content has the color, name and button of the Space, seen in pictures taken about every 100 ms. Home follows about 0.6 seconds after the start, also with the old profile. A page was saved and stands on the new downloads page. **Failed:** “Reset the window” in Settings left the toolbar as it was, and a second Ctrl+J opened the downloads page twice. |
 
 ## Not run yet
 

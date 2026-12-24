@@ -68,6 +68,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - `about:home`, also from an old session, shows Home instead of an empty page (HOM-01).
 - In one column the address stands in the middle, 8 pixels from both edges. It was 4 pixels too wide on the right (LAY-10).
 - The downloads page has a heading, the width of Settings and plain rows (CUS-10).
+- “Reset the window” in Settings and “Reset” under Your data also bring back toolbar buttons, as Reset layout in the menu does. Ctrl+J goes back to an open downloads page (LAY-07, CUS-10).
 - The History panel shows its days as plain rows, with every edge under the search field (CUS-10).
 - Compact mode with tabs at the bottom hid only the address and left both bars standing. Every bar now hides and comes back on every edge, also the bookmarks bar, and the address moves with its bar (LAY-09, LAY-11).
 - The bookmarks bar has the color of the bar above it and follows the spacing, and its first icon stands under Back. With touch spacing every toolbar button is 44 pixels (LAY-11, DSN-01).
