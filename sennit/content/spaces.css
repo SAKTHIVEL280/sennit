@@ -159,7 +159,7 @@
   display: flex;
   align-items: center;
   gap: 2px;
-  padding: var(--sennit-space-2);
+  padding: var(--sennit-space-2) calc(var(--sennit-space-6) - var(--sennit-control-height) / 2); /* The first and the last stand on the lines of the tabs. */
 
   > .sennit-space-button {
     display: none;
@@ -193,8 +193,9 @@
 
   /* Too many to fit: whole icons only. space-bar.js says how much room is left over after the last one. */
   &.full {
-    padding-inline: var(--sennit-space-1) var(--rest);
-    scroll-padding-inline: var(--sennit-space-1) var(--rest);
+    --first: calc(var(--sennit-control-height) / 2 - 12px); /* The icons get narrower and keep the line. */
+    padding-inline: var(--first) var(--rest);
+    scroll-padding-inline: var(--first) var(--rest);
     clip-path: inset(0 var(--rest) 0 0);
 
     &:-moz-locale-dir(rtl) {

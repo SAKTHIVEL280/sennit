@@ -230,7 +230,8 @@
       if (dock.scrollWidth > dock.clientWidth + 1) {
         more.hidden = false;
         dock.classList.add("full");
-        dock.style.setProperty("--rest", `${(dock.clientWidth - 4) % 24}px`); // 4 px before the first icon, 24 px each
+        const first = parseFloat(getComputedStyle(dock).paddingInlineStart);
+        dock.style.setProperty("--rest", `${(dock.clientWidth - first) % 24}px`); // Each icon takes 24 px.
       }
       dock.querySelector(".on")?.scrollIntoView({ block: "nearest", inline: "nearest" });
     },

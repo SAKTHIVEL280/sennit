@@ -95,7 +95,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | LAY-11 | [Bookmarks bar](layouts.md) | It shows in every layout that has room, what does not fit is in its menu, and turning it off deletes nothing | In progress |
 | LAY-12 | [Floating address bar](layouts.md) | It opens by click, Ctrl+L and typing without losing a letter, also with an input method such as Japanese. The tabs darken behind it, every row works by keyboard, and no key meant for it can answer a permission prompt. | In progress |
 | LAY-03 | Comfortable, dense and touch spacing | Works independently of compact mode | In progress |
-| LAY-04 | Overflow and all-tabs search | 100 tabs stay reachable and the selected tab stays visible | Not started |
+| LAY-04 | Overflow and all-tabs search | 100 tabs stay reachable and the selected tab stays visible | In progress |
 | LAY-05 | Equal commands in every layout | The parity list in the layout chapter passes in all five modes | Not started |
 | LAY-07 | Undo, reset and safe layout | A broken layout is recoverable with the keyboard alone | In progress |
 | LAY-08 | Windows Snap, mixed display scaling, touch and pen | The Windows checks in field tests pass | Not started |

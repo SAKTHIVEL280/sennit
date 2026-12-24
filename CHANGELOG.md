@@ -68,6 +68,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - `about:home`, also from an old session, shows Home instead of an empty page (HOM-01).
 - In one column the address stands in the middle, 8 pixels from both edges. It was 4 pixels too wide on the right (LAY-10).
 - The downloads page has a heading, the width of Settings and plain rows (CUS-10).
+- With many tabs in the column, the search stands beside New Tab again, the white stripe beside the tabs is gone, and the icons at both ends share their lines in every spacing. Tried with 100 tabs in eight layouts and two window sizes in Firefox for Linux (LAY-04, DSN-01).
 - “Reset the window” in Settings and “Reset” under Your data also bring back toolbar buttons, as Reset layout in the menu does. Ctrl+J goes back to an open downloads page (LAY-07, CUS-10).
 - The History panel shows its days as plain rows, with every edge under the search field (CUS-10).
 - Compact mode with tabs at the bottom hid only the address and left both bars standing. Every bar now hides and comes back on every edge, also the bookmarks bar, and the address moves with its bar (LAY-09, LAY-11).

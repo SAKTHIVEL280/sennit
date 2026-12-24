@@ -243,6 +243,7 @@ body {
 
 /* The column's tabs. The selected one reaches the page with no gap or line between. */
 #tabbrowser-tabs[orient="vertical"] {
+  --tab-vertical-scrollbar-color: var(--sennit-color-control-border) transparent;
   gap: 0;
 
   /* Everything in the column stands on two lines, 24 px in from each edge: site icons and plus on one,
@@ -259,7 +260,7 @@ body {
     margin-inline-end: var(--sennit-space-2) !important;
   }
 
-  &[expanded] #tabs-newtab-button {
+  &[expanded] :is(#tabs-newtab-button, #vertical-tabs-newtab-button) {
     padding-inline: var(--sennit-space-2) !important;
 
     > .toolbarbutton-text {
@@ -1018,9 +1019,13 @@ body {
   width: var(--sennit-control-height);
   height: var(--sennit-control-height);
   margin-block: auto !important;
-  margin-inline-end: var(--sennit-space-2) !important;
+  margin-inline-end: calc(var(--sennit-space-6) - var(--sennit-control-height) / 2) !important; /* its middle on the line, 24 px in */
   justify-content: center;
   border-radius: var(--sennit-radius-control);
+
+  > .toolbarbutton-text {
+    display: none; /* It is empty and takes room beside the icon. */
+  }
 
   &:hover {
     background-color: var(--sennit-color-hover);
@@ -1031,7 +1036,19 @@ body {
   #tabbrowser-tabs[overflow] > #tabbrowser-arrowscrollbox & {
     display: none;
   }
+
+  /* In a full column New Tab stands below the list, where Firefox puts everything on a line of its own. */
+  #tabbrowser-tabs[expanded] > & {
+    align-self: end;
+    margin-block: calc((var(--sennit-tab-height) + var(--sennit-control-height)) / -2) calc((var(--sennit-tab-height) - var(--sennit-control-height)) / 2) !important;
+  }
+
+  #tabbrowser-tabs:not([expanded]) > & {
+    align-self: center;
+    margin-inline: auto !important;
+  }
 }
+
 
 :root[sennit][sennit-rail] #sidebar-container {
   width: var(--rail) !important;

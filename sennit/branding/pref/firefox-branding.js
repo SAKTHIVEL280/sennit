@@ -46,6 +46,8 @@ pref("browser.startup.homepage", "about:blank");
 pref("browser.newtabpage.enabled", false);
 // Every Space comes back with its tabs after a restart (docs/product.md).
 pref("browser.startup.page", 3);
+// While Windows still loads the browser, Firefox draws a picture of its own toolbar. It would not match Sennit's.
+pref("browser.startup.preXulSkeletonUI", false);
 // No news page after an update.
 pref("startup.homepage_override_url", "");
 

@@ -22,7 +22,7 @@ The Windows VM is Windows 11 Pro, build 26200, with 8 GB of memory, on the Linux
 
 ## ENG-02 Name, icon and own profile
 
-This build holds the name, the icon and the settings of M0. The new look, Spaces and Home are not in it.
+The builds of 24 December hold the name, the icon and the settings of M0. The new look, Spaces and Home are only in later ones.
 
 | Date | Commit | Build ID | What was run | Result |
 | --- | --- | --- | --- | --- |
@@ -31,6 +31,7 @@ This build holds the name, the icon and the settings of M0. The new look, Spaces
 | 24 December 2026 | `77c491b` | 20261224142204 | `tests/names.py` on the installer | **Failed.** 155 places still name Firefox, Mozilla or Nightly. Many are internal names, but people can meet some, such as “Try other protection tools from Mozilla” in the menu. They are not sorted yet. |
 | 24 December 2026 | `77c491b` | 20261224142204 | Sennit removed nine times: after clean installations, after one over another, and after three | **Passed** nine times. Once before, “Sennit Private Browsing” stayed in the Start menu. The cause is unknown and it did not happen again. |
 | 24 December 2026 | `6f30008` | 20261224164807 | The two failed points again, by script and picture | **Passed.** Websites are told only “Firefox/153.0”. The About window names no global community and has no Mozilla links. The full `eng-02.ps1` is not repeated yet. |
+| 25 December 2026 | `9c13842` | 20261224223738 | The full `tests/windows/eng-02.ps1`, with pictures of the first window and of About | **Passed**, no check failed. Firefox, its profile and its Windows entries were the same before Sennit came and after it was removed. |
 
 Two earlier runs of `eng-02.ps1` stopped because of the test itself: the installer updated the copy that `eng-01.ps1` had left in another folder, and the test closed Firefox through a process that had already ended. Both are fixed in the script.
 
@@ -84,6 +85,20 @@ These features belong to later milestones. Nothing here counts as their test.
 | 25 December 2026 | `7de8f1b` | 20261224215155 | Compact mode hides and shows every bar with tabs on the left and at the bottom. The new choices in Settings work, and a dark Space makes its websites dark. **Failed:** started the normal way with a profile from the evening before, the window first looked like Firefox for about 100 ms, and the page stayed empty instead of showing Home. An Essential with a gray icon was nearly invisible with “Site color”. |
 | 25 December 2026 | `647d639` | 20261224221757 | The first frame with content has the color, name and button of the Space, seen in pictures taken about every 100 ms. Home follows about 0.6 seconds after the start, also with the old profile. A page was saved and stands on the new downloads page. **Failed:** “Reset the window” in Settings left the toolbar as it was, and a second Ctrl+J opened the downloads page twice. |
 
+## Speed and memory
+
+`tests/windows/speed.ps1` on 25 December 2026, commit `9c13842`, build 20261224223738, next to stock Firefox 153.9.0 in the same virtual machine. Each value is the middle of five starts. These numbers compare the two browsers. They are not the speed on a real PC.
+
+| What | Sennit | Firefox |
+| --- | --- | --- |
+| Ready to use after the start | 514 ms | 483 ms |
+| First paint | 461 ms | 174 ms |
+| Memory before opening tabs | 420 MB | 526 MB |
+| Memory with 100 tabs | 1,200 MB | 1,285 MB |
+| Memory one minute after closing them | 448 MB | 554 MB |
+
+**Why Firefox paints first.** From its second start on, Firefox puts up a placeholder window 33 to 57 ms after the start, before the browser itself is loaded (`mozglue/misc/PreXULSkeletonUI.cpp`). It shows Firefox’s toolbar. Its very first start has no placeholder and painted after 436 ms, as Sennit does. Sennit leaves the placeholder out, because it would show the wrong colors and the tabs in the wrong place.
+
 ## Not run yet
 
-ENG-03 waits for the next Firefox release. ENG-08 and the baselines for network, outside services, memory and speed have no result here yet.
+ENG-03 waits for the next Firefox release. ENG-08 and the baselines for network and outside services have no result here yet.
