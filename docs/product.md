@@ -62,7 +62,7 @@ Switch from Personal to Study. The chosen container opens the university site. C
 - Essentials are a grid of up to 12 icons above the pins and tabs. With horizontal tabs they come first in the strip.
 - **They fill their rows.** One takes the whole row, two share it, and a row holds at most four. Uneven numbers are spread, so five become three and two and no row has an empty place. In Zen some numbers leave a gap. In the icon rail they stay one below the other.
 - Each container has its own set. Two Spaces that share a container show the same Essentials. Changing to a Space with another container changes the set.
-- After a restart an Essential loads on the first click. It then stays live while the person moves between Spaces.
+- After a restart every Space has its tabs again, and the window opens the Space it was closed in. Settings → Home and startup can turn this off. An Essential loads on the first click. It then stays live while the person moves between Spaces.
 - Ctrl+W resets the Essential to its saved address, unloads it and moves to another tab. Page warnings about unsaved work come first. If no tab is open in the Space, Home appears.
 - Add one by dragging a tab onto the icons, or by right-clicking a tab and choosing **Add to Essentials**. **Remove from Essentials** is in the same menu, which also opens from the keyboard and from **This tab** in the main menu. Every change offers Undo.
 - Removing one whose page is open keeps the page as an ordinary tab.

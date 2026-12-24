@@ -48,9 +48,15 @@ Read `engine/build.log` from the first line that says `error`, not the last. Fin
 
 Measured on the Linux PC on 24 December 2026: 44 minutes for the first build with its downloads, 34 minutes when much of Firefox had to be compiled again, and about 2 minutes when only our scripts, styles or one small C++ file changed.
 
+## Using it by hand in Windows
+
+`python3 tests/windows/hand.py install` installs the newest build in the VM and opens it with a new profile. After that, `hand.py picture.png c:900,63 "t:example.org" "k:{ENTER}" w:4` clicks and types with the real mouse and keyboard of Windows and saves a picture of the screen. `hand.py restart` closes and opens it again. The start of the file lists every step.
+
+Do this for every feature before calling it finished, and look at each picture. On 25 December 2026 it found nine faults that all tests in Firefox for Linux had passed, such as a Space button that Windows never let anyone click.
+
 ## Trying the window without a build
 
-`python3 tests/browser/run.py` puts our files and script patches into Firefox for Linux and runs every test in `tests/browser/` in a fresh profile, without internet. All 30 took 7 minutes 44 seconds with the Windows VM open. Name the ones you need, such as `run.py home align`. It uses only the settings Sennit ships, so a Firefox pop-up that Sennit fails to turn off shows up here too.
+`python3 tests/browser/run.py` puts our files and script patches into Firefox for Linux and runs every test in `tests/browser/` in a fresh profile, without internet. All 30 of 24 December 2026 took 7 minutes 44 seconds with the Windows VM open. Name the ones you need, such as `run.py home align`. It uses only the settings Sennit ships, so a Firefox pop-up that Sennit fails to turn off shows up here too.
 
 A test is `name.js`, with `name.after.js` for what must be true after a restart. The helpers in `kit.js` are there without importing them. Add `--pictures folder` to look at the result.
 

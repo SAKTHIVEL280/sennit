@@ -6,15 +6,15 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
-- Customize in the main menu: a panel beside the page that changes colors, blends, patterns, light or dark, corners, spacing, the place of tabs and address, and Peek. Each change shows at once and can be undone. Seen in Firefox for Linux, not yet in Windows (CUS-09, CUS-10).
-- One settings page. Sennit’s sections come first, Firefox’s switches for the same things are gone, and settings, add-ons and downloads have Sennit’s colors. Seen in Firefox for Linux, not yet in Windows (CUS-10).
+- Customize in the main menu: a panel beside the page that changes colors, blends, patterns, light or dark, corners, spacing, the place of tabs and address, and Peek. Each change shows at once and can be undone. Used by hand in Windows on 25 December 2026 (CUS-09, CUS-10).
+- One settings page. Sennit’s sections come first, Firefox’s switches for the same things are gone, and settings, add-ons and downloads have Sennit’s colors. Used by hand in Windows on 25 December 2026 (CUS-10).
 - A list of containers. Each can be named, given an icon and a color, and deleted after its Essentials, open tabs and Spaces were listed. The address bar shows the container’s own icon. Seen in Firefox for Linux, not yet in Windows (SPC-02).
 - Home with its cards, their styles, sizes and backgrounds, the look of Home, a blank Home, a Home for one Space and the Home button. The first screen was seen in Windows, everything else in Firefox for Linux. The timer, Today, Pick up here and the reading list come with their milestones (HOM-01 to HOM-06, HOM-09 to HOM-15).
 - Reset layout also brings back removed toolbar buttons and offers Undo. It can be reached with Alt, V, L, R in every layout, and Troubleshoot Mode starts with the usual layout. Seen in Firefox for Linux, not yet in Windows (LAY-07).
 - A site can always open with one account. Any other tab stops before it opens the site, names both accounts and asks. Seen in Firefox for Linux, not yet in Windows (SPC-03).
 - Private windows show no bookmarks, history or old searches of normal windows, also not in the address bar, and save no bookmarks. Seen in Firefox for Linux, not yet in Windows (SPC-10).
-- The floating address bar: in one column the address opens in the middle of the darkened window by click, Ctrl+L or typing. Seen in Firefox for Linux, not yet in Windows. The list before typing and the name of the container are not built (LAY-12).
-- Peek opens links that ask for a new tab, and any link with Shift+click, over the page. Seen in Firefox for Linux, not yet in Windows. Opening it beside the page and its settings are not built (SPC-13).
+- The floating address bar: in one column the address opens in the middle of the darkened window by click, Ctrl+L or typing. Used by hand in Windows on 25 December 2026. The list before typing and the name of the container are not built (LAY-12).
+- Peek opens links that ask for a new tab, and any link with Shift+click, over the page. Opened and closed by hand in Windows on 25 December 2026. Opening it beside the page and its settings are not built (SPC-13).
 - Unused tabs sleep after two hours and busy ones stay awake (SPC-09).
 - Tab groups that belong to a Space, move to another one whole and come back in order with Undo (SPC-06).
 - Undo takes back only its own change, a broken file of Spaces is restored from the save before, and a window with 40 Spaces opens tabs without delay (SPC-01, SPC-04, SPC-05).
@@ -63,6 +63,16 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- Every Space comes back with its tabs after a restart. Sennit had kept Firefox’s default of one empty tab, and the tests hid it (SPC-01, SPC-08).
+- The Space button above the tabs can be clicked in Windows, which had taken the click for dragging the window (SPC-01).
+- A private window made from a window with History open showed that history. It opens no side panel of Firefox’s any more (SPC-10).
+- In compact mode a bar stays while the pointer is held still at the edge, and turning it on says which edge to use, with Undo (LAY-09).
+- Esc closes Peek while the website has the focus (SPC-13).
+- The window buttons stay on top when the tabs are at the bottom (LAY-01).
+- A new Space is ready for typing an address (SPC-01).
+- A click on the address bar no longer asks the search engine for trending searches.
+- Firefox’s menu entries for vertical tabs and the bookmarks bar are gone, and Ctrl+Shift+B changes Sennit’s layout (LAY-11).
+- Every screen opens at its heading, also in a small window, and Your data says plainly what is kept (HOM-08).
 - Firefox’s sidebar buttons no longer appear under the tabs when they move from the top to a side (LAY-01).
 - Asking whether Windows allows alerts no longer fails before Sennit has shown its first one (ENG-06).
 - The tab column no longer moves by 4 pixels when the next Space has no Essentials (SPC-04).

@@ -23,6 +23,8 @@ Use the [layout specification](layouts.md) for the required combinations. Compac
 
 **One settings page (owner decision, 25 December 2026).** Settings is Sennit’s own page. Its first sections are Look, Window, Links, Spaces and Home, and Your data, and they use the same controls as the panel. Below them stand Firefox’s sections for search, privacy, passwords, downloads, languages and permissions in Sennit’s colors. Firefox’s own choices for things that Sennit already offers are taken out, see [One of each](engineering/architecture.md).
 
+In a window at least 1500 pixels wide, Look and Window stand in two columns. Undo is beside the heading.
+
 **Built so far.** Look, Window and Links in the panel and in Settings. Still missing are the name, icon and logins of a Space inside the panel, light or dark for a single Space, the look and names of Essentials, the close button on tabs and the choice of toolbar buttons. The Home tab opens Edit Home.
 
 The fuller toolbar editor, shortcuts, side panels and shared layouts come later in M8.

@@ -63,6 +63,13 @@ These features belong to later milestones. Nothing here counts as their test.
 | --- | --- | --- | --- |
 | 24 December 2026 | `6f30008` | 20261224164807 | The window with tabs on top and on the left, in Segoe UI, without script errors. A new profile **failed**: it started on an empty tab instead of Home, and in a window that is not maximized the Space’s icon stood 41 pixels to the right of the Back button. Both are fixed after this build and not yet seen in Windows. |
 | 24 December 2026 | `046d5dc` | 20261224175309 | A new profile starts on Home with the cursor in the address bar, with and without the test driver. The Space’s icon stands above the Back button in a maximized window and in a smaller one. With tabs on the left a second Space showed its own three tabs and color, and none of Firefox’s sidebar buttons. |
+| 25 December 2026 | `1478b2c` | 20261224190829 | Used by hand with the real mouse and keyboard, a new profile each time, as in all rows below. The Space button and the menus work. A Space was made and an address typed at once. After a restart the Space’s tab was gone: **failed**. |
+| 25 December 2026 | `464fa41` | 20261224191555 | The same restart: the Space, its tab and the page are back. Dusk colors the strip, the top bar, the column and Home. Look, Window, Spaces and Home, and Your data open in Settings. Tabs at the bottom, on the left and in one column, and the floating address bar, work. **Failed:** with tabs at the bottom the window buttons were at the bottom too, and a click on the address bar showed trending searches. |
+| 25 December 2026 | `5bc2a4e` | 20261224192828 | No trending searches. Edit Home, a pattern, two tasks and a note work, and Shift+click opens Peek. **Failed:** Esc did not close Peek, and a private window showed the History panel of the window it was made from. |
+| 25 December 2026 | `957c544` | 20261224193912 | Both are right. Ctrl+D, Containers, Your data, dark mode and compact mode work. **Failed:** in compact mode the bars vanished under a pointer held still at the top edge. |
+| 25 December 2026 | `9e53d24` | 20261224195044 | The bars stay under a still pointer. |
+
+The window buttons above tabs at the bottom are fixed since `5bc2a4e` and tested in Firefox for Linux, and not yet seen in Windows.
 
 ## Not run yet
 
