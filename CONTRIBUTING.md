@@ -1,6 +1,6 @@
 # Contributing
 
-How changes get into Skein. Applies to people and agents.
+How changes get into Sennit. Applies to people and agents.
 
 ## Set up a clone
 
@@ -51,7 +51,7 @@ Keep Firefox upgrades, formatting and product changes in separate commits.
 
 ## Pull requests
 
-One feature or fix each. Aim for fewer than 400 changed lines, excluding generated files. The [template](.github/pull_request_template.md) lists what reviewers need. While one person maintains Skein, that person reviews the full diff before merging. Squash small branches. Keep separate commits when each one is useful on its own.
+One feature or fix each. Aim for fewer than 400 changed lines, excluding generated files. The [template](.github/pull_request_template.md) lists what reviewers need. While one person maintains Sennit, that person reviews the full diff before merging. Squash small branches. Keep separate commits when each one is useful on its own.
 
 Review in this order: data loss and privacy, correct behavior, accessibility, motion and speed, then clarity.
 
@@ -70,6 +70,8 @@ Review in this order: data loss and privacy, correct behavior, accessibility, mo
 - [ ] Beta status, changelog and affected documents are updated
 
 ## Bugs
+
+Report a security problem as described in [SECURITY.md](SECURITY.md), never in a public issue.
 
 Record the build ID, steps with invented data, expected result, actual result and severity.
 

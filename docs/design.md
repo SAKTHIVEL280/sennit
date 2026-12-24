@@ -10,7 +10,7 @@ The [core layout editor](layouts.md) comes first. These experiments extend ordin
 
 **First signature experiment.** Use the [same follow-up record](resilience.md) as Pick up here. A renter has twelve tabs open. Two listings look promising. They have five minutes before a meeting.
 
-1. Select the two listings and a map. Choose **Save for later** from the tab menu or keyboard command search.
+1. Select the two listings and a map. Choose **Pick up here** from the tab menu or keyboard command search.
 2. Review the three page titles and domains. Accept a suggested title based on the active tab or rename it “Shortlist”. Optionally add “Check the late bus home from Oak Street.”
 3. Choose **Save**. The tabs stay open. After commit, offer **Review tabs to close**. Recheck each original tab instance, navigation, unchanged contents and context after warnings and again at final dispatch. A changed, busy or unverifiable tab stays open. Require explicit consent and honor all page warnings. Where changes cannot be reliably detected, leave closing to the user.
 4. On Monday, type “late bus” into local saved-work search. The note and three links appear together. Open just the map or reopen all three in order.
@@ -19,7 +19,7 @@ The [core layout editor](layouts.md) comes first. These experiments extend ordin
 ### Example of the return view
 
 ```text
-Saved for later                                      Search saved work
+Pick up here                                         Search saved work
 
 Shortlist                                            Friday · 3 pages
 Check the late bus home from Oak Street.
@@ -49,7 +49,7 @@ A shopper selects three laptop listings and pins price, warranty and weight as r
 
 Test this with a paper mockup first. Count errors and time against two side-by-side windows. Drop the idea if filling the table takes longer than the decision itself. Prices, units and variants make automatic comparison risky.
 
-## 3. Let users teach Skein a routine
+## 3. Let users teach Sennit a routine
 
 A student wants “study mode”. They choose a reading layout, a split view and a larger zoom level, preview the result and save it as one command. Undo returns the previous layout. A reset remains reachable by keyboard.
 

@@ -2,7 +2,7 @@
 
 **Status.** Gecko accepted by the owner on 24 December 2026. The ESR release line is the engineering choice.
 
-**Context.** Skein needs full uBlock Origin, container logins and deep control of the interface. The review compared a WebView2 shell, Chromium and Firefox.
+**Context.** Sennit needs full uBlock Origin, container logins and deep control of the interface. The review compared a WebView2 shell, Chromium and Firefox.
 
 **Decision.** Build a fresh codebase on Firefox’s source. Follow the Extended Support Release line, which receives security fixes without monthly interface changes.
 

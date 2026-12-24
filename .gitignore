@@ -2,7 +2,7 @@ __pycache__/
 *.pyc
 
 # Built by tools/build_review.py --zip
-Skein-review.zip
+Sennit-review.zip
 
 # Firefox source and build output are fetched, never committed
 /engine/

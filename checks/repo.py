@@ -61,8 +61,8 @@ def contrast(a, b):
 
 def tokens(css, motion):
     light, separator, rest = css.partition('@media (prefers-color-scheme: dark)')
-    dark = rest.partition(':root[skein-density')[0]
-    color = r'--skein-color-([\w-]+): (#[0-9a-f]{6});'
+    dark = rest.partition(':root[sennit-density')[0]
+    color = r'--sennit-color-([\w-]+): (#[0-9a-f]{6});'
     base = dict(re.findall(color, light))
     override = dict(re.findall(color, dark))
     if not separator or base.keys() != override.keys():
@@ -73,8 +73,8 @@ def tokens(css, motion):
             ratio = contrast(values[front], values[back])
             if ratio < minimum:
                 yield f'tokens.css: {theme} {front} on {back} is {ratio:.2f}, needs {minimum}'
-    curves = re.findall(r'(--skein-ease-[\w-]+): cubic-bezier\(([^)]+)\);', css)
-    durations = re.findall(r'(--skein-duration-[\w-]+): (\d+)ms;', css)
+    curves = re.findall(r'(--sennit-ease-[\w-]+): cubic-bezier\(([^)]+)\);', css)
+    durations = re.findall(r'(--sennit-duration-[\w-]+): (\d+)ms;', css)
     if not curves or not durations:
         yield 'tokens.css: motion tokens missing'
     for name, points in curves:
@@ -120,7 +120,7 @@ def self_test():
     motion = (root / 'docs/motion.md').read_text(encoding='utf8')
     beta = (root / 'docs/beta.md').read_text(encoding='utf8')
     broken = [
-        tokens(css.replace('--skein-color-text-muted: #4c5f66', '--skein-color-text-muted: #a0b0b0'), motion),
+        tokens(css.replace('--sennit-color-text-muted: #4c5f66', '--sennit-color-text-muted: #a0b0b0'), motion),
         tokens(css.replace('0.22, 1, 0.36, 1', '0.22, 1.4, 0.36, 1'), motion),
         tokens(css.replace('duration-slow: 320ms', 'duration-slow: 500ms'), motion),
         tokens(css, motion.replace('| 160 ms |', '| 200 ms |')),
@@ -137,7 +137,7 @@ def self_test():
     for number, problems in enumerate(broken, 1):
         if not list(problems):
             raise SystemExit(f'FAIL self-test {number}: broken example was accepted')
-    good = 'a:hover {\n  color: var(--skein-color-text);\n  transition: opacity var(--skein-duration-fast) var(--skein-ease-out);\n}'
+    good = 'a:hover {\n  color: var(--sennit-color-text);\n  transition: opacity var(--sennit-duration-fast) var(--sennit-ease-out);\n}'
     if list(raw_values(good, 'x')):
         raise SystemExit('FAIL self-test: correct CSS was rejected')
     return len(broken)
@@ -149,7 +149,7 @@ problems = list(links(documents))
 problems += features((root / 'docs/beta.md').read_text(encoding='utf8'))
 problems += tokens((root / 'design/tokens.css').read_text(encoding='utf8'),
                    (root / 'docs/motion.md').read_text(encoding='utf8'))
-for sheet in (root / 'skein').rglob('*.css'):
+for sheet in (root / 'sennit').rglob('*.css'):
     problems += raw_values(sheet.read_text(encoding='utf8'), sheet.relative_to(root))
 scanned, found = staged_leaks() if (root / '.git').exists() else (0, [])
 problems += found

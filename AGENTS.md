@@ -1,6 +1,6 @@
-# Skein agent guide
+# Sennit agent guide
 
-Skein is a Windows browser built on Gecko (Firefox ESR). This is a fresh codebase at the planning stage.
+Sennit is a Windows browser built on Gecko (Firefox ESR). This is a fresh codebase at the planning stage.
 
 **Gate: do not start building the browser.** Downloading Firefox’s source, compiling it or changing the Windows VM waits until every line of “Ready to build” in `docs/beta.md` is checked, the last being the owner’s explicit go-ahead. Documents, checks and designs are open. Remove this paragraph when the owner lifts the gate.
 
@@ -34,7 +34,7 @@ If something unexpected appears, stop and find the cause before changing anythin
 | Open links, move tabs, or touch Essentials, containers or Spaces | `docs/product.md` |
 | Close tabs, show Home or handle Ctrl+W | The decision tables in `docs/home.md` |
 | Upgrade Firefox or make a release | `docs/engineering/releases.md` |
-| Start a milestone | `docs/engineering/risks.md` |
+| Start a milestone | `docs/engineering/risks.md`, and `docs/engineering/m0-tests.md` for M0 |
 | Reverse or question a past decision | `docs/adr/` |
 
 ## Engineering skills
@@ -69,10 +69,10 @@ git config core.hooksPath .githooks                # once per clone, runs both c
 python3 -m pip install -r checks/requirements.txt  # once, in a virtual environment if needed
 python3 checks/repo.py            # links, feature IDs, tokens, leaks, review page
 python3 checks/review.py          # product rules, demos and storage prototype (needs Node.js)
-python3 tools/build_review.py     # rebuild Skein-review.html after editing README.md or docs/*.md
+python3 tools/build_review.py     # rebuild Sennit-review.html after editing README.md or docs/*.md
 ```
 
-Edit the Markdown, then rebuild. `Skein-review.html` is generated.
+Edit the Markdown, then rebuild. `Sennit-review.html` is generated.
 
 ## Always
 
@@ -94,5 +94,6 @@ Edit the Markdown, then rebuild. `Skein-review.html` is generated.
 ## Known traps
 
 - This repository is public. Everything pushed is visible at once and stays in history.
+- This project was called Skein until 24 December 2026. The local folder and old links may still say so. New code, files and text say Sennit.
 - Git history before 23 December 2026 holds an older browser also named Skein. It may also be installed on a development machine, with a `skein` agent skill and data in `~/.config/skein`. Leave all of it alone. This project uses its own code and profile folder.
 - `docs/audit.md` and `checks/before-after.txt` are historical records. Add to them and keep past results as written.

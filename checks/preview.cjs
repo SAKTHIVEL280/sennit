@@ -1,6 +1,6 @@
 // Exercise the actual inline scripts using a minimal DOM. No renderer or network.
 const fs=require('node:fs'), vm=require('node:vm'), assert=require('node:assert/strict')
-const html=fs.readFileSync(process.argv[2]||'Skein-review.html','utf8')
+const html=fs.readFileSync(process.argv[2]||'Sennit-review.html','utf8')
 const scripts=Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/g),m=>m[1])
 assert.equal(scripts.length,2)
 function mount(){

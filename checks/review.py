@@ -22,7 +22,7 @@ class Review(HTMLParser):
             self.links.add(a['href'])
 
 review = Review()
-review.feed((root/'Skein-review.html').read_text(encoding='utf8'))
+review.feed((root/'Sennit-review.html').read_text(encoding='utf8'))
 docs = [root/'README.md', *sorted((root/'docs').glob('*.md'))]
 if review.articles != {p.stem for p in docs}:
     raise ValueError('Missing or extra review chapters')

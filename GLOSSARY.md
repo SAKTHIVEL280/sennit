@@ -1,4 +1,4 @@
-# Skein
+# Sennit
 
 A Windows browser that keeps projects and accounts apart and helps people return to unfinished work.
 

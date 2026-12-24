@@ -4,7 +4,7 @@
 
 **Owner requirement, 24 December 2026.** Every animation runs at 60 frames per second or better and follows a clean, smooth curve.
 
-This covers everything Skein draws in its own interface: tabs, sidebar, menus, panels, Home, widgets and Focus. Websites control their own animations.
+This covers everything Sennit draws in its own interface: tabs, sidebar, menus, panels, Home, widgets and Focus. Websites control their own animations.
 
 ## What the requirement means
 
@@ -24,9 +24,9 @@ Values live in `design/tokens.css`. Interface code uses the names.
 
 | Token | Curve | Use |
 | --- | --- | --- |
-| `--skein-ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` | Anything that appears, leaves or answers an action. Fast start, soft landing. |
-| `--skein-ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | Something already visible that moves to another place |
-| `--skein-ease-fade` | `cubic-bezier(0.25, 0.1, 0.25, 1)` | Color and opacity changes that do not move |
+| `--sennit-ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` | Anything that appears, leaves or answers an action. Fast start, soft landing. |
+| `--sennit-ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | Something already visible that moves to another place |
+| `--sennit-ease-fade` | `cubic-bezier(0.25, 0.1, 0.25, 1)` | Color and opacity changes that do not move |
 
 Linear motion is reserved for progress that represents real time or real work, such as a download bar.
 
@@ -34,10 +34,10 @@ Linear motion is reserved for progress that represents real time or real work, s
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `--skein-duration-fast` | 100 ms | Hover, press, fades |
-| `--skein-duration-base` | 160 ms | Menus, popovers, tabs opening and closing |
-| `--skein-duration-moderate` | 220 ms | Sidebar, panels, Space changes |
-| `--skein-duration-slow` | 320 ms | The longest allowed. Whole-layout changes only. |
+| `--sennit-duration-fast` | 100 ms | Hover, press, fades |
+| `--sennit-duration-base` | 160 ms | Menus, popovers, tabs opening and closing |
+| `--sennit-duration-moderate` | 220 ms | Sidebar, panels, Space changes |
+| `--sennit-duration-slow` | 320 ms | The longest allowed. Whole-layout changes only. |
 
 Leaving uses the next shorter duration than arriving.
 
@@ -79,7 +79,7 @@ These stay instant:
 
 ## Reduced motion
 
-Follow the Windows animation setting and offer the same choice inside Skein. Remove all movement. Keep fades of 100 ms or less so changes are still noticeable. Every action must finish with the same result. A custom theme can shorten or remove motion. It cannot add curves or exceed 320 ms.
+Follow the Windows animation setting and offer the same choice inside Sennit. Remove all movement. Keep fades of 100 ms or less so changes are still noticeable. Every action must finish with the same result. A custom theme can shorten or remove motion. It cannot add curves or exceed 320 ms.
 
 ## How to prove it
 

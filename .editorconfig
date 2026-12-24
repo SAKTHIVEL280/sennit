@@ -15,5 +15,5 @@ indent_size = 4
 trim_trailing_whitespace = false
 insert_final_newline = false
 
-[Skein-review.html]
+[Sennit-review.html]
 insert_final_newline = false

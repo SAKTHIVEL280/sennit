@@ -1,22 +1,21 @@
 <section id="setup" aria-label="Optional setup demonstration">
 <style>
 #setup{scroll-margin-top:65px;background:#123d3d;color:#fff;padding:clamp(16px,4vw,36px);border-radius:18px;margin:30px 0}
-#setup h2{font:normal 34px Georgia;margin:0}#setup p{font-size:16px}
+#setup h2{font:normal 34px system-ui;margin:0}#setup p{font-size:16px}
 #setup small{color:#b7e6d3;letter-spacing:.08em}
 #setup button,#setup select{font:inherit;border-radius:9px;padding:9px 13px;border:1px solid #77aaa0;color:#fff;background:#205353;max-width:100%;cursor:pointer}
 #setup :focus-visible{outline:3px solid #ffbf58;outline-offset:2px}
 #setup label{display:grid;gap:4px;font-size:15px}
 #setup .choices{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:6px 0}
 #setup [aria-pressed=true],#setup .go{background:#bfead8;color:#123d3d}
-#setup .sample{background:#fffaf1;border-radius:12px;color:#123d3d;padding:18px;margin-top:14px;overflow-wrap:anywhere}
+#setup .sample{background:#fff;border-radius:12px;color:#123d3d;padding:18px;margin-top:14px;overflow-wrap:anywhere}
 #setup h3,#setup .sample p{margin:0 0 10px}
 #setup .sample div{overflow:visible}#setup div{overflow:visible}
 #setup #note{width:100%;box-sizing:border-box;border:1px solid #98a5a1;border-radius:7px;padding:10px;font:inherit;color:#123d3d;background:white}
 #setup button[hidden],#setup [hidden]{display:none}
 @media(max-width:550px){nav{flex-wrap:wrap;font-size:13px}}
 </style>
-<small>OPTIONAL SETUP</small>
-<h2>Make Skein yours</h2>
+<h2>Make Sennit yours</h2>
 <p>Try a role and a personal interest together. Every tool remains available. This sample keeps one saved step until reload. Skip discards unsaved edits and keeps that step.</p>
 <div id="setupFields">
 <div class="choices">
@@ -120,7 +119,7 @@ update()
 #scene[data-small=yes]:is([data-edge=top],[data-edge=bottom]) #strip button[aria-pressed=true] span{display:inline}
 #paper{flex:1;min-width:0;background:white;overflow-wrap:anywhere}
 #location{padding:10px 14px;background:#f4f6f4;font-size:13px}#paper section{padding:clamp(12px,4vw,42px)}
-#paper h3{font:normal clamp(22px,3vw,38px) Georgia;margin:12px 0}
+#paper h3{font:normal clamp(22px,3vw,38px) system-ui;margin:12px 0}
 #preview output{display:block;margin-top:10px;font-size:14px}
 @media print{#controls{display:none}}
 </style>
@@ -133,7 +132,7 @@ update()
 <button id="undo" disabled>Undo layout</button><button id="reset">Reset</button></div>
 <div id="scene" data-edge="top" data-small="no" data-size="comfortable">
 <div id="strip" role="group" aria-label="Sample pages"></div>
-<div id="paper"><div id="location"></div><section><small>STUDY &nbsp; / &nbsp; SAMPLE PAGE</small><h3 id="heading"></h3><p id="desc"></p></section></div></div>
+<div id="paper"><div id="location"></div><section><small>Sample page</small><h3 id="heading"></h3><p id="desc"></p></section></div></div>
 <output id="status" aria-live="polite"></output>
 <noscript>Enable JavaScript for the interactive example. All documents are available below without it.</noscript>
 <script>

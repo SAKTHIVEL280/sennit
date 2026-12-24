@@ -8,7 +8,9 @@
 | `0.1.0-beta.N` | Beta for invited testers, after M10 |
 | `0.1.N` | Fixes after the beta |
 
-Each build records its Skein version, Git commit and Firefox ESR version. A tag never moves and a published version is never rebuilt.
+Each build records its Sennit version, Git commit and Firefox ESR version. A tag never moves and a published version is never rebuilt.
+
+**Two kinds of signing.** Windows code signing stops the installer warning and is used only if it is free. Update signing proves that an update came from us. It uses our own key, is required for every build that can update itself, and has no fee. Neither key ever enters this repository.
 
 ## Milestone build
 
@@ -28,18 +30,18 @@ The base is the current Firefox ESR. On 24 December 2026 that was [153.9.0](http
 | Event | Date | Consequence |
 | --- | --- | --- |
 | ESR 175 begins | 29 June 2027 | Start the upgrade branch |
-| ESR 153 ends | 21 September 2027 | Skein must already ship on ESR 175 |
+| ESR 153 ends | 21 September 2027 | Sennit must already ship on ESR 175 |
 
 Recheck these dates before planning around them.
 
-**Point release, proposed target of 72 hours once Skein has testers.**
+**Point release, proposed target of 72 hours once Sennit has testers.**
 
 1. Update `engine.json` on an `engine/` branch and verify the SHA-256.
 2. Reapply each patch. Fix conflicts by understanding the upstream change, and drop patches that are no longer needed.
 3. Run every check plus the uBlock Origin, container and profile-upgrade tests.
 4. Release. Publish known problems.
 
-## Security problem in Skein
+## Security problem in Sennit
 
 Keep the details private until a fix ships. Branch from the released tag, make the smallest fix, add a test that fails without it, run the full checks and release. Then merge the fix back.
 

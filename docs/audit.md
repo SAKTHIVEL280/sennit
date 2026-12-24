@@ -1,8 +1,8 @@
-# What broke when we challenged Skein
+# What broke when we challenged Sennit
 
 [Review index](../README.md) · Review of the design and offline demos
 
-**Update, 24 December 2026.** The owner has since chosen Gecko and a full-featured first beta built in [milestones](beta.md). The findings below still apply to it.
+**Update, 24 December 2026.** The product was called Skein when this review was written. The owner has since chosen Gecko and a full-featured first beta built in [milestones](beta.md). The findings below still apply to it.
 
 **Decision at the time of review. Proceed to a small Windows prototype. Hold a daily browser release.** Repeated testing reproduced faults in the offline demos, the written rules and a working persistence prototype. The evidence below separates them. There is no production browser here to test.
 
@@ -10,7 +10,7 @@
 
 Imagine pressing Save, losing the browser before the confirmation appears and pressing Save again. The question is whether you get one complete item, two reminders or a broken bookmark. Words alone cannot answer it. The isolated Python prototype uses SQLite to persist a sample link, note, callback registration and operation receipt. The callback represents an alert that might arrive later. The test never sends a Windows notification.
 
-Run `python checks/storage.py` on the extracted package. All files are temporary. No real browsing history or account is used. SQLite is a test implementation. Choosing production storage remains a separate decision.
+Run `python3 checks/storage.py` on the extracted package. All files are temporary. No real browsing history or account is used. SQLite is a test implementation. Choosing production storage remains a separate decision.
 
 | Round | Demonstrated failure | Change and retest |
 | --- | --- | --- |
@@ -35,7 +35,7 @@ The 18 storage checks include negative controls. See `checks/before-after.txt` f
 | Choose Follow suggestions or undo the last edit by keyboard. | Focus stayed on a hidden or disabled button. | Move focus to the selected tool or the tab-position control first. |
 | Switch a selected last tab from a vertical list to a narrow horizontal row. | The active tab could be clipped in the simulated strip. | Scroll the strip to reveal the selection and recheck on resize. |
 
-Repeat the first two cases on the [original review at commit 93b504c](https://github.com/SAKTHIVEL280/skein/blob/93b504c907627fbf890e348ef3e1a60478ffd875/Skein-review.html) and on the revised file. Download each HTML file for local use. The checks below execute inline JavaScript with simulated controls. They cannot assess real browser rendering, focus behavior or screen readers.
+Repeat the first two cases on the [original review at commit 93b504c](https://github.com/SAKTHIVEL280/sennit/blob/93b504c907627fbf890e348ef3e1a60478ffd875/Skein-review.html) and on the revised file. Download each HTML file for local use. The checks below execute inline JavaScript with simulated controls. They cannot assess real browser rendering, focus behavior or screen readers.
 
 ## Attack the rules before writing the browser
 
@@ -59,7 +59,7 @@ See [navigation](product.md), [closing](design.md), [reminders](home.md), [recor
 
 ## Evidence you can rerun
 
-From the extracted review package run `python checks/review.py` with Python 3 and Node.js on the path. The suite uses temporary databases and needs no network. Run only against trusted review files because the preview checker executes their JavaScript. To compare the previous demo, run `node checks/preview.cjs path/to/old-review.html`. The original should fail at least the first two checks.
+From the extracted review package run `python3 checks/review.py` with Python 3 and Node.js on the path. The suite uses temporary databases and needs no network. Run only against trusted review files because the preview checker executes their JavaScript. To compare the previous demo, run `node checks/preview.cjs path/to/old-review.html`. The original should fail at least the first two checks.
 
 - The preview suite covers 48 explicit selection paths, 24 layout configurations, all 552 distinct ordered layout changes and nine saved versus edited tool combinations. Focus and geometry are simulated.
 - The model enumerates 512 same-address contexts and 128 combinations of close conditions. Its booleans describe known inputs. If actual engine state cannot establish a condition, require confirmation or leave the tab open.

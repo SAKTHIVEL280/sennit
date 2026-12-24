@@ -14,7 +14,7 @@ Keep the [profile library](delivery.md) authoritative. A bookmark can have an op
 
 Save through one transaction. Use an opaque operation ID to suppress duplicate retries. A matching ID with different data or a deleted target must report a conflict. A receipt cannot silently stand in for current state. If the write fails, preserve the unsaved draft in the current window, label it clearly and keep the source open. An edit with an out-of-date revision must offer comparison. Never silently overwrite another window’s work.
 
-An open item can be completed or archived. A completed item can also be archived. Reopening either returns it to open without an alert. Completing, archiving or deleting invalidates pending alerts for that item in the same transaction. Dismissing one alert leaves the item open. Snoozing replaces that occurrence with a new revision. For recurring plans distinguish completion of one occurrence from ending the series. Never reactivate an old alert on reopen. Deleting the source shows affected tasks and gives a choice to detach or delete them. Clearing all user-created data invalidates active callbacks and removes local indices and recovery copies under Skein’s control. Queue cancellation of OS alerts and retry failures. Explain outstanding cleanup. Explain retention in exported copies. The first release has no private-session capture.
+An open item can be completed or archived. A completed item can also be archived. Reopening either returns it to open without an alert. Completing, archiving or deleting invalidates pending alerts for that item in the same transaction. Dismissing one alert leaves the item open. Snoozing replaces that occurrence with a new revision. For recurring plans distinguish completion of one occurrence from ending the series. Never reactivate an old alert on reopen. Deleting the source shows affected tasks and gives a choice to detach or delete them. Clearing all user-created data invalidates active callbacks and removes local indices and recovery copies under Sennit’s control. Queue cancellation of OS alerts and retry failures. Explain outstanding cleanup. Explain retention in exported copies. The first release has no private-session capture.
 
 ## Boundaries to enforce
 
@@ -26,7 +26,7 @@ An open item can be completed or archived. A completed item can also be archived
 
 ## Prove recovery with faults
 
-[SQLite’s own tests](https://www.sqlite.org/testing.html) simulate failures at successive operations. Repeat that pattern around Skein’s application transactions. Storage correctness alone cannot ensure Windows notifications and rendered views agree with the database.
+[SQLite’s own tests](https://www.sqlite.org/testing.html) simulate failures at successive operations. Repeat that pattern around Sennit’s application transactions. Storage correctness alone cannot ensure Windows notifications and rendered views agree with the database.
 
 | Drill | Release condition |
 | --- | --- |
