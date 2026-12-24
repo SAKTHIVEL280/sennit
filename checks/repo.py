@@ -1,0 +1,128 @@
+"""Check documents, feature IDs, design tokens and the generated review page.
+
+Run from any directory. Needs the markdown-it-py package.
+"""
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+root = Path(__file__).resolve().parents[1]
+STATUSES = {'Not started', 'In progress', 'In test', 'Accepted', 'Blocked'}
+SURFACES = ['frame', 'surface', 'hover', 'selected']
+# (foreground, background, minimum contrast)
+PAIRS = [(text, on, 4.5) for on in SURFACES for text in ('text', 'text-muted')]
+PAIRS += [(text, on, 4.5) for on in ('frame', 'surface') for text in ('accent', 'warning', 'danger')]
+PAIRS += [(line, on, 3) for on in SURFACES for line in ('control-border', 'focus-ring')]
+PAIRS += [('on-accent', 'accent', 4.5)]
+RAW_VALUE = re.compile(r'#[0-9a-fA-F]{3,8}\b(?=[^{}]*[;}])|\b(?:rgba?|hsla?|oklch|cubic-bezier|steps|linear)\('
+                       r'|(?<![\w.-])\d*\.?\d+m?s\b|(?<![\w-])(?:ease|ease-in|ease-out|ease-in-out|linear)(?![\w(-])')
+
+
+def links(files):
+    for path in files:
+        text = re.sub(r'```.*?```', '', path.read_text(encoding='utf8'), flags=re.S)
+        for target in re.findall(r'\]\(([^)]+)\)', text):
+            if not target.startswith(('https://', '#')):
+                if not (path.parent / target.partition('#')[0]).is_file():
+                    yield f'{path.relative_to(root)}: broken link {target}'
+
+
+def features(markdown):
+    rows = re.findall(r'^\| ([A-Z]{3}-\d\d) \|.*\| ([^|]+) \|$', markdown, flags=re.M)
+    ids = [name for name, _ in rows]
+    if not ids:
+        yield 'beta.md: no features found'
+    for name in sorted({i for i in ids if ids.count(i) > 1}):
+        yield f'beta.md: duplicate {name}'
+    for name, status in rows:
+        if status not in STATUSES:
+            yield f'beta.md: {name} has unknown status "{status}"'
+
+
+def luminance(color):
+    channels = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    r, g, b = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def contrast(a, b):
+    high, low = sorted((luminance(a), luminance(b)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+def tokens(css, motion):
+    light, separator, rest = css.partition('@media (prefers-color-scheme: dark)')
+    dark = rest.partition(':root[skein-density')[0]
+    color = r'--skein-color-([\w-]+): (#[0-9a-f]{6});'
+    base = dict(re.findall(color, light))
+    override = dict(re.findall(color, dark))
+    if not separator or base.keys() != override.keys():
+        yield 'tokens.css: light and dark must define the same colors'
+        return
+    for theme, values in (('light', base), ('dark', override)):
+        for front, back, minimum in PAIRS:
+            ratio = contrast(values[front], values[back])
+            if ratio < minimum:
+                yield f'tokens.css: {theme} {front} on {back} is {ratio:.2f}, needs {minimum}'
+    curves = re.findall(r'(--skein-ease-[\w-]+): cubic-bezier\(([^)]+)\);', css)
+    durations = re.findall(r'(--skein-duration-[\w-]+): (\d+)ms;', css)
+    if not curves or not durations:
+        yield 'tokens.css: motion tokens missing'
+    for name, points in curves:
+        if not all(0 <= float(p) <= 1 for p in points.split(',')):
+            yield f'tokens.css: {name} can overshoot'
+        if f'| `{name}` | `cubic-bezier({points})` |' not in motion:
+            yield f'motion.md: {name} differs from tokens.css'
+    for name, value in durations:
+        if int(value) > 320:
+            yield f'tokens.css: {name} is longer than 320 ms'
+        if f'| `{name}` | {value} ms |' not in motion:
+            yield f'motion.md: {name} differs from tokens.css'
+
+
+def raw_values(css, name):
+    css = re.sub(r'/\*.*?\*/', lambda m: '\n' * m[0].count('\n'), css, flags=re.S)
+    for number, line in enumerate(css.splitlines(), 1):
+        for found in RAW_VALUE.finditer(line.partition(':')[2] if ':' in line else ''):
+            yield f'{name}:{number}: use a design token instead of {found[0]}'
+
+
+def self_test():
+    """Every rule must reject a deliberately broken example."""
+    css = (root / 'design/tokens.css').read_text(encoding='utf8')
+    motion = (root / 'docs/motion.md').read_text(encoding='utf8')
+    beta = (root / 'docs/beta.md').read_text(encoding='utf8')
+    broken = [
+        tokens(css.replace('--skein-color-text-muted: #4c5f66', '--skein-color-text-muted: #a0b0b0'), motion),
+        tokens(css.replace('0.22, 1, 0.36, 1', '0.22, 1.4, 0.36, 1'), motion),
+        tokens(css.replace('duration-slow: 320ms', 'duration-slow: 500ms'), motion),
+        tokens(css, motion.replace('| 160 ms |', '| 200 ms |')),
+        features(beta + '\n| LAY-01 | Again | Never | Not started |\n'),
+        features(beta.replace('| Not started |', '| Done |', 1)),
+        raw_values('a { color: #fff; }', 'x'),
+        raw_values('a {\n  transition: opacity 200ms ease;\n}', 'x'),
+    ]
+    for number, problems in enumerate(broken, 1):
+        if not list(problems):
+            raise SystemExit(f'FAIL self-test {number}: broken example was accepted')
+    good = 'a:hover {\n  color: var(--skein-color-text);\n  transition: opacity var(--skein-duration-fast) var(--skein-ease-out);\n}'
+    if list(raw_values(good, 'x')):
+        raise SystemExit('FAIL self-test: correct CSS was rejected')
+    return len(broken)
+
+
+documents = [p for p in root.rglob('*.md')
+             if not {'engine', 'dist', 'node_modules'} & set(p.relative_to(root).parts)]
+problems = list(links(documents))
+problems += features((root / 'docs/beta.md').read_text(encoding='utf8'))
+problems += tokens((root / 'design/tokens.css').read_text(encoding='utf8'),
+                   (root / 'docs/motion.md').read_text(encoding='utf8'))
+for sheet in (root / 'skein').rglob('*.css'):
+    problems += raw_values(sheet.read_text(encoding='utf8'), sheet.relative_to(root))
+if problems:
+    sys.exit('\n'.join('FAIL ' + p for p in problems))
+print(f'PASS links in {len(documents)} documents, feature IDs, token contrast and motion values')
+print(f'PASS {self_test()} broken examples rejected')
+subprocess.run([sys.executable, root / 'tools/build_review.py', '--check'], check=True)
+print('PASS review page is up to date')
