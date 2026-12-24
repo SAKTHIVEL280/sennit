@@ -5,30 +5,35 @@
   color-scheme: light dark;
 
   /* Color, light */
-  --sennit-color-frame: #eaf0ec;
+  --sennit-color-frame: #e6eae8;
   --sennit-color-surface: #ffffff;
-  --sennit-color-hover: #dde7e1;
+  --sennit-color-hover: #d9dfdc;
   --sennit-color-selected: #ffffff;
-  --sennit-color-text: #1d2e34;
-  --sennit-color-text-muted: #4c5f66;
-  --sennit-color-divider: #cbd6d0;
-  --sennit-color-control-border: #6a7d77;
+  --sennit-color-text: #19211f;
+  --sennit-color-text-muted: #4d5a56;
+  --sennit-color-divider: #cbd3d0;
+  --sennit-color-control-border: #687671;
   --sennit-color-accent: #0f6a4c;
-  --sennit-color-on-accent: #ffffff;
+  --sennit-color-action: #0f6a4c;
+  --sennit-color-on-action: #ffffff;
   --sennit-color-focus-ring: #0f6a4c;
   --sennit-color-warning: #7a4d00;
   --sennit-color-danger: #a3261b;
 
   /* Type */
   --sennit-font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --sennit-font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --sennit-font-display: "Hanken Grotesk", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   --sennit-text-small: 12px;
-  --sennit-text-body: 13px;
-  --sennit-text-title: 15px;
-  --sennit-text-heading: 20px;
-  --sennit-text-clock: 48px;
+  --sennit-text-body: 14px;
+  --sennit-text-title: 20px;
+  --sennit-text-statement: 32px;
+  --sennit-line-small: 16px;
+  --sennit-line-body: 20px;
+  --sennit-line-title: 28px;
+  --sennit-line-statement: 38px;
   --sennit-weight-regular: 400;
   --sennit-weight-strong: 600;
+  --sennit-weight-statement: 500;
 
   /* Space */
   --sennit-space-1: 4px;
@@ -43,12 +48,13 @@
   --sennit-radius-card: 10px;
   --sennit-border-width: 1px;
   --sennit-focus-width: 2px;
-  --sennit-shadow-raised: 0 4px 16px rgb(0 0 0 / 0.16);
+  --sennit-shadow-raised: 0 4px 16px rgb(18 30 26 / 0.18);
 
   /* Density. Comfortable is the default. */
   --sennit-control-height: 32px;
   --sennit-tab-height: 36px;
   --sennit-icon-size: 16px;
+  --sennit-half-step: calc(var(--sennit-tab-height) / 2);
 
   /* Motion. Rules: docs/motion.md */
   --sennit-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -62,16 +68,17 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --sennit-color-frame: #12201f;
-    --sennit-color-surface: #1b2c2a;
-    --sennit-color-hover: #263a37;
-    --sennit-color-selected: #2c433f;
-    --sennit-color-text: #e8f0ec;
-    --sennit-color-text-muted: #a9bbb4;
-    --sennit-color-divider: #31453f;
-    --sennit-color-control-border: #83998f;
+    --sennit-color-frame: #161a19;
+    --sennit-color-surface: #242928;
+    --sennit-color-hover: #1f2423;
+    --sennit-color-selected: #242928;
+    --sennit-color-text: #e8edeb;
+    --sennit-color-text-muted: #a6b1ad;
+    --sennit-color-divider: #39403e;
+    --sennit-color-control-border: #828e8a;
     --sennit-color-accent: #5cc79f;
-    --sennit-color-on-accent: #0c2a26;
+    --sennit-color-action: #23805f;
+    --sennit-color-on-action: #ffffff;
     --sennit-color-focus-ring: #5cc79f;
     --sennit-color-warning: #f0c060;
     --sennit-color-danger: #ff9c8f;
@@ -102,7 +109,8 @@
     --sennit-color-divider: CanvasText;
     --sennit-color-control-border: ButtonBorder;
     --sennit-color-accent: Highlight;
-    --sennit-color-on-accent: HighlightText;
+    --sennit-color-action: ButtonText;
+    --sennit-color-on-action: ButtonFace;
     --sennit-color-focus-ring: Highlight;
     --sennit-color-warning: CanvasText;
     --sennit-color-danger: CanvasText;

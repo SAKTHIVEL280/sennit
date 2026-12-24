@@ -35,7 +35,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 - [x] The name has been searched for on the web and the owner has chosen Sennit
 - [x] Every M0 feature has [written test steps](engineering/m0-tests.md) with an expected result
 - [x] Every document has been read from start to end and the contradictions found are fixed (24 December 2026)
-- [x] The Linux PC has at least 70 GB free for the source, tools, one build and a reserve (70 GB on 24 December 2026, so check again on the day)
+- [x] The Linux PC has at least 70 GB free for the source, tools, one build and a reserve (90 GB on 24 December 2026, so check again on the day)
 - [ ] The owner says to start
 
 ## Milestones
@@ -223,6 +223,8 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Builds run on the owner’s Linux PC and GitHub runs the checks | Decided by the owner |
 | Microsoft’s license terms for the Visual Studio and Windows SDK build files are accepted | Decided by the owner |
 | The look is premium, clean and original, never generic | Decided by the owner |
+| Sennit follows its [own design rules](engineering/design-system.md) and is not modeled on another browser | Decided by the owner |
+| Hanken Grotesk, the logo’s typeface, ships with Sennit for large text on Home and in setup | Proposed |
 | Full uBlock Origin must work before M0 is accepted | Proposed |
 | Tabler Icons as the icon collection | Proposed |
 

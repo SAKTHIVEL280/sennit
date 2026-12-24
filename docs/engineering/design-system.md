@@ -2,33 +2,65 @@
 
 How Sennit looks and behaves, for anyone who writes or reviews interface code. Raw values live in [`design/tokens.css`](../../design/tokens.css). Motion rules live in [motion](../motion.md).
 
-**Status.** Version 0. The accent is the logo’s green. The other colors come from the old review page. The owner has not approved the palette on a real screen. That review is part of M1.
+**Status.** Version 1, 24 December 2026. The owner asked for Sennit’s own rules instead of following another browser. They have used Chrome, Zen, Edge, Brave and Helium and find them good, but none premium. These rules were tried in rough still pictures, in light and dark, with tabs on the left and on top. The owner has not yet approved a screen, and nothing has been seen in the real browser on Windows.
 
 ## Direction
 
-Sennit should feel like a well-made tool: calm at rest, exact in use and recognizable without its logo. The owner’s test is simple. It must never look generated.
+Sennit should feel like a well-made tool: calm at rest, exact in use and recognizable without its logo. It must never look generated. Premium here means precision, never decoration.
 
-**What makes it ours**
+### Eight rules that make it Sennit
 
-- **The page is the largest and brightest thing on screen.** Sennit’s own surfaces sit back.
-- **Rows line up like stitches.** Tabs, pins and cards share one grid and one row height, so changing layout feels like turning the same fabric.
-- **One color, used rarely.** The brand color marks where you are and what comes next.
-- **Next steps in the person’s own words.** The most prominent text on Home is what they wrote.
-- **Real depth only.** A shadow means something floats above the page. Nothing else has one.
+1. **The tab and its page are one piece.** The selected tab has the same color as the toolbar and Home, and touches them with no gap or line between. This holds on all four edges. Its title is also bold, so the state never depends on color.
+2. **The page reaches the window edge.** No margin around it, no rounded page corners and no shadow under it. The space goes to the website.
+3. **Everything nested moves by half a step.** The logo’s right side sits half a step lower than its left. Grouped tabs are indented by `half-step`, which is half a tab’s height. The gap between groups of rows is the same half step.
+4. **Their words are the largest text.** On Home, the next step the person wrote uses `text-statement`. The clock, date and headings are always smaller while a next step is showing.
+5. **Green means “you are here” or “do this next”.** At most one filled button per view, plus the keyboard focus ring and the Pick up here line. Every other color on screen belongs to the person or to a website.
+6. **Two voices.** Segoe UI Variable for every control, so Sennit reads like part of Windows. Hanken Grotesk, the logo’s typeface, only for text of 20 pixels and above on Home and in setup.
+7. **Space separates, lines rarely do.** Try spacing first, then a change of surface, then a line. Never use two of them for the same job.
+8. **Only floating things have a shadow.** Menus, dialogs and dragged items. There is one shadow.
 
-**What gives a generated design away.** Reject any screen that shows these:
+**One bold thing.** The Pick up here line on Home is the only signature drawing. Everything around it stays quiet.
+
+### What gives a generated design away
+
+Reject any screen that shows one of these. `checks/repo.py` blocks the ones marked with a star.
 
 | Avoid | Do instead |
 | --- | --- |
-| Gradient washes, glows, glass blur and sparkles | Flat color and good spacing |
+| Gradients, glows, glass blur, gradient text ★ | Flat color and good spacing |
+| Capital-letter labels above headings ★ | A clear heading, or none |
+| `transition: all`, or a removed focus outline ★ | Named properties and a visible focus ring |
 | Every item in an identical rounded, shadowed card | Plain rows. A card only for something a person can move. |
-| Cream paper, serif headlines and clay accents, or black with one neon color | Neutral surfaces and the brand color |
-| Small capital-letter labels above headings | A clear heading |
-| Emoji as icons, or a decorative icon beside every line | An icon only where it speeds up recognition |
-| Slogans and cheerful filler | Short facts and verbs |
+| Rounded page floating on a tinted window, with pill-shaped tabs | Rules 1 and 2. Many current browsers already look like that. |
+| Cream paper with serif headlines, or black with one neon color | The neutral surfaces in `tokens.css` |
+| A colored stripe down one side of a box | Position, weight or an icon |
+| “Good morning”, slogans and cheerful filler | The person’s own words, or facts |
+| A huge clock over a landscape photo | Rule 4. Wallpaper is the person’s choice and starts off. |
+| Emoji as icons, sparkles, or an icon beside every line | An icon only where it speeds up recognition |
+| Facts joined with dots, such as “Fri · 3 pages” | Separate columns or a short phrase |
 | Everything fades and slides upward | Motion only where something actually moved |
 
-Each new screen is designed, compared with two alternatives and approved by the owner before it is built.
+### Designing a screen
+
+Do these in order for every new or restyled screen. Load the skill named in each step. **This page wins** when a skill disagrees, because skills give general advice and these are Sennit’s decisions.
+
+1. **State the job.** Write one sentence saying who opens this screen, what they need first and what they do next. Done when one item is clearly the most important.
+2. **Look at real work.** Study at least three existing solutions, including two that are not browsers. Note what works and what everyone copies. Take ideas and proportions, never artwork, text or exact colors. Skill: `craftwork-design`. Its search needs the Craftwork connection. Without it, study public products directly and say so. Ask the owner before spending money or paid credits.
+3. **Draw three different answers.** They differ in structure, not in color. Skill: `frontend-design`. Done when each could be described in one sentence without mentioning style.
+4. **Choose one and say why the others lost.** Render all three at real size, in light and dark, and look at the pictures.
+5. **Add motion last.** Only rows in the [motion catalog](../motion.md). Skill: `emil-design-eng`.
+6. **Try to break it.** Long titles, one letter, right-to-left text, nothing at all, 100 tabs, 200% scaling and the smallest window. Skill: `break-ui`.
+7. **Run the five tests below**, fix what fails, then show the owner.
+
+| Test | Passes when |
+| --- | --- |
+| Hidden logo | With the logo covered, it could not be mistaken for Chrome, Edge, Brave, Zen or Helium in another color |
+| Squint | Blurred, the most important item is still the first thing seen |
+| Gray | Without color, every state can still be told apart |
+| Removal | Nothing can be taken away without losing meaning. Remove one thing and look again. |
+| Next day | It still looks right after a break, with fresh eyes |
+
+An agent that has not looked at a rendered picture reports the design as unseen. The owner approves each new screen before it is built.
 
 ## Logo
 
@@ -64,7 +96,11 @@ A sennit is braided cord. The mark is four strands, plaited, with the right side
 | Text | `color-text`, `color-text-muted` | Muted is for secondary facts. Never for errors or the only label. |
 | Interactive outline | `color-control-border` | Fields, checkboxes and anything a person must locate |
 | Decorative line | `color-divider` | Never the only sign that something is a control |
-| Main action, selection marker | `color-accent` with `color-on-accent` | One accent-filled button per view |
+| Selected tab | `color-selected` with `weight-strong` | Always equal to `color-surface`, so the tab joins the page |
+| Main action | `color-action` with `color-on-action` | One filled button per view. Darker than the accent in dark mode, so it does not shout. |
+| Pick up here line, checked marks | `color-accent` with `color-on-accent` | Small marks only, never a background |
+| Text size | `text-small`, `text-body`, `text-title`, `text-statement` with the matching `line` token | The first three follow the [Windows type sizes](https://learn.microsoft.com/en-us/windows/apps/design/signature-experiences/typography). No sizes in between. |
+| Nesting and gaps between groups | `half-step` | Follows the tab height in every spacing mode |
 | Keyboard focus | `color-focus-ring`, `focus-width` | Always visible, never clipped |
 | Problems | `color-warning`, `color-danger` | Always with an icon or words |
 
@@ -104,6 +140,8 @@ Build from these. A new component needs a reason the existing ones cannot serve.
 
 ## Size and layout
 
+- Icons and text share one left edge from the first tab to the last row. Numbers that change or line up use equal-width digits.
+- A rounded box inside another uses the outer radius minus the gap between them.
 - Spacing uses the `space` tokens. Density changes control size, never which controls exist.
 - Click targets are at least 24 × 24 px. In touch spacing they are at least 44 × 44 px.
 - Check every interface at 100%, 150% and 200% display scaling, in all four tab positions and with compact mode on and off.
@@ -131,6 +169,7 @@ The address, site identity, permission prompts, recording indicators, certificat
 ## Before you open a pull request
 
 1. All values come from tokens and `python3 checks/repo.py` passes.
-2. Every required state is shown in screenshots, in light, dark and a contrast theme.
-3. The keyboard path works from start to finish.
-4. New animations have a row in the [motion catalog](../motion.md) and a frame-rate result.
+2. The five tests under “Designing a screen” pass.
+3. Every required state is shown in screenshots, in light, dark and a contrast theme.
+4. The keyboard path works from start to finish.
+5. New animations have a row in the [motion catalog](../motion.md) and a frame-rate result.

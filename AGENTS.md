@@ -25,7 +25,7 @@ If something unexpected appears, stop and find the cause before changing anythin
 | When you are about to | Read first |
 | --- | --- |
 | Name a concept in code or interface text | `GLOSSARY.md` |
-| Write or restyle interface code, or choose icons | `docs/engineering/design-system.md` |
+| Design a screen, write or restyle interface code, or choose icons | `docs/engineering/design-system.md`, and follow “Designing a screen” in order |
 | Add or change an animation | `docs/motion.md` |
 | Commit, branch, open a pull request or tag | `CONTRIBUTING.md` |
 | Add a file, module, database access or Firefox patch | `docs/engineering/architecture.md` |
@@ -51,6 +51,8 @@ The owner wants the ponytail and Matt Pocock skills used throughout. Load the sk
 | A state model or screen needs trying before it is built | `mattpocock-skills:prototype` |
 | Building a feature or fixing a bug | `mattpocock-skills:tdd` |
 | Something is broken, slow or drops frames | `mattpocock-skills:diagnosing-bugs` |
+| Studying real products before a design | `craftwork-design` |
+| Drawing the three alternatives for a screen | `frontend-design` |
 | Building or judging an animation | `emil-design-eng`, within the limits in `docs/motion.md` |
 | An interface looks finished | `break-ui` |
 | Before every pull request | `ponytail-review` |
@@ -60,7 +62,7 @@ The owner wants the ponytail and Matt Pocock skills used throughout. Load the sk
 | Steps only the owner can do, such as signing or accounts | `mattpocock-skills:wizard` |
 | Editing this file or `CLAUDE.md` | `mattpocock-skills:writing-for-agents` |
 
-Ponytail decides how much code to write. It never removes tests, accessibility, privacy, error handling or a feature in the beta scope. Repository rules win over any skill.
+Ponytail decides how much code to write. It never removes tests, accessibility, privacy, error handling or a feature in the beta scope. Repository rules win over any skill, including the design skills.
 
 ## Commands
 

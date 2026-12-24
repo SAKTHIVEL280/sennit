@@ -21,7 +21,7 @@ The [core layout editor](layouts.md) comes first. These experiments extend ordin
 ```text
 Pick up here                                         Search saved work
 
-Shortlist                                            Friday · 3 pages
+Shortlist                                            Friday, 3 pages
 Check the late bus home from Oak Street.
 
   Oak Street flat                         homes.example       Open

@@ -15,9 +15,13 @@ SURFACES = ['frame', 'surface', 'hover', 'selected']
 PAIRS = [(text, on, 4.5) for on in SURFACES for text in ('text', 'text-muted')]
 PAIRS += [(text, on, 4.5) for on in ('frame', 'surface') for text in ('accent', 'warning', 'danger')]
 PAIRS += [(line, on, 3) for on in SURFACES for line in ('control-border', 'focus-ring')]
-PAIRS += [('on-accent', 'accent', 4.5)]
+PAIRS += [('on-action', 'action', 4.5), ('action', 'surface', 3)]
 RAW_VALUE = re.compile(r'#[0-9a-fA-F]{3,8}\b(?=[^{}]*[;}])|\b(?:rgba?|hsla?|oklch|cubic-bezier|steps|linear)\('
                        r'|(?<![\w.-])\d*\.?\d+m?s\b|(?<![\w-])(?:ease|ease-in|ease-out|ease-in-out|linear)(?![\w(-])')
+
+# Effects the design rules ban. Reasons: docs/engineering/design-system.md.
+BANNED = re.compile(r'gradient\(|backdrop-filter|\bblur\(|drop-shadow\(|text-shadow|background-clip:\s*text'
+                    r'|text-transform:\s*uppercase|transition(?:-property)?:\s*all\b|outline:\s*(?:none|0)\b')
 
 LEAKS = {
     'private key': r'-----BEGIN [A-Z ]*PRIVATE KEY',
@@ -75,6 +79,8 @@ def tokens(css, motion):
         yield 'tokens.css: light and dark must define the same colors'
         return
     for theme, values in (('light', base), ('dark', override)):
+        if values['selected'] != values['surface']:
+            yield f'tokens.css: {theme} selected tab must match the surface it joins'
         for front, back, minimum in PAIRS:
             ratio = contrast(values[front], values[back])
             if ratio < minimum:
@@ -102,6 +108,12 @@ def raw_values(css, name):
             yield f'{name}:{number}: use a design token instead of {found[0]}'
 
 
+def banned(css, name):
+    for number, line in enumerate(css.splitlines(), 1):
+        for found in BANNED.finditer(line):
+            yield f'{name}:{number}: {found[0]} is banned by the design rules'
+
+
 def leaks(text, name):
     for kind, pattern in LEAKS.items():
         for found in re.finditer(pattern, text):
@@ -126,7 +138,8 @@ def self_test():
     motion = (root / 'docs/motion.md').read_text(encoding='utf8')
     beta = (root / 'docs/beta.md').read_text(encoding='utf8')
     broken = [
-        tokens(css.replace('--sennit-color-text-muted: #4c5f66', '--sennit-color-text-muted: #a0b0b0'), motion),
+        tokens(css.replace('--sennit-color-text-muted: #4d5a56', '--sennit-color-text-muted: #a0b0b0'), motion),
+        tokens(css.replace('--sennit-color-selected: #ffffff', '--sennit-color-selected: #f4f4f4'), motion),
         tokens(css.replace('0.22, 1, 0.36, 1', '0.22, 1.4, 0.36, 1'), motion),
         tokens(css.replace('duration-slow: 320ms', 'duration-slow: 500ms'), motion),
         tokens(css, motion.replace('| 160 ms |', '| 200 ms |')),
@@ -135,6 +148,8 @@ def self_test():
         unknown_features('See LAY-99.', 'x', beta),
         raw_values('a { color: #fff; }', 'x'),
         raw_values('a {\n  transition: opacity 200ms ease;\n}', 'x'),
+        banned('a { background: linear-gradient(red, blue); }', 'x'),
+        banned('a { transition: all 1s; }', 'x'),
         # Joined here so this file does not trip its own check.
         leaks('-----BEGIN ' + 'PRIVATE KEY-----', 'x'),
         leaks('ghp_' + 'a' * 36, 'x'),
@@ -145,7 +160,7 @@ def self_test():
         if not list(problems):
             raise SystemExit(f'FAIL self-test {number}: broken example was accepted')
     good = 'a:hover {\n  color: var(--sennit-color-text);\n  transition: opacity var(--sennit-duration-fast) var(--sennit-ease-out);\n}'
-    if list(raw_values(good, 'x')):
+    if list(raw_values(good, 'x')) or list(banned(good, 'x')):
         raise SystemExit('FAIL self-test: correct CSS was rejected')
     return len(broken)
 
@@ -161,6 +176,8 @@ problems += tokens((root / 'design/tokens.css').read_text(encoding='utf8'),
                    (root / 'docs/motion.md').read_text(encoding='utf8'))
 for sheet in (root / 'sennit').rglob('*.css'):
     problems += raw_values(sheet.read_text(encoding='utf8'), sheet.relative_to(root))
+for page in [*(root / 'sennit').rglob('*.css'), *(root / 'design').rglob('*.css'), *(root / 'design').rglob('*.html')]:
+    problems += banned(page.read_text(encoding='utf8'), page.relative_to(root))
 scanned, found = staged_leaks() if (root / '.git').exists() else (0, [])
 problems += found
 if problems:
