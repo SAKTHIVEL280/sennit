@@ -6,7 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
-- [Clickable designs](design/screens.html) of the browser window, Home, New Space and first launch, waiting for the owner’s approval. One offline page, with the directions that were not chosen. Tabs can be dragged or right-clicked to pin them or make them Essentials.
+- [Clickable designs](design/screens.html) of the browser window, Home, New Space and first launch, approved by the owner on 24 December 2026. One offline page, with the directions that were not chosen. Tabs can be dragged or right-clicked to pin them or make them Essentials.
 - Peek: a link that would open a new tab opens over the page instead, as in Zen (SPC-13)
 - Hidden tabs and top bar that come back on hover or keyboard focus (LAY-09), with a decision record on hiding the address
 - A layout with the address and everything else in the tab column and only bookmarks on top, as in Zen (LAY-10), and a bookmarks bar for the other layouts (LAY-11)
@@ -40,6 +40,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Changed
 
+- Building may begin. The owner approved the designs and gave the go-ahead on 24 December 2026.
 - Animations may run at a steady 30 FPS on battery, and flutter is defined and never allowed
 - Everything is built on Linux. The backup plan of building on Windows is gone.
 - Essentials fill their rows with at most four in each, and Spaces are a row of icons at the bottom instead of a list (SPC-04, SPC-12)

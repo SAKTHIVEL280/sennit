@@ -4,7 +4,7 @@
 
 **A browser that keeps projects and accounts apart and helps you return to unfinished work.**
 
-Sennit is in planning. There is nothing to install yet. It will be built on Gecko, the Firefox engine, and the first beta will contain [every feature on this list](docs/beta.md). A sennit is a cord braided from several strands.
+The first milestone, M0, is being built. There is nothing to install yet. Sennit is based on Gecko, the Firefox engine, and the first beta will contain [every feature on this list](docs/beta.md). A sennit is a cord braided from several strands.
 
 ## Pick up here
 

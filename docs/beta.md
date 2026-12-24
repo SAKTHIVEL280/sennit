@@ -36,12 +36,12 @@ Status values are **Not started**, **In progress**, **In test**, **Accepted** an
 M0 starts only when every line is checked. Problems found on paper cost minutes. The same problems found in a browser build cost days.
 
 - [x] The owner has accepted the [final logo](../design/logo.html)
-- [ ] The owner has approved [clickable designs](../design/screens.html) of the browser window, Home, Space creation and first launch, in light and dark
+- [x] The owner has approved [clickable designs](../design/screens.html) of the browser window, Home, Space creation and first launch, in light and dark (24 December 2026)
 - [x] The name has been searched for on the web and the owner has chosen Sennit
 - [x] Every M0 feature has [written test steps](engineering/m0-tests.md) with an expected result
 - [x] Every document has been read from start to end and the contradictions found are fixed (24 December 2026)
 - [x] The Linux PC has at least 70 GB free for the source, tools, one build and a reserve (90 GB on 24 December 2026, so check again on the day)
-- [ ] The owner says to start
+- [x] The owner says to start (24 December 2026)
 
 ## Milestones
 
@@ -250,7 +250,7 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Windows code signing only if it is free | Decided by the owner |
 | Protected video is attempted and does not block the beta | Decided by the owner |
 | First beta goes to at most about 20 friends | Decided by the owner |
-| Browser building waits for the checklist above and the owner’s explicit go-ahead | Decided by the owner |
+| Browser building waits for the checklist above and the owner’s explicit go-ahead, given on 24 December 2026 | Decided by the owner |
 | `main` holds the documents and accepted milestones. Building happens on `develop`. | Decided by the owner |
 | Everything is downloaded and built on the owner’s Linux PC. Windows only tests the app. GitHub runs the checks. | Decided by the owner |
 | Microsoft’s license terms for the Visual Studio and Windows SDK build files are accepted | Decided by the owner |
@@ -280,7 +280,6 @@ Owner decisions date from 24 December 2026. Proposed items are the working plan 
 
 | Needed | For | By |
 | --- | --- | --- |
-| Go-ahead to start building | Downloading Firefox’s source and making the first build | M0 |
 | Restarting the dual-boot laptop into Windows for a test session | Frame-rate, touchpad, battery and acceptance tests | End of M0, then each milestone |
 | A touch-screen Windows PC to borrow for a day | Touch and pen checks for LAY-08 | M2 |
 | An 8 GB Windows PC to borrow for a day | Proof that Sennit is smooth on modest hardware. The owner runs the test, so no build leaves the project. | Before M10 |
