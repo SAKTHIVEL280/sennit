@@ -6,15 +6,15 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
-- More to choose in Customize and Settings: light or dark for each Space, three looks for Essentials and their names, the close button on tabs, and the Home and other toolbar buttons. Seen in Firefox for Linux, not yet in Windows (CUS-09, CUS-10).
+- More to choose in Customize and Settings: light or dark for each Space, three looks for Essentials and their names, the close button on tabs, and the Home and other toolbar buttons. Used by hand in Windows on 25 December 2026 (CUS-09, CUS-10).
 - Customize in the main menu: a panel beside the page that changes colors, blends, patterns, light or dark, corners, spacing, the place of tabs and address, and Peek. Each change shows at once and can be undone. Used by hand in Windows on 25 December 2026 (CUS-09, CUS-10).
-- Move before, Move after and Move to another open window in the menu of a tab, so nothing needs dragging. The menu holds the same commands in all five modes. Seen in Firefox for Linux, not yet in Windows (LAY-05).
+- Move before, Move after and Move to another open window in the menu of a tab, so nothing needs dragging. The menu holds the same commands in all five modes. The menu was seen in Windows on 25 December 2026, moving to another window only in Firefox for Linux (LAY-05).
 - One settings page. Sennit’s sections come first, Firefox’s switches for the same things are gone, and settings, add-ons and downloads have Sennit’s colors. Used by hand in Windows on 25 December 2026 (CUS-10).
 - A list of containers. Each can be named, given an icon and a color, and deleted after its Essentials, open tabs and Spaces were listed. The address bar shows the container’s own icon. Seen in Firefox for Linux, not yet in Windows (SPC-02).
 - Home with its cards, their styles, sizes and backgrounds, the look of Home, a blank Home, a Home for one Space and the Home button. The first screen was seen in Windows, everything else in Firefox for Linux. The timer, Today, Pick up here and the reading list come with their milestones (HOM-01 to HOM-06, HOM-09 to HOM-15).
 - Reset layout also brings back removed toolbar buttons and offers Undo. It can be reached with Alt, V, L, R in every layout, and Troubleshoot Mode starts with the usual layout. Seen in Firefox for Linux, not yet in Windows (LAY-07).
 - A site can always open with one account. Any other tab stops before it opens the site, names both accounts and asks. Seen in Firefox for Linux, not yet in Windows (SPC-03).
-- Private windows show no bookmarks, history or old searches of normal windows, also not in the address bar, and save no bookmarks. Seen in Firefox for Linux, not yet in Windows (SPC-10).
+- Private windows show no bookmarks, history or old searches of normal windows, also not in the address bar, and save no bookmarks. Opened and used by hand in Windows on 25 December 2026, every rule checked in Firefox for Linux (SPC-10).
 - The floating address bar: in one column the address opens in the middle of the darkened window by click, Ctrl+L or typing. Used by hand in Windows on 25 December 2026. The list before typing and the name of the container are not built (LAY-12).
 - Peek opens links that ask for a new tab, and any link with Shift+click, over the page. Opened and closed by hand in Windows on 25 December 2026. Opening it beside the page and its settings are not built (SPC-13).
 - Unused tabs sleep after two hours and busy ones stay awake (SPC-09).
