@@ -58,14 +58,16 @@ try {
     $folder = "$env:TEMP\eng-05-$(Get-Random)"
     Start-Browser $exe $folder | Out-Null
     Invoke-Script -Chrome 'Services.prefs.setBoolPref("privacy.userContext.enabled", true); Services.prefs.setBoolPref("privacy.userContext.ui.enabled", true); return 1' | Out-Null
-    foreach ($account in @(1, 'mira'), @(2, 'ravi')) {
+    # Number 1 belongs to Firefox itself in Sennit (patch 0007) and is wiped when the browser closes, so the test makes its own.
+    $one, $two, $three = Invoke-Script -Chrome 'const { ContextualIdentityService: made } = ChromeUtils.importESModule("resource://gre/modules/ContextualIdentityService.sys.mjs"); return ["One", "Two", "Three"].map(name => made.create(name, "fingerprint", "gray").userContextId)'
+    foreach ($account in @($one, 'mira'), @($two, 'ravi')) {
         Open-Container $account[0] "/signin?as=$($account[1])"
         Invoke-Script $save.Replace('ACCOUNT', $account[1]) | Out-Null
     }
-    Check 'container 1' (Get-Account 1) 'mira mira mira mira'
-    Check 'container 2' (Get-Account 2) 'ravi ravi ravi ravi'
+    Check 'container 1' (Get-Account $one) 'mira mira mira mira'
+    Check 'container 2' (Get-Account $two) 'ravi ravi ravi ravi'
     Check 'no container' (Get-Account 0) 'nobody nothing nothing no worker'
-    Check 'a third container' (Get-Account 3) 'nobody nothing nothing no worker'
+    Check 'a third container' (Get-Account $three) 'nobody nothing nothing no worker'
     Save-Screen 'eng-05-containers'
     # An ordinary quit, so everything is saved as it is for a person.
     try { Send-Command 'Marionette:Quit' @{ flags = @('eAttemptQuit') } | Out-Null } catch { }
@@ -73,12 +75,12 @@ try {
     $script:socket = $null
 
     Start-Browser $exe $folder | Out-Null
-    Check 'container 1 after a restart' (Get-Account 1) 'mira mira mira mira'
-    Check 'container 2 after a restart' (Get-Account 2) 'ravi ravi ravi ravi'
+    Check 'container 1 after a restart' (Get-Account $one) 'mira mira mira mira'
+    Check 'container 2 after a restart' (Get-Account $two) 'ravi ravi ravi ravi'
     Check 'no container after a restart' (Get-Account 0) 'nobody nothing nothing no worker'
-    Open-Container 1 '/signout'
-    Check 'container 1 signed out' ((Get-Account 1) -split ' ')[0] 'nobody'
-    Check 'container 2 still signed in' (Get-Account 2) 'ravi ravi ravi ravi'
+    Open-Container $one '/signout'
+    Check 'container 1 signed out' ((Get-Account $one) -split ' ')[0] 'nobody'
+    Check 'container 2 still signed in' (Get-Account $two) 'ravi ravi ravi ravi'
     Stop-Browser
 } finally { Stop-Process $server -Force }
 "$failed failed"

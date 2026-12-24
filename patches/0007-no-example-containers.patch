@@ -1,5 +1,7 @@
 Purpose: Starts without Firefox's four example containers (Personal, Work, Banking, Shopping). People make
          their own when they create a Space. Containers set by a company's policy still appear.
+         Number 1 then belongs to Firefox's internal container for page pictures, which it wipes when it closes.
+         Anything that brings containers in from Firefox must give them new numbers.
 Feature: SPC-02
 Remove:  when Firefox can start with no containers by a setting.
 

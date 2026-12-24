@@ -68,9 +68,9 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | ENG-01 | Repeatable Windows build from pinned Firefox ESR source | A clean environment, holding nothing from earlier builds, produces a working build from the written steps | In progress |
 | ENG-02 | Sennit name, icon and separate profile folder | No Mozilla trademark remains and an installed Firefox is untouched | In progress |
 | ENG-03 | Patch and upgrade process | A real Firefox ESR point release is merged and rebuilt | Not started |
-| ENG-04 | Full uBlock Origin compatibility | Every operation in the [extension test](privacy.md) passes | Not started |
-| ENG-05 | Container isolation | Two test accounts stay signed in separately on one site after restart | Not started |
-| ENG-06 | Windows notification trial | An alert is scheduled, shown and canceled from the build | Not started |
+| ENG-04 | Full uBlock Origin compatibility | Every operation in the [extension test](privacy.md) passes | In test |
+| ENG-05 | Container isolation | Two test accounts stay signed in separately on one site after restart | In test |
+| ENG-06 | Windows notification trial | An alert is scheduled, shown and canceled from the build | In progress |
 | ENG-07 | Automatic checks and scripted builds | GitHub checks every change and one local command produces a Windows build | In progress |
 | ENG-08 | [Sennit logo](../design/logo.html) and app icon | The owner accepts the design and the Windows icon is clear at 16 pixels | In progress |
 
@@ -123,21 +123,21 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
-| HOM-01 | [Home when no tab is open](home.md) | It appears without creating a tab or taking focus from the address bar | Not started |
-| HOM-02 | Card grid with add, move, resize and remove | Everything works by keyboard and pointer | Not started |
-| HOM-03 | Blank Home | No update or suggestion ever refills it | Not started |
-| HOM-04 | Clock | Follows system time and 12 or 24-hour choice | Not started |
-| HOM-05 | Notes | Two windows editing one note never lose text | Not started |
-| HOM-06 | Tasks | Removing the card keeps the tasks | Not started |
-| HOM-07 | Local library | Storage passes every drill in [resilience](resilience.md) | Not started |
+| HOM-01 | [Home when no tab is open](home.md) | It appears without creating a tab or taking focus from the address bar | In progress |
+| HOM-02 | Card grid with add, move, resize and remove | Everything works by keyboard and pointer | In progress |
+| HOM-03 | Blank Home | No update or suggestion ever refills it | In progress |
+| HOM-04 | Clock | Follows system time and 12 or 24-hour choice | In progress |
+| HOM-05 | Notes | Two windows editing one note never lose text | In progress |
+| HOM-06 | Tasks | Removing the card keeps the tasks | In progress |
+| HOM-07 | Local library | Storage passes every drill in [resilience](resilience.md) | In progress |
 | HOM-08 | Data manager | Lists, exports and clears everything Sennit stores | Not started |
-| HOM-09 | Quick tools | Calculator, pinned sites, saved tasks and reading list open on demand | Not started |
-| HOM-10 | Shared Home or own Home, chosen when creating a Space | Changing the choice can be undone and never deletes notes or tasks | Not started |
-| HOM-11 | [Card styles, sizes and backgrounds](home.md) | Every style of every card fits at every size, a card keeps the size it was given, and a card’s data never depends on its style | Not started |
-| HOM-14 | [Resizing a card](home.md) by its corner, the arrow keys or its menu | The content grows with the card, words are never cut and Undo restores the size | Not started |
-| HOM-15 | [The look of Home](home.md): colors, blends, picture, lettering, spacing | Text passes its contrast on every choice, and a picture never leaves the computer | Not started |
-| HOM-12 | [More cards](home.md): world clock, countdown, calendar, shortcuts, other Spaces, recently closed and habits | Each works offline, and its records can be listed, exported and cleared | Not started |
-| HOM-13 | Home button | It follows the Home decision table and can be hidden | Not started |
+| HOM-09 | Quick tools | Calculator, pinned sites, saved tasks and reading list open on demand | In progress |
+| HOM-10 | Shared Home or own Home, chosen when creating a Space | Changing the choice can be undone and never deletes notes or tasks | In progress |
+| HOM-11 | [Card styles, sizes and backgrounds](home.md) | Every style of every card fits at every size, a card keeps the size it was given, and a card’s data never depends on its style | In progress |
+| HOM-14 | [Resizing a card](home.md) by its corner, the arrow keys or its menu | The content grows with the card, words are never cut and Undo restores the size | In progress |
+| HOM-15 | [The look of Home](home.md): colors, blends, picture, lettering, spacing | Text passes its contrast on every choice, and a picture never leaves the computer | In progress |
+| HOM-12 | [More cards](home.md): world clock, countdown, calendar, shortcuts, other Spaces, recently closed and habits | Each works offline, and its records can be listed, exported and cleared | In progress |
+| HOM-13 | Home button | It follows the Home decision table and can be hidden | In progress |
 
 ### M5 Pick up here
 

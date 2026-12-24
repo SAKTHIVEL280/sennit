@@ -16,6 +16,7 @@ The Windows VM is Windows 11 Pro, build 26200, with 8 GB of memory, on the Linux
 | 24 December 2026 | `15023f0` | 20261224104434 | Clean build again: a fresh clone, no container image, no compilers, no source. Then `tests/windows/eng-01.ps1` in the VM. | **Passed.** The two written commands ended with an installer, and ten of ten sites opened. It took 3 hours 20 minutes on the clock, through a power cut and while other programs used the memory. |
 | 24 December 2026 | `15023f0` | 20261224104434 | The same installed build, after adding a check that all its parts carry one build ID | **Failed.** The program said 20261224104434 and its `application.ini` 20261224134952. `tools/build.py` now fixes the ID before the build starts. |
 | 24 December 2026 | `77c491b` | 20261224142204 | The Sennit build, installed in the VM, then `tests/windows/eng-01.ps1` | **Passed.** The program and its `application.ini` carry the same build ID, and ten of ten sites opened. |
+| 24 December 2026 | `6f30008` | 20261224164807 | The first build with Spaces, Peek, Home and the new look, installed in the VM, then `tests/windows/eng-01.ps1` | **Passed.** Ten of ten sites opened, and the parts carry one build ID. An earlier build of the same code stopped at a compile error in the alerts code, fixed in `918c5ff`. |
 
 ## ENG-02 Name, icon and own profile
 
@@ -27,6 +28,7 @@ This build holds the name, the icon and the settings of M0. The new look, Spaces
 | 24 December 2026 | `77c491b` | 20261224142204 | Pictures of a clean installation | **Failed.** The taskbar shows Sennit’s own icon beside Firefox’s, and Sennit opens without a terms window. The About window says “Sennit is designed by Sennit, a global community” and its links for donations, taking part, terms and privacy lead to Mozilla. |
 | 24 December 2026 | `77c491b` | 20261224142204 | `tests/names.py` on the installer | **Failed.** 155 places still name Firefox, Mozilla or Nightly. Many are internal names, but people can meet some, such as “Try other protection tools from Mozilla” in the menu. They are not sorted yet. |
 | 24 December 2026 | `77c491b` | 20261224142204 | Sennit removed nine times: after clean installations, after one over another, and after three | **Passed** nine times. Once before, “Sennit Private Browsing” stayed in the Start menu. The cause is unknown and it did not happen again. |
+| 24 December 2026 | `6f30008` | 20261224164807 | The two failed points again, by script and picture | **Passed.** Websites are told only “Firefox/153.0”. The About window names no global community and has no Mozilla links. The full `eng-02.ps1` is not repeated yet. |
 
 Two earlier runs of `eng-02.ps1` stopped because of the test itself: the installer updated the copy that `eng-01.ps1` had left in another folder, and the test closed Firefox through a process that had already ended. Both are fixed in the script.
 
@@ -35,17 +37,31 @@ Two earlier runs of `eng-02.ps1` stopped because of the test itself: the install
 | Date | Commit | Build ID | What was run | Result |
 | --- | --- | --- | --- | --- |
 | 24 December 2026 | `77c491b` | 20261224142204 | uBlock Origin 1.78.2 with its 143,486 network rules in Sennit and in stock Firefox 153.9.0, 14 checks each | **Passed**, 14 of 14 in both. Earlier runs failed in stock Firefox only, because of the test: Firefox’s terms window blocks changing tabs, and the test server still offered the list changed in the run before. |
-
-The script comes into the repository with the branch of ENG-04.
+| 24 December 2026 | `6f30008` | 20261224164807 | The same 14 checks in both browsers | **Passed**, 14 of 14 in both. |
 
 ## ENG-05 Containers
 
 | Date | Commit | Build ID | What was run | Result |
 | --- | --- | --- | --- | --- |
 | 24 December 2026 | `77c491b` | 20261224142204 | Two invented accounts on one local test site in two containers: cookies, site storage, databases and service workers, a restart, then one signed out | **Passed**, 9 of 9 checks in Sennit. |
+| 24 December 2026 | `6f30008` | 20261224164807 | The same 9 checks | **Failed**, 1 of 9, because of the test. It used container number 1. Without Firefox’s example containers that number belongs to Firefox’s own container for page pictures, which Firefox wipes when it closes (`sanitizeNewTabSegregation` in `Sanitizer.sys.mjs`). Containers that people make start at number 2. |
+| 24 December 2026 | `6f30008` | 20261224164807 | The same 9 checks in containers made the way the New Space form makes them | **Passed**, 9 of 9. |
 
-The script comes into the repository with the branch of ENG-05.
+## ENG-06 Alerts from Windows
+
+| Date | Commit | Build ID | What was run | Result |
+| --- | --- | --- | --- | --- |
+| 24 December 2026 | `6f30008` | 20261224164807 | `tests/windows/eng-06.ps1`, first run | **Failed.** Windows answers “Element not found” (0x80070490) when it is asked about an app that has never shown an alert, and Sennit passed that on as an error. Windows still answers “off” when alerts are off for every app, so the error only means that nobody turned Sennit’s off. Fixed after this build. |
+| 24 December 2026 | `6f30008` | 20261224164807 | The same test again, with alerts for Sennit switched off by an experiment before it | **Failed**, because of the test. It proved the case “off”: Sennit reported that alerts are not allowed and Windows showed none. Scheduling, replacing, canceling and refusing bad input passed. No alert has been seen on the screen yet. |
+
+## Seen in Windows beyond M0
+
+These features belong to later milestones. Nothing here counts as their test.
+
+| Date | Commit | Build ID | What was seen |
+| --- | --- | --- | --- |
+| 24 December 2026 | `6f30008` | 20261224164807 | The window with tabs on top and on the left, in Segoe UI, without script errors. A new profile **failed**: it started on an empty tab instead of Home, and in a window that is not maximized the Space’s icon stood 41 pixels to the right of the Back button. Both are fixed after this build and not yet seen in Windows. |
 
 ## Not run yet
 
-ENG-03 waits for the next Firefox release. ENG-06, ENG-07, ENG-08 and the baselines for network, outside services, memory and speed have no result here yet.
+ENG-03 waits for the next Firefox release. ENG-07, ENG-08 and the baselines for network, outside services, memory and speed have no result here yet.

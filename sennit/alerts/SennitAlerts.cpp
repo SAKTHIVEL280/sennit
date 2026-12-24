@@ -73,8 +73,13 @@ SennitAlerts::GetAllowed(bool* aAllowed) {
   nsresult rv = GetNotifier(manager, notifier);
   NS_ENSURE_SUCCESS(rv, rv);
   NotificationSetting setting;
-  ENSURE(notifier->get_Setting(&setting));
-  *aAllowed = setting == NotificationSetting_Enabled;
+  HRESULT hr = notifier->get_Setting(&setting);
+  // Before the first alert Windows has no setting for the app, unless alerts are off for all of them.
+  *aAllowed = hr == HRESULT_FROM_WIN32(ERROR_NOT_FOUND);
+  if (!*aAllowed) {
+    ENSURE(hr);
+    *aAllowed = setting == NotificationSetting_Enabled;
+  }
   return NS_OK;
 }
 
