@@ -30,5 +30,18 @@ gSennit.private = {
     for (const id of ["viewBookmarksSidebarKb", "viewBookmarksToolbarKb", "key_gotoHistory"]) {
       document.getElementById(id)?.setAttribute("disabled", "true");
     }
+    // The side panel shows history, bookmarks and the tabs of other windows, and opens by itself when the window that
+    // this one was made from had it open. Only panels of extensions that may run in private windows are left.
+    const { _canShow } = SidebarController;
+    if (!_canShow) {
+      throw new Error("Firefox opens its side panel in another way now");
+    }
+    SidebarController._canShow = function (id) {
+      if (this.sidebars.get(id)?.extensionId) {
+        return _canShow.call(this, id);
+      }
+      this._state.panelOpen = false;
+      return false;
+    };
   },
 };

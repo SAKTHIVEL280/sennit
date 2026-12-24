@@ -61,3 +61,9 @@ is("also the old search", [...document.querySelectorAll(".urlbarView-row")].some
 gURLBar.handleRevert(); gURLBar.view.close();
 secret.close(); await wait(800);
 is("closing it leaves nothing", [SessionStore.getClosedWindowCount(), !!(await PlacesUtils.history.fetch(here)), SessionStore.getClosedTabData().some(t => t.title == "Secret")], [closed, false, false]);
+// Firefox opens the side panel of the window that a new one is made from.
+await SidebarController.show("viewHistorySidebar"); await wait(1000); is("a normal window shows its history", SidebarController.isOpen, true); await picture("history"); { const inside = SidebarController.browser.contentWindow, probe = getComputedStyle(inside.document.documentElement); is("in Sennit's colors", probe.getPropertyValue("--focus-outline-color").trim(), probe.getPropertyValue("--sennit-color-focus-ring").trim()); }
+const next = OpenBrowserWindow({ private: true }); await wait(3000); const its = next.SidebarController;
+is("a private window made from it does not", [its.isOpen, next.document.getElementById("sidebar-box").checkVisibility(), its.browser.currentURI?.spec ?? ""], [false, false, "about:blank"]);
+await its.show("viewHistorySidebar"); await its.toggle("viewBookmarksSidebar"); await wait(500); is("nor when asked", [its.isOpen, next.document.getElementById("sidebar-box").checkVisibility()], [false, false]);
+next.close(); await wait(500); is("the normal window keeps it", SidebarController.isOpen, true); SidebarController.hide();
