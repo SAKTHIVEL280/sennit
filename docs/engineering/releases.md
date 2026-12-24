@@ -1,0 +1,56 @@
+# Releases and Firefox upgrades
+
+## Versions
+
+| Version | Meaning |
+| --- | --- |
+| `0.1.0-alpha.N` | Milestone build for the owner |
+| `0.1.0-beta.N` | Beta for invited testers, after M10 |
+| `0.1.N` | Fixes after the beta |
+
+Each build records its Skein version, Git commit and Firefox ESR version. A tag never moves and a published version is never rebuilt.
+
+## Milestone build
+
+1. Every feature in the milestone is **In test** in the [beta scope](../beta.md).
+2. All checks pass on the exact commit being tagged.
+3. `CHANGELOG.md` describes the changes in plain language.
+4. The build is installed on a Windows PC and the main tasks are tried by hand.
+5. The commit is tagged and the owner receives the build, a list of things to try and the known problems.
+
+Done when the owner accepts each feature or files what is wrong.
+
+## Firefox upgrades
+
+The base is the current Firefox ESR. On 24 December 2026 that was [153.9.0](https://whattrainisitnow.com/release/?version=esr), released on 8 December. The same schedule shows the next two point releases on 12 and 26 January 2027.
+
+| Event | Date | Consequence |
+| --- | --- | --- |
+| ESR 175 begins | 29 June 2027 | Start the upgrade branch |
+| ESR 153 ends | 21 September 2027 | Skein must already ship on ESR 175 |
+
+Recheck these dates before planning around them.
+
+**Point release, proposed target of 72 hours once Skein has testers.**
+
+1. Update `engine.json` on an `engine/` branch and verify the SHA-256.
+2. Reapply each patch. Fix conflicts by understanding the upstream change, and drop patches that are no longer needed.
+3. Run every check plus the uBlock Origin, container and profile-upgrade tests.
+4. Release. Publish known problems.
+
+## Security problem in Skein
+
+Keep the details private until a fix ships. Branch from the released tag, make the smallest fix, add a test that fails without it, run the full checks and release. Then merge the fix back.
+
+## Release blockers
+
+Any one of these stops a release:
+
+- lost or silently changed user data
+- a page, title or note shown in the wrong profile, container or private window
+- a hidden or imitated security warning
+- an essential task that cannot be done with the keyboard
+- an unsupported Firefox base or a failed update rehearsal
+- an animation below 60 FPS on a reference machine
+
+A failed update is recovered by reinstalling the last good version and restoring the profile backup. Going back to an older version never reverses a data migration. See [resilience](../resilience.md).

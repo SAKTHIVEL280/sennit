@@ -1,0 +1,111 @@
+/* Skein design tokens. The only place for raw colors, sizes, curves and durations.
+   Rules: docs/engineering/design-system.md. Checked by checks/repo.py. */
+
+:root {
+  color-scheme: light dark;
+
+  /* Color, light */
+  --skein-color-frame: #eaf0ec;
+  --skein-color-surface: #ffffff;
+  --skein-color-hover: #dde7e1;
+  --skein-color-selected: #ffffff;
+  --skein-color-text: #1d2e34;
+  --skein-color-text-muted: #4c5f66;
+  --skein-color-divider: #cbd6d0;
+  --skein-color-control-border: #6a7d77;
+  --skein-color-accent: #08655b;
+  --skein-color-on-accent: #ffffff;
+  --skein-color-focus-ring: #08655b;
+  --skein-color-warning: #7a4d00;
+  --skein-color-danger: #a3261b;
+
+  /* Type */
+  --skein-font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --skein-font-display: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --skein-text-small: 12px;
+  --skein-text-body: 13px;
+  --skein-text-title: 15px;
+  --skein-text-heading: 20px;
+  --skein-text-clock: 48px;
+  --skein-weight-regular: 400;
+  --skein-weight-strong: 600;
+
+  /* Space */
+  --skein-space-1: 4px;
+  --skein-space-2: 8px;
+  --skein-space-3: 12px;
+  --skein-space-4: 16px;
+  --skein-space-6: 24px;
+  --skein-space-8: 32px;
+
+  /* Shape */
+  --skein-radius-control: 6px;
+  --skein-radius-card: 10px;
+  --skein-border-width: 1px;
+  --skein-focus-width: 2px;
+  --skein-shadow-raised: 0 4px 16px rgb(0 0 0 / 0.16);
+
+  /* Density. Comfortable is the default. */
+  --skein-control-height: 32px;
+  --skein-tab-height: 36px;
+  --skein-icon-size: 16px;
+
+  /* Motion. Rules: docs/motion.md */
+  --skein-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --skein-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --skein-ease-fade: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --skein-duration-fast: 100ms;
+  --skein-duration-base: 160ms;
+  --skein-duration-moderate: 220ms;
+  --skein-duration-slow: 320ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --skein-color-frame: #12201f;
+    --skein-color-surface: #1b2c2a;
+    --skein-color-hover: #263a37;
+    --skein-color-selected: #2c433f;
+    --skein-color-text: #e8f0ec;
+    --skein-color-text-muted: #a9bbb4;
+    --skein-color-divider: #31453f;
+    --skein-color-control-border: #83998f;
+    --skein-color-accent: #8fd8c0;
+    --skein-color-on-accent: #0c2a26;
+    --skein-color-focus-ring: #8fd8c0;
+    --skein-color-warning: #f0c060;
+    --skein-color-danger: #ff9c8f;
+    --skein-shadow-raised: 0 4px 16px rgb(0 0 0 / 0.48);
+  }
+}
+
+:root[skein-density="dense"] {
+  --skein-control-height: 28px;
+  --skein-tab-height: 28px;
+}
+
+:root[skein-density="touch"] {
+  --skein-control-height: 44px;
+  --skein-tab-height: 44px;
+  --skein-icon-size: 20px;
+}
+
+/* Windows contrast themes own every color. */
+@media (forced-colors: active) {
+  :root {
+    --skein-color-frame: Canvas;
+    --skein-color-surface: Canvas;
+    --skein-color-hover: Canvas;
+    --skein-color-selected: Highlight;
+    --skein-color-text: CanvasText;
+    --skein-color-text-muted: CanvasText;
+    --skein-color-divider: CanvasText;
+    --skein-color-control-border: ButtonBorder;
+    --skein-color-accent: Highlight;
+    --skein-color-on-accent: HighlightText;
+    --skein-color-focus-ring: Highlight;
+    --skein-color-warning: CanvasText;
+    --skein-color-danger: CanvasText;
+    --skein-shadow-raised: none;
+  }
+}

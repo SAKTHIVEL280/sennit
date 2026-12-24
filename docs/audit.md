@@ -2,7 +2,9 @@
 
 [Review index](../README.md) · Review of the design and offline demos
 
-**Decision. Proceed to a small Windows prototype. Hold a daily browser release.** Repeated testing reproduced faults in the offline demos, the written rules and a working persistence prototype. The evidence below separates them. There is no production browser here to test.
+**Update, 24 December 2026.** The owner has since chosen Gecko and a full-featured first beta built in [milestones](beta.md). The findings below still apply to it.
+
+**Decision at the time of review. Proceed to a small Windows prototype. Hold a daily browser release.** Repeated testing reproduced faults in the offline demos, the written rules and a working persistence prototype. The evidence below separates them. There is no production browser here to test.
 
 ## What the database proves
 

@@ -1,0 +1,84 @@
+# Design system
+
+How Skein looks and behaves, for anyone who writes or reviews interface code. Raw values live in [`design/tokens.css`](../../design/tokens.css). Motion rules live in [motion](../motion.md).
+
+**Status.** Version 0. The palette comes from the review page. The owner has not approved it on a real screen. That review is part of M1.
+
+## Principles
+
+1. **Quiet.** The web page is the subject. Color marks state, never decoration.
+2. **Predictable.** A control keeps its place, name and behavior in every layout.
+3. **Recoverable.** Every change can be undone, and the way back is visible.
+4. **Honest.** Say what happened. A failed save says it failed.
+
+## Tokens
+
+| Need | Use | Rule |
+| --- | --- | --- |
+| Window background | `color-frame` | Behind tabs and toolbars |
+| Menus, cards, fields | `color-surface` | One level above the frame |
+| Text | `color-text`, `color-text-muted` | Muted is for secondary facts. Never for errors or the only label. |
+| Interactive outline | `color-control-border` | Fields, checkboxes and anything a person must locate |
+| Decorative line | `color-divider` | Never the only sign that something is a control |
+| Main action, selection marker | `color-accent` with `color-on-accent` | One accent-filled button per view |
+| Keyboard focus | `color-focus-ring`, `focus-width` | Always visible, never clipped |
+| Problems | `color-warning`, `color-danger` | Always with an icon or words |
+
+All names carry the `--skein-` prefix.
+
+**Adding a token.** Add one only when two components need the same value and no existing token has that meaning. Name it for its purpose, never its appearance. Set light, dark and contrast values together, and add its text pairing to `checks/repo.py`.
+
+**Themes.** A user theme may override color, type, radius and wallpaper tokens. It cannot restyle the surfaces listed under Protected surfaces, and it cannot win over a Windows contrast theme.
+
+## Components
+
+Build from these. A new component needs a reason the existing ones cannot serve.
+
+| Component | Use | Details that are easy to miss |
+| --- | --- | --- |
+| Button | An action | Verb label. Filled for the main action, outlined for the rest. |
+| Icon button | Toolbar action | Accessible name and tooltip with the shortcut |
+| Field | Text entry | Visible label. An error keeps the typed text. |
+| Tab | One open page | Selected, audio, recording and sleeping states each work without color |
+| Menu | Commands | Full keyboard movement. Focus returns to the opener. |
+| Card | One item on Home | Heading, content, one menu. The card is a view, so removing it keeps the data. |
+| Panel | Side content | Resizable, has a close button, never covers the address bar |
+| Dialog | A decision that must be made now | States the consequence. The safe choice has focus. |
+| Message | Result of an action | Announced once to screen readers. Offers Undo where undo exists. |
+
+**Required states.** Default, hover, pressed, keyboard focus, disabled, selected, loading, empty, error and long content. If a state cannot occur, say so in the pull request.
+
+**Signature mark.** “Pick up here” uses a continuous line with two open endpoints: the source and the next action. Use it only for that feature and always beside its text label. See [identity](../identity.md).
+
+## Size and layout
+
+- Spacing uses the `space` tokens. Density changes control size, never which controls exist.
+- Click targets are at least 24 × 24 px. In touch spacing they are at least 44 × 44 px.
+- Check every interface at 100%, 150% and 200% display scaling, in all four tab positions and with compact mode on and off.
+- Use logical properties such as `margin-inline-start` so right-to-left languages work.
+- When space runs out, move optional controls into the overflow menu. The site address and window buttons always stay.
+
+## Accessibility
+
+- Text contrast is at least 4.5 to 1. Control outlines and focus rings are at least 3 to 1. `checks/repo.py` measures the token pairs.
+- Every drag has a menu or keyboard alternative.
+- Hover may reveal extra detail. It is never the only route.
+- State changes are announced once. Timers never announce each second.
+
+## Words
+
+- Sentence case. Short, common words. No exclamation marks.
+- Buttons say what happens: “Save bookmark”, not “OK”.
+- Errors say what happened, what is safe and what to do next: “The note was not saved. Your text is still here. Try again.”
+- Use the object names from [product behavior](../product.md) exactly: Space, container, Essential, pin, tab, bookmark, profile.
+
+## Protected surfaces
+
+The address, site identity, permission prompts, recording indicators, certificate warnings and window buttons use Firefox’s own behavior. Skein may position the toolbar that contains them. Themes, widgets and imported layouts can never hide, cover, imitate or animate them.
+
+## Before you open a pull request
+
+1. All values come from tokens and `python3 checks/repo.py` passes.
+2. Every required state is shown in screenshots, in light, dark and a contrast theme.
+3. The keyboard path works from start to finish.
+4. New animations have a row in the [motion catalog](../motion.md) and a frame-rate result.

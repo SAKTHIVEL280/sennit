@@ -1,6 +1,8 @@
 # Privacy, extensions and engine choice
 
-[Review index](../README.md) · Decision to make before building the browser shell
+[Review index](../README.md) · Engine decided, extension tests still to run
+
+**Decision, 24 December 2026.** Skein is built on Gecko, the Firefox engine. The comparison below records why. Full uBlock Origin must still be proven in the actual build during M0.
 
 ## Decide what “supports uBlock Origin” means
 

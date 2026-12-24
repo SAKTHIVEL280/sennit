@@ -4,7 +4,7 @@
 
 ## Work entirely from Windows
 
-Use Windows 11 x64 as the proposed first test environment. A clean Windows machine should be able to clone, build, launch, debug, test and package Skein from PowerShell. Keep dependencies pinned and check the same steps on a Windows CI runner. Avoid requiring WSL or a second operating system. Decide older Windows and ARM64 support separately.
+Use Windows 11 x64 as the proposed first test environment. A clean Windows machine should be able to clone, build, launch, debug, test and package Skein. Mozilla’s build uses its own MozillaBuild shell. Keep dependencies pinned and check the same steps on a Windows CI runner. Avoid requiring WSL or a second operating system. Developers may also build for Windows from Linux if M0 proves it works. Only results from Windows count as evidence. Decide older Windows and ARM64 support separately.
 
 Start with the [Windows integration and field plan](field-tests.md), including the 96 base layout states. Measure default and customized windows separately.
 
@@ -20,7 +20,9 @@ Build a clickable prototype with fictional pages and local sample data. Compare 
 
 **Proposed decision rule.** Continue if at least six of eight resume unaided, median combined time improves versus their usual method, and nobody loses work or exposes private data. This small sample guides iteration. It cannot establish population-wide demand. If writing a note costs more than it saves, test a version with only a selected return page.
 
-## Compare engine options before committing
+## Engine options considered
+
+**Decided on 24 December 2026.** The owner chose the Firefox-based build. The table and comparison method remain as the record of the alternatives.
 
 | Candidate | Reason to try it | Evidence required |
 | --- | --- | --- |
@@ -35,7 +37,8 @@ Run the same scenario on viable candidates. Reject any option that cannot meet e
 - Test a modest 8 GB laptop and a 16 GB or larger machine. Record OS, engine build, power mode, display scaling and extension set.
 - Run cold launch and warm launch separately. Repeat five times with 1, 20 and 100 sample tabs. Record time to usable address bar, peak working set across processes, idle CPU and resume latency.
 - Compare against Edge using identical pages and profiles with equivalent settings. Report ranges and failures. Avoid claims about battery life until measured unplugged under matched conditions.
+- Record frame rates for every animation in the [motion catalog](motion.md) on both machines. A missed frame is a failure.
 - Test keyboard only, Narrator, NVDA and, where available, JAWS. Check screen-reader announcements, reduced motion, high contrast, snapped windows and mixed-DPI monitors.
 - Before real browsing, review permissions, origin display, sandboxing, profile storage, update delivery and the handling of sensitive addresses. Keep sample data until these checks pass.
 
-Follow the [delivery sequence](delivery.md) for the core project. Engine selection remains open pending the tests.
+Follow the [delivery sequence](delivery.md) for the core project. The M0 checks in the [beta scope](beta.md) must pass before interface work depends on the engine.

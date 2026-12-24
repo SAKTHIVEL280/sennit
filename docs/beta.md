@@ -1,0 +1,196 @@
+# What ships in the first beta
+
+[Review index](../README.md) · Scope, order and status
+
+**Owner decision, 24 December 2026.** The first beta contains every feature in this list. Build and test them one milestone at a time. Nobody outside the project receives a build until the whole list passes.
+
+This page is the only place that records feature status. Other chapters explain how each feature behaves.
+
+## How a milestone works
+
+1. Build one feature at a time on its own branch.
+2. Finish its checks. See the definition of done in `CONTRIBUTING.md`.
+3. Give the owner a build and a short list of things to try.
+4. Fix what the owner finds. Start the next milestone after the owner accepts this one.
+
+Status values are **Not started**, **In progress**, **In test**, **Accepted** and **Blocked**. Only the owner’s test moves a feature to Accepted.
+
+## Milestones
+
+| Milestone | Result the owner can try | Main risk it settles |
+| --- | --- | --- |
+| M0 Engine | A Skein-branded Windows build that opens websites | Can we build, block ads, separate logins and update? |
+| M1 Design and motion | The new look, light and dark, with the first smooth animations | Can the interface hold 60 FPS? |
+| M2 Layouts | Tabs on any edge, compact mode, spacing and undo | Do layout changes ever reload or lose a page? |
+| M3 Spaces | Spaces, containers, Essentials, pins and profiles | Can anyone open a page in the wrong account? |
+| M4 Home | Home with clock, notes and tasks | Does saved data survive crashes? |
+| M5 Pick up here | Bookmarks with reasons and the return action | Is the signature feature worth using? |
+| M6 Time | Timers, reminders and the scheduler | Do Windows alerts behave after sleep and restart? |
+| M7 Focus | Focus mode and split view | Does leaving Focus restore everything? |
+| M8 Customization | Toolbar editor, themes, shortcuts, panels, setup | Can people always recover? |
+| M9 Daily use | Import, installer, updates and compatibility | Can someone use it as their main browser? |
+| M10 Beta | Release candidate used daily for a week, then the beta | Is it safe to hand to other people? |
+
+## Feature list
+
+### M0 Engine
+
+| ID | Feature | Accepted when | Status |
+| --- | --- | --- | --- |
+| ENG-01 | Repeatable Windows build from pinned Firefox ESR source | A second clean machine produces a working build from the written steps | Not started |
+| ENG-02 | Skein name, icon and separate profile folder | No Mozilla trademark remains and an installed Firefox or older Skein is untouched | Not started |
+| ENG-03 | Patch and upgrade process | A real Firefox ESR point release is merged and rebuilt | Not started |
+| ENG-04 | Full uBlock Origin | Every operation in the [extension test](privacy.md) passes | Not started |
+| ENG-05 | Container isolation | Two test accounts stay signed in separately on one site after restart | Not started |
+| ENG-06 | Windows notification trial | An alert is scheduled, shown and canceled from the build | Not started |
+| ENG-07 | Automatic checks and builds | Every change is checked and a Windows build is produced | Not started |
+
+### M1 Design and motion
+
+| ID | Feature | Accepted when | Status |
+| --- | --- | --- | --- |
+| DSN-01 | Design tokens for light, dark and Windows contrast themes | All interface colors, sizes and type come from tokens | Not started |
+| DSN-02 | Shared controls | Buttons, fields, menus, tabs, cards, panels and dialogs show every required state | Not started |
+| DSN-03 | [60 FPS motion with smooth curves](motion.md) | Every animation built so far passes on both reference machines. Repeated at each later milestone. | Not started |
+| DSN-04 | Reduced motion | Movement disappears and every action still completes | Not started |
+| DSN-05 | Frame-rate test harness | It catches a deliberately slow animation | Not started |
+
+### M2 Layouts
+
+| ID | Feature | Accepted when | Status |
+| --- | --- | --- | --- |
+| LAY-01 | [Tabs on top, bottom, left or right](layouts.md) | Changing edge never reloads a page | Not started |
+| LAY-02 | Compact mode with any edge | Every hidden command has a visible route | Not started |
+| LAY-03 | Comfortable, dense and touch spacing | Works independently of compact mode | Not started |
+| LAY-04 | Overflow and all-tabs search | 100 tabs stay reachable and the selected tab stays visible | Not started |
+| LAY-05 | Equal commands in every layout | The parity list in the layout chapter passes in all four modes | Not started |
+| LAY-06 | Profile, Space and single-window layouts | The worked example in [field tests](field-tests.md) passes | Not started |
+| LAY-07 | Undo, reset and safe layout | A broken layout is recoverable with the keyboard alone | Not started |
+| LAY-08 | Windows Snap, mixed display scaling, touch and pen | The Windows checks in field tests pass | Not started |
+
+### M3 Spaces
+
+| ID | Feature | Accepted when | Status |
+| --- | --- | --- | --- |
+| SPC-01 | [Spaces](product.md) | Returning to a Space restores its tabs, layout and Home | Not started |
+| SPC-02 | Containers with visible labels | A link opens in the container the rules predict | Not started |
+| SPC-03 | Destination and account rules | No case in the routing tests opens another account silently | Not started |
+| SPC-04 | Essentials | Closing the tab keeps the shortcut | Not started |
+| SPC-05 | Pinned tabs | Unpinning, closing and changing the address stay separate actions | Not started |
+| SPC-06 | Tab groups | Groups survive layout changes and restart | Not started |
+| SPC-07 | Separate profiles | One profile cannot see another’s titles, notes or logins | Not started |
+| SPC-08 | Close, undo and session restore | The [Home decision table](home.md) passes in the real browser | Not started |
+| SPC-09 | Sleeping tabs | Calls, uploads and unsaved forms are never put to sleep | Not started |
+| SPC-10 | Private windows | Nothing personal is shown in them or saved from them | Not started |
+
+### M4 Home
+
+| ID | Feature | Accepted when | Status |
+| --- | --- | --- | --- |
+| HOM-01 | [Home when no tab is open](home.md) | It appears without creating a tab or taking focus from the address bar | Not started |
+| HOM-02 | Card grid with add, move, resize and remove | Everything works by keyboard and pointer | Not started |
+| HOM-03 | Blank Home | No update or suggestion ever refills it | Not started |
+| HOM-04 | Clock | Follows system time and 12 or 24-hour choice | Not started |
+| HOM-05 | Notes | Two windows editing one note never lose text | Not started |
+| HOM-06 | Tasks | Removing the card keeps the tasks | Not started |
+| HOM-07 | Local library | Storage passes every drill in [resilience](resilience.md) | Not started |
+| HOM-08 | Data manager | Lists, exports and clears everything Skein stores | Not started |
+| HOM-09 | Quick tools | Calculator, pinned sites, saved tasks and reading list open on demand | Not started |
+
+### M5 Pick up here
+
+| ID | Feature | Accepted when | Status |
+| --- | --- | --- | --- |
+| BKM-01 | [Bookmarks with a reason](product.md) | Ctrl+D saves in one step and the reason stays optional | Not started |
+| BKM-02 | Collections, folders and tags | Deleting a collection keeps its bookmarks | Not started |
+| BKM-03 | Local search across titles, notes and tags | No search text leaves the computer | Not started |
+| BKM-04 | Duplicate handling, import and export | A round trip preserves folders, order and notes | Not started |
+| PUH-01 | [Pick up here](identity.md) | The source and next step reappear together after restart | Not started |
+| PUH-02 | Reopen a check, return to a question, compare two sources | Each action has its safe fallback | Not started |
+| PUH-03 | Home card for the next step | Hiding the card keeps the bookmark | Not started |
+| PUH-04 | [Save several tabs for later](design.md) | A failed save never closes a tab | Not started |
+
+### M6 Time
+
+| ID | Feature | Accepted when | Status |
+| --- | --- | --- | --- |
+| TIM-01 | [Timers](home.md) | One timer stays one timer across windows, sleep and restart | Not started |
+| TIM-02 | Reminders on tasks and bookmarks | Stale alerts never open the wrong item | Not started |
+| TIM-03 | Repeating reminders and time zones | Clock changes produce one clearly labeled occurrence | Not started |
+| TIM-04 | Scheduler with today and week views | Conflicts are visible and editing works by keyboard | Not started |
+| TIM-05 | Missed reminders list | Seven missed alerts produce one quiet list | Not started |
+
+### M7 Focus
+
+| ID | Feature | Accepted when | Status |
+| --- | --- | --- | --- |
+| FOC-01 | [Focus mode](product.md) | Starts by hand, from a timer or from a task | Not started |
+| FOC-02 | Gentle distraction warnings | People can always continue and calls are never interrupted | Not started |
+| FOC-03 | Leaving Focus | Layout returns and tabs opened during the session remain | Not started |
+| FOC-04 | Split view | The address and permission prompts always belong to the active pane | Not started |
+
+### M8 Customization
+
+| ID | Feature | Accepted when | Status |
+| --- | --- | --- | --- |
+| CUS-01 | [Edit Layout for toolbars and controls](layouts.md) | Protected security controls cannot be removed or covered | Not started |
+| CUS-02 | Find a missing control | Searching settings reveals where any control lives | Not started |
+| CUS-03 | Themes, fonts, colors and wallpaper | Contrast stays readable and contrast themes win | Not started |
+| CUS-04 | Shortcuts, mouse actions and gestures | Conflicts are shown and each action can be reset | Not started |
+| CUS-05 | [Side panels](customization.md) | Bookmarks, history, downloads, notes and reading list work on either side | Not started |
+| CUS-06 | Saved, shared and imported layouts | Import previews changes and never runs code | Not started |
+| CUS-07 | [Optional setup](personalization.md) | Skipping ends setup permanently | Not started |
+
+### M9 Daily use
+
+| ID | Feature | Accepted when | Status |
+| --- | --- | --- | --- |
+| DLY-01 | [Import from another browser](requirements.md) | The source browser is untouched and skipped items are listed | Not started |
+| DLY-02 | Passwords, passkeys and Windows Hello | Test accounts sign in and out in each container | Not started |
+| DLY-03 | Extension compatibility report | The extensions named in the privacy chapter have recorded results | Not started |
+| DLY-04 | Website compatibility | The site matrix passes or its limits are published | Not started |
+| DLY-05 | Search engines, reader, translation, PDF, zoom and downloads | Firefox’s versions work in every Skein layout | Not started |
+| DLY-06 | [Privacy defaults and permissions](privacy.md) | A network capture of first launch shows only explained traffic | Not started |
+| DLY-07 | Accessibility | Main tasks pass with keyboard, Narrator and NVDA | Not started |
+| DLY-08 | Speed, memory and battery | Results against Edge are recorded on both machines | Not started |
+| DLY-09 | Signed installer and clean uninstall | Default apps change only when the person asks | Not started |
+| DLY-10 | Signed updates and failed-update recovery | A bad update can be recovered without losing data | Not started |
+
+## Outside the first beta
+
+Earlier chapters already defer these or call them experiments. Moving one into the beta is an owner decision.
+
+| Item | Reason |
+| --- | --- |
+| Sync between devices | Needs an encrypted service, accounts and running costs. Export covers moving data. |
+| Linux and macOS | Windows first, revisit after measuring adoption |
+| Third-party widgets, network cards such as weather, linked calendars and email | Each needs its own privacy and permission review |
+| Page comparison table and recorded routines | [Experiments](design.md) that must first prove they save time |
+| Tree-style tabs, multi-row tabs and screenshot capture | Proposed for separate experiments |
+| AI features, shared workspaces and a phone app | Outside the owner’s feature list |
+
+## Decisions
+
+| Decision | State |
+| --- | --- |
+| Gecko, the Firefox engine | Decided by the owner |
+| Every listed feature in the first beta, tested one at a time | Decided by the owner |
+| 60 FPS or better with smooth curves | Decided by the owner |
+| Full uBlock Origin is required to pass M0 | Proposed |
+| Essentials open on demand | Proposed |
+| Spaces share one Home until customized | Proposed |
+| No sync in the beta, export instead | Proposed |
+
+Proposed items are the working plan. The owner can change any of them before the milestone that uses them.
+
+## What only the owner can provide
+
+| Needed | For | By |
+| --- | --- | --- |
+| A Windows 11 PC, or a virtual machine for early checks | Testing every build. Frame rates need a real PC. | M0 |
+| Decision on where the code is hosted | Backup, reviews and automatic checks | M0 |
+| License for Skein’s own code | Firefox files stay under Mozilla’s license. New files need a choice. | M0 |
+| An 8 GB laptop and a 16 GB machine | Frame-rate and speed results | M1 |
+| Code-signing certificate and update hosting | Installer and updates | M9 |
+| Decision on protected video such as Netflix | May need a separate agreement with the DRM provider | M9 |
+| Beta testers and a contact address for security reports | The beta itself | M10 |

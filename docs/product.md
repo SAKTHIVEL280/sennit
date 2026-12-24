@@ -2,7 +2,7 @@
 
 [Review index](../README.md) · Product specification for Windows
 
-**Owner requirements.** Deep customization, a quiet interface, horizontal and vertical tabs, compact mode, separate Spaces, Focus mode, containers, Essentials, pinned tabs, a better way to use bookmarks and a homepage whenever there are no open tabs. Include clock, notes, timers, tasks, reminders and scheduling. Windows only for this phase. Revisit Linux and macOS after measuring adoption.
+**Owner requirements.** Deep customization, a quiet interface, horizontal and vertical tabs, compact mode, separate Spaces, Focus mode, containers, Essentials, pinned tabs, a better way to use bookmarks and a homepage whenever there are no open tabs. Include clock, notes, timers, tasks, reminders and scheduling. Every animation runs at [60 FPS or better with smooth curves](motion.md). The engine is Gecko and the [first beta](beta.md) contains the full feature list. Windows only for this phase. Revisit Linux and macOS after measuring adoption.
 
 **Proposed defaults.** Everything below is a design recommendation for review. The owner has not prescribed exact shortcuts, widget placements or storage behavior.
 
