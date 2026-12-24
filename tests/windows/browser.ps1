@@ -2,6 +2,8 @@
 # vm.py puts this file beside the runner. Test scripts load it with:  . \\host.lan\Data\sennit\browser.ps1
 $ErrorActionPreference = 'Stop'
 $share = '\\host.lan\Data\sennit'
+# A test that stopped early leaves its browser open, and the next test would talk to that one.
+Get-Process firefox, sennit -ErrorAction SilentlyContinue | Stop-Process -Force
 
 # Without a profile folder it starts the way a person starts it, with the browser's own profile.
 function Start-Browser([string]$Exe, [string]$Profile, [string[]]$Arguments = @()) {
@@ -9,7 +11,7 @@ function Start-Browser([string]$Exe, [string]$Profile, [string[]]$Arguments = @(
         New-Item -ItemType Directory -Force $Profile | Out-Null
         $Arguments = @('--no-remote', '--profile', "`"$Profile`"") + $Arguments
     }
-    $script:browser = Start-Process $Exe (@('--marionette') + $Arguments) -PassThru
+    $script:browser = Start-Process $Exe (@('--marionette', '--remote-allow-system-access') + $Arguments) -PassThru
     foreach ($try in 1..120) {
         try { $script:socket = [Net.Sockets.TcpClient]::new('127.0.0.1', 2828); break } catch { Start-Sleep -Milliseconds 500 }
     }
@@ -62,4 +64,11 @@ function Save-Screen([string]$Name) {
     $picture = [Drawing.Bitmap]::new($area.Width, $area.Height)
     [Drawing.Graphics]::FromImage($picture).CopyFromScreen($area.Location, [Drawing.Point]::Empty, $area.Size)
     $picture.Save("$share\$Name.png")
+}
+
+# Runs a small web server for a test in its own process. End it with Stop-Process, because Stop-Job waits for a request.
+function Start-Server([scriptblock]$Server) {
+    $code = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes("$Server"))
+    Start-Process powershell "-NoProfile -EncodedCommand $code" -WindowStyle Hidden -PassThru
+    Start-Sleep 2
 }

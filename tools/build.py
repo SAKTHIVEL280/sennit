@@ -4,6 +4,7 @@
   python3 tools/build.py patch   apply patches/ to it, undoing patches that changed or left
   python3 tools/build.py build   do both, build in a container and write the installer to dist/
 """
+from datetime import datetime, timezone
 from pathlib import Path
 import hashlib
 import json
@@ -92,6 +93,8 @@ def build():
     subprocess.run(['nice', 'podman', 'run', '--rm', '--userns=keep-id', '--workdir=/engine/firefox',
                     f'--volume={engine}:/engine', f'--volume={root}:/sennit:ro',
                     '--env=HOME=/engine/home', '--env=CARGO_HOME=/engine/home/.cargo',
+                    # One build ID for every part. Otherwise mach makes a new one when it packages.
+                    f'--env=MOZ_BUILD_DATE={datetime.now(timezone.utc):%Y%m%d%H%M%S}',
                     '--env=MOZBUILD_STATE_PATH=/engine/mozbuild', '--env=MOZCONFIG=/sennit/tools/mozconfig',
                     image, 'sh', '-ec', 'python3 /sennit/tools/brand.py && ./mach --no-interactive build && ./mach --no-interactive package'], check=True)
     installer, = output.glob('*.installer.exe')

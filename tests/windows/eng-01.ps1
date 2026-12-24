@@ -10,6 +10,8 @@ $exe = (Get-ChildItem $folder -Filter *.exe | Where-Object Name -in 'firefox.exe
 $about = Start-Browser $exe "$env:TEMP\eng-01-$(Get-Random)"
 "started $exe"
 "$($about.browserName) $($about.browserVersion), build $($about.'moz:buildID')"
+$written = (Select-String '^BuildID=(.*)' "$folder\application.ini").Matches[0].Groups[1].Value
+if ($written -ne $about.'moz:buildID') { throw "application.ini says build $written, so the parts of this build do not match." }
 $sites = 'https://example.com', 'https://en.wikipedia.org/wiki/Sennit', 'https://www.bbc.com', 'https://github.com',
     'https://www.youtube.com', 'https://duckduckgo.com', 'https://www.w3.org', 'https://www.openstreetmap.org',
     'https://archive.org', 'https://developer.mozilla.org'
