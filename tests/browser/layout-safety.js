@@ -38,3 +38,11 @@ for (const broken of [
   is(`${name}: with Undo`, [Layout.get().edge, Layout.get().compact, buttons().includes("home-button")], [broken.edge, true, false]);
   CustomizableUI.reset();
 }
+
+// Tabs move from the top to the side of an open window. Firefox's own sidebar buttons stay away there too.
+await layout({ edge: "top" });
+const moved = OpenBrowserWindow(); await until("a window with tabs on top", () => moved.gSennit?.spaces.row || moved.gSennit?.spaces.dock); await wait(500);
+await layout({ edge: "left" }); await wait(800);
+const tools = moved.document.querySelector("sidebar-main").shadowRoot.querySelector(".buttons-wrapper");
+is("no Firefox buttons under the tabs", tools && moved.getComputedStyle(tools).display, "none");
+moved.close();

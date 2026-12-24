@@ -4,14 +4,14 @@ const { BookmarkFiles: X } = ChromeUtils.importESModule("resource:///modules/sen
 const L = gSennit.library.store, F = PlacesUtils.bookmarks;
 const refused = async work => { try { await work(); return "nothing"; } catch (e) { return e.name; } };
 const empty = async () => { await F.eraseEverything(); await wait(300); await L.clear("bookmark"); await L.clear("collection"); };
-const shape = async () => { const walk = n => n.type == PlacesUtils.TYPE_X_MOZ_PLACE_CONTAINER ? { [n.title]: (n.children ?? []).map(walk) } : n.uri; const t = await PlacesUtils.promiseBookmarksTree(""); return t.children.map(walk); };
+const shape = async () => { const walk = n => n.type == PlacesUtils.TYPE_X_MOZ_PLACE_CONTAINER ? { [n.title]: (n.children ?? []).map(walk) } : n.type == PlacesUtils.TYPE_X_MOZ_PLACE_SEPARATOR ? "-----" : n.uri; const t = await PlacesUtils.promiseBookmarksTree(""); return t.children.map(walk); };
 const details = async () => { const names = new Map((await L.list("collection")).map(c => [c.id, c.title])); return (await B.list()).map(b => [b.title, b.reason, b.unread, b.tags, b.collections.map(id => names.get(id))]).sort(); };
 await empty(); await B.start();
 
 const odd = `<script>alert("x")</script> & "quotes" 日本`;
 await F.insertTree({ guid: F.toolbarGuid, children: [
   { url: "https://first.example/?a=1&b=2", title: odd },
-  { type: F.TYPE_FOLDER, title: "Field trials", children: [{ url: "https://plots.example/", title: "Plots" }, { type: F.TYPE_FOLDER, title: "Old", children: [{ url: "https://old.example/", title: "Old one" }] }, { url: "https://drift.example/", title: "Drift" }] },
+  { type: F.TYPE_FOLDER, title: "Field trials", children: [{ url: "https://plots.example/", title: "Plots" }, { type: F.TYPE_SEPARATOR }, { type: F.TYPE_FOLDER, title: "Old", children: [{ url: "https://old.example/", title: "Old one" }] }, { url: "https://drift.example/", title: "Drift" }] },
   { type: F.TYPE_FOLDER, title: "Empty", children: [{ url: "https://drift.example/", title: "Drift again" }] }, { type: F.TYPE_FOLDER, title: "Nothing in it", children: [] }] });
 await F.insertTree({ guid: F.menuGuid, children: [{ url: "https://menu.example/", title: "In the menu" }] });
 const thesis = (await L.add("collection", { title: "Thesis" })).record;
@@ -20,6 +20,8 @@ const [tree, all] = [await shape(), await details()];
 const [json, html] = [await X.write("json"), await X.write("html")];
 
 is("the same file again finds everything there", await X.read(json).then(p => [p.fresh, p.there, p.refused]), [0, 6, 0]);
+await (await X.read(json)).apply();
+is("and adds nothing, not even a line between bookmarks", await shape(), tree);
 await empty();
 let plan = await X.read(json);
 is("looking adds nothing", [plan.fresh, (await B.list()).length], [6, 0]);

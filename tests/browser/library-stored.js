@@ -5,10 +5,11 @@ await L.add("note", { text: "a" }); await L.add("task", { title: "b" }); await L
 const OLD = ["library-damaged-1798125144265.sqlite", "spaces.json-1.corrupt", "spaces.json.corrupt", "spaces.json.kept"];
 for (const name of ["spaces.json", "spaces.json.backup", ...OLD]) await IOUtils.writeUTF8(PathUtils.join(folder, name), "{}");
 await IOUtils.writeUTF8(PathUtils.join(folder, "surprise.bin"), "?");
+for (const name of ["home-3f2a.webp", "home-3f2a.part"]) await IOUtils.writeUTF8(PathUtils.join(folder, name), "x");
 const { records, files } = await Stored.list();
 is("records are counted by kind", [records.note, records.task, records.habit], [1, 2, 0]);
 is("every file has a row", files.map(f => f.name).sort(), (await IOUtils.getChildren(folder)).map(p => PathUtils.filename(p)).sort());
 is("a file nobody expected is named as unknown", files.filter(f => /^Unknown/.test(f.what)).map(f => f.name), ["surprise.bin"]);
 is("old copies are the ones that may go", files.filter(f => f.old).map(f => f.name).sort(), OLD);
 await Stored.removeOld();
-is("removing them leaves the rest", (await Stored.list()).files.map(f => f.name).sort(), ["library-copy.sqlite", "library.sqlite", "spaces.json", "spaces.json.backup", "surprise.bin"]);
+is("removing them leaves the rest", (await Stored.list()).files.map(f => f.name).sort(), ["home-3f2a.part", "home-3f2a.webp", "library-copy.sqlite", "library.sqlite", "spaces.json", "spaces.json.backup", "surprise.bin"]);

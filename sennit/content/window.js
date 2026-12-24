@@ -41,7 +41,6 @@ var gSennit = {
     this.watchDivider();
     this.addMenu();
     this.addFindButton();
-    this.hideFirefoxTools();
     this.private.init();
     this.apply();
     this.watchEdges();
@@ -90,6 +89,7 @@ var gSennit = {
     if (now.side) {
       prefs.setBoolPref("sidebar.position_start", now.edge == "left");
       this.whenColumnReady(() => {
+        this.hideFirefoxTools();
         SidebarController._state.launcherExpanded = !this.now.rail;
       });
     }
@@ -404,13 +404,15 @@ var gSennit = {
 
   /** Firefox lists its panels below the tabs. They stay in View > Sidebar, and Spaces stand there. */
   hideFirefoxTools() {
-    this.whenColumnReady(() => {
-      const sheet = new CSSStyleSheet();
-      sheet.replaceSync(
-        ".buttons-wrapper, #sidebar-tools-and-extensions-splitter { display: none } .wrapper { width: 100% !important }"
-      );
-      document.querySelector("sidebar-main").shadowRoot.adoptedStyleSheets.push(sheet);
-    });
+    if (this.toolsHidden) {
+      return;
+    }
+    this.toolsHidden = true;
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(
+      ".buttons-wrapper, #sidebar-tools-and-extensions-splitter { display: none } .wrapper { width: 100% !important }"
+    );
+    document.querySelector("sidebar-main").shadowRoot.adoptedStyleSheets.push(sheet);
   },
 
   /** Search all tabs, beside New tab. Firefox's own list opens from it. */

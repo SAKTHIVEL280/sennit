@@ -58,6 +58,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- Firefox’s sidebar buttons no longer appear under the tabs when they move from the top to a side (LAY-01).
 - Asking whether Windows allows alerts no longer fails before Sennit has shown its first one (ENG-06).
 - The tab column no longer moves by 4 pixels when the next Space has no Essentials (SPC-04).
 - A file of Spaces that is damaged right after its first save is restored too (SPC-01).
