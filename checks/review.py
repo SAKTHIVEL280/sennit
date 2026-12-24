@@ -39,7 +39,8 @@ for p in docs:
             raise ValueError(f'{p}: {target}')
     for stale in ('If an exact address is already open in this profile, offer to focus it.',
                   'Mark the task done to archive it','If rendering fails, revert the changed fields',
-                  'Once the local save succeeds, offer **Close saved tabs**'):
+                  'Once the local save succeeds, offer **Close saved tabs**',
+                  'The engine decision remains open','Engine selection remains open'):
         if stale in content:
             raise ValueError('Retired rule in '+p.name+': '+stale)
 print('PASS chapter coverage, internal links and retired wording checks',flush=True)
