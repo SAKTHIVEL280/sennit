@@ -56,7 +56,7 @@ Modified Firefox files remain under the [Mozilla Public License](https://www.moz
 | GitHub | Stores the code and checks every change. Its free machines have [14 GB of disk and four processors](https://docs.github.com/en/actions/reference/runners/github-hosted-runners), and jobs [stop after six hours](https://docs.github.com/en/actions/reference/limits). A full Firefox build does not fit. |
 | Windows VM on the Linux PC | Installs each build and runs functional tests |
 | The same PC restarted into Windows | Frame rate, battery, display scaling and final acceptance. Collect these tests into one session, because Linux and its build tools are unavailable meanwhile. |
-| A tester’s touch-screen PC | Touch and pen, which the laptop may not support |
+| Borrowed PCs | Touch and pen in M2, and an 8 GB machine before M10. The owner runs these tests. |
 
 Never attach a personal computer to this public repository as a GitHub build machine. A stranger’s pull request could run code on it.
 

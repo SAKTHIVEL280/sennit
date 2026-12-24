@@ -16,7 +16,7 @@ When the current Space has no open pages, show its local Home by default. Keep t
 | Notes | Plain text, autosave, undo, pin, search and export | Optional selected text and source link. Show save failure immediately. Never overwrite two concurrent edits silently. |
 | Timer | Start, pause, resume, reset, named presets and remaining time in the sidebar | Repeating focus and rest cycles, sound selection and a quiet finish. Never start another timer by rendering the same card twice. |
 | Tasks | Quick add, complete, reopen, due date, reorder, link to a tab or bookmark | Subtasks, tags, priorities and repeat rules. A due date alone need not trigger an alert. |
-| Reminders | Choose date, local time, snooze, dismiss, reschedule or cancel | Recurring alerts, quiet hours, private notification text, missed list. Dismiss and complete are different actions. |
+| Reminders | Choose date, local time, repeat, snooze, dismiss, reschedule or cancel. Missed list and generic notification text. | Quiet hours. Dismiss and complete are different actions. |
 | Scheduler | Today and week views, time blocks, agenda, conflicts and keyboard editing | External calendar integration after separate consent. Event duration differs from task deadline. Never send an invitation while editing a local block. |
 | Quick tools | Pinned sites, saved tasks, calculator and reading list available on demand | Offline weather fallback, RSS, calendar and device cards remain optional. See [widget catalog](customization.md). |
 

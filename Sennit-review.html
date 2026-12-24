@@ -309,6 +309,38 @@ python3 checks/review.py
 <li>Fix what the owner finds. Start the next milestone after the owner accepts this one.</li>
 </ol>
 <p>Status values are <strong>Not started</strong>, <strong>In progress</strong>, <strong>In test</strong>, <strong>Accepted</strong> and <strong>Blocked</strong>. Only the owner’s test moves a feature to Accepted.</p>
+<p><strong>Checks that reach into a later milestone.</strong> Accept the feature on what exists, then run the remaining part when its other half arrives.</p>
+<div><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Accepted first on</th>
+<th>Finished in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LAY-05 Equal commands</td>
+<td>Every command that exists in M2</td>
+<td>M3 for Spaces and containers, M7 for split view</td>
+</tr>
+<tr>
+<td>SPC-08 Close and restore</td>
+<td>Tabs, undo and restore, with a plain empty view</td>
+<td>M4, with the full Home decision table</td>
+</tr>
+<tr>
+<td>HOM-08 Data manager</td>
+<td>Notes, tasks and layouts</td>
+<td>Every milestone that stores something new</td>
+</tr>
+<tr>
+<td>HOM-09 Quick tools</td>
+<td>Calculator, pinned sites and saved tasks</td>
+<td>M5, with the reading list</td>
+</tr>
+</tbody>
+</table></div>
 <h2>Ready to build</h2>
 <p>M0 starts only when every line is checked. Problems found on paper cost minutes. The same problems found in a browser build cost days.</p>
 <ul>
@@ -408,7 +440,7 @@ python3 checks/review.py
 <tr>
 <td>ENG-02</td>
 <td>Sennit name, icon and separate profile folder</td>
-<td>No Mozilla trademark remains and an installed Firefox or older Skein is untouched</td>
+<td>No Mozilla trademark remains and an installed Firefox is untouched</td>
 <td>Not started</td>
 </tr>
 <tr>
@@ -534,12 +566,6 @@ python3 checks/review.py
 <td>Not started</td>
 </tr>
 <tr>
-<td>LAY-06</td>
-<td>Profile, Space and single-window layouts</td>
-<td>The worked example in <a href="#field-tests">field tests</a> passes</td>
-<td>Not started</td>
-</tr>
-<tr>
 <td>LAY-07</td>
 <td>Undo, reset and safe layout</td>
 <td>A broken layout is recoverable with the keyboard alone</td>
@@ -571,6 +597,12 @@ python3 checks/review.py
 <td>Not started</td>
 </tr>
 <tr>
+<td>LAY-06</td>
+<td>Profile, Space and single-window layouts</td>
+<td>The worked example in <a href="#field-tests">field tests</a> passes</td>
+<td>Not started</td>
+</tr>
+<tr>
 <td>SPC-02</td>
 <td>Containers people create, name, color and delete</td>
 <td>A link opens in the container the rules predict and its label is visible</td>
@@ -596,7 +628,7 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>SPC-06</td>
-<td>Tab groups</td>
+<td><a href="#product">Tab groups</a></td>
 <td>Groups survive layout changes and restart</td>
 <td>Not started</td>
 </tr>
@@ -614,7 +646,7 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>SPC-09</td>
-<td>Sleeping tabs</td>
+<td><a href="#product">Sleeping tabs</a></td>
 <td>Calls, uploads and unsaved forms are never put to sleep</td>
 <td>Not started</td>
 </tr>
@@ -1011,6 +1043,10 @@ python3 checks/review.py
 <td>Proposed for separate experiments</td>
 </tr>
 <tr>
+<td>Websites in side panels</td>
+<td>The panel would need its own address, permissions and login rules</td>
+</tr>
+<tr>
 <td>AI features, shared workspaces and a phone app</td>
 <td>Outside the owner’s feature list</td>
 </tr>
@@ -1137,8 +1173,13 @@ python3 checks/review.py
 <td>End of M0, then each milestone</td>
 </tr>
 <tr>
-<td>One tester with an 8 GB Windows PC</td>
-<td>Proof that Sennit is smooth on modest hardware</td>
+<td>A touch-screen Windows PC to borrow for a day</td>
+<td>Touch and pen checks for LAY-08</td>
+<td>M2</td>
+</tr>
+<tr>
+<td>An 8 GB Windows PC to borrow for a day</td>
+<td>Proof that Sennit is smooth on modest hardware. The owner runs the test, so no build leaves the project.</td>
 <td>Before M10</td>
 </tr>
 <tr>
@@ -1427,7 +1468,7 @@ python3 checks/review.py
 </tr>
 </tbody>
 </table></div>
-<p>The modest setup is a stand-in. Its processor is still faster than a budget laptop’s, so one tester’s real 8 GB PC must pass before the beta. A virtual machine never counts.</p>
+<p>The modest setup is a stand-in. Its processor is still faster than a budget laptop’s, so a borrowed 8 GB PC must pass before the beta, tested by the owner. A virtual machine never counts.</p>
 <p>Run the frame-rate check on both setups. Repeat it with 1, 20 and 100 tabs, while a video plays and on the first run after launch.</p>
 <p><strong>Status.</strong> No animation has been built or measured. The curves and durations are engineering proposals that meet the requirement on paper. The test harness is feature DSN-05 in the <a href="#beta">beta scope</a>.</p>
 </article><article id="audit"><small>Chapter 3</small><h1>What broke when we challenged Sennit</h1>
@@ -1846,7 +1887,7 @@ python3 checks/review.py
 </table></div>
 <h2>Release process</h2>
 <ol>
-<li>In CI run schema fixtures, duplicate and conflict checks, all role and interest combinations, the <a href="#field-tests">96 layout states</a>, and migration tests from each supported prior version. Verify the clean path with every optional tool disabled.</li>
+<li>On every change GitHub runs the schema fixtures, duplicate and conflict checks, and all role and interest combinations. In the Windows VM run the <a href="#field-tests">96 layout states</a> and migration tests from each supported prior version. Verify the clean path with every optional tool disabled.</li>
 <li>Before any Windows pilot, test offline setup, network traces with application updates separated from personalization traffic, keyboard-only recovery, Narrator, NVDA, real DPI changes, and Windows sleep and wake. Publish the build ID, environment, evidence and unresolved defects internally.</li>
 <li>Pilot on fictional records first. An opt-in cohort can then try real work with local export and a documented exit. Hold rollout for any confirmed privacy leak, irreversible data loss, blocked essential keyboard flow or unsafe update. Disable the offending capability while preserving read access.</li>
 <li>Assign owners for browser patches, storage migration, accessibility and support. Record severity, affected build, last working build, reproduction using synthetic data, mitigation and regression test. Require a reviewed fix before resuming distribution.</li>
@@ -2069,6 +2110,24 @@ python3 checks/review.py
 <li>External links open in the selected profile. Offer a chooser for ambiguous work and personal destinations. Private sessions cannot leave persistent widget history or reminders. Keep saving from private windows unavailable in the first build.</li>
 <li>Closing the final open page in this Space reveals local Home by default. Sleeping pages still count. Shortcuts alone do not. No placeholder enters tab history. Ctrl+Shift+T restores only an eligible tab in its original context. If the original Space or container is missing, stop and ask before opening a fresh page. Deleted profiles and closed private sessions have no recovery path through normal undo. Ctrl+W on an empty view does nothing, on a Home overlay dismisses it, and on a real new tab requests a normal close. Follow the <a href="#home">Home decision table</a> for each case. Alt+F4 requests a window close. Last-tab exit is optional and requires every Space in this window to be empty, reflecting <a href="https://connect.mozilla.org/t5/ideas/when-closing-the-last-open-tab-firefox-could-default-to-a-home/idi-p/116">last-tab feedback</a>.</li>
 </ul>
+<h3>Tab groups</h3>
+<p><strong>Proposed.</strong> A group is a named, colored run of neighboring tabs in one Space and window.</p>
+<ul>
+<li>Create one from selected tabs, by menu, keyboard or dragging. Tabs from different containers may share a group, and each keeps its own label.</li>
+<li>Collapsing hides the tabs without closing them or putting them to sleep. If the active tab is inside, the next visible tab becomes active. If there is none, the group stays open.</li>
+<li>Ungrouping keeps every tab. Closing a group closes its tabs with the normal page warnings, and one undo brings back the group in order.</li>
+<li>Moving a group to another Space moves all of its tabs and never changes a container.</li>
+<li>Essentials and pins cannot join a group.</li>
+</ul>
+<h3>Sleeping tabs</h3>
+<p><strong>Proposed.</strong> A sleeping tab keeps its place, title and icon and frees its memory. Opening it loads the page again.</p>
+<ul>
+<li>A tab sleeps after two hours unused, or sooner when Windows is short of memory. People can change the time, turn sleeping off or keep one site awake.</li>
+<li>These never sleep: the active tab, both halves of a split view, playing or recording media, calls, uploads, downloads, pages with unsaved text, and pages holding a permission such as screen sharing.</li>
+<li>If Sennit cannot tell whether a page is busy, it stays awake.</li>
+<li>A sleeping tab still counts as open. It is dimmed and named “sleeping” for screen readers.</li>
+<li>Before a tab sleeps its address and scroll position are saved. Waking offline shows the saved address and a retry, never an empty page.</li>
+</ul>
 <h2>Bookmarks that answer “why did I save this?”</h2>
 <p><a href="https://support.mozilla.org/en-US/kb/categorizing-bookmarks-make-them-easy-to-find?redirectlocale=en-US&amp;redirectslug=Bookmark+Tags">Firefox tags</a> support lookup beyond folders. <a href="https://www.reddit.com/r/browsers/comments/1d8dyip/years_of_bookmarks_how_do_you_keep_them_organized/">Bookmark users</a> describe pruning old links and relying on search. <a href="https://connect.mozilla.org/t5/ideas/avoid-duplicate-bookmarks-saved-urls/idc-p/4365">Duplicate bookmark feedback</a> and <a href="https://help.vivaldi.com/desktop/panels/notes/">source-linked notes</a> suggest a library where the reason to return survives filing mistakes.</p>
 <p><strong>Proposed interaction.</strong> Ctrl+D saves an eligible ordinary web address directly. Reject embedded credentials and ineligible contexts. Show a local review for potentially sensitive links before saving. A small optional row offers “Add a reason”, “Remind me” and “Add to collection”. No form is required. A bookmark can appear in several collections while retaining one editable record. A selected passage may be attached explicitly with source and date. Keep links usable if the page changes.</p>
@@ -2076,6 +2135,7 @@ python3 checks/review.py
 <li><strong>Find.</strong> Search titles, domains, tags and personal notes locally. Match a phrase like “sample sizes” even if it never appeared on the website. Offer filters for this Space, other Spaces, unread, due, recently saved and no longer needed.</li>
 <li><strong>Return.</strong> A valid reminder click opens an in-app preview with the reason, source domain and intended container, after profile access checks. Never load a saved site just because it became due. Offer open, snooze, done or archive. Completing a task leaves the bookmark.</li>
 <li><strong>Organize.</strong> Support classic folders, multi-select, drag and keyboard move, tags, saved searches and a review queue. A duplicate prompt shows existing collections and allows another copy. Preserve query strings and fragments because they may identify different content.</li>
+<li><strong>Read later.</strong> The reading list is every bookmark marked unread, not a second place to save. Opening an item keeps it unread until the person marks it read. Marking it read keeps the bookmark.</li>
 <li><strong>Leave.</strong> Export standard bookmark HTML plus optional versioned JSON for notes, ordering, dates, labels and relationships. Explain what the HTML loses. Preview imports and collisions, allow undo, and never send private links to a remote duplicate checker.</li>
 </ul>
 <p><strong>Example.</strong> One paper belongs in both “Statistics” and “Thesis”. A Tuesday reminder links to the same paper. Deleting “Statistics” leaves the other collection and reminder intact. Deleting the paper offers to keep the task as plain text or remove both. Show exactly what remains.</p>
@@ -2092,6 +2152,7 @@ python3 checks/review.py
 </article><article id="customization"><small>Chapter 9</small><h1>A browser that fits different desks</h1>
 <p><a href="#README">Review index</a> · Design proposals grounded in user reports and product documentation</p>
 <p>A student working on a small laptop, a researcher with 90 tabs and a person navigating by keyboard can all want a less crowded browser. Their preferred layouts may be completely different. Let users change one part without having to adopt an entire theme or workflow.</p>
+<p><strong>Beta scope.</strong> This chapter explores more than the first beta contains. Tree-style tabs, repeatable actions, websites in panels, sync, device tabs, and calendar, email, weather or feed cards are outside it. The <a href="#beta">feature list</a> decides.</p>
 <p>Use the <a href="#layouts">layout specification</a> for the required combinations. Compact mode controls what stays visible. Density controls spacing independently.</p>
 <h2>Choosing where tabs live</h2>
 <p><a href="https://www.reddit.com/r/browsers/comments/1frhank">Vertical-tab users</a> describe the value of readable labels on wide displays. <a href="https://www.reddit.com/r/browsers/comments/1yoik6v/what_is_the_single_most_important_thing_a_browser/">Other users</a> want to keep their page width and dislike controls that disappear. <a href="https://support.mozilla.org/en-US/kb/use-sidebar-access-tools-and-vertical-tabs">Firefox supports switching orientations</a>. <a href="https://docs.zen-browser.app/user-manual/compact-mode">Zen’s compact mode</a> offers another approach to freeing space. These are reasons to prototype several layouts. They do not establish which one should be the default.</p>
@@ -2196,9 +2257,9 @@ python3 checks/review.py
 <p><a href="https://www.reddit.com/r/browsers/comments/1xf77cq/whats_actually_on_your_new_tab_page_right_now/">People describe blank pages, custom HTML and bookmark boards</a>. <a href="https://support.mozilla.org/en-US/kb/firefox-new-tab-widgets">Firefox widgets</a> include lists, weather and timers. <a href="https://help.vivaldi.com/desktop/tools/start-page-dashboard/">Vivaldi’s dashboard</a> supports configurable widgets, including more than one instance. These are useful precedents. Popularity of specific widgets remains unknown.</p>
 <p><strong>Proposed starting choices</strong></p>
 <ul>
-<li><strong>Blank</strong> opens immediately with focus in the address bar. No content feed, history tiles, background fetches or dashboard suggestions.</li>
+<li><strong>Blank</strong> opens immediately with focus in the address bar. No content feed, history tiles, background fetches or suggested cards.</li>
 <li><strong>Shortcuts</strong> adds user-pinned sites and optional search. Allow folders, labels, keyboard numbers, custom icons and an optional local wallpaper. Keep frequently visited sites separate from deliberate pins.</li>
-<li><strong>Dashboard</strong> opens a grid with an edit mode. Add, duplicate, resize, move, lock or remove widgets by keyboard or pointer. Offer per-profile arrangements, restore defaults and undo. Never add a module after an update without consent.</li>
+<li><strong>Cards</strong> opens a grid with an edit mode. Add, duplicate, resize, move, lock or remove widgets by keyboard or pointer. Offer per-profile arrangements, restore defaults and undo. Never add a module after an update without consent.</li>
 </ul>
 <div><table>
 <thead>
@@ -2220,7 +2281,7 @@ python3 checks/review.py
 <td>Store locally, export and clear. Provide a hide switch for shared screens.</td>
 </tr>
 <tr>
-<td>Saved work, reading queue, pinned groups</td>
+<td>Saved work, reading list, pinned groups</td>
 <td>Return to something intentionally saved</td>
 <td>Reveal titles only when enabled. No private-window entries.</td>
 </tr>
@@ -2246,10 +2307,10 @@ python3 checks/review.py
 </tr>
 </tbody>
 </table></div>
-<p><strong>Dashboard test.</strong> Open twenty new tabs while offline and then reconnect. Check that typing works immediately, widgets share refreshes, hidden cards stop rendering and fetching, and disabled providers receive no requests. Profile-level timers and alerts continue independently of card visibility. Test at 200% scaling and with all network widgets removed. A custom page that slows every new tab has failed its primary job.</p>
+<p><strong>Card test.</strong> Open twenty new tabs while offline and then reconnect. Check that typing works immediately, widgets share refreshes, hidden cards stop rendering and fetching, and disabled providers receive no requests. Profile-level timers and alerts continue independently of card visibility. Test at 200% scaling and with all network widgets removed. A custom page that slows every new tab has failed its primary job.</p>
 <h2>Three Windows exercises</h2>
 <ol>
-<li>On a small screen, give a participant a dense dashboard and ask them to get back to an empty new tab, keeping their pinned sites saved.</li>
+<li>On a small screen, give a participant a Home full of cards and ask them to get back to an empty new tab, keeping their pinned sites saved.</li>
 <li>On a wide screen, ask them to put tabs on the right, retain a visible bookmarks panel on the left and compare two listings. Observe whether the page remains usable.</li>
 <li>With keyboard only, ask them to recreate a favorite setup, export it, import it into a clean profile and undo it. Record lost settings, misclicks and surprises.</li>
 </ol>
@@ -2290,8 +2351,8 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>Reminders</td>
-<td>Choose date, local time, snooze, dismiss, reschedule or cancel</td>
-<td>Recurring alerts, quiet hours, private notification text, missed list. Dismiss and complete are different actions.</td>
+<td>Choose date, local time, repeat, snooze, dismiss, reschedule or cancel. Missed list and generic notification text.</td>
+<td>Quiet hours. Dismiss and complete are different actions.</td>
 </tr>
 <tr>
 <td>Scheduler</td>
@@ -3252,8 +3313,8 @@ Open all 3      Edit      Mark done      Delete
 <h2>How to choose</h2>
 <p>After testing core customization, compare these ideas as additions to the browser. Show all three concepts in varied order during interviews. If participants consistently prefer another direction and can describe recent examples, raise it with the owner as a change to the <a href="#beta">beta scope</a>.</p>
 </article><article id="requirements"><small>Chapter 17</small><h1>Feature priorities</h1>
-<p><a href="#README">Overview</a> · Proposed scope, open to revision</p>
-<p>This checklist supplements the <a href="#product">core product scope</a> and includes a narrower task-resumption experiment. The requirements below are proposed tests. They do not describe a working release.</p>
+<p><a href="#README">Overview</a> · Checks for a daily browser</p>
+<p>The <a href="#beta">feature list</a> sets the scope. This checklist supplements the <a href="#product">product behavior</a>. The requirements below are proposed tests. They do not describe a working release.</p>
 <h2>Required layout behavior</h2>
 <p>Support horizontal and vertical tabs, independent compact mode, readable labels, touch-friendly spacing, reversible customization and full command access in each configuration. Verify the <a href="#field-tests">state matrix and transitions</a> before treating one orientation as complete.</p>
 <h2>Required motion quality</h2>
@@ -3417,7 +3478,7 @@ Open all 3      Edit      Mark done      Delete
 <p>Run the same scenario on viable candidates. Reject any option that cannot meet essential compatibility, update or isolation requirements. Among remaining candidates favor the smallest ongoing maintenance cost. A fast prototype alone cannot settle this decision.</p>
 <h2>Record results on Windows</h2>
 <ul>
-<li>Test the two reference setups in <a href="#motion">motion</a>, then a tester’s real 8 GB PC before the beta. Record OS, engine build, power mode, display scaling and extension set.</li>
+<li>Test the two reference setups in <a href="#motion">motion</a>, then a borrowed 8 GB PC before the beta. Record OS, engine build, power mode, display scaling and extension set.</li>
 <li>Run cold launch and warm launch separately. Repeat five times with 1, 20 and 100 sample tabs. Record time to usable address bar, peak working set across processes, idle CPU and resume latency.</li>
 <li>Compare against Edge using identical pages and profiles with equivalent settings. Report ranges and failures. Avoid claims about battery life until measured unplugged under matched conditions.</li>
 <li>Record frame rates for every animation in the <a href="#motion">motion catalog</a> on both reference setups. A missed frame is a failure.</li>

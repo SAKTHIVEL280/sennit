@@ -56,6 +56,26 @@ Switch from Personal to Study. The chosen container opens the university site. C
 - External links open in the selected profile. Offer a chooser for ambiguous work and personal destinations. Private sessions cannot leave persistent widget history or reminders. Keep saving from private windows unavailable in the first build.
 - Closing the final open page in this Space reveals local Home by default. Sleeping pages still count. Shortcuts alone do not. No placeholder enters tab history. Ctrl+Shift+T restores only an eligible tab in its original context. If the original Space or container is missing, stop and ask before opening a fresh page. Deleted profiles and closed private sessions have no recovery path through normal undo. Ctrl+W on an empty view does nothing, on a Home overlay dismisses it, and on a real new tab requests a normal close. Follow the [Home decision table](home.md) for each case. Alt+F4 requests a window close. Last-tab exit is optional and requires every Space in this window to be empty, reflecting [last-tab feedback](https://connect.mozilla.org/t5/ideas/when-closing-the-last-open-tab-firefox-could-default-to-a-home/idi-p/116).
 
+### Tab groups
+
+**Proposed.** A group is a named, colored run of neighboring tabs in one Space and window.
+
+- Create one from selected tabs, by menu, keyboard or dragging. Tabs from different containers may share a group, and each keeps its own label.
+- Collapsing hides the tabs without closing them or putting them to sleep. If the active tab is inside, the next visible tab becomes active. If there is none, the group stays open.
+- Ungrouping keeps every tab. Closing a group closes its tabs with the normal page warnings, and one undo brings back the group in order.
+- Moving a group to another Space moves all of its tabs and never changes a container.
+- Essentials and pins cannot join a group.
+
+### Sleeping tabs
+
+**Proposed.** A sleeping tab keeps its place, title and icon and frees its memory. Opening it loads the page again.
+
+- A tab sleeps after two hours unused, or sooner when Windows is short of memory. People can change the time, turn sleeping off or keep one site awake.
+- These never sleep: the active tab, both halves of a split view, playing or recording media, calls, uploads, downloads, pages with unsaved text, and pages holding a permission such as screen sharing.
+- If Sennit cannot tell whether a page is busy, it stays awake.
+- A sleeping tab still counts as open. It is dimmed and named “sleeping” for screen readers.
+- Before a tab sleeps its address and scroll position are saved. Waking offline shows the saved address and a retry, never an empty page.
+
 ## Bookmarks that answer “why did I save this?”
 
 [Firefox tags](https://support.mozilla.org/en-US/kb/categorizing-bookmarks-make-them-easy-to-find?redirectlocale=en-US&redirectslug=Bookmark+Tags) support lookup beyond folders. [Bookmark users](https://www.reddit.com/r/browsers/comments/1d8dyip/years_of_bookmarks_how_do_you_keep_them_organized/) describe pruning old links and relying on search. [Duplicate bookmark feedback](https://connect.mozilla.org/t5/ideas/avoid-duplicate-bookmarks-saved-urls/idc-p/4365) and [source-linked notes](https://help.vivaldi.com/desktop/panels/notes/) suggest a library where the reason to return survives filing mistakes.
@@ -65,6 +85,7 @@ Switch from Personal to Study. The chosen container opens the university site. C
 - **Find.** Search titles, domains, tags and personal notes locally. Match a phrase like “sample sizes” even if it never appeared on the website. Offer filters for this Space, other Spaces, unread, due, recently saved and no longer needed.
 - **Return.** A valid reminder click opens an in-app preview with the reason, source domain and intended container, after profile access checks. Never load a saved site just because it became due. Offer open, snooze, done or archive. Completing a task leaves the bookmark.
 - **Organize.** Support classic folders, multi-select, drag and keyboard move, tags, saved searches and a review queue. A duplicate prompt shows existing collections and allows another copy. Preserve query strings and fragments because they may identify different content.
+- **Read later.** The reading list is every bookmark marked unread, not a second place to save. Opening an item keeps it unread until the person marks it read. Marking it read keeps the bookmark.
 - **Leave.** Export standard bookmark HTML plus optional versioned JSON for notes, ordering, dates, labels and relationships. Explain what the HTML loses. Preview imports and collisions, allow undo, and never send private links to a remote duplicate checker.
 
 **Example.** One paper belongs in both “Statistics” and “Thesis”. A Tuesday reminder links to the same paper. Deleting “Statistics” leaves the other collection and reminder intact. Deleting the paper offers to keep the task as plain text or remove both. Show exactly what remains.

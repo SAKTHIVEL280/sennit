@@ -47,6 +47,18 @@ _Avoid_: Favorite
 A named set of bookmarks. One bookmark can be in several.
 _Avoid_: Folder, when it can hold shared bookmarks
 
+**Reading list**:
+Every bookmark marked unread.
+_Avoid_: Reading queue, read later list
+
+**Group**:
+A named run of neighboring tabs in one Space and window.
+_Avoid_: Folder, Space
+
+**Sleeping tab**:
+A tab that is still open but has freed its memory.
+_Avoid_: Unloaded, discarded, suspended
+
 ### Returning to work
 
 **Pick up here**:

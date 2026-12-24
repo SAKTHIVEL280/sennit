@@ -34,7 +34,7 @@ Run the same scenario on viable candidates. Reject any option that cannot meet e
 
 ## Record results on Windows
 
-- Test the two reference setups in [motion](motion.md), then a tester’s real 8 GB PC before the beta. Record OS, engine build, power mode, display scaling and extension set.
+- Test the two reference setups in [motion](motion.md), then a borrowed 8 GB PC before the beta. Record OS, engine build, power mode, display scaling and extension set.
 - Run cold launch and warm launch separately. Repeat five times with 1, 20 and 100 sample tabs. Record time to usable address bar, peak working set across processes, idle CPU and resume latency.
 - Compare against Edge using identical pages and profiles with equivalent settings. Report ranges and failures. Avoid claims about battery life until measured unplugged under matched conditions.
 - Record frame rates for every animation in the [motion catalog](motion.md) on both reference setups. A missed frame is a failure.

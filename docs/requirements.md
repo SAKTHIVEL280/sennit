@@ -1,8 +1,8 @@
 # Feature priorities
 
-[Overview](../README.md) · Proposed scope, open to revision
+[Overview](../README.md) · Checks for a daily browser
 
-This checklist supplements the [core product scope](product.md) and includes a narrower task-resumption experiment. The requirements below are proposed tests. They do not describe a working release.
+The [feature list](beta.md) sets the scope. This checklist supplements the [product behavior](product.md). The requirements below are proposed tests. They do not describe a working release.
 
 ## Required layout behavior
 
