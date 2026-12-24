@@ -1,6 +1,8 @@
 # Skein for Windows
 
-**Product review draft · Two offline demos and a SQLite test prototype, no browser build**
+**Plan for a full-featured first beta · No browser build yet**
+
+Built on Gecko, the Firefox engine. Every interface animation must run at 60 FPS or better with smooth curves. See [what ships in the first beta](docs/beta.md) and [the motion requirement](docs/motion.md).
 
 Skein should feel quiet on the first day and let people change nearly every part of their workspace as they learn what they need. Close the last tab and Home appears. A student might keep a timer and two assignments there. Someone else might choose a single clock or a blank window.
 
@@ -34,7 +36,17 @@ Open [the interactive review](Skein-review.html) locally in a browser. If viewin
 | [3. Home and widgets](docs/home.md) | Clock, notes, tasks, timers, reminders, scheduling and Windows sleep behavior |
 | [4. Other users’ perspectives](docs/perspectives.md) | Reasons people switch or leave, competing requests and accessibility needs |
 | [5. Privacy and extensions](docs/privacy.md) | Full uBlock Origin, Lite, engine constraints, permissions and data controls |
-| [6. Delivery plan](docs/delivery.md) | Implementation order, storage, dependencies, failure drills and launch criteria |
+| [6. Delivery plan](docs/delivery.md) | Technical boundaries, storage, dependencies, failure drills and launch criteria |
+| [7. First beta](docs/beta.md) | Every feature, its milestone, acceptance check and status |
+| [8. Motion](docs/motion.md) | The 60 FPS requirement, curves, animation catalog and tests |
+
+## For engineers and agents
+
+- `AGENTS.md` is the starting point for Claude and other coding agents. `CLAUDE.md` loads it.
+- [Contributing](CONTRIBUTING.md) covers branches, commits, reviews and the definition of done.
+- [Design system](docs/engineering/design-system.md) explains the tokens in `design/tokens.css`, components and wording.
+- [Architecture](docs/engineering/architecture.md), [releases](docs/engineering/releases.md) and [risks](docs/engineering/risks.md)
+- Decisions: [Gecko](docs/adr/0001-gecko-engine.md), [full beta scope](docs/adr/0002-full-scope-beta.md), [patches over pinned source](docs/adr/0003-patches-over-pinned-source.md)
 
 ## Supporting research
 
@@ -45,9 +57,9 @@ Open [the interactive review](Skein-review.html) locally in a browser. If viewin
 
 ## Open decisions
 
-The first release is Windows only. Deep customization and the core workflows in the product brief are the design priorities. Exact defaults remain proposals.
+The first release is Windows only. The owner has chosen Gecko and a first beta containing every listed feature, built and tested one part at a time. The [decision list](docs/beta.md) records what is settled. These defaults remain proposals.
 
-1. Should full uBlock Origin compatibility be mandatory? This affects engine selection before UI work begins.
+1. Should full uBlock Origin be required to pass the first milestone? The plan assumes yes.
 2. Should Essentials open on demand or always stay live? The draft favors opening on demand.
 3. Should each Space inherit one Home layout until customized? The draft favors inheritance.
 4. Which data must move between devices before people will switch? The prototype keeps data local.

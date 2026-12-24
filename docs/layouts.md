@@ -18,6 +18,8 @@ Three independent choices keep the menus short.
 
 Offer an optional label for each saved layout, a thumbnail drawn from generic shapes, and a **Try in this window** action. No screenshot of a real page should enter a layout file. Start with horizontal top tabs and comfortable spacing as a familiarity hypothesis. Let people choose vertical on the first screen and skip onboarding entirely. No evidence establishes a universal default.
 
+Every layout change follows the [motion requirement](motion.md): 60 FPS or better, smooth curves and at most one page resize.
+
 ## Four equally supported experiences
 
 | Mode | Visible by default | How to handle 60 tabs |
@@ -48,7 +50,7 @@ These are design hypotheses. Measure whether a person can recover a missing cont
 | Tabs | Position, width, titles, close-button placement, active underline, audio badge, hover preview, pinned area, scrolling, group colors and opening order | Keep selected, recording and audio states perceivable without color. Never activate or close a page merely by hovering. |
 | Navigation | Button order, optional Home and reload controls, flexible gaps, search box, bookmark bar, extension buttons, toolbar labels and overflow order | Preserve real origin, warnings, permissions, recording indicators and Windows controls. Prevent user content from posing as browser prompts. |
 | Mouse and keys | Tab cycling order, wheel action, double-click, middle-click, gestures, key chords and menu access keys | Show collisions and per-action reset. Preserve text entry, assistive technology and OS shortcuts. |
-| Visual style | Font, scale, spacing, accent, active and inactive windows, opacity, animations, wallpaper, theme schedule and profile markers | Honor contrast themes and reduced motion. Provide text alternatives for badges. |
+| Visual style | Font, scale, spacing, accent, active and inactive windows, opacity, animations, wallpaper, theme schedule and profile markers | Honor contrast themes and reduced motion. Animations can be shortened or turned off, and always meet the [motion requirement](motion.md). Provide text alternatives for badges. |
 | Work area | Panel side, width, docked or overlay, split ratio, Space switcher, Essentials order, focus exclusions | Show the focused pane and account. Constrain sizes and keep a visible way out. |
 | Home | Grid, size, ordering, filters, per-Space overrides and blank state | Removing a card leaves its data. Disable network cards until the user enables them. |
 

@@ -8,6 +8,10 @@ This checklist supplements the [core product scope](product.md) and includes a n
 
 Support horizontal and vertical tabs, independent compact mode, readable labels, touch-friendly spacing, reversible customization and full command access in each configuration. Verify the [state matrix and transitions](field-tests.md) before treating one orientation as complete.
 
+## Required motion quality
+
+Every interface animation runs at 60 FPS or better and follows a smooth named curve. The [motion requirement](motion.md) defines how to measure it. An animation that cannot pass ships without motion.
+
 ## Prototype with sample pages
 
 | Need | What to demonstrate | Failure that blocks the next step |

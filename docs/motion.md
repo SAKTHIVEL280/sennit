@@ -1,0 +1,96 @@
+# Motion that never stutters
+
+[Review index](../README.md) · Required behavior and how to prove it
+
+**Owner requirement, 24 December 2026.** Every animation runs at 60 frames per second or better and follows a clean, smooth curve.
+
+This covers everything Skein draws in its own interface: tabs, sidebar, menus, panels, Home, widgets and Focus. Websites control their own animations.
+
+## What the requirement means
+
+| Term | Definition |
+| --- | --- |
+| 60 FPS | A new frame at every refresh of a 60 Hz display. Each frame has 16.7 ms. Mozilla’s [front-end performance guide](https://source.firefox.dev/docs/performance/bestpractices.html) budgets 16 ms for all script, style, layout and paint work. |
+| Or better | On a 120 Hz or 144 Hz display follow the display’s rate. 60 is the floor. |
+| Smooth curve | One of the three named curves below. They start and stop without a jump and never overshoot. |
+| Pass | No missed frame in ten consecutive runs on both reference machines. An average of 60 hides stutter and does not count. |
+| Fail | Simplify the animation until it passes. If it still fails, ship that change without animation. |
+
+**Limits outside our control.** A display running below 60 Hz, including some battery-saving modes, caps the frame rate. There the animation must keep up with the display. Other programs can also starve the PC. Record those runs as invalid and repeat them. Never record them as passes.
+
+## Curves
+
+Values live in `design/tokens.css`. Interface code uses the names.
+
+| Token | Curve | Use |
+| --- | --- | --- |
+| `--skein-ease-out` | `cubic-bezier(0.22, 1, 0.36, 1)` | Anything that appears, leaves or answers an action. Fast start, soft landing. |
+| `--skein-ease-in-out` | `cubic-bezier(0.65, 0, 0.35, 1)` | Something already visible that moves to another place |
+| `--skein-ease-fade` | `cubic-bezier(0.25, 0.1, 0.25, 1)` | Color and opacity changes that do not move |
+
+Linear motion is reserved for progress that represents real time or real work, such as a download bar.
+
+## Durations
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--skein-duration-fast` | 100 ms | Hover, press, fades |
+| `--skein-duration-base` | 160 ms | Menus, popovers, tabs opening and closing |
+| `--skein-duration-moderate` | 220 ms | Sidebar, panels, Space changes |
+| `--skein-duration-slow` | 320 ms | The longest allowed. Whole-layout changes only. |
+
+Leaving uses the next shorter duration than arriving.
+
+## Animation catalog
+
+Every animation in the beta appears here. Add a row before adding an animation.
+
+| Surface | What the person sees | Animated properties | Duration and curve |
+| --- | --- | --- | --- |
+| Button or tab hover, press | Background changes | background-color | fast, fade |
+| Tab opens | Tab fades in as neighbors slide aside | opacity, transform | base, out |
+| Tab closes | Tab fades and neighbors close the gap | opacity, transform | fast then base, out |
+| Tab dragged | Tab follows the pointer exactly, then settles on release | transform | base, out |
+| Menu or popover | Fades in from its button | opacity, transform | base, out |
+| Compact rail expands | Overlay slides from the window edge. The page stays still. | transform | moderate, out |
+| Docked sidebar or panel opens | Panel slides in. The page resizes once. | transform | moderate, out |
+| Tab position changes | Old strip fades out, layout changes once, new strip fades in | opacity | fast each way, fade |
+| Space changes | Tab list slides toward the chosen Space. The page changes immediately. | transform, opacity | moderate, in-out |
+| Home appears | Cards fade in together | opacity | base, fade |
+| Home card moved or resized | Other cards slide to their new places | transform | base, in-out |
+| Focus begins or ends | Panels fade, layout changes once | opacity | slow, fade |
+| Saved confirmation | Short message fades in and out | opacity | base, fade |
+
+These stay instant:
+
+- **Switching tabs and typing in the address bar.** People do both hundreds of times a day.
+- **Commands run from the keyboard.** The result appears at once.
+- **Permission prompts, certificate warnings and recording indicators.** A security signal must never be delayed or half visible.
+- **Clock and timer digits.** A display that moves every second is a distraction.
+
+## Rules for building an animation
+
+1. **Animate only what the compositor can draw.** Use `transform`, `translate`, `scale`, `rotate`, `opacity` or `background-color`. Mozilla lists these, along with the `offset-*` properties, as able to run on the compositor, away from the main thread.
+2. **Resize the web page at most once per animation.** Animating the width of a sidebar makes the page lay itself out again on every frame. Slide the sidebar with `transform` and commit the new page width once, at the start or the end.
+3. **Watch for silent fallbacks.** Mozilla documents cases where a transform drops back to the main thread, including large elements partly off screen, an `!important` override and some SVG content. Background color falls back with `currentColor` and on the root or body element.
+4. **Change state first, animate second.** The tab is already closed when it starts to fade. Input is accepted during every animation.
+5. **Allow interruption.** Reversing an open panel continues from its current position. It never jumps or queues.
+6. **Separate reading from writing.** Measure layout with `promiseDocumentFlushed` before the animation, then write in `requestAnimationFrame`.
+
+## Reduced motion
+
+Follow the Windows animation setting and offer the same choice inside Skein. Remove all movement. Keep fades of 100 ms or less so changes are still noticeable. Every action must finish with the same result. A custom theme can shorten or remove motion. It cannot add curves or exceed 320 ms.
+
+## How to prove it
+
+| Check | Method | When |
+| --- | --- | --- |
+| Correct values | `checks/repo.py` rejects unnamed curves and durations | Every change |
+| Runs on the compositor | Browser test asserts each catalog animation reports compositor playback, except where the catalog records an exception | Every change once the harness exists |
+| No repeated layout | Browser test counts reflows, following Mozilla’s tab-open and window-open reflow tests | Every change once the harness exists |
+| Real frame rate | Record presented frames and a Gecko profile on Windows for each catalog row | Each milestone and release |
+| Feel | Slow playback, interruption, reduced motion and a second person’s review | Each new animation |
+
+Run the frame-rate check on the 8 GB laptop and the 16 GB machine from the [Windows test plan](windows.md). Repeat it with 1, 20 and 100 tabs, while a video plays and on the first run after launch.
+
+**Status.** No animation has been built or measured. The curves and durations are engineering proposals that meet the requirement on paper. The test harness is feature DSN-05 in the [beta scope](beta.md).

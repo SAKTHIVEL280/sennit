@@ -2,6 +2,8 @@
 
 [Overview](../README.md) · Concepts to test
 
+**Beta scope.** The first concept ships as part of Pick up here. The comparison table and recorded routines stay outside the [first beta](beta.md) unless the owner adds them.
+
 The [core layout editor](layouts.md) comes first. These experiments extend ordinary controls and remain optional.
 
 ## 1. Leave a task and come back to it
@@ -55,4 +57,4 @@ Start with a short list of reversible interface actions. If users struggle to di
 
 ## How to choose
 
-After testing core customization, compare these ideas as additions to the browser. Show all three concepts in varied order during interviews. If participants consistently prefer another direction and can describe recent examples, change the priority before choosing an engine.
+After testing core customization, compare these ideas as additions to the browser. Show all three concepts in varied order during interviews. If participants consistently prefer another direction and can describe recent examples, raise it with the owner as a change to the [beta scope](beta.md).

@@ -4,7 +4,7 @@
 
 ## First engineering decision
 
-Run a Windows Firefox-based experiment first because full uBlock Origin and containers could be hard constraints. The engine decision remains open. Use a clean upstream version, document the exact tag and patch count, and repeat the build after an upstream update. Use [Windows build guidance](windows.md) and the [extension acceptance tests](privacy.md). Neither a mockup nor an unpacked extension test establishes a shippable browser.
+The engine is Gecko. Start with a Windows Firefox-based build that proves full uBlock Origin and containers. Use a clean upstream version, document the exact tag and patch count, and repeat the build after an upstream update. Use [Windows build guidance](windows.md) and the [extension acceptance tests](privacy.md). Neither a mockup nor an unpacked extension test establishes a shippable browser.
 
 | Work item | Implementation boundary | Proof required |
 | --- | --- | --- |
@@ -55,6 +55,8 @@ Automate all 24 combinations of four edges, two compact states and three spacing
 | Import a layout referencing a missing module | Explain the missing part, preserve data and offer partial import or cancel. | Before and after settings diff |
 | Kill the process during layout commit | Recover either complete previous or complete next revision. Keep regular pages recoverable. | Revision IDs and migration result |
 | Toggle Focus while a screen reader is active | Announce the change once, retain context and provide keyboard exit. | Manual results for NVDA and Narrator |
+| Run every catalog animation with 1, 20 and 100 tabs | No missed frame on either reference machine. See [motion](motion.md). | Presented-frame record and engine profile |
+| Reverse an animation halfway | It continues from its current position and ends in the right state. Reduced motion gives the same result. | Browser test and slow-motion review |
 | Disable every optional surface | Address, navigation recovery and warnings stay reachable. Home can remain blank. | Keyboard recording on fictional data |
 
 ## Field plan before wider distribution

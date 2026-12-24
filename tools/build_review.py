@@ -15,10 +15,10 @@ from markdown_it import MarkdownIt
 
 root = Path(__file__).resolve().parents[1]
 # Reading order. A new docs/*.md file must be added here.
-ORDER = ['README', 'audit', 'identity', 'personalization', 'resilience', 'layouts', 'product',
+ORDER = ['README', 'beta', 'motion', 'audit', 'identity', 'personalization', 'resilience', 'layouts', 'product',
          'customization', 'home', 'perspectives', 'privacy', 'delivery', 'field-tests',
          'research', 'design', 'requirements', 'windows']
-PACKAGE = ['*.md', 'Skein-review.html', 'docs/**/*.md', 'design/*', 'checks/*.*', 'prototype/*.py',
+PACKAGE = ['*.md', '.github/*.md', 'Skein-review.html', 'docs/**/*.md', 'design/*', 'checks/*.*', 'prototype/*.py',
            'tools/*.py', 'tools/review/*.html']
 render = MarkdownIt('commonmark').enable('table').render
 

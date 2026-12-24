@@ -1,7 +1,8 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Skein • Windows product review</title>
 <style>body{margin:0;background:#faf9f5;color:#1d2e34;font:17px/1.62 system-ui}main{max-width:980px;margin:auto;padding:0 5vw}nav{background:#133436;color:white;padding:12px 5vw;position:sticky;top:0;display:flex;justify-content:space-between}nav a{color:#acf5df}article{scroll-margin-top:60px;padding:42px 0;border-bottom:2px solid #144}small{color:#176858;letter-spacing:.15em}h1{font: bold clamp(32px,5vw,52px)/1.1 Georgia;margin:14px 0 24px}h2{line-height:1.25;margin-top:42px}a{color:#08655b;text-underline-offset:3px}td,th{padding:12px;vertical-align:top;text-align:left;border-bottom:1px solid #ddd}th{background:#174644;color:white}tr:nth-child(even){background:#eaf1ec}table{border-collapse:collapse;font-size:15px;width:100%}li{margin-bottom:9px}div,pre{overflow:auto}pre{padding:14px;background:#eee}@media print{article{break-before:page}nav{display:none}tr{break-inside:avoid}body,table{font-size:10pt}th{color:black}div{overflow:visible}}</style>
 <nav><b>SKEIN &nbsp; / &nbsp; Windows</b><a style="margin-left:auto;margin-right:20px" href="#preview">Try layout</a><a href="#README">Index ↑</a></nav><main><article id="README"><small>REVIEW DRAFT &nbsp; / &nbsp; 00</small><h1>Skein for Windows</h1>
-<p><strong>Product review draft · Two offline demos and a SQLite test prototype, no browser build</strong></p>
+<p><strong>Plan for a full-featured first beta · No browser build yet</strong></p>
+<p>Built on Gecko, the Firefox engine. Every interface animation must run at 60 FPS or better with smooth curves. See <a href="#beta">what ships in the first beta</a> and <a href="#motion">the motion requirement</a>.</p>
 <p>Skein should feel quiet on the first day and let people change nearly every part of their workspace as they learn what they need. Close the last tab and Home appears. A student might keep a timer and two assignments there. Someone else might choose a single clock or a blank window.</p>
 <h2>What broke in review</h2>
 <p>Read the <a href="#audit">failure cases, retests and remaining risks</a> before deciding whether to build. From the extracted package run <code>python checks/review.py</code> with Python 3 and Node.js. See <code>checks/before-after.txt</code> for recorded failures and <code>checks/results.txt</code> for the latest test run. The temporary databases test interrupted saves, retry behavior and stale alerts. No installation or real user data is required beyond the two runtimes.</p>
@@ -230,10 +231,26 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 </tr>
 <tr>
 <td><a href="#delivery">6. Delivery plan</a></td>
-<td>Implementation order, storage, dependencies, failure drills and launch criteria</td>
+<td>Technical boundaries, storage, dependencies, failure drills and launch criteria</td>
+</tr>
+<tr>
+<td><a href="#beta">7. First beta</a></td>
+<td>Every feature, its milestone, acceptance check and status</td>
+</tr>
+<tr>
+<td><a href="#motion">8. Motion</a></td>
+<td>The 60 FPS requirement, curves, animation catalog and tests</td>
 </tr>
 </tbody>
 </table></div>
+<h2>For engineers and agents</h2>
+<ul>
+<li><code>AGENTS.md</code> is the starting point for Claude and other coding agents. <code>CLAUDE.md</code> loads it.</li>
+<li>Contributing covers branches, commits, reviews and the definition of done.</li>
+<li>Design system explains the tokens in <code>design/tokens.css</code>, components and wording.</li>
+<li>Architecture, releases and risks</li>
+<li>Decisions: Gecko, full beta scope, patches over pinned source</li>
+</ul>
 <h2>Supporting research</h2>
 <ul>
 <li><a href="#research">Research foundations</a> covers published studies and existing browsers.</li>
@@ -242,17 +259,1036 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <li><a href="#windows">Windows experiments</a> describes engine comparisons, performance measurements and an optional task-resumption study.</li>
 </ul>
 <h2>Open decisions</h2>
-<p>The first release is Windows only. Deep customization and the core workflows in the product brief are the design priorities. Exact defaults remain proposals.</p>
+<p>The first release is Windows only. The owner has chosen Gecko and a first beta containing every listed feature, built and tested one part at a time. The <a href="#beta">decision list</a> records what is settled. These defaults remain proposals.</p>
 <ol>
-<li>Should full uBlock Origin compatibility be mandatory? This affects engine selection before UI work begins.</li>
+<li>Should full uBlock Origin be required to pass the first milestone? The plan assumes yes.</li>
 <li>Should Essentials open on demand or always stay live? The draft favors opening on demand.</li>
 <li>Should each Space inherit one Home layout until customized? The draft favors inheritance.</li>
 <li>Which data must move between devices before people will switch? The prototype keeps data local.</li>
 </ol>
 <p>The research combines published studies, product documentation and community reports. It does not include original interviews, a working build or compatibility results. Community requests identify problems worth testing. They cannot establish how widespread a preference is.</p>
-</article><article id="audit"><small>REVIEW DRAFT &nbsp; / &nbsp; 01</small><h1>What broke when we challenged Skein</h1>
+</article><article id="beta"><small>REVIEW DRAFT &nbsp; / &nbsp; 01</small><h1>What ships in the first beta</h1>
+<p><a href="#README">Review index</a> · Scope, order and status</p>
+<p><strong>Owner decision, 24 December 2026.</strong> The first beta contains every feature in this list. Build and test them one milestone at a time. Nobody outside the project receives a build until the whole list passes.</p>
+<p>This page is the only place that records feature status. Other chapters explain how each feature behaves.</p>
+<h2>How a milestone works</h2>
+<ol>
+<li>Build one feature at a time on its own branch.</li>
+<li>Finish its checks. See the definition of done in <code>CONTRIBUTING.md</code>.</li>
+<li>Give the owner a build and a short list of things to try.</li>
+<li>Fix what the owner finds. Start the next milestone after the owner accepts this one.</li>
+</ol>
+<p>Status values are <strong>Not started</strong>, <strong>In progress</strong>, <strong>In test</strong>, <strong>Accepted</strong> and <strong>Blocked</strong>. Only the owner’s test moves a feature to Accepted.</p>
+<h2>Milestones</h2>
+<div><table>
+<thead>
+<tr>
+<th>Milestone</th>
+<th>Result the owner can try</th>
+<th>Main risk it settles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M0 Engine</td>
+<td>A Skein-branded Windows build that opens websites</td>
+<td>Can we build, block ads, separate logins and update?</td>
+</tr>
+<tr>
+<td>M1 Design and motion</td>
+<td>The new look, light and dark, with the first smooth animations</td>
+<td>Can the interface hold 60 FPS?</td>
+</tr>
+<tr>
+<td>M2 Layouts</td>
+<td>Tabs on any edge, compact mode, spacing and undo</td>
+<td>Do layout changes ever reload or lose a page?</td>
+</tr>
+<tr>
+<td>M3 Spaces</td>
+<td>Spaces, containers, Essentials, pins and profiles</td>
+<td>Can anyone open a page in the wrong account?</td>
+</tr>
+<tr>
+<td>M4 Home</td>
+<td>Home with clock, notes and tasks</td>
+<td>Does saved data survive crashes?</td>
+</tr>
+<tr>
+<td>M5 Pick up here</td>
+<td>Bookmarks with reasons and the return action</td>
+<td>Is the signature feature worth using?</td>
+</tr>
+<tr>
+<td>M6 Time</td>
+<td>Timers, reminders and the scheduler</td>
+<td>Do Windows alerts behave after sleep and restart?</td>
+</tr>
+<tr>
+<td>M7 Focus</td>
+<td>Focus mode and split view</td>
+<td>Does leaving Focus restore everything?</td>
+</tr>
+<tr>
+<td>M8 Customization</td>
+<td>Toolbar editor, themes, shortcuts, panels, setup</td>
+<td>Can people always recover?</td>
+</tr>
+<tr>
+<td>M9 Daily use</td>
+<td>Import, installer, updates and compatibility</td>
+<td>Can someone use it as their main browser?</td>
+</tr>
+<tr>
+<td>M10 Beta</td>
+<td>Release candidate used daily for a week, then the beta</td>
+<td>Is it safe to hand to other people?</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Feature list</h2>
+<h3>M0 Engine</h3>
+<div><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>Accepted when</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ENG-01</td>
+<td>Repeatable Windows build from pinned Firefox ESR source</td>
+<td>A second clean machine produces a working build from the written steps</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>ENG-02</td>
+<td>Skein name, icon and separate profile folder</td>
+<td>No Mozilla trademark remains and an installed Firefox or older Skein is untouched</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>ENG-03</td>
+<td>Patch and upgrade process</td>
+<td>A real Firefox ESR point release is merged and rebuilt</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>ENG-04</td>
+<td>Full uBlock Origin</td>
+<td>Every operation in the <a href="#privacy">extension test</a> passes</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>ENG-05</td>
+<td>Container isolation</td>
+<td>Two test accounts stay signed in separately on one site after restart</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>ENG-06</td>
+<td>Windows notification trial</td>
+<td>An alert is scheduled, shown and canceled from the build</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>ENG-07</td>
+<td>Automatic checks and builds</td>
+<td>Every change is checked and a Windows build is produced</td>
+<td>Not started</td>
+</tr>
+</tbody>
+</table></div>
+<h3>M1 Design and motion</h3>
+<div><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>Accepted when</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DSN-01</td>
+<td>Design tokens for light, dark and Windows contrast themes</td>
+<td>All interface colors, sizes and type come from tokens</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>DSN-02</td>
+<td>Shared controls</td>
+<td>Buttons, fields, menus, tabs, cards, panels and dialogs show every required state</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>DSN-03</td>
+<td><a href="#motion">60 FPS motion with smooth curves</a></td>
+<td>Every animation built so far passes on both reference machines. Repeated at each later milestone.</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>DSN-04</td>
+<td>Reduced motion</td>
+<td>Movement disappears and every action still completes</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>DSN-05</td>
+<td>Frame-rate test harness</td>
+<td>It catches a deliberately slow animation</td>
+<td>Not started</td>
+</tr>
+</tbody>
+</table></div>
+<h3>M2 Layouts</h3>
+<div><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>Accepted when</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LAY-01</td>
+<td><a href="#layouts">Tabs on top, bottom, left or right</a></td>
+<td>Changing edge never reloads a page</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>LAY-02</td>
+<td>Compact mode with any edge</td>
+<td>Every hidden command has a visible route</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>LAY-03</td>
+<td>Comfortable, dense and touch spacing</td>
+<td>Works independently of compact mode</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>LAY-04</td>
+<td>Overflow and all-tabs search</td>
+<td>100 tabs stay reachable and the selected tab stays visible</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>LAY-05</td>
+<td>Equal commands in every layout</td>
+<td>The parity list in the layout chapter passes in all four modes</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>LAY-06</td>
+<td>Profile, Space and single-window layouts</td>
+<td>The worked example in <a href="#field-tests">field tests</a> passes</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>LAY-07</td>
+<td>Undo, reset and safe layout</td>
+<td>A broken layout is recoverable with the keyboard alone</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>LAY-08</td>
+<td>Windows Snap, mixed display scaling, touch and pen</td>
+<td>The Windows checks in field tests pass</td>
+<td>Not started</td>
+</tr>
+</tbody>
+</table></div>
+<h3>M3 Spaces</h3>
+<div><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>Accepted when</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SPC-01</td>
+<td><a href="#product">Spaces</a></td>
+<td>Returning to a Space restores its tabs, layout and Home</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>SPC-02</td>
+<td>Containers with visible labels</td>
+<td>A link opens in the container the rules predict</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>SPC-03</td>
+<td>Destination and account rules</td>
+<td>No case in the routing tests opens another account silently</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>SPC-04</td>
+<td>Essentials</td>
+<td>Closing the tab keeps the shortcut</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>SPC-05</td>
+<td>Pinned tabs</td>
+<td>Unpinning, closing and changing the address stay separate actions</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>SPC-06</td>
+<td>Tab groups</td>
+<td>Groups survive layout changes and restart</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>SPC-07</td>
+<td>Separate profiles</td>
+<td>One profile cannot see another’s titles, notes or logins</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>SPC-08</td>
+<td>Close, undo and session restore</td>
+<td>The <a href="#home">Home decision table</a> passes in the real browser</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>SPC-09</td>
+<td>Sleeping tabs</td>
+<td>Calls, uploads and unsaved forms are never put to sleep</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>SPC-10</td>
+<td>Private windows</td>
+<td>Nothing personal is shown in them or saved from them</td>
+<td>Not started</td>
+</tr>
+</tbody>
+</table></div>
+<h3>M4 Home</h3>
+<div><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>Accepted when</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HOM-01</td>
+<td><a href="#home">Home when no tab is open</a></td>
+<td>It appears without creating a tab or taking focus from the address bar</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>HOM-02</td>
+<td>Card grid with add, move, resize and remove</td>
+<td>Everything works by keyboard and pointer</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>HOM-03</td>
+<td>Blank Home</td>
+<td>No update or suggestion ever refills it</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>HOM-04</td>
+<td>Clock</td>
+<td>Follows system time and 12 or 24-hour choice</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>HOM-05</td>
+<td>Notes</td>
+<td>Two windows editing one note never lose text</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>HOM-06</td>
+<td>Tasks</td>
+<td>Removing the card keeps the tasks</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>HOM-07</td>
+<td>Local library</td>
+<td>Storage passes every drill in <a href="#resilience">resilience</a></td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>HOM-08</td>
+<td>Data manager</td>
+<td>Lists, exports and clears everything Skein stores</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>HOM-09</td>
+<td>Quick tools</td>
+<td>Calculator, pinned sites, saved tasks and reading list open on demand</td>
+<td>Not started</td>
+</tr>
+</tbody>
+</table></div>
+<h3>M5 Pick up here</h3>
+<div><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>Accepted when</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BKM-01</td>
+<td><a href="#product">Bookmarks with a reason</a></td>
+<td>Ctrl+D saves in one step and the reason stays optional</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>BKM-02</td>
+<td>Collections, folders and tags</td>
+<td>Deleting a collection keeps its bookmarks</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>BKM-03</td>
+<td>Local search across titles, notes and tags</td>
+<td>No search text leaves the computer</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>BKM-04</td>
+<td>Duplicate handling, import and export</td>
+<td>A round trip preserves folders, order and notes</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>PUH-01</td>
+<td><a href="#identity">Pick up here</a></td>
+<td>The source and next step reappear together after restart</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>PUH-02</td>
+<td>Reopen a check, return to a question, compare two sources</td>
+<td>Each action has its safe fallback</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>PUH-03</td>
+<td>Home card for the next step</td>
+<td>Hiding the card keeps the bookmark</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>PUH-04</td>
+<td><a href="#design">Save several tabs for later</a></td>
+<td>A failed save never closes a tab</td>
+<td>Not started</td>
+</tr>
+</tbody>
+</table></div>
+<h3>M6 Time</h3>
+<div><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>Accepted when</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TIM-01</td>
+<td><a href="#home">Timers</a></td>
+<td>One timer stays one timer across windows, sleep and restart</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>TIM-02</td>
+<td>Reminders on tasks and bookmarks</td>
+<td>Stale alerts never open the wrong item</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>TIM-03</td>
+<td>Repeating reminders and time zones</td>
+<td>Clock changes produce one clearly labeled occurrence</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>TIM-04</td>
+<td>Scheduler with today and week views</td>
+<td>Conflicts are visible and editing works by keyboard</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>TIM-05</td>
+<td>Missed reminders list</td>
+<td>Seven missed alerts produce one quiet list</td>
+<td>Not started</td>
+</tr>
+</tbody>
+</table></div>
+<h3>M7 Focus</h3>
+<div><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>Accepted when</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FOC-01</td>
+<td><a href="#product">Focus mode</a></td>
+<td>Starts by hand, from a timer or from a task</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>FOC-02</td>
+<td>Gentle distraction warnings</td>
+<td>People can always continue and calls are never interrupted</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>FOC-03</td>
+<td>Leaving Focus</td>
+<td>Layout returns and tabs opened during the session remain</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>FOC-04</td>
+<td>Split view</td>
+<td>The address and permission prompts always belong to the active pane</td>
+<td>Not started</td>
+</tr>
+</tbody>
+</table></div>
+<h3>M8 Customization</h3>
+<div><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>Accepted when</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CUS-01</td>
+<td><a href="#layouts">Edit Layout for toolbars and controls</a></td>
+<td>Protected security controls cannot be removed or covered</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>CUS-02</td>
+<td>Find a missing control</td>
+<td>Searching settings reveals where any control lives</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>CUS-03</td>
+<td>Themes, fonts, colors and wallpaper</td>
+<td>Contrast stays readable and contrast themes win</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>CUS-04</td>
+<td>Shortcuts, mouse actions and gestures</td>
+<td>Conflicts are shown and each action can be reset</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>CUS-05</td>
+<td><a href="#customization">Side panels</a></td>
+<td>Bookmarks, history, downloads, notes and reading list work on either side</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>CUS-06</td>
+<td>Saved, shared and imported layouts</td>
+<td>Import previews changes and never runs code</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>CUS-07</td>
+<td><a href="#personalization">Optional setup</a></td>
+<td>Skipping ends setup permanently</td>
+<td>Not started</td>
+</tr>
+</tbody>
+</table></div>
+<h3>M9 Daily use</h3>
+<div><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>Accepted when</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DLY-01</td>
+<td><a href="#requirements">Import from another browser</a></td>
+<td>The source browser is untouched and skipped items are listed</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>DLY-02</td>
+<td>Passwords, passkeys and Windows Hello</td>
+<td>Test accounts sign in and out in each container</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>DLY-03</td>
+<td>Extension compatibility report</td>
+<td>The extensions named in the privacy chapter have recorded results</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>DLY-04</td>
+<td>Website compatibility</td>
+<td>The site matrix passes or its limits are published</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>DLY-05</td>
+<td>Search engines, reader, translation, PDF, zoom and downloads</td>
+<td>Firefox’s versions work in every Skein layout</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>DLY-06</td>
+<td><a href="#privacy">Privacy defaults and permissions</a></td>
+<td>A network capture of first launch shows only explained traffic</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>DLY-07</td>
+<td>Accessibility</td>
+<td>Main tasks pass with keyboard, Narrator and NVDA</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>DLY-08</td>
+<td>Speed, memory and battery</td>
+<td>Results against Edge are recorded on both machines</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>DLY-09</td>
+<td>Signed installer and clean uninstall</td>
+<td>Default apps change only when the person asks</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>DLY-10</td>
+<td>Signed updates and failed-update recovery</td>
+<td>A bad update can be recovered without losing data</td>
+<td>Not started</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Outside the first beta</h2>
+<p>Earlier chapters already defer these or call them experiments. Moving one into the beta is an owner decision.</p>
+<div><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sync between devices</td>
+<td>Needs an encrypted service, accounts and running costs. Export covers moving data.</td>
+</tr>
+<tr>
+<td>Linux and macOS</td>
+<td>Windows first, revisit after measuring adoption</td>
+</tr>
+<tr>
+<td>Third-party widgets, network cards such as weather, linked calendars and email</td>
+<td>Each needs its own privacy and permission review</td>
+</tr>
+<tr>
+<td>Page comparison table and recorded routines</td>
+<td><a href="#design">Experiments</a> that must first prove they save time</td>
+</tr>
+<tr>
+<td>Tree-style tabs, multi-row tabs and screenshot capture</td>
+<td>Proposed for separate experiments</td>
+</tr>
+<tr>
+<td>AI features, shared workspaces and a phone app</td>
+<td>Outside the owner’s feature list</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Decisions</h2>
+<div><table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gecko, the Firefox engine</td>
+<td>Decided by the owner</td>
+</tr>
+<tr>
+<td>Every listed feature in the first beta, tested one at a time</td>
+<td>Decided by the owner</td>
+</tr>
+<tr>
+<td>60 FPS or better with smooth curves</td>
+<td>Decided by the owner</td>
+</tr>
+<tr>
+<td>Full uBlock Origin is required to pass M0</td>
+<td>Proposed</td>
+</tr>
+<tr>
+<td>Essentials open on demand</td>
+<td>Proposed</td>
+</tr>
+<tr>
+<td>Spaces share one Home until customized</td>
+<td>Proposed</td>
+</tr>
+<tr>
+<td>No sync in the beta, export instead</td>
+<td>Proposed</td>
+</tr>
+</tbody>
+</table></div>
+<p>Proposed items are the working plan. The owner can change any of them before the milestone that uses them.</p>
+<h2>What only the owner can provide</h2>
+<div><table>
+<thead>
+<tr>
+<th>Needed</th>
+<th>For</th>
+<th>By</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A Windows 11 PC, or a virtual machine for early checks</td>
+<td>Testing every build. Frame rates need a real PC.</td>
+<td>M0</td>
+</tr>
+<tr>
+<td>Decision on where the code is hosted</td>
+<td>Backup, reviews and automatic checks</td>
+<td>M0</td>
+</tr>
+<tr>
+<td>License for Skein’s own code</td>
+<td>Firefox files stay under Mozilla’s license. New files need a choice.</td>
+<td>M0</td>
+</tr>
+<tr>
+<td>An 8 GB laptop and a 16 GB machine</td>
+<td>Frame-rate and speed results</td>
+<td>M1</td>
+</tr>
+<tr>
+<td>Code-signing certificate and update hosting</td>
+<td>Installer and updates</td>
+<td>M9</td>
+</tr>
+<tr>
+<td>Decision on protected video such as Netflix</td>
+<td>May need a separate agreement with the DRM provider</td>
+<td>M9</td>
+</tr>
+<tr>
+<td>Beta testers and a contact address for security reports</td>
+<td>The beta itself</td>
+<td>M10</td>
+</tr>
+</tbody>
+</table></div>
+</article><article id="motion"><small>REVIEW DRAFT &nbsp; / &nbsp; 02</small><h1>Motion that never stutters</h1>
+<p><a href="#README">Review index</a> · Required behavior and how to prove it</p>
+<p><strong>Owner requirement, 24 December 2026.</strong> Every animation runs at 60 frames per second or better and follows a clean, smooth curve.</p>
+<p>This covers everything Skein draws in its own interface: tabs, sidebar, menus, panels, Home, widgets and Focus. Websites control their own animations.</p>
+<h2>What the requirement means</h2>
+<div><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>60 FPS</td>
+<td>A new frame at every refresh of a 60 Hz display. Each frame has 16.7 ms. Mozilla’s <a href="https://source.firefox.dev/docs/performance/bestpractices.html">front-end performance guide</a> budgets 16 ms for all script, style, layout and paint work.</td>
+</tr>
+<tr>
+<td>Or better</td>
+<td>On a 120 Hz or 144 Hz display follow the display’s rate. 60 is the floor.</td>
+</tr>
+<tr>
+<td>Smooth curve</td>
+<td>One of the three named curves below. They start and stop without a jump and never overshoot.</td>
+</tr>
+<tr>
+<td>Pass</td>
+<td>No missed frame in ten consecutive runs on both reference machines. An average of 60 hides stutter and does not count.</td>
+</tr>
+<tr>
+<td>Fail</td>
+<td>Simplify the animation until it passes. If it still fails, ship that change without animation.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Limits outside our control.</strong> A display running below 60 Hz, including some battery-saving modes, caps the frame rate. There the animation must keep up with the display. Other programs can also starve the PC. Record those runs as invalid and repeat them. Never record them as passes.</p>
+<h2>Curves</h2>
+<p>Values live in <code>design/tokens.css</code>. Interface code uses the names.</p>
+<div><table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Curve</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--skein-ease-out</code></td>
+<td><code>cubic-bezier(0.22, 1, 0.36, 1)</code></td>
+<td>Anything that appears, leaves or answers an action. Fast start, soft landing.</td>
+</tr>
+<tr>
+<td><code>--skein-ease-in-out</code></td>
+<td><code>cubic-bezier(0.65, 0, 0.35, 1)</code></td>
+<td>Something already visible that moves to another place</td>
+</tr>
+<tr>
+<td><code>--skein-ease-fade</code></td>
+<td><code>cubic-bezier(0.25, 0.1, 0.25, 1)</code></td>
+<td>Color and opacity changes that do not move</td>
+</tr>
+</tbody>
+</table></div>
+<p>Linear motion is reserved for progress that represents real time or real work, such as a download bar.</p>
+<h2>Durations</h2>
+<div><table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Value</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--skein-duration-fast</code></td>
+<td>100 ms</td>
+<td>Hover, press, fades</td>
+</tr>
+<tr>
+<td><code>--skein-duration-base</code></td>
+<td>160 ms</td>
+<td>Menus, popovers, tabs opening and closing</td>
+</tr>
+<tr>
+<td><code>--skein-duration-moderate</code></td>
+<td>220 ms</td>
+<td>Sidebar, panels, Space changes</td>
+</tr>
+<tr>
+<td><code>--skein-duration-slow</code></td>
+<td>320 ms</td>
+<td>The longest allowed. Whole-layout changes only.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Leaving uses the next shorter duration than arriving.</p>
+<h2>Animation catalog</h2>
+<p>Every animation in the beta appears here. Add a row before adding an animation.</p>
+<div><table>
+<thead>
+<tr>
+<th>Surface</th>
+<th>What the person sees</th>
+<th>Animated properties</th>
+<th>Duration and curve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Button or tab hover, press</td>
+<td>Background changes</td>
+<td>background-color</td>
+<td>fast, fade</td>
+</tr>
+<tr>
+<td>Tab opens</td>
+<td>Tab fades in as neighbors slide aside</td>
+<td>opacity, transform</td>
+<td>base, out</td>
+</tr>
+<tr>
+<td>Tab closes</td>
+<td>Tab fades and neighbors close the gap</td>
+<td>opacity, transform</td>
+<td>fast then base, out</td>
+</tr>
+<tr>
+<td>Tab dragged</td>
+<td>Tab follows the pointer exactly, then settles on release</td>
+<td>transform</td>
+<td>base, out</td>
+</tr>
+<tr>
+<td>Menu or popover</td>
+<td>Fades in from its button</td>
+<td>opacity, transform</td>
+<td>base, out</td>
+</tr>
+<tr>
+<td>Compact rail expands</td>
+<td>Overlay slides from the window edge. The page stays still.</td>
+<td>transform</td>
+<td>moderate, out</td>
+</tr>
+<tr>
+<td>Docked sidebar or panel opens</td>
+<td>Panel slides in. The page resizes once.</td>
+<td>transform</td>
+<td>moderate, out</td>
+</tr>
+<tr>
+<td>Tab position changes</td>
+<td>Old strip fades out, layout changes once, new strip fades in</td>
+<td>opacity</td>
+<td>fast each way, fade</td>
+</tr>
+<tr>
+<td>Space changes</td>
+<td>Tab list slides toward the chosen Space. The page changes immediately.</td>
+<td>transform, opacity</td>
+<td>moderate, in-out</td>
+</tr>
+<tr>
+<td>Home appears</td>
+<td>Cards fade in together</td>
+<td>opacity</td>
+<td>base, fade</td>
+</tr>
+<tr>
+<td>Home card moved or resized</td>
+<td>Other cards slide to their new places</td>
+<td>transform</td>
+<td>base, in-out</td>
+</tr>
+<tr>
+<td>Focus begins or ends</td>
+<td>Panels fade, layout changes once</td>
+<td>opacity</td>
+<td>slow, fade</td>
+</tr>
+<tr>
+<td>Saved confirmation</td>
+<td>Short message fades in and out</td>
+<td>opacity</td>
+<td>base, fade</td>
+</tr>
+</tbody>
+</table></div>
+<p>These stay instant:</p>
+<ul>
+<li><strong>Switching tabs and typing in the address bar.</strong> People do both hundreds of times a day.</li>
+<li><strong>Commands run from the keyboard.</strong> The result appears at once.</li>
+<li><strong>Permission prompts, certificate warnings and recording indicators.</strong> A security signal must never be delayed or half visible.</li>
+<li><strong>Clock and timer digits.</strong> A display that moves every second is a distraction.</li>
+</ul>
+<h2>Rules for building an animation</h2>
+<ol>
+<li><strong>Animate only what the compositor can draw.</strong> Use <code>transform</code>, <code>translate</code>, <code>scale</code>, <code>rotate</code>, <code>opacity</code> or <code>background-color</code>. Mozilla lists these, along with the <code>offset-*</code> properties, as able to run on the compositor, away from the main thread.</li>
+<li><strong>Resize the web page at most once per animation.</strong> Animating the width of a sidebar makes the page lay itself out again on every frame. Slide the sidebar with <code>transform</code> and commit the new page width once, at the start or the end.</li>
+<li><strong>Watch for silent fallbacks.</strong> Mozilla documents cases where a transform drops back to the main thread, including large elements partly off screen, an <code>!important</code> override and some SVG content. Background color falls back with <code>currentColor</code> and on the root or body element.</li>
+<li><strong>Change state first, animate second.</strong> The tab is already closed when it starts to fade. Input is accepted during every animation.</li>
+<li><strong>Allow interruption.</strong> Reversing an open panel continues from its current position. It never jumps or queues.</li>
+<li><strong>Separate reading from writing.</strong> Measure layout with <code>promiseDocumentFlushed</code> before the animation, then write in <code>requestAnimationFrame</code>.</li>
+</ol>
+<h2>Reduced motion</h2>
+<p>Follow the Windows animation setting and offer the same choice inside Skein. Remove all movement. Keep fades of 100 ms or less so changes are still noticeable. Every action must finish with the same result. A custom theme can shorten or remove motion. It cannot add curves or exceed 320 ms.</p>
+<h2>How to prove it</h2>
+<div><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Method</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Correct values</td>
+<td><code>checks/repo.py</code> rejects unnamed curves and durations</td>
+<td>Every change</td>
+</tr>
+<tr>
+<td>Runs on the compositor</td>
+<td>Browser test asserts each catalog animation reports compositor playback, except where the catalog records an exception</td>
+<td>Every change once the harness exists</td>
+</tr>
+<tr>
+<td>No repeated layout</td>
+<td>Browser test counts reflows, following Mozilla’s tab-open and window-open reflow tests</td>
+<td>Every change once the harness exists</td>
+</tr>
+<tr>
+<td>Real frame rate</td>
+<td>Record presented frames and a Gecko profile on Windows for each catalog row</td>
+<td>Each milestone and release</td>
+</tr>
+<tr>
+<td>Feel</td>
+<td>Slow playback, interruption, reduced motion and a second person’s review</td>
+<td>Each new animation</td>
+</tr>
+</tbody>
+</table></div>
+<p>Run the frame-rate check on the 8 GB laptop and the 16 GB machine from the <a href="#windows">Windows test plan</a>. Repeat it with 1, 20 and 100 tabs, while a video plays and on the first run after launch.</p>
+<p><strong>Status.</strong> No animation has been built or measured. The curves and durations are engineering proposals that meet the requirement on paper. The test harness is feature DSN-05 in the <a href="#beta">beta scope</a>.</p>
+</article><article id="audit"><small>REVIEW DRAFT &nbsp; / &nbsp; 03</small><h1>What broke when we challenged Skein</h1>
 <p><a href="#README">Review index</a> · Review of the design and offline demos</p>
-<p><strong>Decision. Proceed to a small Windows prototype. Hold a daily browser release.</strong> Repeated testing reproduced faults in the offline demos, the written rules and a working persistence prototype. The evidence below separates them. There is no production browser here to test.</p>
+<p><strong>Update, 24 December 2026.</strong> The owner has since chosen Gecko and a full-featured first beta built in <a href="#beta">milestones</a>. The findings below still apply to it.</p>
+<p><strong>Decision at the time of review. Proceed to a small Windows prototype. Hold a daily browser release.</strong> Repeated testing reproduced faults in the offline demos, the written rules and a working persistence prototype. The evidence below separates them. There is no production browser here to test.</p>
 <h2>What the database proves</h2>
 <p>Imagine pressing Save, losing the browser before the confirmation appears and pressing Save again. The question is whether you get one complete item, two reminders or a broken bookmark. Words alone cannot answer it. The isolated Python prototype uses SQLite to persist a sample link, note, callback registration and operation receipt. The callback represents an alert that might arrive later. The test never sends a Windows notification.</p>
 <p>Run <code>python checks/storage.py</code> on the extracted package. All files are temporary. No real browsing history or account is used. SQLite is a test implementation. Choosing production storage remains a separate decision.</p>
@@ -388,7 +1424,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <li><strong>The project cannot keep up with upstream.</strong> Rebuild across an actual engine update, recheck extension behavior, migrate a disposable profile and rehearse a failed signed update. Pause public distribution if this cannot be repeated safely.</li>
 </ol>
 <p>No study participants, Windows builds, OS alert deliveries or extension installations were tested here. Every future change to these rules should add a failing example first and keep it after the fix.</p>
-</article><article id="identity"><small>REVIEW DRAFT &nbsp; / &nbsp; 02</small><h1>What should people remember about Skein?</h1>
+</article><article id="identity"><small>REVIEW DRAFT &nbsp; / &nbsp; 04</small><h1>What should people remember about Skein?</h1>
 <p><a href="#README">Review index</a> · Product proposal and competitive research</p>
 <p><strong>“I can close this and come back knowing exactly what to do.”</strong> That is the sentence to test. A recognizable browser needs a repeated action people value even when the sidebar, colors and widgets look completely different.</p>
 <h2>The signature interaction</h2>
@@ -438,7 +1474,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <li>At four weeks ask users to find a forgotten item, clear stale items and export their work. Count accidental resurfacing and reminders ignored. Separate novelty from durable usefulness.</li>
 </ol>
 <p>Track each outcome by task and device. Treat these as directional tests until recruitment and sample size justify broader claims. No interviews, uniqueness audit, trademark review or performance benchmarks have been completed. For rollout and safety see <a href="#resilience">implementation checks</a>.</p>
-</article><article id="personalization"><small>REVIEW DRAFT &nbsp; / &nbsp; 03</small><h1>A first run people can skip, change or combine</h1>
+</article><article id="personalization"><small>REVIEW DRAFT &nbsp; / &nbsp; 05</small><h1>A first run people can skip, change or combine</h1>
 <p><a href="#README">Review index</a> · <a href="#setup">Try the setup example</a></p>
 <h2>From installation to a useful first page</h2>
 <p>The installer installs Skein. The first window is ready to browse. An optional <strong>Make it yours</strong> card offers three equally reachable choices. Start with a task, browse all tools or keep the clean default. Dismissal completes setup permanently for this profile. Reopen it from Settings whenever desired.</p>
@@ -571,7 +1607,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 </ol>
 <h2>What to build first</h2>
 <p>Implement just three experiments sharing one record format. A developer can reopen a check, a reader can recover a question, and a planner can compare two sources. Test each against the person’s current method. Add another tool only when users demonstrate a repeated problem and the existing tools cannot express it simply.</p>
-</article><article id="resilience"><small>REVIEW DRAFT &nbsp; / &nbsp; 04</small><h1>How to keep personalization from breaking the browser</h1>
+</article><article id="resilience"><small>REVIEW DRAFT &nbsp; / &nbsp; 06</small><h1>How to keep personalization from breaking the browser</h1>
 <p><a href="#README">Review index</a> · Proposed implementation and release gates</p>
 <h2>One saved item, several ways to use it</h2>
 <p>Keep the <a href="#delivery">profile library</a> authoritative. A bookmark can have an optional follow-up containing a stable ID, bookmark reference, Space reference, action kind, validated action fields, ordered source references, next-step text, state, revision and optional task reference. Reuse existing task reminders. Store display preferences separately. Do not store a copy of personal content in layout files.</p>
@@ -671,7 +1707,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <li>Assign owners for browser patches, storage migration, accessibility and support. Record severity, affected build, last working build, reproduction using synthetic data, mitigation and regression test. Require a reviewed fix before resuming distribution.</li>
 </ol>
 <p>The <a href="#audit">audit</a> identifies the implemented SQLite subset. The offline demo exercises suggestion and layout logic only. The repository has no Windows browser implementation, production migration or operating-system notification service to certify.</p>
-</article><article id="layouts"><small>REVIEW DRAFT &nbsp; / &nbsp; 05</small><h1>A layout you can change without starting over</h1>
+</article><article id="layouts"><small>REVIEW DRAFT &nbsp; / &nbsp; 07</small><h1>A layout you can change without starting over</h1>
 <p><a href="#README">Review index</a> · Windows interaction specification</p>
 <p><strong>Required.</strong> Horizontal tabs, vertical tabs and compact mode all ship as core capabilities. Compact works with either orientation. Comfortable and touch spacing remain available. Everything below describes proposed behavior to test.</p>
 <h2>A ten-second change</h2>
@@ -704,6 +1740,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 </tbody>
 </table></div>
 <p>Offer an optional label for each saved layout, a thumbnail drawn from generic shapes, and a <strong>Try in this window</strong> action. No screenshot of a real page should enter a layout file. Start with horizontal top tabs and comfortable spacing as a familiarity hypothesis. Let people choose vertical on the first screen and skip onboarding entirely. No evidence establishes a universal default.</p>
+<p>Every layout change follows the <a href="#motion">motion requirement</a>: 60 FPS or better, smooth curves and at most one page resize.</p>
 <h2>Four equally supported experiences</h2>
 <div><table>
 <thead>
@@ -775,7 +1812,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <tr>
 <td>Visual style</td>
 <td>Font, scale, spacing, accent, active and inactive windows, opacity, animations, wallpaper, theme schedule and profile markers</td>
-<td>Honor contrast themes and reduced motion. Provide text alternatives for badges.</td>
+<td>Honor contrast themes and reduced motion. Animations can be shortened or turned off, and always meet the <a href="#motion">motion requirement</a>. Provide text alternatives for badges.</td>
 </tr>
 <tr>
 <td>Work area</td>
@@ -797,9 +1834,9 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <li><a href="https://www.sciencedirect.com/science/article/pii/S1071581909001566">Personalization research</a> describes the tension between reducing visual complexity and discovering features. Test with both newcomers and people returning to a heavily edited layout.</li>
 <li><a href="https://help.vivaldi.com/desktop/appearance-customization/edit-toolbars/">Vivaldi’s toolbar editor</a> establishes a useful comparison. Have participants move a command, recover it and then reuse only part of the layout in a second context.</li>
 </ul>
-</article><article id="product"><small>REVIEW DRAFT &nbsp; / &nbsp; 06</small><h1>What happens when you open Skein?</h1>
+</article><article id="product"><small>REVIEW DRAFT &nbsp; / &nbsp; 08</small><h1>What happens when you open Skein?</h1>
 <p><a href="#README">Review index</a> · Product specification for Windows</p>
-<p><strong>Owner requirements.</strong> Deep customization, a quiet interface, horizontal and vertical tabs, compact mode, separate Spaces, Focus mode, containers, Essentials, pinned tabs, a better way to use bookmarks and a homepage whenever there are no open tabs. Include clock, notes, timers, tasks, reminders and scheduling. Windows only for this phase. Revisit Linux and macOS after measuring adoption.</p>
+<p><strong>Owner requirements.</strong> Deep customization, a quiet interface, horizontal and vertical tabs, compact mode, separate Spaces, Focus mode, containers, Essentials, pinned tabs, a better way to use bookmarks and a homepage whenever there are no open tabs. Include clock, notes, timers, tasks, reminders and scheduling. Every animation runs at <a href="#motion">60 FPS or better with smooth curves</a>. The engine is Gecko and the <a href="#beta">first beta</a> contains the full feature list. Windows only for this phase. Revisit Linux and macOS after measuring adoption.</p>
 <p><strong>Proposed defaults.</strong> Everything below is a design recommendation for review. The owner has not prescribed exact shortcuts, widget placements or storage behavior.</p>
 <h2>First launch</h2>
 <p>Offer <a href="#personalization">optional role and interest suggestions</a>. The address bar works immediately. Skipping finishes setup. The proposed <a href="#identity">Pick up here</a> action works with or without personalization.</p>
@@ -892,7 +1929,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 </ol>
 <h2>Decisions to prototype</h2>
 <p>Compare a shortcut-only Essential against an always-live Essential. Compare a shared dashboard against per-Space overrides. Ask participants to predict where a link opens, which account they will see and what closing it removes. If their predictions fail, simplify the model before adding commands.</p>
-</article><article id="customization"><small>REVIEW DRAFT &nbsp; / &nbsp; 07</small><h1>A browser that fits different desks</h1>
+</article><article id="customization"><small>REVIEW DRAFT &nbsp; / &nbsp; 09</small><h1>A browser that fits different desks</h1>
 <p><a href="#README">Review index</a> · Design proposals grounded in user reports and product documentation</p>
 <p>A student working on a small laptop, a researcher with 90 tabs and a person navigating by keyboard can all want a less crowded browser. Their preferred layouts may be completely different. Let users change one part without having to adopt an entire theme or workflow.</p>
 <p>Use the <a href="#layouts">layout specification</a> for the required combinations. Compact mode controls what stays visible. Density controls spacing independently.</p>
@@ -1056,7 +2093,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <li>On a wide screen, ask them to put tabs on the right, retain a visible bookmarks panel on the left and compare two listings. Observe whether the page remains usable.</li>
 <li>With keyboard only, ask them to recreate a favorite setup, export it, import it into a clean profile and undo it. Record lost settings, misclicks and surprises.</li>
 </ol>
-</article><article id="home"><small>REVIEW DRAFT &nbsp; / &nbsp; 08</small><h1>Home, widgets and reminders</h1>
+</article><article id="home"><small>REVIEW DRAFT &nbsp; / &nbsp; 10</small><h1>Home, widgets and reminders</h1>
 <p><a href="#README">Review index</a> · Proposed behavior and implementation tests</p>
 <h2>A useful empty window</h2>
 <p>An optional <strong>Pick up here</strong> card shows one chosen next step in this Space. A blank Home always wins. Hiding the card preserves the bookmark and leaves it accessible by local search.</p>
@@ -1437,7 +2474,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 </tbody>
 </table></div>
 <p><strong>Prototype boundary.</strong> Build local tasks, notes, time blocks and a Windows scheduling experiment first. Account linking, shared calendars and background services need explicit decisions about operating cost, privacy and battery use.</p>
-</article><article id="perspectives"><small>REVIEW DRAFT &nbsp; / &nbsp; 09</small><h1>Other reasons people choose or leave a browser</h1>
+</article><article id="perspectives"><small>REVIEW DRAFT &nbsp; / &nbsp; 11</small><h1>Other reasons people choose or leave a browser</h1>
 <p><a href="#README">Review index</a> · Evidence and candidate requirements</p>
 <p>The rows below describe situations to investigate. A community post establishes that someone experienced a problem. Vendor documentation establishes that an approach exists. Neither tells us how many people want it. Priorities here reflect consequences and dependencies, with no claim of market ranking.</p>
 <h2>At the moment of switching</h2>
@@ -1587,8 +2624,9 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 </table></div>
 <h2>What this research still misses</h2>
 <p>These sources lean toward English-speaking enthusiasts and vendors. Recruit Windows users who stayed with defaults, people who abandoned a switch, users of assistive technology, people with unreliable connections and those on shared or managed machines. Include non-English speakers and Windows users who rely heavily on phones. Ask participants to rank actual dealbreakers and demonstrate their last frustrating task with sample data. Record contrary evidence alongside enthusiastic requests.</p>
-</article><article id="privacy"><small>REVIEW DRAFT &nbsp; / &nbsp; 10</small><h1>Privacy, extensions and engine choice</h1>
-<p><a href="#README">Review index</a> · Decision to make before building the browser shell</p>
+</article><article id="privacy"><small>REVIEW DRAFT &nbsp; / &nbsp; 12</small><h1>Privacy, extensions and engine choice</h1>
+<p><a href="#README">Review index</a> · Engine decided, extension tests still to run</p>
+<p><strong>Decision, 24 December 2026.</strong> Skein is built on Gecko, the Firefox engine. The comparison below records why. Full uBlock Origin must still be proven in the actual build during M0.</p>
 <h2>Decide what “supports uBlock Origin” means</h2>
 <p>People who just want fewer ads and people who maintain their own filtering rules may choose very different products. An older <a href="https://acceptableadscommittee.org/wp-content/uploads/2020/11/acceptable-ads-committee-mobileads-study.pdf#page=14">mobile ad study</a> reports concerns about interruption and screen space. <a href="https://www.reddit.com/r/browsers/comments/1wyr032/is_ublock_origin_lite_999_as_good_as_the_original/">Browser users comparing extensions</a> also discuss filter updates and advanced controls. Neither source measures current Windows demand. Ask which operations users rely on and test those operations.</p>
 <div><table>
@@ -1701,9 +2739,10 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <p>See <a href="#field-tests">layout recovery and import tests</a>. Treat layout files as data. Allow only documented controls and ranges. Keep trusted browser UI outside widget and theme content. Start with built-in cards. Review any third-party widget runtime separately before offering one.</p>
 <p>Use the maintained engine’s sandbox, certificate handling, credential storage and site protections. Keep secrets out of layout exports. Document local data paths, retention, backup contents, reset, export, uninstall and the difference between clearing history and deleting personal records. A private window does not conceal traffic from every network observer.</p>
 <p>Before a public build, assign an update owner, test signed distribution and urgent patches, independently review isolation and notification handling, and publish known limitations. Stop the release for a cross-profile disclosure, a bypassable identity indicator, silent data loss or an unsupported engine. These are proposed requirements and still need verification.</p>
-</article><article id="delivery"><small>REVIEW DRAFT &nbsp; / &nbsp; 11</small><h1>Windows build sequence and release checks</h1>
+</article><article id="delivery"><small>REVIEW DRAFT &nbsp; / &nbsp; 13</small><h1>Windows build sequence and release checks</h1>
 <p><a href="#README">Review index</a> · Planning only</p>
 <h2>Sequence the work around the biggest uncertainties</h2>
+<p>The <a href="#beta">beta scope</a> now sets the working order, milestones M0 to M10. The stages below explain the evidence each step needs. The owner has decided that every listed feature ships in the first beta and that each part is tested before the next begins.</p>
 <div><table>
 <thead>
 <tr>
@@ -1715,7 +2754,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <tbody>
 <tr>
 <td>0. Review</td>
-<td>Confirm which options are required, especially full uBO, offline scheduling and sync. Horizontal, vertical and compact layouts are required</td>
+<td>Confirm which options are required, especially full uBO, offline scheduling and sync. Gecko, 60 FPS motion, and horizontal, vertical and compact layouts are required</td>
 <td>Signed-off scope, explicitly deferred features, decisions recorded with reasons</td>
 </tr>
 <tr>
@@ -1821,10 +2860,10 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <h2>Unresolved risks and release authority</h2>
 <p>Before distribution name the owners for engine updates, data migrations, accessibility, privacy review, installer signing and support. A solo maintainer may cover several roles. Record backup coverage and what happens if an update cannot ship. Do not launch with unresolved data loss, isolation failures, misleading security UI or an unmaintained engine.</p>
 <p>Define support lifetime, funding, diagnostics retention and a security reporting address before inviting public users. Verify third-party notices and branding requirements before distributing any build. Keep the encrypted sync service, third-party widget marketplace, autonomous agents and cross-platform ports outside the initial delivery commitment. Revisit each with observed demand, cost and a named maintainer.</p>
-</article><article id="field-tests"><small>REVIEW DRAFT &nbsp; / &nbsp; 12</small><h1>Build one reliable path through the browser</h1>
+</article><article id="field-tests"><small>REVIEW DRAFT &nbsp; / &nbsp; 14</small><h1>Build one reliable path through the browser</h1>
 <p><a href="#README">Review index</a> · Windows engineering plan and field checks</p>
 <h2>First engineering decision</h2>
-<p>Run a Windows Firefox-based experiment first because full uBlock Origin and containers could be hard constraints. The engine decision remains open. Use a clean upstream version, document the exact tag and patch count, and repeat the build after an upstream update. Use <a href="#windows">Windows build guidance</a> and the <a href="#privacy">extension acceptance tests</a>. Neither a mockup nor an unpacked extension test establishes a shippable browser.</p>
+<p>The engine is Gecko. Start with a Windows Firefox-based build that proves full uBlock Origin and containers. Use a clean upstream version, document the exact tag and patch count, and repeat the build after an upstream update. Use <a href="#windows">Windows build guidance</a> and the <a href="#privacy">extension acceptance tests</a>. Neither a mockup nor an unpacked extension test establishes a shippable browser.</p>
 <div><table>
 <thead>
 <tr>
@@ -1931,6 +2970,16 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <td>Manual results for NVDA and Narrator</td>
 </tr>
 <tr>
+<td>Run every catalog animation with 1, 20 and 100 tabs</td>
+<td>No missed frame on either reference machine. See <a href="#motion">motion</a>.</td>
+<td>Presented-frame record and engine profile</td>
+</tr>
+<tr>
+<td>Reverse an animation halfway</td>
+<td>It continues from its current position and ends in the right state. Reduced motion gives the same result.</td>
+<td>Browser test and slow-motion review</td>
+</tr>
+<tr>
 <td>Disable every optional surface</td>
 <td>Address, navigation recovery and warnings stay reachable. Home can remain blank.</td>
 <td>Keyboard recording on fictional data</td>
@@ -1946,7 +2995,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <li>Keep anonymized findings with build, device, scenario, observed difficulty, impact, proposed fix, owner and retest result. No real URLs, private titles or recordings without explicit consent.</li>
 </ol>
 <p><strong>Proposed stop conditions.</strong> Any data loss, identity leak, inaccessible essential workflow, failed security update or unrecoverable layout stops expansion. If two people independently miss the same core action, revise and retest its placement. Report raw counts alongside times. This is a usability decision rule, not a population estimate. No participant tests or Windows runs have taken place.</p>
-</article><article id="research"><small>REVIEW DRAFT &nbsp; / &nbsp; 13</small><h1>What people need from a browser</h1>
+</article><article id="research"><small>REVIEW DRAFT &nbsp; / &nbsp; 15</small><h1>What people need from a browser</h1>
 <p><a href="#README">Overview</a> · Background for the <a href="#perspectives">broader Windows research</a></p>
 <p>See <a href="#layouts">layout research</a> for conflicting preferences about width and hover, and <a href="#field-tests">field tests</a> for how to evaluate them on Windows.</p>
 <p>For the new comparison of onboarding, specialist tools and task-centered browser studies see <a href="#identity">identity research</a>.</p>
@@ -2003,8 +3052,9 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <h2>Gaps to investigate</h2>
 <p>This review covers public English-language sources. No original interviews or Windows benchmarks have been conducted. Recruit beyond browser forums, including people with low bandwidth, shared computers, assistive technology, managed work accounts and multilingual workflows.</p>
 <p>Ask people to describe the last time they lost a page, abandoned a browser switch or recovered from an unexpected restart. Ask what they did next and what it cost them. Let them demonstrate with invented examples. Record whether the problem recurs, what already works and what would rule out Skein. Avoid collecting personal URLs or screenshots.</p>
-</article><article id="design"><small>REVIEW DRAFT &nbsp; / &nbsp; 14</small><h1>Three optional experiments</h1>
+</article><article id="design"><small>REVIEW DRAFT &nbsp; / &nbsp; 16</small><h1>Three optional experiments</h1>
 <p><a href="#README">Overview</a> · Concepts to test</p>
+<p><strong>Beta scope.</strong> The first concept ships as part of Pick up here. The comparison table and recorded routines stay outside the <a href="#beta">first beta</a> unless the owner adds them.</p>
 <p>The <a href="#layouts">core layout editor</a> comes first. These experiments extend ordinary controls and remain optional.</p>
 <h2>1. Leave a task and come back to it</h2>
 <p><strong>First signature experiment.</strong> Use the <a href="#resilience">same follow-up record</a> as Pick up here. A renter has twelve tabs open. Two listings look promising. They have five minutes before a meeting.</p>
@@ -2040,12 +3090,14 @@ Open all 3      Edit      Mark done      Delete
 <p>A student wants “study mode”. They choose a reading layout, a split view and a larger zoom level, preview the result and save it as one command. Undo returns the previous layout. A reset remains reachable by keyboard.</p>
 <p>Start with a short list of reversible interface actions. If users struggle to discover them, compare a searchable command list with an optional natural-language interface. Show every proposed change before applying it. Exclude account access, browsing data, permission changes, arbitrary scripts and actions on websites.</p>
 <h2>How to choose</h2>
-<p>After testing core customization, compare these ideas as additions to the browser. Show all three concepts in varied order during interviews. If participants consistently prefer another direction and can describe recent examples, change the priority before choosing an engine.</p>
-</article><article id="requirements"><small>REVIEW DRAFT &nbsp; / &nbsp; 15</small><h1>Feature priorities</h1>
+<p>After testing core customization, compare these ideas as additions to the browser. Show all three concepts in varied order during interviews. If participants consistently prefer another direction and can describe recent examples, raise it with the owner as a change to the <a href="#beta">beta scope</a>.</p>
+</article><article id="requirements"><small>REVIEW DRAFT &nbsp; / &nbsp; 17</small><h1>Feature priorities</h1>
 <p><a href="#README">Overview</a> · Proposed scope, open to revision</p>
 <p>This checklist supplements the <a href="#product">core product scope</a> and includes a narrower task-resumption experiment. The requirements below are proposed tests. They do not describe a working release.</p>
 <h2>Required layout behavior</h2>
 <p>Support horizontal and vertical tabs, independent compact mode, readable labels, touch-friendly spacing, reversible customization and full command access in each configuration. Verify the <a href="#field-tests">state matrix and transitions</a> before treating one orientation as complete.</p>
+<h2>Required motion quality</h2>
+<p>Every interface animation runs at 60 FPS or better and follows a smooth named curve. The <a href="#motion">motion requirement</a> defines how to measure it. An animation that cannot pass ships without motion.</p>
 <h2>Prototype with sample pages</h2>
 <div><table>
 <thead>
@@ -2159,10 +3211,10 @@ Open all 3      Edit      Mark done      Delete
 <li><strong>Optional automation.</strong> Test whether saved routines reduce repeated setup. Collect no page content for model training. Require a separate review before introducing cloud processing.</li>
 </ul>
 <p>A single serious data-loss, isolation or accessibility failure can block release even when few participants encounter it. Use observed frequency, impact and maintenance cost to order the remaining work.</p>
-</article><article id="windows"><small>REVIEW DRAFT &nbsp; / &nbsp; 16</small><h1>Windows development and testing</h1>
+</article><article id="windows"><small>REVIEW DRAFT &nbsp; / &nbsp; 18</small><h1>Windows development and testing</h1>
 <p><a href="#README">Overview</a> · Proposed plan for a fresh start</p>
 <h2>Work entirely from Windows</h2>
-<p>Use Windows 11 x64 as the proposed first test environment. A clean Windows machine should be able to clone, build, launch, debug, test and package Skein from PowerShell. Keep dependencies pinned and check the same steps on a Windows CI runner. Avoid requiring WSL or a second operating system. Decide older Windows and ARM64 support separately.</p>
+<p>Use Windows 11 x64 as the proposed first test environment. A clean Windows machine should be able to clone, build, launch, debug, test and package Skein. Mozilla’s build uses its own MozillaBuild shell. Keep dependencies pinned and check the same steps on a Windows CI runner. Avoid requiring WSL or a second operating system. Developers may also build for Windows from Linux if M0 proves it works. Only results from Windows count as evidence. Decide older Windows and ARM64 support separately.</p>
 <p>Start with the <a href="#field-tests">Windows integration and field plan</a>, including the 96 base layout states. Measure default and customized windows separately.</p>
 <h2>Optional study after the core layout prototype</h2>
 <p>Build a clickable prototype with fictional pages and local sample data. Compare it with participants’ existing method, including saved groups or workspaces if they use them. Use equivalent tasks and alternate which tool each participant tries first.</p>
@@ -2174,7 +3226,8 @@ Open all 3      Edit      Mark done      Delete
 <li>Compare each person’s total preparation and return time. Review errors and comments alongside the median. Report individual outcomes without personal browsing data.</li>
 </ol>
 <p><strong>Proposed decision rule.</strong> Continue if at least six of eight resume unaided, median combined time improves versus their usual method, and nobody loses work or exposes private data. This small sample guides iteration. It cannot establish population-wide demand. If writing a note costs more than it saves, test a version with only a selected return page.</p>
-<h2>Compare engine options before committing</h2>
+<h2>Engine options considered</h2>
+<p><strong>Decided on 24 December 2026.</strong> The owner chose the Firefox-based build. The table and comparison method remain as the record of the alternatives.</p>
 <div><table>
 <thead>
 <tr>
@@ -2207,8 +3260,9 @@ Open all 3      Edit      Mark done      Delete
 <li>Test a modest 8 GB laptop and a 16 GB or larger machine. Record OS, engine build, power mode, display scaling and extension set.</li>
 <li>Run cold launch and warm launch separately. Repeat five times with 1, 20 and 100 sample tabs. Record time to usable address bar, peak working set across processes, idle CPU and resume latency.</li>
 <li>Compare against Edge using identical pages and profiles with equivalent settings. Report ranges and failures. Avoid claims about battery life until measured unplugged under matched conditions.</li>
+<li>Record frame rates for every animation in the <a href="#motion">motion catalog</a> on both machines. A missed frame is a failure.</li>
 <li>Test keyboard only, Narrator, NVDA and, where available, JAWS. Check screen-reader announcements, reduced motion, high contrast, snapped windows and mixed-DPI monitors.</li>
 <li>Before real browsing, review permissions, origin display, sandboxing, profile storage, update delivery and the handling of sensitive addresses. Keep sample data until these checks pass.</li>
 </ul>
-<p>Follow the <a href="#delivery">delivery sequence</a> for the core project. Engine selection remains open pending the tests.</p>
+<p>Follow the <a href="#delivery">delivery sequence</a> for the core project. The M0 checks in the <a href="#beta">beta scope</a> must pass before interface work depends on the engine.</p>
 </article></main></html>
