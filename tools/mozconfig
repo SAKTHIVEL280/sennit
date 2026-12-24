@@ -6,4 +6,14 @@ ac_add_options --enable-bootstrap
 # Ship Microsoft's runtime files. Mozilla's own machines do this by default. Without them nothing starts on a clean PC.
 ac_add_options --with-redist
 ac_add_options --disable-tests
+
+# Sennit's own name, icon and settings (sennit/branding, placed by tools/brand.py). ENG-02
+ac_add_options --with-app-name=sennit
+ac_add_options --with-app-basename=Sennit
+ac_add_options --with-branding=browser/branding/sennit
+# Reports to Mozilla, and helpers that act while the browser is closed. ENG-02
+ac_add_options --disable-crashreporter
+ac_add_options --disable-default-browser-agent
+# Sennit has no update address yet, and Mozilla's would install Firefox over it. DLY-10 brings updates.
+ac_add_options --disable-updater
 mk_add_options MOZ_OBJDIR=/engine/obj

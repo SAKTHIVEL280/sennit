@@ -1,7 +1,8 @@
 """Build Sennit for Windows on Linux. See docs/engineering/build.md.
 
   python3 tools/build.py fetch   download Firefox, check its SHA-256 and unpack it
-  python3 tools/build.py build   build it in a container and write the installer to dist/
+  python3 tools/build.py patch   apply patches/ to it, undoing patches that changed or left
+  python3 tools/build.py build   do both, build in a container and write the installer to dist/
 """
 from pathlib import Path
 import hashlib
@@ -17,6 +18,7 @@ source = engine / 'firefox'
 image = 'localhost/sennit-build'
 pin = json.loads((root / 'engine.json').read_text(encoding='utf8'))
 origin = engine / 'firefox.sha256'  # the checksum of the archive that engine/firefox came from
+applied = engine / 'applied'  # a copy of every patch that engine/firefox already has
 
 
 def fetch():
@@ -42,9 +44,34 @@ def fetch():
     shutil.rmtree(fresh, ignore_errors=True)
     fresh.mkdir()
     subprocess.run(['tar', '-xf', archive, '--strip-components=1', '-C', fresh], check=True)
+    shutil.rmtree(applied, ignore_errors=True)
     origin.write_text(pin['sha256'], encoding='utf8')
     fresh.rename(source)
     print('Unpacked', source)
+
+
+def run_patch(file, *flags):
+    # Lines may have moved, but the text around a change must match exactly.
+    run = subprocess.run(['patch', '-p1', '--fuzz=0', '--forward', '--reject-file=-', '--no-backup-if-mismatch', *flags,
+                          '-d', source, '-i', file], capture_output=True, text=True)
+    if run.returncode:
+        sys.exit(f'{file.name} does not fit this source. Nothing after it was applied.\n{run.stdout}{run.stderr}')
+
+
+def patch():
+    applied.mkdir(exist_ok=True)
+    old, new = sorted(applied.glob('*.patch')), sorted((root / 'patches').glob('*.patch'))
+    # Leave the unchanged first ones alone, so the build does not recompile what they touch.
+    while old and new and old[0].name == new[0].name and old[0].read_bytes() == new[0].read_bytes():
+        old, new = old[1:], new[1:]
+    for file in reversed(old):
+        run_patch(file, '--reverse')
+        file.unlink()
+    for file in new:
+        run_patch(file, '--dry-run')
+        run_patch(file)
+        shutil.copy(file, applied)
+        print('Applied', file.name, flush=True)
 
 
 def build():
@@ -55,6 +82,7 @@ def build():
     free = shutil.disk_usage(engine).free // 10**9
     if free < 20:
         sys.exit(f'Only {free} GB of disk is free. Stop below 20 GB, see R-14 in docs/engineering/risks.md.')
+    patch()
     (engine / 'home').mkdir(exist_ok=True)
     output = engine / 'obj/dist'
     for old in output.glob('*.installer.exe'):
@@ -62,16 +90,16 @@ def build():
     subprocess.run(['podman', 'build', '--tag', image, '--file', root / 'tools/Containerfile', root / 'tools'], check=True)
     # Every tool, cache and result stays in engine/, so deleting that folder gives a clean start.
     subprocess.run(['nice', 'podman', 'run', '--rm', '--userns=keep-id', '--workdir=/engine/firefox',
-                    f'--volume={engine}:/engine', f'--volume={root / "tools/mozconfig"}:/mozconfig:ro',
+                    f'--volume={engine}:/engine', f'--volume={root}:/sennit:ro',
                     '--env=HOME=/engine/home', '--env=CARGO_HOME=/engine/home/.cargo',
-                    '--env=MOZBUILD_STATE_PATH=/engine/mozbuild', '--env=MOZCONFIG=/mozconfig',
-                    image, 'sh', '-ec', './mach --no-interactive build && ./mach --no-interactive package'], check=True)
+                    '--env=MOZBUILD_STATE_PATH=/engine/mozbuild', '--env=MOZCONFIG=/sennit/tools/mozconfig',
+                    image, 'sh', '-ec', 'python3 /sennit/tools/brand.py && ./mach --no-interactive build && ./mach --no-interactive package'], check=True)
     installer, = output.glob('*.installer.exe')
     (root / 'dist').mkdir(exist_ok=True)
     print('Installer:', shutil.copy(installer, root / 'dist'))
 
 
-commands = {'fetch': fetch, 'build': build}
+commands = {'fetch': fetch, 'patch': patch, 'build': build}
 if len(sys.argv) != 2 or sys.argv[1] not in commands:
     sys.exit(__doc__)
 commands[sys.argv[1]]()

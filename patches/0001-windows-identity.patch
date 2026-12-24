@@ -1,0 +1,249 @@
+Purpose: Windows shows Sennit in the installer, Installed apps, Default apps and file properties, and an
+         installed Firefox is left alone. Names were fixed text that no build option changes.
+         The profile gets its own folder, Sennit, instead of a place inside Mozilla's.
+         The last two files stop a claim that this program is Mozilla's when it asks Windows to pin itself.
+Feature: ENG-02
+Remove:  when these names follow the branding folder in Firefox itself. The pinning part when Microsoft
+         gives Sennit its own permission.
+
+--- a/browser/installer/windows/nsis/defines.nsi.in
++++ b/browser/installer/windows/nsis/defines.nsi.in
+@@ -20,7 +20,7 @@
+ !endif
+ 
+ # These defines should match application.ini settings
+-!define AppName               "Firefox"
++!define AppName               "Sennit"
+ !define AppVersion            "@APP_VERSION@"
+ !define GREVersion            @MOZILLA_VERSION@
+ !define AB_CD                 "@AB_CD@"
+@@ -30,11 +30,11 @@
+ !define PrivateBrowsingEXE    "private_browsing.exe"
+ !define MainWindowClass       "MozillaWindowClass"
+ !define DialogWindowClass     "MozillaDialogClass"
+-!define DDEApplication        "Firefox"
+-!define AppRegName            "Firefox"
++!define DDEApplication        "Sennit"
++!define AppRegName            "Sennit"
+ !define ToastAumidPrefix      "@MOZ_TOAST_APP_NAME@Toast-"
+ 
+-!define BrandProductName      "Firefox"
++!define BrandProductName      "Sennit"
+ !ifndef DEV_EDITION
+ !define BrandShortName        "@MOZ_APP_DISPLAYNAME@"
+ !endif
+--- a/browser/moz.configure
++++ b/browser/moz.configure
+@@ -12,6 +12,7 @@
+ 
+ 
+ imply_option("MOZ_APP_VENDOR", "Mozilla")
++imply_option("MOZ_APP_PROFILE", "Sennit")
+ imply_option("MOZ_APP_ID", "{ec8030f7-c20a-464f-9b0e-13a3a9e97384}")
+ # Include the DevTools client, not just the server (which is the default)
+ imply_option("MOZ_DEVTOOLS", "all")
+--- a/browser/installer/windows/nsis/shared.nsh
++++ b/browser/installer/windows/nsis/shared.nsh
+@@ -701,7 +701,7 @@
+     ${WriteRegStr2} $RegHive "$0" "DisplayName" "${BrandFullNameInternal}$3 (${ARCH} ${AB_CD})" 0
+     ${WriteRegStr2} $RegHive "$0" "HelpLink" "${HelpLink}" 0
+     ${WriteRegStr2} $RegHive "$0" "InstallLocation" "$8" 0
+-    ${WriteRegStr2} $RegHive "$0" "Publisher" "Mozilla" 0
++    ${WriteRegStr2} $RegHive "$0" "Publisher" "${CompanyName}" 0
+     ${WriteRegStr2} $RegHive "$0" "UninstallString" "$\"$8\uninstall\helper.exe$\"" 0
+     DeleteRegValue SHCTX "$0" "URLInfoAbout"
+ ; Don't add URLUpdateInfo which is the release notes url except for the release
+--- a/browser/installer/windows/nsis/installer.nsi
++++ b/browser/installer/windows/nsis/installer.nsi
+@@ -313,7 +313,7 @@
+   ${InitHashAppModelId} "$INSTDIR" "Software\Mozilla\${AppName}\TaskBarIDs"
+ 
+   ; Clean up old maintenance service logs
+-  ${CleanMaintenanceServiceLogs} "Mozilla\Firefox"
++  ${CleanMaintenanceServiceLogs} "Mozilla\${AppName}"
+ 
+   ${RemoveDeprecatedFiles}
+   ${RemovePrecompleteEntries} "false"
+@@ -1067,7 +1067,7 @@
+   ; Check for top-level profile directory
+   ; Note: This is the same check used to set $HadExistingProfile in stub.nsi
+   ${GetLocalAppDataFolder} $0
+-  ${If} ${FileExists} "$0\Mozilla\Firefox"
++  ${If} ${FileExists} "$0\${AppName}"
+     StrCpy $1 "true"
+   ${Else}
+     StrCpy $1 "false"
+--- a/browser/installer/windows/nsis/uninstaller.nsi
++++ b/browser/installer/windows/nsis/uninstaller.nsi
+@@ -477,7 +477,7 @@
+   ${EndIf}
+ 
+   ; Clean up old maintenance service logs
+-  ${un.CleanMaintenanceServiceLogs} "Mozilla\Firefox"
++  ${un.CleanMaintenanceServiceLogs} "Mozilla\${AppName}"
+ 
+   ; Remove any app model id's stored in the registry for this install path
+   DeleteRegValue HKCU "Software\Mozilla\${AppName}\TaskBarIDs" "$INSTDIR"
+@@ -735,7 +735,7 @@
+   ; subsequently deleted after checking. If the value is found during startup
+   ; the browser will offer to Reset Firefox. We use the UpdateChannel to match
+   ; uninstalls of Firefox-release with reinstalls of Firefox-release, for example.
+-  WriteRegStr HKCU "Software\Mozilla\Firefox" "Uninstalled-${UpdateChannel}" "True"
++  WriteRegStr HKCU "Software\Mozilla\${AppName}" "Uninstalled-${UpdateChannel}" "True"
+ 
+ !ifdef MOZ_MAINTENANCE_SERVICE
+   ; Get the path the allowed cert is at and remove it
+--- a/browser/components/BrowserGlue.sys.mjs
++++ b/browser/components/BrowserGlue.sys.mjs
+@@ -836,12 +836,12 @@
+       if (updateChannel) {
+         let uninstalledValue = lazy.WindowsRegistry.readRegKey(
+           Ci.nsIWindowsRegKey.ROOT_KEY_CURRENT_USER,
+-          "Software\\Mozilla\\Firefox",
++          "Software\\Mozilla\\Sennit",
+           `Uninstalled-${updateChannel}`
+         );
+         let removalSuccessful = lazy.WindowsRegistry.removeRegKey(
+           Ci.nsIWindowsRegKey.ROOT_KEY_CURRENT_USER,
+-          "Software\\Mozilla\\Firefox",
++          "Software\\Mozilla\\Sennit",
+           `Uninstalled-${updateChannel}`
+         );
+         if (removalSuccessful && uninstalledValue == "True") {
+--- a/browser/components/shell/WindowsDefaultBrowser.cpp
++++ b/browser/components/shell/WindowsDefaultBrowser.cpp
+@@ -25,7 +25,7 @@
+ #include <wchar.h>
+ #include <windows.h>
+ 
+-#define APP_REG_NAME_BASE L"Firefox-"
++#define APP_REG_NAME_BASE L"Sennit-"
+ 
+ static bool IsWindowsLogonConnected() {
+   WCHAR userName[UNLEN + 1];
+--- a/browser/app/nsBrowserApp.cpp
++++ b/browser/app/nsBrowserApp.cpp
+@@ -142,7 +142,7 @@
+       decltype(MessageBoxW)* messageBoxW =
+           (decltype(MessageBoxW)*)GetProcAddress(user32, "MessageBoxW");
+       if (messageBoxW) {
+-        messageBoxW(nullptr, wide_msg, L"Firefox",
++        messageBoxW(nullptr, wide_msg, L"Sennit",
+                     MB_OK | MB_ICONERROR | MB_SETFOREGROUND);
+       } else {
+         showMessageBox = false;
+--- a/browser/installer/windows/app.tag
++++ b/browser/installer/windows/app.tag
+@@ -1,4 +1,4 @@
+ ;!@Install@!UTF-8!
+-Title="Mozilla Firefox"
++Title="Sennit"
+ RunProgram="setup.exe"
+ ;!@InstallEnd@!
+\ No newline at end of file
+--- a/browser/installer/windows/Makefile.in
++++ b/browser/installer/windows/Makefile.in
+@@ -8,7 +8,7 @@
+ ifeq ($(TARGET_CPU), aarch64)
+ SFX_MODULE = $(topsrcdir)/other-licenses/7zstub/firefox/7zSD.ARM64.sfx
+ else
+-SFX_MODULE = $(topsrcdir)/other-licenses/7zstub/firefox/7zSD.Win32.sfx
++SFX_MODULE = $(topsrcdir)/$(MOZ_BRANDING_DIRECTORY)/setup.sfx
+ endif
+ 
+ INSTALLER_FILES = \
+--- a/browser/app/module.ver
++++ b/browser/app/module.ver
+@@ -1,8 +1,8 @@
+-WIN32_MODULE_COMPANYNAME=Mozilla Corporation
+-WIN32_MODULE_COPYRIGHT=©Firefox and Mozilla Developers; available under the MPL 2 license.
++WIN32_MODULE_COMPANYNAME=Sennit
++WIN32_MODULE_COPYRIGHT=©Sennit and Mozilla developers; available under the MPL 2 license.
+ WIN32_MODULE_PRODUCTVERSION=@MOZ_APP_WINVERSION@
+ WIN32_MODULE_PRODUCTVERSION_STRING=@MOZ_APP_VERSION@
+-WIN32_MODULE_TRADEMARKS=Firefox is a Trademark of The Mozilla Foundation.
++WIN32_MODULE_TRADEMARKS=
+ WIN32_MODULE_DESCRIPTION=@MOZ_APP_DISPLAYNAME@
+ WIN32_MODULE_PRODUCTNAME=@MOZ_APP_DISPLAYNAME@
+ WIN32_MODULE_NAME=@MOZ_APP_DISPLAYNAME@
+--- a/browser/app/pbproxy/module.ver
++++ b/browser/app/pbproxy/module.ver
+@@ -1,8 +1,8 @@
+-WIN32_MODULE_COMPANYNAME=Mozilla Corporation
+-WIN32_MODULE_COPYRIGHT=©Firefox and Mozilla Developers; available under the MPL 2 license.
++WIN32_MODULE_COMPANYNAME=Sennit
++WIN32_MODULE_COPYRIGHT=©Sennit and Mozilla developers; available under the MPL 2 license.
+ WIN32_MODULE_PRODUCTVERSION=@MOZ_APP_WINVERSION@
+ WIN32_MODULE_PRODUCTVERSION_STRING=@MOZ_APP_VERSION@
+-WIN32_MODULE_TRADEMARKS=Firefox is a Trademark of The Mozilla Foundation.
++WIN32_MODULE_TRADEMARKS=
+ WIN32_MODULE_DESCRIPTION=@MOZ_APP_DISPLAYNAME@
+ WIN32_MODULE_PRODUCTNAME=@MOZ_APP_DISPLAYNAME@
+ WIN32_MODULE_NAME=@MOZ_APP_DISPLAYNAME@
+--- a/ipc/app/module.ver
++++ b/ipc/app/module.ver
+@@ -1,4 +1,4 @@
+-WIN32_MODULE_COMPANYNAME=Mozilla Corporation
++WIN32_MODULE_COMPANYNAME=Sennit
+ WIN32_MODULE_PRODUCTVERSION=@MOZ_APP_WINVERSION@
+ WIN32_MODULE_PRODUCTVERSION_STRING=@MOZ_APP_VERSION@
+ WIN32_MODULE_DESCRIPTION=Plugin Container for @MOZ_APP_DISPLAYNAME@
+--- a/config/create_rc.py
++++ b/config/create_rc.py
+@@ -28,8 +28,6 @@
+ 
+ {include}
+ 
+-Identity LimitedAccessFeature {{ L"{lafidentity}_pcsmm0jrprpb2" }}
+-
+ 
+ /////////////////////////////////////////////////////////////////////////////
+ //
+@@ -300,12 +298,12 @@
+         fileflags=" | ".join(flags),
+         comment=overrides.get("WIN32_MODULE_COMMENT", ""),
+         copyright=overrides.get("WIN32_MODULE_COPYRIGHT", "License: MPL 2"),
+-        company=overrides.get("WIN32_MODULE_COMPANYNAME", "Mozilla Foundation"),
++        company=overrides.get("WIN32_MODULE_COMPANYNAME", "Sennit"),
+         description=overrides.get("WIN32_MODULE_DESCRIPTION", ""),
+         mfversion=overrides.get("WIN32_MODULE_FILEVERSION_STRING", milestone_string),
+         mpversion=overrides.get("WIN32_MODULE_PRODUCTVERSION_STRING", milestone_string),
+         module=overrides.get("WIN32_MODULE_NAME", ""),
+-        trademarks=overrides.get("WIN32_MODULE_TRADEMARKS", "Mozilla"),
++        trademarks=overrides.get("WIN32_MODULE_TRADEMARKS", ""),
+         binary=overrides.get("WIN32_MODULE_ORIGINAL_FILENAME", binary),
+         productname=overrides.get("WIN32_MODULE_PRODUCTNAME", display_name),
+         buildid=buildid,
+--- a/browser/components/shell/rust/shell_windows/src/limited_access_features.rs
++++ b/browser/components/shell/rust/shell_windows/src/limited_access_features.rs
+@@ -81,7 +81,7 @@
+ 
+ use base64::{Engine as _, engine::general_purpose::STANDARD};
+ use log;
+-use nserror::{NS_ERROR_UNEXPECTED, NS_OK, nsresult};
++use nserror::{NS_ERROR_NOT_AVAILABLE, NS_ERROR_UNEXPECTED, NS_OK, nsresult};
+ use nsstring::{nsACString, nsCString, nsString};
+ use sha2::{Digest, Sha256};
+ use std::borrow::Cow;
+@@ -261,19 +261,8 @@
+             NS_ERROR_UNEXPECTED
+         }),
+         Err(e) if e.code() == APPMODEL_ERROR_NO_PACKAGE.to_hresult() => {
+-            // The non-MSIX family name must match that set for `Identity
+-            // LimitedAccessFeature` in the resource file generated by
+-            // create_rc.py.
+-            const UNPACKAGED_FAMILY_NAME: &str = "MozillaFirefox_pcsmm0jrprpb2";
+-            const UNPACKAGED_PUBLISHER_ID: &str = "pcsmm0jrprpb2";
+-
+-            log::debug!(
+-                "Not an MSIX install, using Family Name: `{UNPACKAGED_FAMILY_NAME}` and Publisher ID: `{UNPACKAGED_PUBLISHER_ID}`"
+-            );
+-            Ok((
+-                FamilyName(UNPACKAGED_FAMILY_NAME.into()),
+-                PublisherId(UNPACKAGED_PUBLISHER_ID.into()),
+-            ))
++            // Microsoft gave this permission to Mozilla. Sennit has none, so it never asks.
++            Err(NS_ERROR_NOT_AVAILABLE)
+         }
+         Err(e) => {
+             log::error!("{e:?}");

@@ -1,0 +1,70 @@
+Purpose: Nothing about the person or this installation goes to Mozilla. Builds without the health report and
+         remote studies, stops the reports that the installer and uninstaller always send, takes Mozilla's
+         survey off the uninstaller, and leaves out the desktop launcher, which can download Firefox.
+Feature: ENG-02
+Remove:  when Firefox offers build options for these.
+
+--- a/browser/moz.configure
++++ b/browser/moz.configure
+@@ -3,11 +3,9 @@
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+ imply_option("MOZ_PLACES", True)
+-imply_option("MOZ_SERVICES_HEALTHREPORT", True)
+ imply_option("MOZ_SERVICES_SYNC", True)
+ imply_option("MOZ_DEDICATED_PROFILES", True)
+ imply_option("MOZ_BLOCK_PROFILE_DOWNGRADE", True)
+-imply_option("MOZ_NORMANDY", True)
+ imply_option("MOZ_PROFILE_MIGRATOR", True)
+ 
+ 
+--- a/toolkit/moz.configure
++++ b/toolkit/moz.configure
+@@ -4515,7 +4515,7 @@
+ 
+     @depends(target.abi)
+     def desktop_launcher_enabled(abi):
+-        return abi == "msvc"
++        return False
+ 
+     set_config("DESKTOP_LAUNCHER_ENABLED", True, when=desktop_launcher_enabled)
+     set_define("DESKTOP_LAUNCHER_ENABLED", True, when=desktop_launcher_enabled)
+--- a/browser/installer/windows/nsis/telemetry.nsh
++++ b/browser/installer/windows/nsis/telemetry.nsh
+@@ -48,9 +48,7 @@
+ Function SendTelemetryPing
+   Call PrepareTelemetryPing
+ 
+-  ; Send the ping request. This call will block until a response is received,
+-  ; but we shouldn't have any windows still open, so we won't jank anything.
+-  nsJSON::Set /http ping
++  ; Sennit never sends it.
+ FunctionEnd
+ 
+ ; Fills in the telemetry ping with baseline values common to the full and stub
+--- a/browser/installer/windows/nsis/uninstaller.nsi
++++ b/browser/installer/windows/nsis/uninstaller.nsi
+@@ -199,10 +199,6 @@
+ !insertmacro MUI_UNPAGE_INSTFILES
+ 
+ ; Finish Page
+-!define MUI_FINISHPAGE_SHOWREADME
+-!define MUI_FINISHPAGE_SHOWREADME_NOTCHECKED
+-!define MUI_FINISHPAGE_SHOWREADME_TEXT $(UN_SURVEY_CHECKBOX_LABEL)
+-!define MUI_FINISHPAGE_SHOWREADME_FUNCTION un.Survey
+ !define MUI_PAGE_CUSTOMFUNCTION_PRE un.preFinish
+ !define MUI_PAGE_CUSTOMFUNCTION_SHOW un.showFinish
+ !insertmacro MUI_UNPAGE_FINISH
+@@ -372,11 +368,7 @@
+     ; but this should be rare, and shouldn't affect the collection.
+     StrCpy $5 "${TELEMETRY_BASE_URL}/${TELEMETRY_UNINSTALL_PING_NAMESPACE}/$5/${TELEMETRY_UNINSTALL_PING_DOCTYPE}/${AppName}/$InstalledVersion/${UpdateChannel}/$InstalledBuildID?v=4"
+ 
+-    HttpPostFile::Post $6 "Content-Type: application/json$\r$\n" $5
+-    ; Pop the result. This could indicate an error if it's something other than
+-    ; "success", but we don't have any recovery path here anyway.
+-    Pop $5
+-
++    ; Sennit deletes the report without sending it.
+     ${Do}
+       Delete $6
+ 

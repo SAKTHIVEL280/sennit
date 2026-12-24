@@ -3,9 +3,13 @@
 $ErrorActionPreference = 'Stop'
 $share = '\\host.lan\Data\sennit'
 
+# Without a profile folder it starts the way a person starts it, with the browser's own profile.
 function Start-Browser([string]$Exe, [string]$Profile, [string[]]$Arguments = @()) {
-    New-Item -ItemType Directory -Force $Profile | Out-Null
-    $script:browser = Start-Process $Exe (@('--marionette', '--no-remote', '--profile', "`"$Profile`"") + $Arguments) -PassThru
+    if ($Profile) {
+        New-Item -ItemType Directory -Force $Profile | Out-Null
+        $Arguments = @('--no-remote', '--profile', "`"$Profile`"") + $Arguments
+    }
+    $script:browser = Start-Process $Exe (@('--marionette') + $Arguments) -PassThru
     foreach ($try in 1..120) {
         try { $script:socket = [Net.Sockets.TcpClient]::new('127.0.0.1', 2828); break } catch { Start-Sleep -Milliseconds 500 }
     }

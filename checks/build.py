@@ -51,3 +51,28 @@ code, output, unpacked = fetch(change_checksum=True)
 if not code or unpacked or 'SHA-256' not in output:
     sys.exit(f'FAIL source with a wrong checksum was accepted\n{output}')
 print('PASS source is unpacked and built only when it matches engine.json')
+
+# Patches: applied once, replaced when they change, and refused by name when they do not fit.
+with tempfile.TemporaryDirectory() as folder:
+    repo = Path(folder)
+    for name in ('tools', 'patches', 'engine/firefox'):
+        (repo / name).mkdir(parents=True)
+    shutil.copy(root / 'tools/build.py', repo / 'tools')
+    (repo / 'engine.json').write_text('{"source": "x/y", "sha256": "0"}', encoding='utf8')
+    file, patch = repo / 'engine/firefox/name.txt', repo / 'patches/0001-name.patch'
+    file.write_text('one\nFirefox\nthree\n', encoding='utf8')
+
+    def apply(old, new):
+        patch.write_text(f'Purpose: test\n\n--- a/name.txt\n+++ b/name.txt\n@@ -1,3 +1,3 @@\n one\n-{old}\n+{new}\n three\n', encoding='utf8')
+        run = subprocess.run([sys.executable, 'tools/build.py', 'patch'], cwd=repo, capture_output=True, text=True)
+        return run.returncode, run.stdout + run.stderr, file.read_text(encoding='utf8').split()[1]
+
+    for old, new in (('Firefox', 'Sennit'), ('Firefox', 'Sennit'), ('Firefox', 'Braid')):
+        code, output, found = apply(old, new)
+        if code or found != new:
+            sys.exit(f'FAIL patch to {new} left {found}\n{output}')
+    code, output, found = apply('Chrome', 'Sennit')
+    if not code or '0001-name.patch' not in output or found != 'Firefox':
+        sys.exit(f'FAIL a patch that does not fit was not refused cleanly, file says {found}\n{output}')
+    patch.unlink()
+print('PASS patches apply once, follow changes and are refused by name')
