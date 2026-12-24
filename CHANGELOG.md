@@ -10,6 +10,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - Peek: a link that would open a new tab opens over the page instead, as in Zen (SPC-13)
 - Hidden tabs and top bar that come back on hover or keyboard focus (LAY-09), with a decision record on hiding the address
 - A layout with the address and everything else in the tab column and only bookmarks on top, as in Zen (LAY-10), and a bookmarks bar for the other layouts (LAY-11)
+- A floating address bar that opens in the middle of the window, on by default in one column (LAY-12)
+- Rules for using space, in the design system and the agent guide
 - A theme for each Space, and one Customize panel for the window, Home and links (CUS-09, CUS-10)
 - Fifteen Home cards with up to three styles, any size and five backgrounds each, and a Home button (HOM-11 to HOM-14)
 - A look for Home: colors, blends, a picture, patterns, lettering and spacing (HOM-15)

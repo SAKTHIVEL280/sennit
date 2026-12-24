@@ -327,6 +327,11 @@ python3 checks/review.py
 <td>M3 for Spaces and containers, M7 for split view</td>
 </tr>
 <tr>
+<td>LAY-12 Floating address bar</td>
+<td>Open tabs, bookmarks from Firefox and visited pages</td>
+<td>M3 for tabs of other Spaces, and for Essentials and containers</td>
+</tr>
+<tr>
 <td>SPC-08 Close and restore</td>
 <td>Tabs, undo and restore, with a plain empty view</td>
 <td>M4, with the full Home decision table</td>
@@ -575,6 +580,12 @@ python3 checks/review.py
 <td>LAY-11</td>
 <td><a href="#layouts">Bookmarks bar</a></td>
 <td>It shows in every layout that has room, what does not fit is in its menu, and turning it off deletes nothing</td>
+<td>Not started</td>
+</tr>
+<tr>
+<td>LAY-12</td>
+<td><a href="#layouts">Floating address bar</a></td>
+<td>It opens by click, Ctrl+L and typing without losing a letter, also with an input method such as Japanese. The tabs darken behind it, and every row works by keyboard.</td>
 <td>Not started</td>
 </tr>
 <tr>
@@ -1192,6 +1203,10 @@ python3 checks/review.py
 <td>Decided by the owner</td>
 </tr>
 <tr>
+<td>In one column, clicking the address opens it large in the middle, as in Zen</td>
+<td>Decided by the owner</td>
+</tr>
+<tr>
 <td>Setup asks about every one of these choices</td>
 <td>Decided by the owner</td>
 </tr>
@@ -1308,7 +1323,7 @@ python3 checks/review.py
 <td>Proposed</td>
 </tr>
 <tr>
-<td>A Space’s theme colors only the tab strip and is weakened when text would be hard to read</td>
+<td>A Space’s theme colors the tab strip, and Home only if the person wants, and is weakened when text would be hard to read</td>
 <td>Proposed</td>
 </tr>
 <tr>
@@ -1317,6 +1332,10 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>Window buttons stay visible in the one-column layout, unlike in Zen</td>
+<td>Proposed</td>
+</tr>
+<tr>
+<td>The floating address bar is used only in one column unless the person chooses otherwise, and a new tab still shows Home</td>
 <td>Proposed</td>
 </tr>
 <tr>
@@ -1557,6 +1576,12 @@ python3 checks/review.py
 <td>Fades in from its button</td>
 <td>opacity, transform</td>
 <td>base, out</td>
+</tr>
+<tr>
+<td>Floating address bar opens or closes with the mouse</td>
+<td>The window darkens and the bar fades in. It never moves.</td>
+<td>opacity</td>
+<td>base then fast, out</td>
 </tr>
 <tr>
 <td>Compact rail expands</td>
@@ -2209,6 +2234,51 @@ python3 checks/review.py
 <li>Zen hides the window buttons until the pointer reaches the top edge. Sennit keeps them visible unless compact mode hides the bar they are in.</li>
 </ul>
 <p><strong>Bookmarks bar.</strong> It is off at first and works in every layout. With the address on top it is a second line below the address. Bookmarks that do not fit move into a menu at its end. An empty bar says what it is for. The single short row of horizontal tabs with hidden titles has no room for it, so it is not drawn there.</p>
+<h3>The floating address bar</h3>
+<p><strong>Owner decision, 24 December 2026.</strong> In one column, clicking the address opens it large in the middle of the window, as in Zen. The column is too narrow to read or edit a long address.</p>
+<p><strong>Proposed.</strong> Zen offers <a href="https://docs.zen-browser.app/user-manual/urlbar">three choices</a> for this. Sennit offers them under <strong>Customize → Window</strong>: in one column (already selected), always, or never. With <strong>Never</strong>, the address is edited where it stands.</p>
+<div><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Click the address, press Ctrl+L, or start typing in it</td>
+<td>The bar opens with the whole address selected, or with the typed letters</td>
+</tr>
+<tr>
+<td>Nothing typed yet</td>
+<td>It lists Essentials, open tabs of this Space and bookmarks</td>
+</tr>
+<tr>
+<td>Typing</td>
+<td>The first row searches, or goes to the address if it looks like one. Below it are matching tabs from every Space, bookmarks and visited pages.</td>
+</tr>
+<tr>
+<td>Arrow keys or Tab, then Enter</td>
+<td>Opens the marked row. An open tab is shown again, never opened twice.</td>
+</tr>
+<tr>
+<td>Escape</td>
+<td>Closes the bar and forgets what was typed</td>
+</tr>
+<tr>
+<td>Click outside</td>
+<td>Closes the bar and keeps the typed words for that tab until the window closes</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>A page cannot copy it while the tabs are visible.</strong> The whole window darkens behind it, tabs included. A web page can only darken itself. With the tabs hidden this sign is missing, which ADR 5 lists as a case to test.</li>
+<li>The field stays in the same place while the list below it grows and shrinks.</li>
+<li>It shows the container whose logins the next page will use, by icon and name.</li>
+<li>A new tab still shows Home. The bar does not cover it until the person clicks or types.</li>
+<li>In compact mode it opens without bringing the hidden column back.</li>
+<li>It is Firefox’s own address bar in another place, so search settings, warnings and private windows work as they do there. Site information and permission prompts stay at the address in the column.</li>
+</ul>
 <h2>Compact mode: hide it, then bring it back</h2>
 <p>Compact mode gives the space to the page. The person chooses what hides, as in <a href="https://docs.zen-browser.app/user-manual/compact-mode">Zen’s compact mode</a>.</p>
 <div><table>
@@ -2241,7 +2311,7 @@ python3 checks/review.py
 <p><strong>Bringing a bar back.</strong> It slides over the page, which never moves or resizes.</p>
 <ul>
 <li><strong>Pointer.</strong> Move to the window edge where the bar lives. It opens after 120 ms and closes 300 ms after the pointer leaves. Passing over the edge quickly opens nothing. Both delays can be changed.</li>
-<li><strong>Keyboard.</strong> A hidden bar appears as soon as the focus enters it, for example with Ctrl+L, F6 or Tab, and leaves with the focus.</li>
+<li><strong>Keyboard.</strong> A hidden bar appears as soon as the focus enters it, for example with F6 or Tab, and leaves with the focus. Ctrl+L brings the address the same way, or opens the floating address bar where that is on.</li>
 <li><strong>Touch.</strong> Swipe in from that edge. Unproven until it is tried on a touch screen.</li>
 <li>A bar stays open while its menu is open, while someone types in it and while a tab is dragged.</li>
 <li>Turning compact mode on says which edge to use and offers Undo.</li>
@@ -2432,7 +2502,7 @@ python3 checks/review.py
 </ul>
 <p>The proposed <a href="#identity">Pick up here</a> action works with or without personalization.</p>
 <h2>Imagine an ordinary morning</h2>
-<p>Sennit opens to Home. In this example the student has chosen vertical tabs. A left column shows four Essentials in one row, the tabs, and the Spaces as icons at the bottom. The page has a clock, today's next task and a button to add a widget. Press Ctrl+L and start typing immediately. Open a website and Home gives way to the page. The sidebar now shows live tabs. Nothing else has to move.</p>
+<p>Sennit opens to Home. In this example the student has chosen vertical tabs. A left column shows four Essentials in one row, the tabs, and the Spaces as icons at the bottom. The page has a clock, today's next task and a button to edit Home. Press Ctrl+L and start typing immediately. Open a website and Home gives way to the page. The sidebar now shows live tabs. Nothing else has to move.</p>
 <p>Switch from Personal to Study. The chosen container opens the university site. Check the signed-in account on the page. A saved article carries the note “Compare the sample sizes”. Turn that into a task for 4 pm. Start a 25-minute focus session with the article and a PDF side by side. When the final tab closes, Study Home shows that task and its source if the student enabled the Tasks card. Returning to Personal restores its previous active tab.</p>
 <h2>Define the objects before drawing the interface</h2>
 <div><table>
@@ -2654,7 +2724,7 @@ python3 checks/review.py
 <h3>Containers and Spaces belong to the user</h3>
 <ul>
 <li><strong>Containers.</strong> Anyone can create, rename, recolor and delete them, and give each an icon. Deleting one first lists its Essentials, open tabs and Spaces.</li>
-<li><strong>New Space.</strong> Choose a name, icon, color, container and Home in one short form. <strong>Same Home</strong> is already selected and <strong>Its own Home</strong> sits beside it. A person can change this choice later. An own Home starts as a copy, and going back to the shared Home can be undone.</li>
+<li><strong>New Space.</strong> Choose a name, icon, theme, container and Home in one form. <strong>Same Home</strong> is already selected and <strong>Its own Home</strong> sits beside it. A person can change this choice later. An own Home starts as a copy, and going back to the shared Home can be undone.</li>
 <li><strong>Icon collection.</strong> Containers and Spaces share one searchable picker with thousands of icons, grouped by topic, plus recently used ones. It works offline and by keyboard. See the icon rules.</li>
 </ul>
 <h3>Resolve competing rules predictably</h3>
@@ -2728,7 +2798,7 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>Window</td>
-<td>Tab position, address in the tab column, bookmarks bar, compact mode and what it hides, spacing, corners, width of the tab column, Essentials look and names, close button, Home and Pick up here buttons</td>
+<td>Tab position, address in the tab column, <a href="#layouts">floating address bar</a>, bookmarks bar, compact mode and what it hides, spacing, corners, width of the tab column, Essentials look and names, close button, Home and Pick up here buttons</td>
 </tr>
 <tr>
 <td>Home</td>
@@ -2743,7 +2813,7 @@ python3 checks/review.py
 <p>The fuller toolbar editor, shortcuts, side panels and shared layouts come later in M8.</p>
 <h3>A theme for each Space</h3>
 <ul>
-<li><strong>Color.</strong> One of 24, or any color the person picks. The first seven also color the Space’s icon and its container. The theme tints the tab strip and nothing else. In the one-column layout that includes the navigation buttons. The selected tab, the address bar, menus and pages keep Sennit’s colors, so warnings always look the same.</li>
+<li><strong>Color.</strong> One of 24, or any color the person picks. The first seven also color the Space’s icon and its container. The theme tints the tab strip, and Home if the person chooses <strong>Like the Space</strong> there. In the one-column layout that includes the navigation buttons. The selected tab, the address bar, menus and pages keep Sennit’s colors, so warnings always look the same.</li>
 <li><strong>Blends.</strong> Up to three colors can be mixed into each other, straight in any direction or outward from a corner. Twelve blends are ready-made. A blend is always the person’s choice. Sennit’s own controls stay flat.</li>
 <li><strong>Strength.</strong> 0 to 100%, starting at a soft 16% for one color and 60% for a blend.</li>
 <li><strong>Always readable.</strong> If a color would make text hard to read, Sennit draws it weaker and says so. Text keeps a contrast of at least 4.5 to 1 and outlines at least 3 to 1, whatever is chosen. On a blend this holds at every point, with the pattern and a pointed-at row on top.</li>
@@ -3890,7 +3960,7 @@ python3 checks/review.py
 <li><a href="https://www.w3.org/TR/wcag/">WCAG 2.2</a> and its <a href="https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements?trk=article-ssr-frontend-pulse_little-text-block">dragging guidance</a> inform the review. Every drag must have a click or tap alternative plus keyboard operation. Test visible focus under overlays, zoom, pointer targets, reduced motion and screen-reader labels. These references do not certify the browser.</li>
 </ul>
 <h2>A practical test matrix</h2>
-<p>Automate all 24 combinations of four edges, two compact states and three spacing preferences. Run each with 0, 1, 12 and 100 live tabs, giving 96 base states. In addition test transitions that simple screenshots miss.</p>
+<p>Automate all 24 combinations of four edges, two compact states and three spacing preferences. Run each with 0, 1, 12 and 100 live tabs, giving 96 base states. Repeat the left and right states with the address in the tab column, and the compact states once for each thing compact mode can hide. In addition test transitions that simple screenshots miss.</p>
 <div><table>
 <thead>
 <tr>
@@ -4043,7 +4113,7 @@ Check the late bus home from Oak Street.
 
 Open all 3      Edit      Mark done      Delete
 </code></pre>
-<p>Start with an ordinary browser window. Show the return view only when requested. Keep the address, site identity and permission prompts visible in every layout. Saved-work search runs locally without forwarding notes to a web search provider.</p>
+<p>Start with an ordinary browser window. Show the return view only when requested. Keep the address, site identity and permission prompts within reach in every layout, under the conditions for hiding them. Saved-work search runs locally without forwarding notes to a web search provider.</p>
 <h3>What if a warning stays open?</h3>
 <p>A page can reload at the same address while the user considers a warning. A queued close can also reach a replacement tab after the warning is accepted. Bind each decision to the original tab lifetime, document and edit revisions, profile and container. Validate all of them together with current activity in the same serialized engine action that closes that page. A navigation, new upload, edit, revoked consent or loss of reliable state cancels that close. Keep the saved links and list the skipped tabs. If the engine cannot guarantee the final check and close as one action, the review offers manual closing only.</p>
 <h3>The promise has limits</h3>

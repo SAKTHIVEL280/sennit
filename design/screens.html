@@ -325,7 +325,8 @@ h1,h2,h3{font-size:inherit;font-weight:var(--sennit-weight-strong)}
 .addr{position:relative;flex:1 0 180px;min-width:0;height:var(--sennit-control-height);display:flex;align-items:center;margin-inline:var(--sennit-space-1);border:var(--sennit-border-width) solid var(--sennit-color-control-border);border-radius:var(--sennit-radius-control)}
 .addr:focus-within{outline:var(--sennit-focus-width) solid var(--sennit-color-focus-ring);outline-offset:-1px}
 .addr input{width:100%;min-width:0;height:100%;padding:0 var(--sennit-space-1);border:0;background:none;outline-color:transparent}
-.addr input::placeholder{color:var(--sennit-color-text-muted);opacity:1}
+.addr input::placeholder{color:var(--sennit-color-text-muted);opacity:1;text-overflow:ellipsis}
+.addr input:placeholder-shown,.ask2 input:placeholder-shown{text-overflow:ellipsis}
 .addr .ask{position:relative;flex:1 0 90px;min-width:0;height:100%;display:flex;align-items:center}
 .addr .url{position:absolute;inset-inline:var(--sennit-space-1);pointer-events:none;color:var(--sennit-color-text-muted)}
 /* The end of a site name says whose site it is, so a long name loses its start. */
@@ -562,6 +563,17 @@ textarea.field{display:block;resize:none;field-sizing:content;min-height:64px;ma
 .tip{position:fixed;z-index:12;max-width:320px;padding:var(--sennit-space-1) var(--sennit-space-2);border-radius:var(--sennit-radius-control);background:var(--sennit-color-text);color:var(--sennit-color-surface);pointer-events:none;overflow-wrap:anywhere}
 .veil{position:absolute;bottom:0;z-index:3;display:grid;place-items:center;padding:var(--sennit-space-6);background:light-dark(color-mix(in srgb,var(--sennit-color-text) 38%,transparent),color-mix(in srgb,var(--sennit-color-frame) 72%,transparent))}
 .peek{width:min(100%,960px);height:100%;min-height:0;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);background:var(--sennit-color-surface);border-radius:var(--sennit-radius-card);box-shadow:var(--sennit-shadow-raised);overflow:hidden}
+/* The floating address bar: over everything in the window, so it never looks like part of a page. */
+.seekwrap{position:absolute;inset:0;z-index:7;display:grid;grid-template:18% minmax(0,1fr)/minmax(0,1fr);justify-items:center;align-items:start;padding-inline:var(--sennit-space-4);background:light-dark(color-mix(in srgb,var(--sennit-color-text) 38%,transparent),color-mix(in srgb,var(--sennit-color-frame) 72%,transparent))}
+.seek{grid-row:2;width:min(100%,720px);max-height:calc(100% - 16px);display:grid;grid-template:auto minmax(0,auto)/minmax(0,1fr);background:var(--sennit-color-surface);border:var(--sennit-border-width) solid var(--sennit-color-control-border);border-radius:var(--sennit-radius-card);box-shadow:var(--sennit-shadow-raised);overflow:hidden}
+.ask2{display:flex;align-items:center;gap:var(--sennit-space-3);height:56px;padding-inline:var(--sennit-space-4)}
+.ask2 input{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;font-size:var(--sennit-text-title);line-height:var(--sennit-line-title);outline-color:transparent}
+.ask2 input::placeholder{color:var(--sennit-color-text-muted);opacity:1;text-overflow:ellipsis}
+.ask2 .box{max-width:30%}
+.guesses{overflow:auto;padding:var(--sennit-space-2);border-top:var(--sennit-border-width) solid var(--sennit-color-divider)}
+.guesses .item{min-height:40px;gap:var(--sennit-space-3)}
+.guesses .item .cut{flex:0 1 auto}.guesses .item .host{flex:1 1 60px}.guesses .item .kind{flex:none;max-width:35%}
+.guesses .item[aria-selected=true]{background:var(--sennit-color-hover);outline:var(--sennit-focus-width) solid var(--sennit-color-focus-ring);outline-offset:-2px}
 .veil.side{place-items:stretch end;padding:0}
 .veil.side .peek{width:min(100%,max(56%,420px));border-radius:0}
 .peek>header{height:44px;display:flex;align-items:center;gap:var(--sennit-space-1);padding-inline:var(--sennit-space-3) var(--sennit-space-1)}
@@ -631,7 +643,7 @@ textarea.field{display:block;resize:none;field-sizing:content;min-height:64px;ma
 @container page (width<680px){.home{padding:var(--sennit-space-6) var(--sennit-space-4)}.cards{gap:var(--sennit-space-6) var(--sennit-space-4)}.sheet{padding-block:var(--sennit-space-8) var(--sennit-space-6);padding-inline:64px var(--sennit-space-4)}}
 @container win (width<1100px){.short .essentials{display:none}.now{flex-basis:140px}}
 @container win (width<900px){.tools .opt{display:none}}
-@container win (width<840px){.win[data-edge=left] .fwd{display:none}}
+@container win (width<840px){.win[data-edge=left] .fwd,.tools .addr:not(:has(.url)) .box span{display:none}}
 @container win (width<720px){.panel{width:100%}.veil{padding:var(--sennit-space-2)}.peek .box span{display:none}.wb button{width:36px}.tools .gohome{display:none}.tools .fwd,.box span,.across .spacebtn .cut,.across .spacebtn .chev,.across .essentials,.across .row1 .mini,.now .cut,.short .word .num{display:none}.now{flex:none}.site article,.site>nav{padding-inline:20px}}
 @media (forced-colors:active){.tab.sel,.bench [aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}.strip,.pop,.msg{border:1px solid CanvasText}.fav,.tile{border:1px solid currentColor}}
 </style>
@@ -685,6 +697,10 @@ textarea.field{display:block;resize:none;field-sizing:content;min-height:64px;ma
 <section><h2>Fifth round: more color, cards of any size, less empty space</h2>
 <p>The owner found the color choice too small, a clock that filled a whole row with nothing beside it, and setup pictures squeezed into one row above empty space.</p>
 <ul><li><b>Colors can be mixed.</b> 24 colors, 12 ready-made blends, or up to three of one’s own, with direction, strength and pattern, for a Space and for Home. Sennit’s own controls stay flat. A blend is drawn weaker if text would be hard to read anywhere on it.</li><li><b>A card keeps the size it is given.</b> Drag its corner or use the arrow keys. Numbers, dials and calendars grow with it. The old rule stretched cards to close every gap, which made a small clock a wide empty box. It is now a choice.</li><li><b>Setup and New Space use their room.</b> The layouts are large pictures below each other, what hides is shown and not only named, and New Space has two columns.</li></ul></section>
+
+<section><h2>Sixth round: the address opens in the middle</h2>
+<p>The owner asked for Zen’s floating address bar in the one-column layout. The column shows only the start of an address, so there is no room to edit one.</p>
+<ul><li><b>Tabs and page both go dark behind it.</b> A web page can draw anything inside itself, also a false address bar. It cannot darken the tabs.</li><li><b>The field never moves.</b> The list below it grows and shrinks while someone types, and the eye stays in one place.</li><li><b>Home stays in view in a new tab.</b> Zen opens the bar there at once. In Sennit, Home holds the next step, so the bar waits for a click or the first letter.</li></ul></section>
 
 <section><h2>What was studied</h2>
 <p>Public product pages, looked at on 24 December 2026: Things, iA Writer, Nova, Linear, Bear, Obsidian, Sublime Merge, Readwise Reader, Vivaldi, Zen and Helium. The apps themselves were not installed. The Craftwork search was not connected. Mozilla’s support page for vertical tabs did not load. For the third round: the code of Zen 1.26 for Essentials, Spaces, compact mode, themes and Glance. For first launch: the code of the installed Zen 1.26, GOV.UK’s guidance on question pages and Apple’s guidance on onboarding.</p>
@@ -980,7 +996,7 @@ function fresh(kind) {
     until: { text: 'Methods section due', date: '2027-01-29', from: '2026-11-02' }, zones: [['Lisbon', 'Europe/Lisbon'], ['Toronto', 'America/Toronto'], ['Tokyo', 'Asia/Tokyo']],
     marks: ['catalog', 'journal', 'mail', 'bus', 'recipes', 'oak', 'chords', 'guide'],
     sites: ['journal', 'data', 'catalog', 'bus', 'recipes', 'chords'], reading: ['guide', 'recipes', 'bus'], habits: [{ text: 'Write 200 words', days: [1, 1, 1] }, { text: 'Walk outside', days: [1, 0, 1] }], calc: '', timer: { total: 1500, left: 1500, end: null },
-    set: { density: '', corners: 'soft', side: 256, ess: 'plain', names: false, x: 'hover', home: true, pickup: true, link: 'new', peek: 'center', marks: false },
+    set: { density: '', corners: 'soft', side: 256, ess: 'plain', names: false, x: 'hover', home: true, pickup: true, link: 'new', peek: 'center', marks: false, float: 'one' },
     home: { mode: 'plain', names: true },
     recent: ['home-search', 'music', 'chef-hat'], ubo: true, closed: [],
   };
@@ -1400,6 +1416,44 @@ function drawPeek(t) {
   placeOver();
 }
 function placeOver() { const r = page.getBoundingClientRect(), w = win.getBoundingClientRect(), s = setup ? 1000 / w.width : 1; for (const e of $$('.veil,.panel', win)) { e.style.top = (r.top - w.top) * s + 'px'; if (e.matches('.veil')) { e.style.left = r.left - w.left + 'px'; e.style.width = r.width + 'px'; } } }
+/* The floating address bar. The whole window goes dark behind it, tabs included. A web page cannot do that, so it cannot draw a false one. */
+let seek = null, draft = {};
+const floating = () => !setup && (D.set.float === 'always' || (D.set.float === 'one' && one()));
+const spot = () => (homeOver || form ? 'home' + D.cur : cur().sel || 'home' + D.cur);
+function openSeek(text) {
+  if (seek) return; closePop(); slid = false; $('.slid')?.remove(); const t = picked(), i = t && info(t), c = box((t && t.cid) || cur().cid), full = i ? i.host + i.path : '', kept = draft.at === spot() ? draft.q : null;
+  seek = { from: document.activeElement?.dataset?.k, full, at: -1 };
+  win.insertAdjacentHTML('beforeend', `<div class="seekwrap" data-do="shutseek"><form class="seek" role="dialog" aria-modal="true" aria-label="Address"><div class="ask2">${ic(t ? 'lock' : 'search', 20, 'muted')}<input name="q" role="combobox" aria-label="Address" aria-expanded="true" aria-controls="guesses" aria-autocomplete="list" data-k="seek" autocomplete="off" spellcheck="false" ${i ? 'dir="ltr"' : ''} placeholder="${D.search ? `Search with ${D.search} or enter address` : 'Search or enter address'}"><span class="box small" role="img" aria-label="Uses the logins in ${esc(c.name)}" title="Uses the logins in ${esc(c.name)}" style="${col(c.color)}">${ic(c.icon, 14)}<span class="cut" dir="auto">${esc(c.name)}</span></span></div><div class="guesses" id="guesses" role="listbox" aria-label="Suggestions"></div></form></div>`);
+  const w = $('.seekwrap'), q = $('input', w); seek.el = w; q.value = text ?? kept ?? full; drawGuesses(q.value); q.focus({ preventScroll: true }); text === undefined ? q.select() : q.setSelectionRange(text.length, text.length);
+  const f = floats(); for (const k of ['tabs', 'bar']) if (f[k]) reveal(k, false);
+  anim(w, [{ opacity: 0 }, { opacity: 1 }], 'base', 'out');
+}
+function shutSeek(keep, back) {
+  if (!seek) return; const { el, from, full } = seek, v = $('input', el).value; seek = null; draft = keep && v.trim() && v !== full ? { at: spot(), q: v } : {};
+  el.inert = true; anim(el, [{ opacity: 1 }, { opacity: 0 }], 'fast', 'out').then(() => el.remove()); if (back && from) $$(`[data-k="${CSS.escape(from)}"]`).filter((e) => e.offsetParent).pop()?.focus({ preventScroll: true });
+}
+const looksLike = (q) => /^[^\s]+\.[^\s.]{2,}(\/\S*)?$/.test(q);
+function drawGuesses(q) {
+  const list = $('.guesses', seek.el), f = q.trim().toLowerCase(), typed = f && q !== seek.full, open = [], other = [], now = picked();
+  for (const sp of [cur(), ...D.spaces.filter((s) => s !== cur())]) for (const t of sp === cur() ? [...D.ess[sp.cid], ...sp.tabs] : sp.tabs) if (t !== now && !open.some((o) => o[4] !== `Open in ${sp.name}` && o[5] === t.site && !t.query) && (typed ? (info(t).title + ' ' + info(t).host + info(t).path).toLowerCase().includes(f) : sp === cur())) open.push([`goto:${sp.id}/${t.id}`, fav(t), info(t).title, info(t).host, sp === cur() ? (t.ess ? 'Essential' : 'Open tab') : `Open in ${sp.name}`, t.site]);
+  for (const k in SITES) { const i = info({ site: k }); if (!all().some((t) => t.site === k) && (typed ? (i.title + ' ' + i.host + i.path).toLowerCase().includes(f) : D.marks.includes(k))) other.push([`site:${k}`, fav({ site: k }), i.title, i.host, D.marks.includes(k) ? 'Bookmark' : 'Visited before']); }
+  const first = typed ? [['typed', ic(looksLike(f) ? 'world' : 'search', 16, 'muted'), q.trim(), '', looksLike(f) ? 'Go to this address' : `Search${D.search ? ' with ' + D.search : ''}`]] : [];
+  list.innerHTML = [...first, ...open.slice(0, typed ? 4 : 6), ...other.slice(0, 3)].map(([act, icon, title, host, why], n) => `<button type="button" class="item" role="option" tabindex="-1" id="guess-${n}" data-do="${esc(act)}"><span class="slot">${icon}</span><span class="cut" dir="auto">${esc(title)}</span><span class="cut host muted small" dir="ltr">${esc(host)}</span><span class="cut kind small muted" dir="auto">${esc(why)}</span></button>`).join('');
+  list.hidden = !list.children.length; aim(typed ? 0 : -1);
+}
+function aim(n) { const l = $$('.guesses .item', seek.el), i = $('input', seek.el); seek.at = n; l.forEach((e, k) => e.setAttribute('aria-selected', k === n)); n < 0 ? i.removeAttribute('aria-activedescendant') : i.setAttribute('aria-activedescendant', 'guess-' + n); l[n]?.scrollIntoView({ block: 'nearest' }); }
+function goTo(q) { const known = Object.keys(SITES).find((k) => q === SITES[k][1] + SITES[k][2] || q === SITES[k][1]); form = null; known ? newTab(known) : newTab('typed', { query: q }); render({ focus: cur().sel }); }
+document.addEventListener('mousedown', (e) => { if (floating() && e.button === 0 && e.target.closest('.addr .ask')) e.preventDefault(); });
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'l' && S.screen !== 'why' && !setup) { e.preventDefault(); byKeyboard = true; if (floating()) return seek ? $('input', seek.el).select() : openSeek(); const f = floats(); if (f.bar || (one() && f.tabs)) reveal(one() ? 'tabs' : 'bar', true); return $$('.addr input', win).pop()?.focus(); }
+  if (!seek && floating() && e.key === 'ArrowDown' && e.target.matches?.('.addr input')) { e.preventDefault(); byKeyboard = true; return openSeek(); }
+  if (!seek || !seek.el.contains(e.target)) return;
+  const n = $$('.guesses .item', seek.el).length, by = e.key === 'Tab' ? (e.shiftKey ? -1 : 1) : { ArrowDown: 1, ArrowUp: -1 }[e.key];
+  if (by) { e.preventDefault(); if (n) aim(seek.at < 0 && by < 0 ? n - 1 : (seek.at + by + n) % n); }
+}, true);
+const beginSeek = (e) => { if (!seek && !e.isComposing && e.target.matches('.addr input') && floating()) { byKeyboard = true; const v = e.target.value; e.target.value = e.target.defaultValue; openSeek(v); } };
+document.addEventListener('input', beginSeek); document.addEventListener('compositionend', beginSeek);
+
 function openPeek(site, from) {
   const t = picked(), r = from?.getBoundingClientRect(); t.peek = mk(site, { back: from?.dataset.k }); render({ keepPage: true, focus: 'peek' });
   const p = $('.peek'), b = p.getBoundingClientRect(); if (r) anim(p, [{ transform: `translate(${r.x + r.width / 2 - b.x - b.width / 2}px,${r.y + r.height / 2 - b.y - b.height / 2}px) scale(.2)`, opacity: 0 }, { transform: 'none', opacity: 1 }], 'moderate', 'out'); fadeIn($('.veil'), 'fast');
@@ -1439,7 +1493,7 @@ const PANELS = {
   space: ['Space', () => { const sp = cur(); return `<h3 dir="auto">${esc(sp.name)}</h3><button class="btn" data-do="editspace" data-k="editspace">${tile(sp, true)}Change name, icon and logins</button>
     ${paintHTML('space')}${seg('space:look', 'Light or dark', { '': 'Like Windows', light: 'Light', dark: 'Dark' }, sp.theme.look || '')}
     <div class="btns"><button class="btn" data-do="themeall" data-k="themeall">Use in every Space</button><button class="ib word" data-do="themereset" data-k="themereset">Reset theme</button></div>`; }],
-  window: ['Window', () => `${seg('edge', 'Tabs and address', { left: 'Tabs left', one: 'All in one column', top: 'Tabs on top' }, S.edge)}${tickBox('marks', 'Bookmarks bar on top', D.set.marks)}${tickBox('compact', 'Compact mode', S.compact)}
+  window: ['Window', () => `${seg('edge', 'Tabs and address', { left: 'Tabs left', one: 'All in one column', top: 'Tabs on top' }, S.edge)}${seg('float', 'Floating address bar', { one: 'In one column', always: 'Always', never: 'Never' }, D.set.float, 'Click the address and it opens large in the middle of the window.')}${tickBox('marks', 'Bookmarks bar on top', D.set.marks)}${tickBox('compact', 'Compact mode', S.compact)}
     ${seg('hide', 'Compact mode hides', S.edge === 'one' ? { both: 'Column and top bar', tabs: 'Column', bar: 'Top bar' } : { both: 'Tabs and top bar', tabs: 'Tabs', bar: 'Top bar', icons: 'Tab titles' }, S.edge === 'one' && S.hide === 'icons' ? 'tabs' : S.hide, 'Move to the window edge to bring them back.')}
     ${seg('density', 'Spacing', { dense: 'Dense', '': 'Comfortable', touch: 'Touch' }, D.set.density)}${seg('corners', 'Corners', { square: 'Square', soft: 'Soft', round: 'Round' }, D.set.corners)}
     ${range('side', 'Width of the tab column', 200, 360, 8, D.set.side, ' px')}
@@ -1591,6 +1645,7 @@ const A = {
   blend: (v) => { const [id, n] = v.split('/'); slot = 0; recolor(id, [...BLENDS[n]], `blend-${id}-${n}`); },
   homereset: () => { const o = homeSet(), was = { ...o }, put = (v) => { for (const k in o) delete o[k]; Object.assign(o, v); pageKey = null; panelKey = null; }; put({ mode: 'plain', names: true }); render(); say('Home looks as it did at first. Your cards are the same.', () => put(was)); },
   themereset: () => { const sp = cur(), t = sp.theme; sp.theme = {}; panelKey = null; render({ keepPage: true }); say('Theme reset.', () => { sp.theme = t; panelKey = null; }); },
+  shutseek: (_, b) => { if (b === lastTarget) shutSeek(true); },
   windowreset: () => { const was = [D.set, S.compact, S.hide]; D.set = { ...fresh('none').set }; S.compact = false; S.hide = 'both'; panelKey = null; render({ keepPage: true }); say('Window reset.', () => { [D.set, S.compact, S.hide] = was; panelKey = null; }); },
   editspace: (id) => { closePop(); const sp = D.spaces.find((s) => s.id === id) || cur(); D.cur = sp.id; homeOver = slid = edit = false; form = { edit: sp.id, name: sp.name, icon: sp.icon, color: sp.color, cid: sp.cid, cname: '', own: !!sp.cards, theme: { ...sp.theme } }; slot = 0; pageKey = null; render(); },
   spacemenu: (_, b) => spaceMenu(D.cur, b), themespace: (id) => { D.cur = id; homeOver = false; A.customize('space'); },
@@ -1773,13 +1828,15 @@ document.addEventListener('click', (e) => {
   if (dragged) return;
   byKeyboard = e.detail === 0; lastTarget = e.target; tip();
   const a = e.target.closest('a[data-link]'); if (a) { e.preventDefault(); closePop(); return follow1(a.dataset.link, e.shiftKey ? 'peek' : e.ctrlKey || e.metaKey ? 'back' : ''); }
+  if (floating() && e.target.closest('.addr .ask')) return openSeek();
   const set = e.target.closest('[data-set]');
-  if (set) { const [k, v] = set.dataset.set.split(':'); byKeyboard = k !== 'edge' && k !== 'compact'; if (k === 'compact' && v === 'true' && !S.compact && S.screen !== 'first') setTimeout(hidden); if (k === 'screen') { S.screen = v; if (v === 'first') { S.edge = 'top'; S.compact = false; } return load(); } S[k] = k === 'compact' ? v === 'true' : v; slid = false; closePop(); return render({ keepPage: true }); }
+  if (set) { const [k, v] = set.dataset.set.split(':'); byKeyboard = k !== 'edge' && k !== 'compact'; shutSeek(); if (k === 'compact' && v === 'true' && !S.compact && S.screen !== 'first') setTimeout(hidden); if (k === 'screen') { S.screen = v; if (v === 'first') { S.edge = 'top'; S.compact = false; } return load(); } S[k] = k === 'compact' ? v === 'true' : v; slid = false; closePop(); return render({ keepPage: true }); }
   const b = e.target.closest('[data-do]');
   if (pop && !pop.el.contains(e.target) && b?.dataset.k !== pop.key) closePop();
   if (slid && !e.target.closest('.slid,.pop') && (!b || b.matches('.veil'))) { const p = $('.slid'); slid = false; anim(p, [{ transform: 'none' }, { transform: away() }], 'base', 'out').then(() => p.remove()); }
   if (!b || b.disabled) return;
   const [act, ...arg] = b.dataset.do.split(':'); if (S.screen === 'why') return; if (b.closest('.pop') && ['new', 'close'].includes(act)) closePop();
+  if (seek && b.closest('.guesses')) { if (act === 'typed') { const q = $('input', seek.el).value.trim(); shutSeek(); return goTo(q); } shutSeek(); }
   A[act](arg.join(':'), b);
 });
 document.addEventListener('pointerdown', (e) => { const b = e.button === 0 && e.pointerType !== 'touch' && !form && e.target.closest('.strip [data-menu^="tab:"]'); drag = b ? { b, id: b.dataset.k, x: e.clientX, y: e.clientY } : null; });
@@ -1792,7 +1849,8 @@ document.addEventListener('contextmenu', (e) => { const b = e.target.closest('[d
   const l = e.target.closest('a[data-link]'); if (l) { e.preventDefault(); linkMenu(l.dataset.link, l); } });
 document.addEventListener('submit', (e) => {
   e.preventDefault(); byKeyboard = true; const f = e.target;
-  if (f.matches('.addr')) { const q = f.q.value.trim(); if (!q) return; const known = Object.keys(SITES).find((k) => q === SITES[k][1] + SITES[k][2] || q === SITES[k][1]); form = null; known ? newTab(known) : newTab('typed', { query: q }); render({ focus: cur().sel }); }
+  if (f.matches('.seek')) { const hit = $('[aria-selected=true]', f), q = f.q.value.trim(); if (hit) return hit.click(); if (!q || f.q.value === seek.full) return shutSeek(false, true); shutSeek(); return goTo(q); }
+  if (f.matches('.addr')) { const q = f.q.value.trim(); if (q) goTo(q); }
   if (f.matches('.addtask')) { const v = f.task.value.trim(); if (v) { D.tasks.push({ text: v, due: '' }); render({ focus: 'addtask' }); } }
   if (f.matches('.q')) { if (f.other) return addOwn(f.other.value.trim()); A.next(); }
   if (f.matches('.save')) { const v = f.step.value.trim(), t = picked(); if (!v) { f.step.setAttribute('aria-invalid', 'true'); return f.step.focus(); } cur().next.unshift({ text: v, srcs: [t.site, ...$$('[name=also]:checked', f).map((x) => x.value)], when: 'Saved just now' }); closePop(true); say(`Saved. ${cur().name} Home shows it when you come back.`); }
@@ -1813,6 +1871,7 @@ document.addEventListener('input', (e) => {
   if (t.name.startsWith('own-')) { const id = t.name.slice(4), l = [...chosen(id)]; l[Math.min(slot, l.length - 1)] = t.value; painted(id).colors = l; if (id === 'home') painted(id).strength ??= 40; paint(); limit(); $(`[data-paint=${id}] [aria-pressed=true]`).style.setProperty('--c', t.value); return; }
   if ('calc' in t.dataset) { D.calc = t.value; t.parentElement.querySelector('output').textContent = sum(t.value); }
   if ('note' in t.dataset) D.note = t.value;
+  if (seek && t.dataset.k === 'seek') drawGuesses(t.value);
   if ('find' in t.dataset) $('.hits', pop.el).innerHTML = results(t.value);
   if ('icons' in t.dataset) $('.hits', pop.el).innerHTML = iconList(t.value);
   if (t.name === 'step') t.removeAttribute('aria-invalid');
@@ -1842,7 +1901,7 @@ document.addEventListener('change', (e) => {
 });
 document.addEventListener('keydown', (e) => {
   const a = document.activeElement, g = a.closest?.('[data-arrows],.icons');
-  if (e.key === 'Escape') { byKeyboard = true; if (drag) return endDrag(); if (pop) return closePop(true); if (slid) { slid = false; return render({ focus: 'slide-out' }); } if (picked()?.peek) return A.unpeek(); if (panel) return A.shutpanel(); if (form) return A.cancel(); if (homeOver && cur().sel) { homeOver = false; return render({ focus: cur().sel }); } }
+  if (e.key === 'Escape') { byKeyboard = true; if (drag) return endDrag(); if (seek) return shutSeek(false, true); if (pop) return closePop(true); if (slid) { slid = false; return render({ focus: 'slide-out' }); } if (picked()?.peek) return A.unpeek(); if (panel) return A.shutpanel(); if (form) return A.cancel(); if (homeOver && cur().sel) { homeOver = false; return render({ focus: cur().sel }); } }
   if (e.key === 'Delete' && a.dataset.do?.startsWith('open:')) { byKeyboard = true; const t = all().find((x) => x.id === a.dataset.k); if (isOpen(t)) closeTab(t.id); }
   if (e.key === 'ArrowDown' && a.closest?.('.pop') && a.matches('input:not([type=checkbox])')) { e.preventDefault(); $('.hits button', pop.el)?.focus(); return; }
   const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
@@ -1855,7 +1914,7 @@ document.addEventListener('focusin', (e) => { if (e.target.matches('.addr input'
 new ResizeObserver(([e]) => { const n = e.contentRect.width > 0 && e.contentRect.width < 720; if (n !== narrow) { narrow = n; byKeyboard = true; render({ keepPage: true }); } }).observe(win);
 new ResizeObserver(fit).observe($('.small-win'));
 new ResizeObserver(() => { layHome(); placeOver(); fitMarks(); }).observe(page);
-document.addEventListener('pointermove', (e) => { if (S.compact && S.hide !== 'icons' && e.pointerType !== 'touch' && win.contains(e.target)) edge(wants(e.clientX, e.clientY)); });
+document.addEventListener('pointermove', (e) => { if (S.compact && !seek && S.hide !== 'icons' && e.pointerType !== 'touch' && win.contains(e.target)) edge(wants(e.clientX, e.clientY)); });
 win.addEventListener('pointerleave', () => { const f = floats(); if (f.tabs || f.bar) edge({ tabs: false, bar: false }); });
 // Keyboard: a hidden bar appears as soon as the focus enters it.
 document.addEventListener('focusin', (e) => { const f = floats(); for (const [k, el] of [['tabs', strip], ['bar', tools]]) if (f[k] && el.contains(e.target)) reveal(k, true); else if (f[k] && shown[k] && byKeyboard && !pop && win.contains(e.target)) reveal(k, false); });

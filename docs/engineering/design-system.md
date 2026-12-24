@@ -2,7 +2,7 @@
 
 How Sennit looks and behaves, for anyone who writes or reviews interface code. Raw values live in [`design/tokens.css`](../../design/tokens.css). Motion rules live in [motion](../motion.md).
 
-**Status.** Version 1, 24 December 2026. The owner asked for Sennit’s own rules instead of following another browser. They have used Chrome, Zen, Edge, Brave and Helium and find them good, but none premium. These rules were tried in rough still pictures, in light and dark, with tabs on the left and on top. [Clickable designs](../../design/screens.html) of the browser window, Home, New Space and first launch are ready to review. The owner looked at the first round on 24 December 2026: good overall, but parts still feel generic and need refining along the way. Setup was then redrawn as a window of its own at their request. A third round the same day added full rows of Essentials, Spaces as icons, bars that hide, Space themes, more cards and Peek. No screen is approved yet, and nothing has been seen in the real browser on Windows.
+**Status.** Version 1, 24 December 2026. The owner asked for Sennit’s own rules instead of following another browser. They have used Chrome, Zen, Edge, Brave and Helium and find them good, but none premium. These rules were tried in rough still pictures, in light and dark, with tabs on the left and on top. [Clickable designs](../../design/screens.html) of the browser window, Home, New Space and first launch are ready to review. The owner looked at the first round on 24 December 2026: good overall, but parts still feel generic and need refining along the way. Setup was then redrawn as a window of its own at their request. Later rounds the same day added full rows of Essentials, Spaces as icons, bars that hide, Space themes, more cards, Peek, everything in one column, blends, cards of any size and the floating address bar. No screen is approved yet, and nothing has been seen in the real browser on Windows.
 
 **Proposed in the clickable designs.** These become rules only if the owner approves them.
 
@@ -11,7 +11,7 @@ How Sennit looks and behaves, for anyone who writes or reviews interface code. R
 - A Space’s color tints the tab strip, and Home if the person chooses that. The selected tab keeps the color of the page, so rule 1 holds in every theme.
 - Cards on Home have no box unless the person chooses one. They keep the size they were given, and numbers grow with them.
 - A corner mark on a card appears on pointing, on keyboard focus and while editing. It is the handle for resizing.
-- Peek and the darkened page behind it are the one place where something lies over a website.
+- Three things may lie over a website: Peek, the floating address bar, and a hidden bar while it is open. Peek darkens the page. The floating address bar darkens the whole window, tabs included, which no page can do.
 - A person can color a Space and Home with one of 24 colors or a blend. Icons and containers use the first seven. Each has a light and a dark value with at least 3 to 1 contrast. They need tokens before M3.
 - Below 720 pixels, tabs on the left become the icon rail, an address in the tab column returns to the top, and tabs on top use two rows even in compact mode. The saved layout does not change.
 - A dragged tab carries a short label that says what letting go will do. A thin accent line shows where it will land.
@@ -30,7 +30,7 @@ Sennit should feel like a well-made tool: calm at rest, exact in use and recogni
 4. **Their words are the largest text.** On Home, the next step the person wrote uses `text-statement`. The clock, date and headings start smaller while a next step is showing. A person can enlarge any card.
 5. **Green means “you are here” or “do this next”.** At most one filled button per view, plus the keyboard focus ring and the Pick up here line. Every other color on screen belongs to the person or to a website.
 6. **Two voices.** Segoe UI Variable for every control, so Sennit reads like part of Windows. Hanken Grotesk, the logo’s typeface, only for text of 20 pixels and above on Home and in setup.
-7. **Room is used.** Empty room first makes pictures larger, shows more rows or sets things side by side. Nothing is squeezed, cut or scrolled while there is room next to it. Never fill room with decoration, and never stretch something that has nothing more to show.
+7. **Room is used.** Nothing is squeezed, cut or scrolled while there is room next to it. See “Using space” below.
 8. **Space separates, lines rarely do.** Try spacing first, then a change of surface, then a line. Never use two of them for the same job.
 9. **Only floating things have a shadow.** Menus, dialogs and dragged items. There is one shadow.
 
@@ -73,7 +73,7 @@ Do these in order for every new or restyled screen. Load the skill named in each
 | Squint | Blurred, the most important item is still the first thing seen |
 | Gray | Without color, every state can still be told apart |
 | Removal | Nothing can be taken away without losing meaning. Remove one thing and look again. |
-| Room | At 1280 and 1920 pixels wide, no large empty area sits beside something small, cut or scrolling |
+| Room | None of the five faults under “Using space” is visible at any of its widths |
 | Next day | It still looks right after a break, with fresh eyes |
 
 An agent that has not looked at a rendered picture reports the design as unseen. The owner approves each new screen before it is built.
@@ -138,6 +138,7 @@ Build from these. A new component needs a reason the existing ones cannot serve.
 | Choice row | One of two to five short options | Real radio buttons. The chosen one is filled with the text color, never green. |
 | Peek | A linked page over the current one | Its own address bar. Escape closes it, Undo returns it. |
 | Field | Text entry | Visible label. An error keeps the typed text. |
+| Floating address bar | The address, opened large | Firefox’s own field, 720 pixels wide at most. The field stays still while its list changes. |
 | Tab | One open page | Selected, audio, recording and sleeping states each work without color |
 | Menu | Commands | Full keyboard movement. Focus returns to the opener. |
 | Card | One item on Home | Heading, content, one menu. The card is a view, so removing it keeps the data. |
@@ -156,6 +157,31 @@ Build from these. A new component needs a reason the existing ones cannot serve.
 - **Color and icon are separate choices.** A container is always recognizable by its name and icon without its color.
 - **The picker** searches names and tags, groups by topic, shows recent choices and draws only the visible rows so scrolling holds 60 FPS.
 - **Extensions see less.** Firefox’s [container interface](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/contextualIdentities) accepts a fixed set of icons. Store Sennit’s icon separately and give Firefox the closest standard one.
+
+## Using space
+
+**Owner decision, 24 December 2026.** Every screen uses the space it has, in the same way everywhere. This is what makes a screen look finished instead of slightly wrong. The order, measures and faults below are proposed.
+
+**Spend room in this order.** Stop when the content has what it needs.
+
+1. Give it to what the person came for: a larger picture, more rows, longer text before it is cut.
+2. Set related things side by side instead of one long column.
+3. Leave the rest as one calm margin. Decoration never fills it, and nothing is stretched that has no more to show.
+
+**Be consistent.**
+
+- One kind of gap has one size on every screen. The gap between groups is at least twice the gap inside a group.
+- Things in one column share a left edge. Things side by side share a top edge, and a height if they are the same kind.
+- The same control has the same size and the same place on every screen.
+- Text lines stay below about 75 characters. In a wide window, add a second column before making lines longer.
+
+**Look for these five faults** in pictures at 1920, 1280 and 760 pixels wide and at the smallest window. The screen is done when none is left.
+
+1. A large empty area beside something small, cut or scrolling
+2. Choices squeezed into one row with empty room below, or into one column with empty room beside
+3. A box much larger than what is in it
+4. Gaps of the same kind that differ
+5. Edges that almost line up
 
 ## Size and layout
 

@@ -20,7 +20,6 @@ Each build records its Sennit version, Git commit and Firefox ESR version. A tag
 4. The build is installed on a Windows PC and the main tasks are tried by hand.
 5. The [leak checks](leaks.md) pass.
 6. The commit is tagged and the owner receives the build, a list of things to try and the known problems.
-
 7. After the owner accepts every feature, `develop` is merged into `main`. See [branches](../../CONTRIBUTING.md).
 
 Done when `main` holds the accepted milestone. If something is wrong, it is fixed on `develop` and tested again first.

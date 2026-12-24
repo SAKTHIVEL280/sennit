@@ -54,6 +54,7 @@ Every animation in the beta appears here. Add a row before adding an animation.
 | Site chosen in setup | Its icon travels to its place in the small browser | transform | moderate, out |
 | Setup ends | The small browser grows into the real window | transform | slow, out |
 | Menu or popover | Fades in from its button | opacity, transform | base, out |
+| Floating address bar opens or closes with the mouse | The window darkens and the bar fades in. It never moves. | opacity | base then fast, out |
 | Compact rail expands | Overlay slides from the window edge. The page stays still. | transform | moderate, out |
 | Hidden tabs or top bar come back | The bar slides in over the page from its edge, and out again | transform | moderate then base, out |
 | Peek opens | It grows from the link that was pressed while the page behind darkens | opacity, transform | moderate, out |

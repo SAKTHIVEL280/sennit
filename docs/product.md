@@ -37,7 +37,7 @@ The proposed [Pick up here](identity.md) action works with or without personaliz
 
 ## Imagine an ordinary morning
 
-Sennit opens to Home. In this example the student has chosen vertical tabs. A left column shows four Essentials in one row, the tabs, and the Spaces as icons at the bottom. The page has a clock, today's next task and a button to add a widget. Press Ctrl+L and start typing immediately. Open a website and Home gives way to the page. The sidebar now shows live tabs. Nothing else has to move.
+Sennit opens to Home. In this example the student has chosen vertical tabs. A left column shows four Essentials in one row, the tabs, and the Spaces as icons at the bottom. The page has a clock, today's next task and a button to edit Home. Press Ctrl+L and start typing immediately. Open a website and Home gives way to the page. The sidebar now shows live tabs. Nothing else has to move.
 
 Switch from Personal to Study. The chosen container opens the university site. Check the signed-in account on the page. A saved article carries the note “Compare the sample sizes”. Turn that into a task for 4 pm. Start a 25-minute focus session with the article and a PDF side by side. When the final tab closes, Study Home shows that task and its source if the student enabled the Tasks card. Returning to Personal restores its previous active tab.
 
@@ -134,7 +134,7 @@ Switch from Personal to Study. The chosen container opens the university site. C
 ### Containers and Spaces belong to the user
 
 - **Containers.** Anyone can create, rename, recolor and delete them, and give each an icon. Deleting one first lists its Essentials, open tabs and Spaces.
-- **New Space.** Choose a name, icon, color, container and Home in one short form. **Same Home** is already selected and **Its own Home** sits beside it. A person can change this choice later. An own Home starts as a copy, and going back to the shared Home can be undone.
+- **New Space.** Choose a name, icon, theme, container and Home in one form. **Same Home** is already selected and **Its own Home** sits beside it. A person can change this choice later. An own Home starts as a copy, and going back to the shared Home can be undone.
 - **Icon collection.** Containers and Spaces share one searchable picker with thousands of icons, grouped by topic, plus recently used ones. It works offline and by keyboard. See the [icon rules](engineering/design-system.md).
 
 ### Resolve competing rules predictably

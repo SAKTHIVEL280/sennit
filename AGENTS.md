@@ -79,6 +79,7 @@ Edit the Markdown, then rebuild. `Sennit-review.html` is generated.
 ## Always
 
 - Interface values come from `design/tokens.css`.
+- Every screen uses its space fully and in the same way. Before calling one finished, look at pictures of it at each width under “Using space” in `docs/engineering/design-system.md` and clear all five faults listed there.
 - Animations hold 60 FPS or ship without motion.
 - Test with invented accounts, notes and addresses. Real browsing data stays out of tests, logs, screenshots and commits.
 - State evidence exactly. The models in `checks/` prove rules, never browser behavior.

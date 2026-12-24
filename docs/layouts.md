@@ -41,6 +41,28 @@ Every layout change follows the [motion requirement](motion.md): 60 FPS or bette
 
 **Bookmarks bar.** It is off at first and works in every layout. With the address on top it is a second line below the address. Bookmarks that do not fit move into a menu at its end. An empty bar says what it is for. The single short row of horizontal tabs with hidden titles has no room for it, so it is not drawn there.
 
+### The floating address bar
+
+**Owner decision, 24 December 2026.** In one column, clicking the address opens it large in the middle of the window, as in Zen. The column is too narrow to read or edit a long address.
+
+**Proposed.** Zen offers [three choices](https://docs.zen-browser.app/user-manual/urlbar) for this. Sennit offers them under **Customize → Window**: in one column (already selected), always, or never. With **Never**, the address is edited where it stands.
+
+| Action | Result |
+| --- | --- |
+| Click the address, press Ctrl+L, or start typing in it | The bar opens with the whole address selected, or with the typed letters |
+| Nothing typed yet | It lists Essentials, open tabs of this Space and bookmarks |
+| Typing | The first row searches, or goes to the address if it looks like one. Below it are matching tabs from every Space, bookmarks and visited pages. |
+| Arrow keys or Tab, then Enter | Opens the marked row. An open tab is shown again, never opened twice. |
+| Escape | Closes the bar and forgets what was typed |
+| Click outside | Closes the bar and keeps the typed words for that tab until the window closes |
+
+- **A page cannot copy it while the tabs are visible.** The whole window darkens behind it, tabs included. A web page can only darken itself. With the tabs hidden this sign is missing, which [ADR 5](adr/0005-compact-mode-may-hide-the-address.md) lists as a case to test.
+- The field stays in the same place while the list below it grows and shrinks.
+- It shows the container whose logins the next page will use, by icon and name.
+- A new tab still shows Home. The bar does not cover it until the person clicks or types.
+- In compact mode it opens without bringing the hidden column back.
+- It is Firefox’s own address bar in another place, so search settings, warnings and private windows work as they do there. Site information and permission prompts stay at the address in the column.
+
 ## Compact mode: hide it, then bring it back
 
 Compact mode gives the space to the page. The person chooses what hides, as in [Zen’s compact mode](https://docs.zen-browser.app/user-manual/compact-mode).
@@ -57,7 +79,7 @@ With everything in one column the choices are the column, the bookmarks bar, or 
 **Bringing a bar back.** It slides over the page, which never moves or resizes.
 
 - **Pointer.** Move to the window edge where the bar lives. It opens after 120 ms and closes 300 ms after the pointer leaves. Passing over the edge quickly opens nothing. Both delays can be changed.
-- **Keyboard.** A hidden bar appears as soon as the focus enters it, for example with Ctrl+L, F6 or Tab, and leaves with the focus.
+- **Keyboard.** A hidden bar appears as soon as the focus enters it, for example with F6 or Tab, and leaves with the focus. Ctrl+L brings the address the same way, or opens the floating address bar where that is on.
 - **Touch.** Swipe in from that edge. Unproven until it is tried on a touch screen.
 - A bar stays open while its menu is open, while someone types in it and while a tab is dragged.
 - Turning compact mode on says which edge to use and offers Undo.

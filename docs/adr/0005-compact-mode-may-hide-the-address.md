@@ -16,4 +16,5 @@ The design rules used to say that the site address and window buttons always sta
 **Consequences.**
 
 - A page could draw a fake bar at the top. The real one slides over it when the pointer reaches the edge. Test with people whether they notice, in M2.
+- A page could also draw a false [floating address bar](../layouts.md). The real one darkens the tabs too, which no page can do. With the tabs hidden or in full screen this sign is missing, so test that case in M2.
 - If the conditions cannot be met with Firefox’s own prompts, the bar or column with the address stays visible and only the other one hides.

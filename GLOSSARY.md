@@ -34,6 +34,10 @@ _Avoid_: Favorites bar, links toolbar
 The layout where the address, its buttons and the tabs share one column at the side.
 _Avoid_: Single toolbar, sidebar mode
 
+**Floating address bar**:
+The address bar opened large in the middle of the window, over the darkened browser.
+_Avoid_: URL bar, omnibox, command bar
+
 **Setup**:
 The window that asks a few questions before the browser starts for the first time.
 _Avoid_: Onboarding, wizard, welcome screen

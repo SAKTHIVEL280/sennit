@@ -31,7 +31,7 @@ Check the late bus home from Oak Street.
 Open all 3      Edit      Mark done      Delete
 ```
 
-Start with an ordinary browser window. Show the return view only when requested. Keep the address, site identity and permission prompts visible in every layout. Saved-work search runs locally without forwarding notes to a web search provider.
+Start with an ordinary browser window. Show the return view only when requested. Keep the address, site identity and permission prompts within reach in every layout, under the [conditions for hiding them](adr/0005-compact-mode-may-hide-the-address.md). Saved-work search runs locally without forwarding notes to a web search provider.
 
 ### What if a warning stays open?
 

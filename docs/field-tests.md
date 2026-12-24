@@ -44,7 +44,7 @@ On repeated startup failure bypass custom layouts and offer a known working revi
 
 ## A practical test matrix
 
-Automate all 24 combinations of four edges, two compact states and three spacing preferences. Run each with 0, 1, 12 and 100 live tabs, giving 96 base states. In addition test transitions that simple screenshots miss.
+Automate all 24 combinations of four edges, two compact states and three spacing preferences. Run each with 0, 1, 12 and 100 live tabs, giving 96 base states. Repeat the left and right states with the address in the tab column, and the compact states once for each thing compact mode can hide. In addition test transitions that simple screenshots miss.
 
 | Scenario | Expected behavior | Evidence to save |
 | --- | --- | --- |
