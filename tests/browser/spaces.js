@@ -1,18 +1,6 @@
-// Spaces in a real window. The runner gives wait(ms) and serves invented pages on 127.0.0.1:8765.
-window.wait = t => new Promise(r => setTimeout(r, t));
-const bad = [];
-const is = (what, got, want) => (window.sennitStep = what, JSON.stringify(got) == JSON.stringify(want) || bad.push(`${what}: got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`));
-const S = gSennit.spaces;
-const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
-const url = name => `http://127.0.0.1:8765/${name}`;
-const open = async name => {
-  const tab = gBrowser.addTrustedTab(url(name));
-  for (let i = 0; i < 50 && tab.label != name; i++) await wait(50);
-  return tab;
-};
+// Spaces, Essentials, pins and containers (docs/product.md) in a real window.
 const shown = () => gBrowser.visibleTabs.map(t => t.label);
 const close = () => BrowserCommands.closeTabOrWindow({ ctrlKey: true });
-for (let i = 0; i < 40 && !S.row; i++) await wait(100);
 
 is("a new profile has one Space", Spaces.all.map(s => s.name), ["Personal"]);
 const first = S.now;
@@ -115,4 +103,3 @@ is("a tab is never lost when another window deletes its Space", [S.now.name, sho
 second.close(); await wait(200);
 is("the last Space stays", Spaces.all.length, 1);
 is("no error message is left behind", document.querySelectorAll("#sennit-message").length <= 1, true);
-return bad.length ? bad : "PASS";

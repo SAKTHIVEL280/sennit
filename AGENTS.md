@@ -82,6 +82,7 @@ python3 -m pip install -r checks/requirements.txt  # once, in a virtual environm
 python3 checks/repo.py            # links, feature IDs, tokens, leaks, review page
 python3 checks/review.py          # product rules, demos and storage prototype (needs Node.js)
 npm ci --prefix checks/design && node checks/design/run.cjs  # after editing design/screens.html, in Chromium and Gecko
+python3 tests/browser/run.py       # Sennit's window in Firefox for Linux, every browser test, half a minute
 python3 tools/build.py build       # Windows build in a container, about 45 minutes, close the Windows VM first
 python3 tools/build_review.py     # rebuild Sennit-review.html after editing README.md or docs/*.md
 ```

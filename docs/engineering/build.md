@@ -44,6 +44,14 @@ Read `engine/build.log` from the first line that says `error`, not the last. Fin
 | 24 December 2026 | The first build from an empty folder stopped at “Geographic area:” | An Ubuntu package asked a question while the container was made. An earlier build had hidden this by reusing a finished container. The container now installs packages without questions. |
 | 24 December 2026 | The installed browser and its `application.ini` named two different builds | Mozilla’s tool makes a new build ID when it packages. `tools/build.py` now sets one ID, as Mozilla’s own machines do. |
 
+## Trying the window without a build
+
+`python3 tests/browser/run.py` puts our files and script patches into Firefox for Linux and runs every test in `tests/browser/` in a fresh profile, without internet. Five files take about half a minute. It uses only the settings Sennit ships, so a Firefox pop-up that Sennit fails to turn off shows up here too.
+
+A test is `name.js`, with `name.after.js` for what must be true after a restart. The helpers in `kit.js` are there without importing them. Add `--pictures folder` to look at the result.
+
+It proves how our scripts and styles behave in Firefox. Windows itself, compiled code, the installer and frame rate still need the build.
+
 ## Testing in the Windows VM
 
 1. Copy the installer and `tests/windows/runner.ps1` into the folder the VM shares with Linux.
