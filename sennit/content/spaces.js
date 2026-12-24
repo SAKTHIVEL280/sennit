@@ -40,10 +40,12 @@
         return;
       }
       this.on = true;
-      this.now = Spaces.get(SessionStore.getCustomWindowValue(window, SPACE));
+      // A tab dragged out of a window opens a new one in its own Space.
+      this.now = Spaces.get(SessionStore.getCustomWindowValue(window, SPACE) || read(gBrowser.selectedTab, SPACE));
       const tabs = gBrowser.tabContainer;
       const on = (type, act) => tabs.addEventListener(type, act);
       on("TabOpen", e => this.opened(e.target));
+      on("TabClose", e => this.closed(e.detail.adoptedBy));
       on("TabSelect", e => this.selected(e.target));
       on("TabPinned", e => this.pinned(e.target));
       on("TabUnpinned", e => this.unpinned(e.target));
@@ -190,7 +192,32 @@
       this.update();
     },
 
+    /** @param {?MozTabbrowserTab} moved the tab in another window that this one became */
+    closed(moved) {
+      this.update();
+      if (moved) {
+        const { gSennit: there, setTimeout: soon } = moved.documentGlobal;
+        soon(() => there.spaces.adopted(moved)); // Firefox is still handing over the tab.
+        setTimeout(() => this.refresh());
+      }
+    },
+
+    adopted(tab) {
+      if (!this.on) {
+        return;
+      }
+      if (!read(tab, ANCHOR)) {
+        write(tab, SPACE, this.now.id);
+      }
+      this.refresh();
+    },
+
     restored(tab) {
+      const anchor = read(tab, ANCHOR);
+      if (anchor && this.tabs.some(other => other != tab && read(other, ANCHOR) == anchor)) {
+        write(tab, ANCHOR, ""); // a copy of an Essential or pin
+        write(tab, SPACE, this.now.id);
+      }
       if (tab.pinned || this.isEmptyPage(tab)) {
         this.update();
         return;
@@ -345,13 +372,32 @@
       this.draw();
     },
 
+    /** The address without a name and password, which must never be saved. */
+    addressOf(tab) {
+      return Services.io.createExposableURI(tab.linkedBrowser.currentURI).spec;
+    },
+
+    /** Makes an open page the Essential or pin again that it was. */
+    putBack(tab, anchor, space = "") {
+      if (tab.closing || !tab.isConnected) {
+        return;
+      }
+      write(tab, ANCHOR, anchor);
+      write(tab, SPACE, space);
+      if (!space) {
+        this.adding = true;
+        gBrowser.pinTab(tab);
+        this.adding = false;
+      }
+    },
+
     /** Firefox's pinning is the one way to add an Essential, so its menu, dragging and extensions all work. */
     pinned(tab) {
       if (this.adding || read(tab, ANCHOR)) {
         gSennit.layEssentials();
         return;
       }
-      const url = tab.linkedBrowser.currentURI.spec;
+      const url = this.addressOf(tab);
       const why = SpaceRules.canAddEssential(Spaces.data, tab.userContextId, url, this.now.container);
       if (why) {
         gBrowser.unpinTab(tab);
@@ -382,11 +428,14 @@
       write(tab, ANCHOR, "");
       write(tab, SPACE, this.now.id);
       const undo = Spaces.change(data => SpaceRules.removeAnchor(data, { container: tab.userContextId }, anchor));
-      gSennit.say("Removed from Essentials", undo);
+      gSennit.say("Removed from Essentials", () => {
+        this.putBack(tab, anchor);
+        undo();
+      });
     },
 
     pin(tab) {
-      const url = tab.linkedBrowser.currentURI.spec;
+      const url = this.addressOf(tab);
       if (!SpaceRules.canKeep(url)) {
         gSennit.say("Only web pages can be pinned");
         return;
@@ -404,8 +453,12 @@
 
     unpin(tab) {
       const anchor = read(tab, ANCHOR);
-      const undo = Spaces.change(data => SpaceRules.removeAnchor(data, { space: read(tab, SPACE) }, anchor));
-      gSennit.say("Unpinned", undo);
+      const space = read(tab, SPACE);
+      const undo = Spaces.change(data => SpaceRules.removeAnchor(data, { space }, anchor));
+      gSennit.say("Unpinned", () => {
+        this.putBack(tab, anchor, space);
+        undo();
+      });
     },
 
     /** A tab leaves its group when it goes to another Space alone. */
@@ -488,7 +541,8 @@
         }
       }
       const have = new Set();
-      for (const tab of this.tabs) {
+      // An open page goes first, so a second, empty icon for it is the one that goes.
+      for (const tab of this.tabs.sort((a, b) => !!read(a, IDLE) - !!read(b, IDLE))) {
         const id = read(tab, ANCHOR);
         if (!id) {
           // The first tab of a window, or one whose Space another window deleted. No tab may be lost from view.
@@ -498,6 +552,9 @@
           continue;
         }
         const want = wanted.get(id);
+        if (want && !want.space && !tab.pinned && !have.has(id)) {
+          this.putBack(tab, id); // Firefox drops the pin when it moves a tab to another window.
+        }
         if (want && !have.has(id) && !!want.space != tab.pinned) {
           have.add(id);
           if (tab.group) {
@@ -519,7 +576,7 @@
           this.addAnchorTab(want.anchor, want);
         }
       }
-      this.sort([...wanted.keys()]);
+      this.sort();
       const tab = gBrowser.selectedTab;
       this.switchTo(this.now, !this.isEmptyPage(tab) && this.tabsShown.includes(tab) ? tab : null);
     },
@@ -529,7 +586,9 @@
     },
 
     /** Essentials and pins stand in the saved order, and pins come before the other tabs. */
-    sort(ids) {
+    sort() {
+      const lists = [...Object.values(Spaces.data.essentials), ...Spaces.all.map(space => space.pins)];
+      const ids = lists.flat().map(anchor => anchor.id);
       this.sorting = true;
       const byId = new Map(this.tabs.map(tab => [read(tab, ANCHOR), tab]));
       let pinned = 0;
@@ -555,6 +614,11 @@
       const before = JSON.stringify(lists(Spaces.data));
       if (before != JSON.stringify(lists(structuredClone(Spaces.data)).map(sort))) {
         Spaces.change(data => lists(data).forEach(sort));
+      }
+      // An ordinary tab stays below the pins. Firefox is still moving it now.
+      const pins = this.tabs.filter(tab => this.describe(tab).pin);
+      if (pins.at(-1)?._tPos >= gBrowser.pinnedTabCount + pins.length) {
+        setTimeout(() => this.sort());
       }
     },
 

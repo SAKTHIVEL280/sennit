@@ -114,6 +114,11 @@ R.removeSpace(data, "b");
 assert.equal(R.removeSpace(data, "c"), null);
 assert.equal(order(data), "c");
 
+// A container that is gone takes its Essentials along, and its Spaces go on without it.
+data = R.clean({ spaces: [{ id: "a", name: "A", container: 2 }, { id: "b", name: "B", container: 3 }], essentials: { 2: [pin("x")], 3: [pin("y")] } }, id);
+R.dropContainer(data, 2);
+assert.deepEqual([data.spaces.map(s => s.container), Object.keys(data.essentials)], [[0, 3], ["3"]]);
+
 // Whatever cannot be read is reported, so the file is kept before anything is saved over it.
 const lost = saved => {
   let count = 0;
