@@ -26,10 +26,21 @@ function Get-Entries([string]$Name) {
     Get-ChildItem "$env:ProgramData\Microsoft\Windows\Start Menu\Programs", "$env:APPDATA\Microsoft\Windows\Start Menu\Programs", "$env:PUBLIC\Desktop", "$env:USERPROFILE\Desktop" -Recurse -Filter "*$Name*.lnk" -ErrorAction SilentlyContinue | ForEach-Object { "shortcut: $($_.FullName)" }
 }
 
+# The first start makes the browser's own profile. Its first windows are looked at in a picture.
+function New-DefaultProfile([string]$Exe, [string]$Profiles) {
+    $name = [IO.Path]::GetFileNameWithoutExtension($Exe)
+    Start-Process $Exe; Start-Sleep 20
+    Save-Screen "eng-02-first-$name"
+    Get-Process $name | Where-Object MainWindowHandle -ne 0 | ForEach-Object { $_.CloseMainWindow() | Out-Null }; Start-Sleep 6
+    Get-Process $name -ErrorAction SilentlyContinue | Stop-Process -Force
+    Get-ChildItem $Profiles -Directory | ForEach-Object { Set-Honest $_.FullName }
+}
+
 $firefox, $sennit = "$env:ProgramFiles\Mozilla Firefox\firefox.exe", "$env:ProgramFiles\Sennit\sennit.exe"
 $read = 'return Services.prefs.getStringPref("test.marker", "none") + " | " + PathUtils.profileDir'
 
 Install 'firefox.exe' 'Firefox'
+New-DefaultProfile $firefox "$env:APPDATA\Mozilla\Firefox\Profiles"
 Start-Browser $firefox | Out-Null
 Invoke-Script -Chrome 'Services.prefs.setStringPref("test.marker", "firefox"); Services.prefs.savePrefFile(null); return 1' | Out-Null
 $before = Invoke-Script -Chrome $read
@@ -42,6 +53,7 @@ Install 'installer.exe' 'Sennit'
 Check 'Firefox entries unchanged' ((Get-Entries 'Firefox') -join "`n") ($entries -join "`n")
 
 # Both open at once, each started like a person would.
+New-DefaultProfile $sennit "$env:APPDATA\Sennit\Profiles"
 $other = Start-Process $firefox 'https://example.com' -PassThru
 Start-Sleep 8
 $about = Start-Browser $sennit

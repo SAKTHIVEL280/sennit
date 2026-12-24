@@ -13,8 +13,9 @@ Folders marked “M0” do not exist yet.
 | `docs/engineering/m0-tests.md` | Test steps for the first milestone |
 | `engine.json` | Exact Firefox ESR version, source address and SHA-256 |
 | `tools/build.py`, `tools/Containerfile`, `tools/mozconfig` | The build command, its container and Firefox’s build options. See the [build guide](build.md). |
-| `patches/` (M0) | Small changes to Firefox’s own files, one purpose per patch |
-| `sennit/` (M0) | Our own files, copied into the Firefox tree at build time |
+| `patches/` | Small changes to Firefox’s own files, one purpose per patch, applied in the order of their numbers |
+| `sennit/branding/` | Sennit’s name, installer texts and default settings. `tools/brand.py` adds the pictures, drawn from `design/logo/`, and refuses to finish while a file is still Mozilla’s. |
+| `tests/names.py` | Lists every place in a built installer that still names Firefox, Mozilla or Nightly |
 | `tests/windows/` | Test scripts that run in the Windows VM, and the runner that starts them |
 | `tests/` (M0) | Browser, storage and frame-rate tests |
 | `engine/` (ignored by git) | Downloaded Firefox source and build output |

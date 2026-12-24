@@ -40,6 +40,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - Pinned Firefox ESR version and checksum
 - A command that builds Firefox for Windows on Linux, in a container, from the pinned and checked source (ENG-01)
 - Tests that install a build in the Windows VM and use it
+- Sennit has its own name, icon, installer, profile folder and default settings, and can be installed beside Firefox (ENG-02)
+- Mozilla’s usage reports, studies, crash uploads, installer reports, uninstall survey, sponsored content and promotions are off or left out of the build (ENG-02)
 
 ### Changed
 

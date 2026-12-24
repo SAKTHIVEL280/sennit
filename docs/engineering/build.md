@@ -13,20 +13,25 @@ Everything is downloaded and built on Linux, by owner decision. Windows only ins
 
 ```sh
 python3 tools/build.py fetch   # downloads the Firefox version in engine.json, checks its SHA-256, unpacks it
-python3 tools/build.py build > engine/build.log 2>&1   # builds in a container and leaves the installer in dist/
+python3 tools/build.py patch   # applies patches/, and undoes any that changed or left
+python3 tools/build.py build > engine/build.log 2>&1   # does both, builds in a container and leaves the installer in dist/
 ```
 
-`build` runs `fetch` by itself when there is no source yet. The first build also downloads about 3 GB of compilers and Microsoft files, whose license terms the owner accepted on 24 December 2026.
+Stay on the same branch while a build runs, because it reads this folder. `build` runs `fetch` by itself when there is no source yet. The first build also downloads about 3 GB of compilers and Microsoft files, whose license terms the owner accepted on 24 December 2026.
 
 | File | Decides |
 | --- | --- |
 | `engine.json` | Which Firefox version, and the checksum it must have |
 | `tools/Containerfile` | The tools the PC supplies. Its base image and Rust version are pinned. |
 | `tools/mozconfig` | Firefox’s build options |
+| `patches/` | Changes to Firefox’s own files. A patch that does not fit stops the build and is named. |
+| `sennit/branding/pref/firefox-branding.js` | Sennit’s default settings. Firefox reads this file last, so its values win. |
 | `engine/` | Source, compilers, caches and build output. Ignored by git. |
 | `dist/` | The finished installer. Ignored by git. |
 
 **Building from nothing.** Delete `engine/` and `dist/` and run `build` again. To keep the 800 MB download, leave the `.source.tar.xz` file in `engine/`. It is checked again every time.
+
+**Changing a Firefox file.** Try the order in the [architecture guide](architecture.md) first. Then copy the file, edit it, and save the output of `diff -u` with the paths `a/…` and `b/…` as the next number in `patches/`. Start the patch with its purpose, feature ID and when it can be removed. Never edit `engine/firefox` by hand: the next `patch` run would stop on it.
 
 ## When a build fails
 
@@ -44,5 +49,7 @@ Read `engine/build.log` from the first line that says `error`, not the last. Fin
 1. Copy the installer and `tests/windows/runner.ps1` into the folder the VM shares with Linux.
 2. In Windows press Win+R and start the runner with the command at the top of `runner.ps1`.
 3. On Linux run `python3 tests/windows/vm.py` with a test script. It prints what Windows answered.
+
+The tests drive the browser through Firefox’s own test interface. By default that interface turns off background connections and changes other settings, so `browser.ps1` switches this off. `network.ps1` does not use the interface at all.
 
 A virtual machine proves that something works. It never proves frame rate, see [motion](../motion.md).

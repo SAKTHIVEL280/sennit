@@ -5,10 +5,14 @@ $share = '\\host.lan\Data\sennit'
 # A test that stopped early leaves its browser open, and the next test would talk to that one.
 Get-Process firefox, sennit -ErrorAction SilentlyContinue | Stop-Process -Force
 
+# The test interface quietly turns off background connections and other defaults. This keeps the real ones.
+function Set-Honest([string]$Profile) { Set-Content "$Profile\user.js" 'user_pref("remote.prefs.recommended", false);' -Encoding ascii }
+
 # Without a profile folder it starts the way a person starts it, with the browser's own profile.
 function Start-Browser([string]$Exe, [string]$Profile, [string[]]$Arguments = @()) {
     if ($Profile) {
         New-Item -ItemType Directory -Force $Profile | Out-Null
+        Set-Honest $Profile
         $Arguments = @('--no-remote', '--profile', "`"$Profile`"") + $Arguments
     }
     $script:browser = Start-Process $Exe (@('--marionette', '--remote-allow-system-access') + $Arguments) -PassThru

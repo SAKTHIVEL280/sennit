@@ -66,7 +66,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
 | ENG-01 | Repeatable Windows build from pinned Firefox ESR source | A clean environment, holding nothing from earlier builds, produces a working build from the written steps | In progress |
-| ENG-02 | Sennit name, icon and separate profile folder | No Mozilla trademark remains and an installed Firefox is untouched | Not started |
+| ENG-02 | Sennit name, icon and separate profile folder | No Mozilla trademark remains and an installed Firefox is untouched | In progress |
 | ENG-03 | Patch and upgrade process | A real Firefox ESR point release is merged and rebuilt | Not started |
 | ENG-04 | Full uBlock Origin compatibility | Every operation in the [extension test](privacy.md) passes | Not started |
 | ENG-05 | Container isolation | Two test accounts stay signed in separately on one site after restart | Not started |
