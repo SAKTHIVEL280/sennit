@@ -527,6 +527,17 @@ body {
   #tabbrowser-tabs .tab-background {
     border-radius: 0 0 var(--sennit-radius-control) var(--sennit-radius-control);
   }
+
+  /* The window buttons stay on top. Firefox shows them in the bar with the tabs. A menu bar that is always open has
+     them already, except in full screen. */
+  #TabsToolbar > .titlebar-buttonbox-container {
+    display: none;
+  }
+
+  &[inFullscreen] #navigator-toolbox > #nav-bar > .titlebar-buttonbox-container,
+  #navigator-toolbox > #toolbar-menubar:is([autohide], [collapsed]) ~ #nav-bar > .titlebar-buttonbox-container {
+    display: flex;
+  }
 }
 
 /* One column: the address and its buttons stand above the tabs, only bookmarks stay on top. */

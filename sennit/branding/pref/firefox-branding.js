@@ -15,6 +15,7 @@ pref("nimbus.rollouts.enabled", false);
 pref("browser.search.serpEventTelemetryCategorization.enabled", false);
 pref("browser.discovery.enabled", false);
 pref("browser.urlbar.groupLabels.enabled", false);
+pref("browser.urlbar.trending.featureGate", false); // Asks the search engine before anything is typed.
 pref("messaging-system.askForFeedback", false);
 pref("browser.newtabpage.activity-stream.telemetry", false);
 pref("browser.newtabpage.activity-stream.telemetry.privatePing.enabled", false);
