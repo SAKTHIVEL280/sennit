@@ -4,3 +4,9 @@
 
 # Sennit's own parts. tools/build.py copies them to browser/components/sennit. The branding folder goes elsewhere.
 DIRS += ["alerts"]
+
+JAR_MANIFESTS += ["jar.mn"]
+
+EXTRA_JS_MODULES.sennit += [
+    "modules/Layout.sys.mjs",
+]

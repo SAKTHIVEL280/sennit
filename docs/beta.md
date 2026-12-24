@@ -78,7 +78,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
-| DSN-01 | Design tokens for light, dark and Windows contrast themes | All interface colors, sizes and type come from tokens | Not started |
+| DSN-01 | Design tokens for light, dark and Windows contrast themes | All interface colors, sizes and type come from tokens | In progress |
 | DSN-02 | Shared controls | Buttons, fields, menus, tabs, cards, panels and dialogs show every required state | Not started |
 | DSN-03 | [60 FPS motion with smooth curves](motion.md) | Every animation built so far passes on both reference setups. Repeated at each later milestone. | Not started |
 | DSN-04 | Reduced motion | Movement disappears and every action still completes | Not started |
@@ -88,13 +88,13 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
-| LAY-01 | [Tabs on top, bottom, left or right](layouts.md) | Changing edge never reloads a page | Not started |
-| LAY-02 | Compact mode with any edge | Every hidden command has a visible route | Not started |
-| LAY-09 | [Hidden tabs and top bar that come back on hover](layouts.md) | Every choice works by pointer, keyboard and touch, and no prompt, warning or recording sign is ever hidden | Not started |
-| LAY-10 | [Address and buttons in the tab column](layouts.md) | Every command, prompt and warning of the top bar works from the column, the end of a long site name stays visible, and the window buttons are always reachable | Not started |
-| LAY-11 | [Bookmarks bar](layouts.md) | It shows in every layout that has room, what does not fit is in its menu, and turning it off deletes nothing | Not started |
+| LAY-01 | [Tabs on top, bottom, left or right](layouts.md) | Changing edge never reloads a page | In progress |
+| LAY-02 | Compact mode with any edge | Every hidden command has a visible route | In progress |
+| LAY-09 | [Hidden tabs and top bar that come back on hover](layouts.md) | Every choice works by pointer, keyboard and touch, and no prompt, warning or recording sign is ever hidden | In progress |
+| LAY-10 | [Address and buttons in the tab column](layouts.md) | Every command, prompt and warning of the top bar works from the column, the end of a long site name stays visible, and the window buttons are always reachable | In progress |
+| LAY-11 | [Bookmarks bar](layouts.md) | It shows in every layout that has room, what does not fit is in its menu, and turning it off deletes nothing | In progress |
 | LAY-12 | [Floating address bar](layouts.md) | It opens by click, Ctrl+L and typing without losing a letter, also with an input method such as Japanese. The tabs darken behind it, every row works by keyboard, and no key meant for it can answer a permission prompt. | Not started |
-| LAY-03 | Comfortable, dense and touch spacing | Works independently of compact mode | Not started |
+| LAY-03 | Comfortable, dense and touch spacing | Works independently of compact mode | In progress |
 | LAY-04 | Overflow and all-tabs search | 100 tabs stay reachable and the selected tab stays visible | Not started |
 | LAY-05 | Equal commands in every layout | The parity list in the layout chapter passes in all five modes | Not started |
 | LAY-07 | Undo, reset and safe layout | A broken layout is recoverable with the keyboard alone | Not started |

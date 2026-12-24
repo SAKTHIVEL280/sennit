@@ -79,13 +79,14 @@ def patch():
 def place():
     """Copy our own parts into the source. Unchanged files keep their time, so they are not compiled again."""
     ours, target = root / 'sennit', source / 'browser/components/sennit'
-    wanted = {f.relative_to(ours) for f in ours.rglob('*') if f.is_file() and f.relative_to(ours).parts[0] != 'branding'}
+    wanted = {f.relative_to(ours): f for f in ours.rglob('*') if f.is_file() and f.relative_to(ours).parts[0] != 'branding'}
+    wanted[Path('content/tokens.css')] = root / 'design/tokens.css'
     for old in [f for f in target.rglob('*') if f.is_file() and f.relative_to(target) not in wanted]:
         old.unlink()
-    for name in wanted:
-        if not (target / name).is_file() or (target / name).read_bytes() != (ours / name).read_bytes():
+    for name, file in wanted.items():
+        if not (target / name).is_file() or (target / name).read_bytes() != file.read_bytes():
             (target / name).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ours / name, target / name)
+            shutil.copyfile(file, target / name)
 
 
 def build():

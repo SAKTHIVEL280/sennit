@@ -1,0 +1,86 @@
+Purpose: Loads Sennit's look and layout into every browser window, after Firefox's own, and starts with
+         Sennit's buttons: Home always there, no Firefox View, no second list of tabs, no sidebar button.
+Feature: DSN-01, LAY-01, HOM-01
+Remove:  never. This is the one door from the browser window to our code.
+
+--- a/browser/base/content/browser.xhtml
++++ b/browser/base/content/browser.xhtml
+@@ -53,6 +53,7 @@
+     rel="stylesheet"
+     href="chrome://global/content/resistfingerprinting/letterboxing.css"
+   />
++  <link rel="stylesheet" href="chrome://browser/content/sennit/theme.css" />
+ 
+   <link rel="localization" href="branding/brand.ftl"/>
+   <link rel="localization" href="browser/allTabsMenu.ftl"/>
+@@ -102,6 +103,7 @@
+ 
+   <script src="chrome://browser/content/global-scripts.js"></script>
+   <script src="chrome://browser/content/browser-main.js"></script>
++  <script src="chrome://browser/content/sennit/window.js"></script>
+ </head>
+ <html:body xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul">
+ # All sets except for popupsets (commands, keys, and stringbundles)
+--- a/browser/components/customizableui/CustomizableUI.sys.mjs
++++ b/browser/components/customizableui/CustomizableUI.sys.mjs
+@@ -353,17 +353,12 @@
+     );
+ 
+     let navbarPlacements = [
+-      lazy.sidebarRevampEnabled ? "sidebar-button" : null,
+       "back-button",
+       "forward-button",
+       "stop-reload-button",
+-      Services.policies.isAllowed("removeHomeButtonByDefault")
+-        ? null
+-        : "home-button",
+-      "spring",
++      "home-button",
+       "vertical-spacer",
+       "urlbar-container",
+-      "spring",
+       "downloads-button",
+       AppConstants.MOZ_DEV_EDITION ? "developer-button" : null,
+       lazy.ippEnabled ? "ipprotection-button" : null,
+@@ -377,10 +372,7 @@
+         type: CustomizableUI.TYPE_TOOLBAR,
+         overflowable: true,
+         defaultPlacements: navbarPlacements,
+-        verticalTabsDefaultPlacements: [
+-          "firefox-view-button",
+-          "alltabs-button",
+-        ],
++        verticalTabsDefaultPlacements: [],
+         defaultCollapsed: false,
+       },
+       true
+@@ -403,7 +395,6 @@
+       {
+         type: CustomizableUI.TYPE_TOOLBAR,
+         defaultPlacements: [
+-          "firefox-view-button",
+           "tabbrowser-tabs",
+           "new-tab-button",
+           "alltabs-button",
+@@ -584,10 +575,6 @@
+         }
+       }
+ 
+-      if (!newPlacements.includes("sidebar-button")) {
+-        newPlacements.unshift("sidebar-button");
+-      }
+-
+       gSavedState.placements[CustomizableUI.AREA_NAVBAR] = newPlacements;
+     }
+ 
+@@ -5230,9 +5217,7 @@
+         let props = gAreas.get(CustomizableUI.AREA_NAVBAR);
+         let defaults = props.get("defaultPlacements");
+         let sidebarButtonIndex = defaults.indexOf("sidebar-button");
+-        if (sidebarRevampEnabled && sidebarButtonIndex < 0) {
+-          defaults.unshift("sidebar-button");
+-        } else if (!sidebarRevampEnabled && sidebarButtonIndex > -1) {
++        if (!sidebarRevampEnabled && sidebarButtonIndex > -1) {
+           defaults.splice(sidebarButtonIndex, 1);
+         }
+         props.set("defaultPlacements", defaults);

@@ -55,8 +55,9 @@ print('PASS source is unpacked and built only when it matches engine.json')
 # Patches: applied once, replaced when they change, and refused by name when they do not fit.
 with tempfile.TemporaryDirectory() as folder:
     repo = Path(folder)
-    for name in ('tools', 'patches', 'engine/firefox'):
+    for name in ('tools', 'patches', 'engine/firefox', 'design'):
         (repo / name).mkdir(parents=True)
+    (repo / 'design/tokens.css').write_text('tokens', encoding='utf8')
     shutil.copy(root / 'tools/build.py', repo / 'tools')
     (repo / 'engine.json').write_text('{"source": "x/y", "sha256": "0"}', encoding='utf8')
     file, patch = repo / 'engine/firefox/name.txt', repo / 'patches/0001-name.patch'
@@ -85,4 +86,14 @@ with tempfile.TemporaryDirectory() as folder:
     subprocess.run([sys.executable, 'tools/build.py', 'patch'], cwd=repo, check=True)
     if not copied or theirs.exists():
         sys.exit('FAIL our own parts do not follow the sennit folder')
+    if not (repo / 'engine/firefox/browser/components/sennit/content/tokens.css').is_file():
+        sys.exit('FAIL the design tokens are not copied')
 print('PASS patches apply once, follow changes and are refused by name, and our own parts are copied')
+
+# A file of ours that no list names would be missing from the browser without any build error.
+lists = (root / 'sennit/jar.mn').read_text(encoding='utf8') + (root / 'sennit/moz.build').read_text(encoding='utf8')
+for file in [*(root / 'sennit/content').rglob('*'), *(root / 'sennit/modules').rglob('*')]:
+    name = file.relative_to(root / 'sennit').as_posix()
+    if file.is_file() and f'({name})' not in lists and f'"{name}"' not in lists:
+        sys.exit(f'FAIL {name} is in neither sennit/jar.mn nor sennit/moz.build')
+print('PASS every file of the window and its modules is packed')

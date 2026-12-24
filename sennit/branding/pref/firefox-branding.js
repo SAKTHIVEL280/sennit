@@ -55,6 +55,11 @@ pref("browser.contentblocking.report.hide_vpn_banner", true);
 pref("extensions.getAddons.showPane", false);
 pref("extensions.htmlaboutaddons.recommendations.enabled", false);
 
+// Sennit draws the tab column. Firefox's tips and rounded page for it stay away (docs/engineering/architecture.md).
+pref("sidebar.revamp", true);
+pref("sidebar.revamp.round-content-area", false);
+pref("sidebar.verticalTabs.dragToPinPromo.dismissed", true);
+
 // Mozilla's location service is not asked which country this PC is in.
 pref("browser.region.network.url", "");
 pref("browser.region.update.enabled", false);
