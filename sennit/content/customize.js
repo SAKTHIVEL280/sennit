@@ -181,7 +181,7 @@
   gSennit.keepDrawn = (body, draw) => {
     const again = () => preview || redraw(body, () => body.replaceChildren(...draw().filter(Boolean))) || showUndo();
     const prefs = [PEEK, PEEK_PLACE];
-    const buttons = { onWidgetAdded: again, onWidgetRemoved: again };
+    const buttons = { onWidgetAdded: again, onWidgetRemoved: again, onAreaReset: again };
     CustomizableUI.addListener(buttons);
     prefs.forEach(name => Services.prefs.addObserver(name, again));
     const stops = [Spaces.listen(again), Layout.listen(again)];

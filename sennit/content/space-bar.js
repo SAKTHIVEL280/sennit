@@ -142,6 +142,7 @@
         });
       }
       this.addTabMenu();
+      this.addMoves();
       this.replaceSettings();
       this.addGroupMenu();
     },
@@ -409,6 +410,62 @@
         pin.setAttribute("label", what.pin ? "Unpin" : `Pin to ${this.now.name}`);
         send.hidden = what.essential || what.pin || Spaces.all.length < 2;
       });
+    },
+
+    /** What dragging a tab does, as commands. */
+    addMoves() {
+      const popup = byId("moveTabOptionsMenu");
+      const steps = [["Move before", -1], ["Move after", 1]].map(([name, direction]) => ({
+        direction,
+        entry: item("", () => this.step(TabContextMenu.contextTab, direction)),
+        name,
+      }));
+      let windows = [];
+      byId("context_moveToStart").before(...steps.map(s => s.entry));
+      popup.addEventListener("popupshowing", () => {
+        const { contextTabs } = TabContextMenu;
+        for (const { entry, name, direction } of steps) {
+          const near = contextTabs.length == 1 && this.neighbor(contextTabs[0], direction);
+          entry.setAttribute("label", near ? `${name} “${near.label}”` : name);
+          entry.toggleAttribute("disabled", !near && !(contextTabs.length == 1 && contextTabs[0].group)); // The first and the last can still leave their group.
+        }
+        for (const entry of windows) {
+          entry.remove();
+        }
+        windows = BrowserWindowTracker.orderedWindows
+          .filter(w => w != window && w.toolbar.visible && PrivateBrowsingUtils.isWindowPrivate(w) == gSennit.private.isOn)
+          .map(w => item(`Move to “${w.gSennit.spaces.front.label}”, the other window`, () => {
+            for (const tab of contextTabs) {
+              w.gBrowser.adoptTab(tab, { tabIndex: w.gBrowser.tabs.length, selectTab: true });
+            }
+            w.focus();
+          }));
+        byId("context_openTabInWindow").after(...windows);
+      });
+    },
+
+    /** @param {number} direction 1 for the next tab in the same part of the strip, -1 for the one before */
+    neighbor(tab, direction) {
+      const { pin } = this.describe(tab);
+      return gBrowser.tabContainer.findNextTab(tab, {
+        direction,
+        filter: t => !t.hidden && t.pinned == tab.pinned && this.describe(t).pin == pin,
+      });
+    },
+
+    /** One place on, with the same steps into and out of a group as Firefox's own keys, which only move the selected tab. */
+    step(tab, direction) {
+      const near = this.neighbor(tab, direction);
+      let target = near;
+      let before = direction < 0;
+      if (tab.group && tab.group != near?.group) {
+        target = tab.group;
+      } else if (near.group?.collapsed) {
+        target = near.group;
+      } else if (near.group != tab.group) {
+        before = !before; // It stays where it is and joins the group.
+      }
+      before ? gBrowser.moveTabBefore(tab, target) : gBrowser.moveTabAfter(tab, target);
     },
 
     /** Firefox's panel for a tab group gets the same way to another Space as a tab has. */

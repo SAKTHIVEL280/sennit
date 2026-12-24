@@ -42,7 +42,7 @@ await picture("close"); await layout({ edge: "left" }, 1280, 800);
 const home = () => !!document.getElementById("home-button")?.getBoundingClientRect().width;
 is("the Home button is there", home(), true); const before = CustomizableUI.getPlacementOfWidget("home-button");
 const reset = async () => { document.querySelector('#sennit-customize [data-key="reset-layout"]').click(); await wait(400); };
-CustomizableUI.removeWidgetFromArea("home-button"); await wait(300); await reset(); is("a reset brings it back", home(), true); await undo(); is("and Undo takes it away again", home(), false); CustomizableUI.addWidgetToArea("home-button", before.area, before.position); await layout({ edge: "left" }, 1280, 800);
+CustomizableUI.removeWidgetFromArea("home-button"); await wait(300); await reset(); const ticked = () => document.querySelector('#sennit-customize [data-key="home"]').checked; is("a reset brings it back", [home(), ticked()], [true, true]); await undo(); is("and Undo takes it away again", [home(), ticked()], [false, false]); CustomizableUI.addWidgetToArea("home-button", before.area, before.position); await layout({ edge: "left" }, 1280, 800);
 await pick("home", "Home button"); is("and gone", home(), false); await undo(); is("back in its old place", [home(), CustomizableUI.getPlacementOfWidget("home-button")], [true, before]);
 
 // Light or dark belongs to a Space: its window and its pages, and to no other Space.

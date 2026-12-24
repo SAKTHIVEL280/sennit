@@ -347,12 +347,12 @@
       position: absolute;
       inset-inline-end: 7px;
       inset-block-end: 7px;
-      width: 10px;
-      height: 10px;
-      border: solid var(--sennit-color-text-muted);
-      border-width: 0;
+      width: 16px;
+      height: 16px;
+      border: 0 solid var(--sennit-color-text-muted);
       border-inline-end-width: 2px;
       border-block-end-width: 2px;
+      border-end-end-radius: calc(var(--sennit-radius-card) + 3px); /* It runs 3 px outside the card's own corner. */
     }
 
     &:-moz-locale-dir(rtl) {

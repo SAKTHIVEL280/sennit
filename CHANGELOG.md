@@ -8,6 +8,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 - More to choose in Customize and Settings: light or dark for each Space, three looks for Essentials and their names, the close button on tabs, and the Home and other toolbar buttons. Seen in Firefox for Linux, not yet in Windows (CUS-09, CUS-10).
 - Customize in the main menu: a panel beside the page that changes colors, blends, patterns, light or dark, corners, spacing, the place of tabs and address, and Peek. Each change shows at once and can be undone. Used by hand in Windows on 25 December 2026 (CUS-09, CUS-10).
+- Move before, Move after and Move to another open window in the menu of a tab, so nothing needs dragging. The menu holds the same commands in all five modes. Seen in Firefox for Linux, not yet in Windows (LAY-05).
 - One settings page. Sennit’s sections come first, Firefox’s switches for the same things are gone, and settings, add-ons and downloads have Sennit’s colors. Used by hand in Windows on 25 December 2026 (CUS-10).
 - A list of containers. Each can be named, given an icon and a color, and deleted after its Essentials, open tabs and Spaces were listed. The address bar shows the container’s own icon. Seen in Firefox for Linux, not yet in Windows (SPC-02).
 - Home with its cards, their styles, sizes and backgrounds, the look of Home, a blank Home, a Home for one Space and the Home button. The first screen was seen in Windows, everything else in Firefox for Linux. The timer, Today, Pick up here and the reading list come with their milestones (HOM-01 to HOM-06, HOM-09 to HOM-15).
@@ -68,6 +69,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - `about:home`, also from an old session, shows Home instead of an empty page (HOM-01).
 - In one column the address stands in the middle, 8 pixels from both edges. It was 4 pixels too wide on the right (LAY-10).
 - The downloads page has a heading, the width of Settings and plain rows (CUS-10).
+- “Home button” in Settings is ticked again after a reset, and the handle that resizes a card follows its round corner (CUS-10, HOM-02).
 - With many tabs in the column, the search stands beside New Tab again, the white stripe beside the tabs is gone, and the icons at both ends share their lines in every spacing. Tried with 100 tabs in eight layouts and two window sizes in Firefox for Linux (LAY-04, DSN-01).
 - “Reset the window” in Settings and “Reset” under Your data also bring back toolbar buttons, as Reset layout in the menu does. Ctrl+J goes back to an open downloads page (LAY-07, CUS-10).
 - The History panel shows its days as plain rows, with every edge under the search field (CUS-10).
