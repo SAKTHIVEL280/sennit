@@ -8,6 +8,7 @@
 "use strict";
 
 {
+  const { HomePictures } = ChromeUtils.importESModule("resource:///modules/sennit/HomePictures.sys.mjs");
   const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs");
   const { PAINTS, BLENDS, PATTERNS, blend } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
   const { rgb, ratio } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs");
@@ -90,7 +91,26 @@
     );
   };
 
-  const button = (key, text, act, more = {}) => h("button", { class: "sennit-button", "data-key": key, onclick: act, ...more }, text);
+  const button = (key, text, act, more = {}) => h("button", { type: "button", class: "sennit-button", "data-key": key, onclick: act, ...more }, text);
+
+  /** A list of names that can each be taken away. `items` are a key, a name and what to do. */
+  const drops = (legend, items, ...more) =>
+    h(
+      "fieldset",
+      {},
+      h("legend", {}, legend),
+      ...items.map(([key, name, act]) =>
+        h(
+          "div",
+          { class: "drop" },
+          h("span", { class: "cut", dir: "auto" }, name),
+          h("button", { class: "plain tool close", title: "Remove", "aria-label": `Remove ${name}`, "data-key": `drop-${key}`, onclick: act })
+        )
+      ),
+      ...more
+    );
+
+  gSennit.controls = { button, choice, drops, tick };
 
   Object.assign(gSennit.home, {
     /** The id of the Space whose Home is being edited, or an empty text. */
@@ -117,7 +137,6 @@
       }
       this.undos = [];
       this.slot = 0;
-      this.dropOldPictures();
       this.panelBody = h("div", { class: "body" });
       this.undoButton = button("undo", "Undo", () => this.undoLast());
       this.panel = h(
@@ -148,9 +167,10 @@
 
     /** Changes Home and remembers the way back. With a text, a message offers Undo as well. */
     alter(change, text) {
-      this.undos.push(this.change(change));
+      const undo = this.change(change);
+      this.undos.push(undo);
       if (text) {
-        gSennit.say(text, () => this.undoLast());
+        gSennit.say(text, () => this.takeBack(undo));
       } else {
         document.getElementById("sennit-message")?.remove(); // Its Undo was for the change before this one.
       }
@@ -158,9 +178,16 @@
     },
 
     undoLast() {
-      const undo = this.undos.pop();
-      if (undo && !undo()) {
-        gSennit.say("Home was changed in another window since, so this stays as it is");
+      if (this.undos.length) {
+        this.takeBack(this.undos.at(-1));
+      }
+    },
+
+    /** One change, also when it was made before Home was opened for editing again. */
+    takeBack(undo) {
+      this.undos = this.undos.filter(other => other != undo);
+      if (!undo()) {
+        gSennit.say("Home was changed since, so this stays as it is");
       }
       this.drawPanel();
     },
@@ -394,23 +421,35 @@
       }
     },
 
-    // The menu of one card
-
-    openMenu(id, opener, at) {
+    /**
+     * Opens a small window over Home, one at a time. Escape and a click beside it close it.
+     *
+     * @param {string} label
+     * @param {Element} opener where the keyboard goes afterwards, also when the card was drawn again meanwhile
+     * @param {Function} draw fills the window it gets, and may take a moment
+     * @param {MouseEvent} [at] opens it at the pointer instead of below the opener
+     */
+    async popup(label, opener, draw, at) {
       this.menu?.remove();
-      const { name } = this.boxes.get(id);
-      const menu = h("div", { class: "menu", popover: "auto", role: "dialog", "aria-label": `Change ${name}` });
+      const menu = h("div", { class: "menu", popover: "auto", role: "dialog", "aria-label": label });
       this.menu = menu;
-      this.menuCard = id;
+      const { key } = opener.dataset;
+      const box = [...this.boxes.values()].find(({ element }) => element.contains(opener));
       menu.addEventListener("toggle", event => {
         if (event.newState == "closed") {
           this.draft = null;
           this.drawCards();
           menu.remove();
+          if (document.activeElement?.matches(":root, body")) {
+            box?.element.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus();
+          }
         }
       });
       this.element.append(menu);
-      this.drawMenu();
+      await draw(menu);
+      if (!menu.isConnected) {
+        return;
+      }
       opener.focus({ preventScroll: true });
       menu.showPopover();
       const home = this.element.getBoundingClientRect();
@@ -422,8 +461,12 @@
       menu.querySelector("input, button").focus({ preventScroll: true });
     },
 
-    drawMenu() {
-      const { menu, menuCard: id } = this;
+    /** The menu of one card. */
+    openMenu(id, opener, at) {
+      this.popup(`Change ${this.boxes.get(id).name}`, opener, menu => this.drawMenu(menu, id), at);
+    },
+
+    drawMenu(menu, id) {
       const card = this.saved.cards.find(c => c.id == id);
       if (!card) {
         menu.hidePopover();
@@ -432,7 +475,7 @@
       const { name, styles } = CARDS[card.kind];
       const set = (key, value) => {
         this.alterCard(id, saved => (saved[key] = value));
-        this.redraw(menu, () => this.drawMenu());
+        this.redraw(menu, () => this.drawMenu(menu, id));
       };
       const [least, low] = HomeRules.least(card.kind);
       const ordered = [...this.boxes.keys()];
@@ -492,24 +535,9 @@
           oninput: search,
         });
         return [
-          h(
-            "fieldset",
-            {},
-            h("legend", {}, "Cities"),
-            ...card.zones.map(zone =>
-              h(
-                "div",
-                { class: "city" },
-                h("span", { class: "cut" }, gSennit.cityOf(zone)),
-                h("button", {
-                  class: "plain tool close",
-                  title: "Remove",
-                  "aria-label": `Remove ${gSennit.cityOf(zone)}`,
-                  "data-key": `drop-${zone}`,
-                  onclick: () => set("zones", card.zones.filter(z => z != zone)),
-                })
-              )
-            ),
+          drops(
+            "Cities",
+            card.zones.map(zone => [zone, gSennit.cityOf(zone), () => set("zones", card.zones.filter(z => z != zone))]),
             find,
             found
           ),
@@ -697,28 +725,7 @@
       if (!type) {
         return "";
       }
-      const name = `home-${Services.uuid.generateUUID().toString().slice(1, -1)}.${type}`;
-      const path = this.pictureFile(name);
-      await IOUtils.makeDirectory(PathUtils.parent(path));
-      await IOUtils.write(path, new Uint8Array(await file.arrayBuffer()), { tmpPath: `${path}.part` });
-      return name;
-    },
-
-    /** Deletes pictures that no Home shows and no Undo of an open window can bring back. */
-    async dropOldPictures() {
-      const windows = [...Services.wm.getEnumerator("navigator:browser")];
-      if (windows.some(win => win.gSennit.home.undos?.length)) {
-        return;
-      }
-      const folder = PathUtils.parent(this.pictureFile("home"));
-      const paths = (await IOUtils.exists(folder)) ? await IOUtils.getChildren(folder) : [];
-      const used = [Spaces.data.home, ...Spaces.all.map(space => space.home)].map(home => home?.look.picture);
-      for (const path of paths) {
-        const name = PathUtils.filename(path);
-        if (/^home-[\w-]+\.\w+$/.test(name) && !used.includes(name)) {
-          await IOUtils.remove(path);
-        }
-      }
+      return HomePictures.save(new Uint8Array(await file.arrayBuffer()), type);
     },
   });
 }

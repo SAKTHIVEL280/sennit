@@ -136,11 +136,18 @@ const [first] = await pictures();
 is("a picture is copied into the profile and shows", [home.saved.look.picture, $(".wall")?.naturalWidth], [first, 40]);
 await choosePicture(png);
 is("another one takes its place", [home.saved.look.picture != first, (await pictures()).length], [true, 2]);
-await home.dropOldPictures();
 named("Undo").click(); await wait(300);
 is("Undo still finds the one before", [home.saved.look.picture, $(".wall")?.naturalWidth], [first, 40]);
-home.edit(false); await press(named("Edit Home"), "Enter", 13); await wait(300);
-is("the next Edit Home deletes the one nobody can bring back", await pictures(), [first]);
+home.edit(false);
+S.create({ name: "Two", icon: "leaf", color: "leaf", container: 0, home: structuredClone(home.saved) }); await wait(300);
+const two = S.now; Spaces.change(data => ((data.home.look.picture = ""), () => {}));
+await S.delete(two); await wait(300);
+home.edit(true); await wait(400); document.querySelector("#sennit-message button:not(.close)").click(); await wait(300);
+is("a Space that comes back has its picture file", [Spaces.get(two.id).home?.look.picture, (await pictures()).includes(first)], [first, true]);
+S.switchTo(Spaces.get(two.id)); await wait(300); home.edit(false); await S.delete(S.now); await wait(300);
+if (home.element.hidden) { BrowserCommands.home(); await wait(300); }
+home.change(saved => Object.assign(saved.look, { mode: "picture", picture: first })); await wait(200);
+if (!home.editing) { home.edit(true); await wait(200); }
 await look("Plain");
 
 // It ends by itself
@@ -158,3 +165,30 @@ gBrowser.selectedTab = gBrowser.addTrustedTab("http://127.0.0.1:8765/Start"); aw
 is("so does another page", !!home.editing, false);
 await gSennit.spaces.delete(spaces.now); await wait(400);
 home.change(saved => (saved.cards.length = 1)); await wait(1800);
+
+// The Undo on the screen belongs to its own change
+home.edit(true); await wait(200);
+const many = home.saved.cards.length;
+home.remove(home.saved.cards.at(-1).id); await wait(200);
+home.edit(false); await wait(100); home.edit(true); await wait(200);
+await undo();
+is("Undo still works after editing ended and began again", home.saved.cards.length, many);
+
+// Words are never cut, and Home is never covered
+home.change(saved => saved.cards.push(HomeRules.makeCard("zones", { id: "z", w: 2, h: 3, style: "day", zones: ["America/Argentina/Buenos_Aires", "Indian/Antananarivo", "Europe/London"] }))); await wait(200);
+for (const [width, style] of [[1280, "day"], [1280, "digits"], [1000, "day"], [640, "day"]]) {
+  await layout({ edge: "left" }, width, 800);
+  home.change(saved => (saved.cards.find(c => c.id == "z").style = style)); await wait(200);
+  const cities = [...document.querySelectorAll("#sennit-home .cities :is(.city, .num)")];
+  is(`cities and times are whole at ${width}, ${style}`, [cities.length, cities.filter(c => c.scrollWidth > c.clientWidth || (c.matches(".num") && c.clientHeight > 24) || c.getBoundingClientRect().right > c.closest(".in").getBoundingClientRect().right + 0.5).map(c => c.textContent)], [6, []]);
+  if (width == 1280) {
+    const [name, time] = [".city span", ".num"].map(s => { const r = document.createRange(); r.selectNodeContents(document.querySelector(`#sennit-home .cities ${s}`)); return r.getBoundingClientRect(); });
+    is("in a narrow card the time stands below its city", [Math.round(time.left - name.left), time.top >= name.bottom - 1], [0, true]);
+  }
+  await picture(`panel-${width}-${style}`);
+  const [page, panel] = [home.scroller, home.panel].map(e => e.getBoundingClientRect());
+  is(`Home can be seen beside its panel at ${width}`, page.width * page.height > 0.3 * innerWidth * page.height && (panel.top >= page.bottom - 1 || panel.left >= page.right - 1) && page.height >= 200 || [page, panel, innerWidth].map(r => r.width ? [r.x, r.y, r.width, r.height] : r), true);
+}
+await layout({ edge: "left" }, 1280, 800); home.edit(false);
+home.change(saved => { saved.cards = [HomeRules.makeCard("clock")]; Object.assign(saved.look, { mode: "picture", picture: first }); }); await wait(500);
+is("two pictures are left, and one is in use", (await pictures()).length, 2);

@@ -83,6 +83,23 @@ const losses = saved => {
 assert.deepEqual([undefined, { cards: [] }, HomeRules.clean()].map(losses), [0, 0, 0]);
 assert.deepEqual([{ cards: [{ kind: "from a newer Sennit" }, null, { kind: "clock" }] }, { cards: "x" }, "x"].map(losses), [2, 1, 1]);
 
+// A card remembers which record it shows, or that it shows this Space only. The records stay in the Library.
+assert.equal(HomeRules.makeCard("notes", { record: "a-1" }).record, "a-1");
+for (const record of ["../x", undefined, null, 7]) {
+  assert.equal(HomeRules.makeCard("until", { record }).record, "");
+}
+assert.deepEqual([undefined, true, 1].map(here => HomeRules.makeCard("tasks", { here }).here), [false, true, false]);
+
+// Days are calendar days where the person is, also around a clock change and a new year.
+assert.equal(HomeRules.isoDay(new Date(2026, 0, 5, 23, 59)), "2026-01-05");
+assert.deepEqual(["2026-12-31", "2027-01-01", "2027-01-02", "2026-12-24"].map(d => HomeRules.daysUntil(d, new Date(2026, 11, 31, 23, 30))), [0, 1, 2, -7]);
+assert.equal(HomeRules.daysUntil("2026-03-30", new Date(2026, 2, 28, 12)), 2, "over the night when clocks change");
+const did = ["2026-12-20", "2026-12-22", "2026-12-23", "2026-12-24"];
+assert.equal(HomeRules.streak(did, new Date(2026, 11, 24)), 3);
+assert.equal(HomeRules.streak(did, new Date(2026, 11, 25)), 3, "today can still be done");
+assert.equal(HomeRules.streak(did, new Date(2026, 11, 26)), 0);
+assert.equal(HomeRules.streak([], new Date()), 0);
+
 // Cards never overlap, never leave the grid and keep their size. Growing leaves no gap.
 const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 let seed = 7;

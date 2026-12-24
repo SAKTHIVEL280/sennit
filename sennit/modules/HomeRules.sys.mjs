@@ -33,7 +33,7 @@ const CARDS = {
   calc: { name: "Calculator", about: "Works while you type", styles: { line: "One line", keys: "With keys" }, h: 3 },
   spaces: { name: "Other Spaces", about: "What is waiting in your other Spaces", styles: { steps: "With next steps", names: "Names" }, w: 4 },
   closed: { name: "Recently closed", about: "Tabs you closed", styles: { list: "List" } },
-  habits: { name: "Habits", about: "Mark the days you did it", styles: { week: "This week", row: "Days in a row" }, w: 4 },
+  habits: { name: "Habits", about: "Mark the days you did it", styles: { week: "This week", row: "Days in a row" }, w: 4, h: 3, min: [3, 2] },
 };
 
 const FRAMES = { plain: "None", line: "Outline", fill: "Gray", color: "Color", solid: "Solid" };
@@ -71,6 +71,13 @@ const makeCard = (kind, saved = {}) => {
   if (kind == "clock") {
     card.hours = [12, 24].includes(saved.hours) ? saved.hours : 0; // 0 follows Windows.
     card.seconds = saved.seconds === true;
+  }
+  if (["notes", "until", "sites"].includes(kind)) {
+    // Which note, countdown or collection it shows. Without one it shows the first there is.
+    card.record = typeof saved.record == "string" && /^[\w-]{1,64}$/.test(saved.record) ? saved.record : "";
+  }
+  if (kind == "tasks") {
+    card.here = saved.here === true; // Only the tasks of this Space.
   }
   if (kind == "zones") {
     const zones = Array.isArray(saved.zones) ? saved.zones : ["Europe/London", "America/New_York", "Asia/Tokyo"];
@@ -301,6 +308,27 @@ export const HomeRules = {
       text = near < 30 ? `${words[near]} past ${hour}` : `${words[60 - near]} to ${hour}`;
     }
     return text[0].toUpperCase() + text.slice(1);
+  },
+
+  /** The day where the person is, as the Library keeps it: 2026-12-24. */
+  isoDay(date) {
+    return [date.getFullYear(), date.getMonth() + 1, date.getDate()].map(n => String(n).padStart(2, "0")).join("-");
+  },
+
+  /** Whole days from the day of `now` to a day such as 2027-01-08. Negative when it is over. */
+  daysUntil(day, now) {
+    const [year, month, date] = day.split("-").map(Number);
+    return (Date.UTC(year, month - 1, date) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5;
+  },
+
+  /** How many days in a row, up to today, or up to yesterday while today can still be done. */
+  streak(days, now) {
+    const done = new Set(days.map(day => this.daysUntil(day, now)));
+    let day = done.has(0) ? 0 : -1;
+    while (done.has(day)) {
+      day--;
+    }
+    return done.has(0) ? -day : -day - 1;
   },
 
   /** The days of the whole weeks around this month, or of this week only. `first` is 0 for Sunday, 1 for Monday. */

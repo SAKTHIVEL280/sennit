@@ -90,7 +90,7 @@ gBrowser.removeTab(gBrowser.tabs.find(t => t.label == "Second")); await wait(400
 Services.obs.notifyObservers(null, "browser:purge-session-history"); await wait(400);
 is("clearing history empties it", card("closed").querySelectorAll(".in button").length, 0);
 await set(["zones", { zones: ["Asia/Tokyo", "Not/A_City", "America/New_York"] }], ["month"]);
-is("World clock names cities and leaves out what is none", [...card("zones").querySelectorAll(".in .cut")].map(e => e.firstChild.textContent), ["Tokyo", "New York"]);
+is("World clock names cities and leaves out what is none", [...card("zones").querySelectorAll(".in .city")].map(e => e.firstChild.textContent), ["Tokyo", "New York"]);
 is("the calendar marks today", card("month").querySelector(".today").textContent, String(new Date().getDate()));
 
 // Undo takes back one change and nothing that came after it

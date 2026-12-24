@@ -7,7 +7,8 @@
  *   icon         its drawing in Icons.sys.mjs
  *   read(card)   what it shows now, as plain data. The card is drawn again only when this changed, so
  *                nothing a person is typing in is ever replaced.
- *   draw(card, data)  the elements inside the card
+ *   draw(card, data, box)  the elements inside the card. One it gave before stays where it is, so an element
+ *                that someone types in is made once and kept in the box
  *   every(card)  "second" or "minute" for a card that shows the time
  */
 
@@ -18,9 +19,10 @@
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { h, spaces, tile } = gSennit;
 
-  const count = (n, one, many) => `${n} ${n == 1 ? one : many}`;
+  const count = (n, one, many) => `${n.toLocaleString(Services.locale.regionalPrefsLocales)} ${n == 1 ? one : many}`;
   const empty = text => h("p", { class: "muted" }, text);
-  const cut = (text, more = "") => h("span", { class: `cut ${more}`, dir: "auto" }, text);
+  /** Text in one line. When it does not fit, a tooltip has all of it. */
+  const cut = (text, more = "") => h("span", { class: `cut ${more}`, dir: "auto", title: text }, text);
   const list = (...rows) => h("div", { class: "scroll" }, ...rows);
 
   /** One line of a list that can be pressed. */
@@ -73,6 +75,8 @@
       return null;
     }
   };
+
+  gSennit.cardParts = { count, cut, empty, firstDay, format, list, row, siteIcon };
 
   gSennit.cards = {
     clock: {
@@ -157,7 +161,7 @@
                   h(
                     "div",
                     { class: "line" },
-                    h("span", { class: "cut" }, h("span", {}, city), day && h("span", { class: "small muted" }, ` ${day}`)),
+                    h("span", { class: "city" }, h("span", {}, city), day && h("span", { class: "small muted" }, ` ${day}`)),
                     card.style == "day" && hours(hour),
                     h("span", { class: "num" }, time)
                   )

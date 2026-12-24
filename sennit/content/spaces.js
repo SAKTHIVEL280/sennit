@@ -582,7 +582,8 @@
 
     /** Makes this window's tabs agree with the saved Spaces, pins and Essentials. */
     refresh() {
-      this.now = Spaces.get(this.now.id);
+      const { id: before } = this.now;
+      this.now = Spaces.get(before);
       const wanted = new Map();
       for (const [container, anchors] of Object.entries(Spaces.data.essentials)) {
         for (const anchor of anchors) {
@@ -632,7 +633,9 @@
       }
       this.sort();
       const tab = this.front;
-      const stay = this.isEmptyPage(tab) ? gSennit.home.isOver : this.tabsShown.includes(tab);
+      // Home stays when something is saved, also after a tab opened behind it.
+      const home = gSennit.home.isOver || (this.now.id == before && tab.userContextId == this.container);
+      const stay = this.isEmptyPage(tab) ? home : this.tabsShown.includes(tab);
       this.switchTo(this.now, stay ? tab : null);
     },
 

@@ -6,6 +6,7 @@ browser.jar:
     content/browser/sennit/asleep.svg   (content/asleep.svg)
     content/browser/sennit/home-cards.js (content/home-cards.js)
     content/browser/sennit/home-edit.js (content/home-edit.js)
+    content/browser/sennit/home-library.js (content/home-library.js)
     content/browser/sennit/home.css     (content/home.css)
     content/browser/sennit/home.js      (content/home.js)
     content/browser/sennit/library.js   (content/library.js)

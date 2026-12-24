@@ -8,6 +8,7 @@
 "use strict";
 
 {
+  const { HomePictures } = ChromeUtils.importESModule("resource:///modules/sennit/HomePictures.sys.mjs");
   const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs");
   const { HomePage } = ChromeUtils.importESModule("resource:///modules/HomePage.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
@@ -23,6 +24,20 @@
 
   const byId = id => document.getElementById(id);
 
+  /** Puts these elements inside. One that is there already is never taken out, so typing in it goes on. */
+  const fill = (inside, parts) => {
+    for (const old of [...inside.children]) {
+      if (!parts.includes(old)) {
+        old.remove();
+      }
+    }
+    for (const [at, part] of parts.entries()) {
+      if (inside.children[at] != part) {
+        inside.insertBefore(part, inside.children[at] ?? null);
+      }
+    }
+  };
+
   gSennit.home = {
     private: PrivateBrowsingUtils.isWindowPrivate(window),
     /** The tab that Home was opened over, while it is. */
@@ -33,7 +48,12 @@
     draft: null,
 
     init() {
-      this.element = h("div", { id: "sennit-home", role: "region", "aria-label": "Home", hidden: true });
+      // Firefox shows the title of an HTML element only inside a XUL element that names this tooltip.
+      this.element = document.createXULElement("vbox");
+      for (const [name, value] of Object.entries({ id: "sennit-home", role: "region", "aria-label": "Home", tooltip: "aHTMLTooltip" })) {
+        this.element.setAttribute(name, value);
+      }
+      this.element.hidden = true;
       byId("tabbrowser-tabbox").append(this.element);
       this.private ? this.element.append(this.privateNote()) : this.build();
       // Firefox's menu, button and shortcut for Home all end here.
@@ -53,6 +73,8 @@
       this.element.append(this.scroller);
       this.drawEditButton();
       this.watchPointer();
+      this.addShortcutItem();
+      HomePictures.dropOld();
       new ResizeObserver(() => this.place()).observe(this.scroller);
       const refresh = () => this.refresh();
       window.addEventListener("activate", refresh);
@@ -104,6 +126,9 @@
       });
       return () => (back(), undone);
     },
+
+    /** The shared Home for a Space that wants its own. Its cards show the same records. */
+    copy: () => structuredClone(Spaces.data.home),
 
     get isOver() {
       return !!this.below;
@@ -227,7 +252,8 @@
 
     /** Puts the cards in their order. One that is there already stays the same element, with what is typed in it. */
     drawCards() {
-      const now = JSON.stringify([this.saved, spaces.now.color, spaces.now.theme, matchMedia(DARK).matches]);
+      const home = spaces.now.home ? spaces.now.id : "";
+      const now = JSON.stringify([home, this.saved, spaces.now.color, spaces.now.theme, matchMedia(DARK).matches]);
       if (this.element.hidden || this.page.hidden || now == this.drawn) {
         this.refresh();
         return;
@@ -237,8 +263,12 @@
       this.boxes = new Map();
       const shown = this.saved.cards.filter(card => gSennit.cards[card.kind]);
       for (const [at, card] of shown.entries()) {
-        const box = old.get(card.id) ?? this.makeBox(card);
-        old.delete(card.id);
+        // Ids are unique within one Home only, and Spaces can have their own.
+        const same = old.get(card.id)?.home == home && old.get(card.id).card.kind == card.kind;
+        const box = same ? old.get(card.id) : this.makeBox(card, home);
+        if (same) {
+          old.delete(card.id);
+        }
         box.card = card;
         this.boxes.set(card.id, box);
         for (const frame of Object.keys(HomeRules.FRAMES)) {
@@ -252,7 +282,8 @@
           box.element.isConnected ? this.grid.moveBefore(box.element, there) : this.grid.insertBefore(box.element, there ?? null);
         }
       }
-      for (const { element } of old.values()) {
+      for (const { element, pad } of old.values()) {
+        pad?.close();
         element.remove();
       }
       this.paint(this.saved.look);
@@ -261,7 +292,7 @@
       this.drawPanel();
     },
 
-    makeBox(card) {
+    makeBox(card, home) {
       const { name } = HomeRules.CARDS[card.kind];
       const inside = h("div", { class: "in" });
       const element = h(
@@ -270,7 +301,7 @@
         h("header", {}, h("h3", { class: "cut" }, name)),
         inside
       );
-      return this.addTools({ card, name, element, inside });
+      return this.addTools({ card, home, name, element, inside });
     },
 
     /** Its colors, pattern, lettering and spacing. Text stays readable, see Color.sys.mjs. */
@@ -299,15 +330,13 @@
       page.toggleAttribute("bare", !look.names);
       page.setAttribute("face", look.face);
       this.weaker = mixed.weaker;
-      const picture = mode == "picture" && look.picture ? PathUtils.toFileURI(this.pictureFile(look.picture)) : "";
+      const picture = mode == "picture" && look.picture ? PathUtils.toFileURI(HomePictures.path(look.picture)) : "";
       if (this.wall?.src != picture) {
         this.wall?.remove();
         this.wall = picture ? h("img", { class: "wall", src: picture, alt: "" }) : null;
         page.prepend(...(this.wall ? [this.wall] : []));
       }
     },
-
-    pictureFile: name => PathUtils.join(PathUtils.profileDir, "sennit", name),
 
     /** Draws the cards that have something new to show, and waits for the next minute or second if one shows the time. */
     refresh() {
@@ -328,8 +357,8 @@
         step = every == "second" ? 1000 : step || (every ? 60000 : 0);
         if (box.showed != now) {
           const key = inside.contains(document.activeElement) && document.activeElement.dataset.key;
-          inside.replaceChildren(...kind.draw(card, data).filter(Boolean));
-          if (key) {
+          fill(inside, kind.draw(card, data, box).filter(Boolean));
+          if (key && document.activeElement.dataset?.key != key) {
             inside.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus();
           }
           box.showed = now;
@@ -354,6 +383,7 @@
      */
     place() {
       const { grid, scroller } = this;
+      this.element.toggleAttribute("low", this.element.clientWidth < 760);
       const width = grid.clientWidth;
       if (!width) {
         return;

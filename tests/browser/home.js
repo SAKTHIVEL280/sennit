@@ -1,5 +1,6 @@
 // Which Home appears, in a real window.
 await until("Spaces are ready", () => S.row);
+const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs");
 // Real key presses, as Firefox receives them from a keyboard, so its own shortcuts answer too.
 const key = (name, { alt = false, code = 0 } = {}, win = window) => {
   const input = Cc["@mozilla.org/text-input-processor;1"].createInstance(Ci.nsITextInputProcessor);
@@ -77,6 +78,44 @@ for (const type of ["mousedown", "mouseup"]) {
 }
 is("the cards fade in after a click", [look(), fades()], [["overlay-local", true], 1]);
 await press();
+
+// On an empty Space, Home stays while a tab loads behind it, also when something is saved meanwhile
+const alone = S.create({ name: "Alone", icon: "leaf", color: "leaf", container: 0 }); await wait(300);
+const later = await open("Behind"); await wait(200);
+gSennit.home.change(saved => (saved.look.names = !saved.look.names)); await wait(200);
+is("Home stays in front of a tab that opens behind it", [look()[1], gBrowser.selectedTab == later], [true, false]);
+gBrowser.removeTab(later); await S.delete(alone); gBrowser.selectedTab = start; await wait(300);
+
+// The same Home as the others, or its own
+const shared = () => Spaces.data.home.cards.length;
+const formHome = async (space, value) => {
+  S.openForm(space); await wait(100);
+  const sheet = document.getElementById("sennit-sheet");
+  const now = sheet.querySelector("[name=home]:checked").value;
+  if (!space) { sheet.querySelector("#sennit-name").value = "Quiet"; }
+  sheet.querySelector(`[name=home][value="${value}"]`).click();
+  sheet.requestSubmit(); await wait(300);
+  return now;
+};
+const cardsBefore = shared();
+is("a new Space starts with the shared Home", await formHome(null, "own"), "");
+const quiet = S.now;
+is("its own Home starts as a copy", quiet.home?.cards.length, cardsBefore);
+const drawnKinds = () => [...document.querySelectorAll("#sennit-home .card")].map(e => [e.dataset.kind, e.querySelector("h3").textContent]);
+gSennit.home.change(saved => (saved.cards = [HomeRules.makeCard("calc", { id: Spaces.data.home.cards.at(-1).id })])); await wait(200);
+is("a card of another Home with the same id is another card", drawnKinds(), [["calc", "Calculator"]]);
+gSennit.home.change(saved => (saved.cards = structuredClone(Spaces.data.home.cards))); await wait(200);
+gSennit.home.change(saved => saved.cards.pop());
+is("and changes by itself", [S.now.home.cards.length, shared()], [cardsBefore - 1, cardsBefore]);
+is("it can go back to the shared one", [await formHome(quiet, ""), S.now.home], ["own", null]);
+document.querySelector("#sennit-message button:not(.close)").click(); await wait(200);
+is("and Undo brings its own Home back", S.now.home?.cards.length, cardsBefore - 1);
+S.openForm(S.now); await wait(100); gSennit.home.change(saved => (saved.look.gap = "much")); await wait(100);
+if (document.getElementById("sennit-sheet")) { document.getElementById("sennit-sheet").requestSubmit(); await wait(200); }
+is("a form left open never brings an older Home back", S.now.home.look.gap, "much");
+const same = S.now.home; await formHome(S.now, "own");
+is("saving the form without a change leaves its Home alone", JSON.stringify(S.now.home), JSON.stringify(same));
+await S.delete(quiet); gBrowser.selectedTab = start; await wait(300);
 
 // A new tab is a real tab
 BrowserCommands.openTab(); await wait(700);
