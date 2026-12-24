@@ -33,7 +33,10 @@ export const Spaces = {
         dataPostProcessor: saved => SpaceRules.clean(saved, newId, () => (keep = true)),
         beforeSave: async () => {
           await IOUtils.makeDirectory(folder);
-          if (keep && (await IOUtils.exists(path))) {
+          if (!(await IOUtils.exists(path))) {
+            // The first save has none before it, so it makes its own copy.
+            await IOUtils.writeJSON(`${path}.backup`, file.data);
+          } else if (keep) {
             await IOUtils.copy(path, await IOUtils.createUniqueFile(folder, "spaces.json.kept", 0o600));
             keep = false;
           }

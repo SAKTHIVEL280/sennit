@@ -57,6 +57,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- A file of Spaces that is damaged right after its first save is restored too (SPC-01).
 - Sennit starts on Home. The first Windows build showed an empty tab, because Firefox starts on a blank page of its own that Home did not know. The tests now start the way Sennit does (HOM-01).
 - With tabs on top the icon of the Space stands exactly above the Back button, also when the window is not maximized (LAY-02).
 - Ctrl+L works while the address is hidden in compact mode (LAY-09).
