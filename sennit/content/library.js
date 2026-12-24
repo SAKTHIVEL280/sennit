@@ -1,0 +1,45 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/** What a window needs of the Library. `store` is null in a private window. */
+
+"use strict";
+
+{
+  const { Library } = ChromeUtils.importESModule("resource:///modules/sennit/Library.sys.mjs");
+
+  gSennit.library = {
+    store: Library.for(window),
+
+    /**
+     * Waits for a change and tells the person how it went, with Undo.
+     *
+     * @param {string} text what happened, such as "Deleted the task"
+     * @param {Promise} change what add, change, move or remove returned
+     * @returns {Promise} the same result, or null when nothing was changed. This already told the person.
+     */
+    async did(text, change) {
+      try {
+        const result = await change;
+        gSennit.say(text, () => this.did("Undone", result.undo()));
+        return result;
+      } catch (error) {
+        gSennit.say(this.explain(error));
+        return null;
+      }
+    },
+
+    explain(error) {
+      if (error instanceof Library.Conflict) {
+        return error.current ? "This was changed in another window, so it stays as it is there" : "This was deleted in another window";
+      }
+      if (error instanceof Library.NotSaved) {
+        return this.store.problem == "newer"
+          ? "Not saved. A newer version of Sennit wrote your library, so this one leaves it alone"
+          : "Not saved. The library could not be written";
+      }
+      throw error;
+    },
+  };
+}
