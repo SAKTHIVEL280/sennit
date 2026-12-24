@@ -45,6 +45,9 @@ pref("browser.newtabpage.activity-stream.showWeather", false);
 // No promotion of Mozilla's other products. Sync is outside the beta, so its account is off too.
 pref("identity.fxaccounts.enabled", false);
 pref("browser.aboutwelcome.enabled", false);
+// Firefox's welcome page is off, and a tab with it would crash after a restart (Firefox 153, seen without our code).
+pref("startup.homepage_welcome_url", "");
+pref("startup.homepage_welcome_url.additional", "");
 pref("browser.preferences.moreFromMozilla", false);
 pref("browser.vpn_promo.enabled", false);
 pref("browser.promo.focus.enabled", false);

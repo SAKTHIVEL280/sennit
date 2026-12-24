@@ -70,15 +70,61 @@ assert.equal(here([{ space: "a", pin: true, live: true }]), false);
 assert.equal(here([{ space: "a", live: false }]), false); // A sleeping tab is still open.
 assert.equal(here([{ space: "b", live: true }]), true);
 
-// The last Space cannot be deleted, and a deleted one comes back where it was.
-data = R.clean({ spaces: [{ id: "a", name: "A" }, { id: "b", name: "B" }, { id: "c", name: "C" }] }, id);
-const gone = R.remove(data, "b");
-assert.deepEqual(data.spaces.map(s => s.id), ["a", "c"]);
-R.putBack(data, gone);
-assert.deepEqual(data.spaces.map(s => s.id), ["a", "b", "c"]);
-R.remove(data, "a");
-R.remove(data, "b");
-assert.equal(R.remove(data, "c"), null);
-assert.equal(data.spaces.length, 1);
+// Every change hands back its own way back. Undo puts back that one change and leaves later ones alone.
+const three = () => R.clean({ spaces: [{ id: "a", name: "A" }, { id: "b", name: "B" }, { id: "c", name: "C" }] }, id);
+const order = d => d.spaces.map(s => s.id).join("");
+const pin = n => ({ id: n, url: `https://${n}.example/`, title: n });
+data = three();
+let back = R.addAnchor(data, { container: 0 }, pin("mail"));
+data.spaces.push({ ...data.spaces[0], id: "new", pins: [] });
+back(data);
+assert.deepEqual([order(data).startsWith("abc"), data.spaces.length, data.essentials[0]], [true, 4, []]);
 
-console.log("PASS Spaces: damaged files, containers, Essentials, pins, Home and the last Space");
+data = three();
+["x", "y", "z"].forEach(n => R.addAnchor(data, { space: "b" }, pin(n)));
+back = R.removeAnchor(data, { space: "b" }, "y");
+R.addAnchor(data, { space: "b" }, pin("later"));
+assert.deepEqual(data.spaces[1].pins.map(p => p.id), ["x", "z", "later"]);
+back(data);
+assert.deepEqual(data.spaces[1].pins.map(p => p.id), ["x", "y", "z", "later"]);
+
+const goBack = R.removeSpace(data, "b");
+R.editSpace(data, "a", { name: "Renamed later" });
+assert.equal(order(data), "ac");
+back(data); // An older Undo for a pin of the deleted Space does nothing.
+goBack(data);
+assert.deepEqual([order(data), data.spaces[0].name, data.spaces[1].pins.length], ["abc", "Renamed later", 4]);
+
+back = R.editSpace(data, "a", { name: "Second name", color: "rose" });
+data.spaces[0].icon = "home";
+back(data);
+assert.deepEqual([data.spaces[0].name, data.spaces[0].icon], ["Renamed later", "home"]);
+
+back = R.moveSpace(data, "c", -2);
+assert.equal(order(data), "cab");
+back(data);
+assert.equal(order(data), "abc");
+R.moveSpace(data, "a", -1);
+assert.equal(order(data), "abc");
+
+// The last Space cannot be deleted.
+data = three();
+R.removeSpace(data, "a");
+R.removeSpace(data, "b");
+assert.equal(R.removeSpace(data, "c"), null);
+assert.equal(order(data), "c");
+
+// Whatever cannot be read is reported, so the file is kept before anything is saved over it.
+const lost = saved => {
+  let count = 0;
+  R.clean(saved, id, () => count++);
+  return count;
+};
+assert.equal(lost({ version: 1, spaces: [{ id: "a", name: "A", pins: [pin("x")] }], essentials: { 0: [pin("y")] } }), 0);
+assert.equal(lost(R.clean(null, id)), 0);
+assert.equal(lost({ spaces: [{ id: "a" }, 7, { id: "b", name: "B", pins: [{ url: "junk" }] }], essentials: { zero: [] } }), 4);
+assert.equal(lost({ spaces: "no list" }), 1);
+assert.deepEqual(R.clean({ spaces: [{ name: "A", pins: [{ url: "junk" }] }] }, id, () => true).spaces[0].pins, []);
+assert.equal(lost({ version: 2, spaces: [{ id: "a", name: "A" }] }), 1);
+
+console.log("PASS Spaces: damaged files, containers, Essentials, pins, Home, Undo and the last Space");
