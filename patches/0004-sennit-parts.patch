@@ -1,0 +1,14 @@
+Purpose: Builds Sennit's own parts, which tools/build.py copies from sennit/ to browser/components/sennit.
+Feature: ENG-06, then every part after it
+Remove:  never. This is the one door from Firefox's build to our code.
+
+--- a/browser/components/moz.build
++++ b/browser/components/moz.build
+@@ -65,6 +65,7 @@
+     "resistfingerprinting",
+     "screenshots",
+     "search",
++    "sennit",
+     "sessionstore",
+     "shell",
+     "sidebar",

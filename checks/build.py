@@ -75,4 +75,14 @@ with tempfile.TemporaryDirectory() as folder:
     if not code or '0001-name.patch' not in output or found != 'Firefox':
         sys.exit(f'FAIL a patch that does not fit was not refused cleanly, file says {found}\n{output}')
     patch.unlink()
-print('PASS patches apply once, follow changes and are refused by name')
+    # Our own parts are copied beside them, and one that we delete leaves the source too.
+    ours, theirs = repo / 'sennit/alerts/a.cpp', repo / 'engine/firefox/browser/components/sennit/alerts/a.cpp'
+    ours.parent.mkdir(parents=True)
+    ours.write_text('ours', encoding='utf8')
+    subprocess.run([sys.executable, 'tools/build.py', 'patch'], cwd=repo, check=True)
+    copied = theirs.is_file()
+    ours.unlink()
+    subprocess.run([sys.executable, 'tools/build.py', 'patch'], cwd=repo, check=True)
+    if not copied or theirs.exists():
+        sys.exit('FAIL our own parts do not follow the sennit folder')
+print('PASS patches apply once, follow changes and are refused by name, and our own parts are copied')
