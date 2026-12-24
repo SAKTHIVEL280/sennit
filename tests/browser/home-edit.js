@@ -192,3 +192,6 @@ for (const [width, style] of [[1280, "day"], [1280, "digits"], [1000, "day"], [6
 await layout({ edge: "left" }, 1280, 800); home.edit(false);
 home.change(saved => { saved.cards = [HomeRules.makeCard("clock")]; Object.assign(saved.look, { mode: "picture", picture: first }); }); await wait(500);
 is("two pictures are left, and one is in use", (await pictures()).length, 2);
+
+// Sennit stopped while it saved a picture. home-edit.after.js looks whether the rest of it is gone.
+await IOUtils.writeUTF8(PathUtils.join(folder, "home-3f2a.webp.part"), "x");

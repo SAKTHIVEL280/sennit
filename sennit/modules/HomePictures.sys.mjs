@@ -26,7 +26,7 @@ async function drop() {
   const used = [Spaces.data.home, ...Spaces.all.map(space => space.home)].map(home => home?.look.picture);
   for (const path of paths) {
     const name = PathUtils.filename(path);
-    if (/^home-[\w-]+\.\w+$/.test(name) && !used.includes(name)) {
+    if (/^home-[\w-]+\.\w+(\.part)?$/.test(name) && !used.includes(name)) {
       await IOUtils.remove(path);
     }
   }

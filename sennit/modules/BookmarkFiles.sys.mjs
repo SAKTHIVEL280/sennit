@@ -12,7 +12,8 @@
  *
  * Undo leaves what was saved into an imported folder since.
  *
- * A bookmark whose address is already there stays where it is, and only gets what it lacks. A file is
+ * A bookmark whose address is already there stays where it is, and only gets what it lacks. Separators only go into
+ * folders that were empty, so reading a file twice does not double them. A file is
  * strangers' data: it is never shown as a page, nothing in it is fetched, and only web addresses get in.
  */
 
@@ -36,7 +37,7 @@ const refuse = why => {
 };
 
 // Both formats become { toolbar: [node], menu: [node], other: [node] }. A node is { title, children } or
-// { title, url, added, tags, reason, unread, collections }, with collections by name.
+// { title, url, added, tags, reason, unread, collections }, with collections by name, or { separator: true }.
 
 async function current() {
   const known = new Map((await Bookmarks.list()).map(b => [b.guid, b]));
@@ -45,6 +46,9 @@ async function current() {
     (nodes ?? []).flatMap(node => {
       if (node.type == lazy.PlacesUtils.TYPE_X_MOZ_PLACE_CONTAINER) {
         return { title: node.title ?? "", children: walk(node.children) };
+      }
+      if (node.type == lazy.PlacesUtils.TYPE_X_MOZ_PLACE_SEPARATOR) {
+        return { separator: true };
       }
       const b = known.get(node.guid);
       return b ? pickNode(b, b.collections.map(id => names.get(id)).filter(Boolean)) : [];
@@ -64,7 +68,9 @@ function toHtml(tree) {
   const walk = (nodes, pad) =>
     nodes
       .map(n =>
-        n.children
+        n.separator
+          ? `${pad}<HR>\n`
+          : n.children
           ? `${pad}<DT><H3>${safe(n.title)}</H3>\n${pad}<DL><p>\n${walk(n.children, `${pad}    `)}${pad}</DL><p>\n`
           : `${pad}<DT><A HREF="${safe(n.url)}" ADD_DATE="${date(n.added)}"${n.tags.length ? ` TAGS="${safe(n.tags.join(","))}"` : ""}>${safe(n.title)}</A>\n` +
             (n.reason ? `${pad}<DD>${safe(n.reason)}\n` : "")
@@ -87,7 +93,15 @@ function fromHtml(text) {
   const found = { toolbar: [], menu: [], other: [] };
   const walk = (list, into, top) => {
     let last = null;
+    // Nothing closes a <dt> or <dd> before an <hr>, so the parser puts the line inside the item above it.
+    const lines = child => child.querySelectorAll(":scope > hr").forEach(() => into.push({ separator: true }));
     for (const child of list.children) {
+      if (child.localName == "hr") {
+        into.push({ separator: true });
+      }
+      if (child.localName == "dd") {
+        lines(child);
+      }
       if (child.localName == "dd" && last) {
         last.reason = child.textContent.trim();
       }
@@ -121,6 +135,7 @@ function fromHtml(text) {
           walk(inside, place, false);
         }
       }
+      lines(child);
     }
   };
   const first = page.querySelector("dl");
@@ -165,6 +180,9 @@ function clean(tree) {
       if (++count > MOST) {
         refuse("too many");
       }
+      if (node?.separator === true) {
+        return { separator: true };
+      }
       const title = typeof node?.title == "string" ? node.title.replaceAll("\0", "").slice(0, 4096) : "";
       if (node?.children) {
         return { title, children: walk(node.children, depth + 1) };
@@ -199,7 +217,7 @@ export const BookmarkFiles = {
     const there = new Map((await Bookmarks.list()).map(b => [b.url, b]));
     let fresh = 0;
     let known = 0;
-    const count = list => list.forEach(n => (n.children ? count(n.children) : there.has(n.url) ? known++ : fresh++));
+    const count = list => list.filter(n => !n.separator).forEach(n => (n.children ? count(n.children) : there.has(n.url) ? known++ : fresh++));
     Object.values(nodes).forEach(count);
     return { fresh, there: known, refused, apply: () => apply(nodes) };
   },
@@ -228,15 +246,20 @@ async function apply(nodes) {
 
   /** Folders with the same name become one, so a file from this browser finds its place again. */
   const walk = async (list, parentGuid) => {
+    const inside = (await lazy.PlacesUtils.promiseBookmarksTree(parentGuid)).children ?? [];
     const children = new Map(
-      (await lazy.PlacesUtils.promiseBookmarksTree(parentGuid)).children
-        ?.filter(c => c.type == lazy.PlacesUtils.TYPE_X_MOZ_PLACE_CONTAINER)
+      inside
+        .filter(c => c.type == lazy.PlacesUtils.TYPE_X_MOZ_PLACE_CONTAINER)
         .map(c => [c.title ?? "", c.guid])
     );
     const fresh = [];
     const later = [];
     for (const node of list) {
-      if (node.children) {
+      if (node.separator) {
+        if (!inside.length) {
+          fresh.push({ guid: history.makeGuid(), type: bookmarks.TYPE_SEPARATOR });
+        }
+      } else if (node.children) {
         let guid = children.get(node.title);
         if (!guid) {
           guid = history.makeGuid();
@@ -269,8 +292,8 @@ async function apply(nodes) {
       await bookmarks.insertTree({ guid: parentGuid, children: fresh, source: bookmarks.SOURCES.IMPORT });
       made.push(...fresh);
     }
-    for (const [inside, guid] of later) {
-      await walk(inside, guid);
+    for (const [nodesInside, guid] of later) {
+      await walk(nodesInside, guid);
     }
   };
   const undo = async () => {
