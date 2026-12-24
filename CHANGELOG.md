@@ -16,6 +16,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - Test steps for every M0 feature, a security policy and a bug report form
 - Risks for browser services that need their own keys and for the update signing key
 - Rules for tab groups, sleeping tabs and the reading list
+- Build environment, read from Mozilla’s ESR 153 source. It needs 70 GB free, not 60.
 - Glossary, leak-prevention guide and engineering skills for agents
 - Checks that run before each commit and on GitHub, including a scan for secrets and personal paths
 - Mozilla Public License 2.0 for Sennit’s own code
