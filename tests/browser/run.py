@@ -45,7 +45,6 @@ SETTINGS = {
     'browser.newtabpage.enabled': False,
     'browser.shell.checkDefaultBrowser': False,
     'browser.startup.homepage': 'about:blank',
-    'browser.startup.page': 1,
     'browser.tabs.inTitlebar': 1,
     'browser.theme.native-theme': False,
     'browser.toolbars.bookmarks.visibility': 'never',
@@ -243,7 +242,7 @@ def run_test(name, program, work, settings, pictures):
             if not step.exists():
                 continue
             again = step.name.endswith('.after.js')
-            write_settings(profile, settings | ({'browser.startup.page': 3} if again else {}))
+            write_settings(profile, settings)
             browser = None
             try:
                 browser = Browser(program, profile, log)
