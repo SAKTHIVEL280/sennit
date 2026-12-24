@@ -1,0 +1,37 @@
+Purpose: Starts without Firefox's four example containers (Personal, Work, Banking, Shopping). People make
+         their own when they create a Space. Containers set by a company's policy still appear.
+Feature: SPC-02
+Remove:  when Firefox can start with no containers by a setting.
+
+--- a/toolkit/components/contextualidentity/ContextualIdentityService.sys.mjs
++++ b/toolkit/components/contextualidentity/ContextualIdentityService.sys.mjs
+@@ -163,28 +163,7 @@
+ _ContextualIdentityService.prototype = {
+   LAST_CONTAINERS_JSON_VERSION,
+ 
+-  _userIdentities: [
+-    {
+-      icon: "fingerprint",
+-      color: "blue",
+-      l10nId: "user-context-personal",
+-    },
+-    {
+-      icon: "briefcase",
+-      color: "orange",
+-      l10nId: "user-context-work",
+-    },
+-    {
+-      icon: "dollar",
+-      color: "green",
+-      l10nId: "user-context-banking",
+-    },
+-    {
+-      icon: "cart",
+-      color: "pink",
+-      l10nId: "user-context-shopping",
+-    },
+-  ],
++  _userIdentities: [],
+   _systemIdentities: [
+     {
+       public: false,

@@ -21,7 +21,9 @@ is("with its own tab only", shown(), ["Journal"]);
 is("and its login", gBrowser.visibleTabs[0].userContextId, S.now.container);
 S.switchTo(Spaces.all[0]); await wait(600);
 is("the other Space has its tabs in order", shown(), ["Mail", "Calendar", "Draft", "Start"]);
-is("its Essentials are not loaded", gBrowser.visibleTabs.slice(0, 2).map(t => !!t.linkedPanel), [false, false]);
+const asked = await (await fetch(url("seen-requests"))).json();
+is("no Essential or pin was loaded by the restart", asked.filter(p => /Mail|Calendar|Draft/.test(p)), []);
+is("the open tab was", asked.includes("/Start"), true);
 is("no icon came twice", gBrowser.tabs.filter(t => t.label == "Mail").length, 1);
 
 // A second window has the same Essentials and pins, and tabs of its own.
@@ -37,6 +39,7 @@ other.close(); await wait(300);
 const secret = OpenBrowserWindow({ private: true }); await wait(2500);
 is("a private window has no Spaces", [secret.gSennit.spaces.on, !!secret.document.getElementById("sennit-spaces"), secret.gBrowser.pinnedTabCount], [false, false, 0]);
 secret.BrowserCommands.closeTabOrWindow({ ctrlKey: true }); await wait(400);
-is("and is closed with its last tab, or stays open", [true, false].includes(secret.closed), true);
-if (!secret.closed) secret.close();
+is("closing its last tab keeps the window open", [secret.closed, secret.gBrowser.tabs.length], [false, 1]);
+secret.close();
+is("Firefox's sidebar button stays away", !!document.getElementById("sidebar-button")?.isConnected, false);
 return bad.length ? bad : "PASS";

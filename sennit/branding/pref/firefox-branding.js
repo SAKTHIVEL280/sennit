@@ -59,6 +59,15 @@ pref("extensions.htmlaboutaddons.recommendations.enabled", false);
 pref("sidebar.revamp", true);
 pref("sidebar.revamp.round-content-area", false);
 pref("sidebar.verticalTabs.dragToPinPromo.dismissed", true);
+// Without this, Firefox adds its sidebar button to the toolbar at the second start.
+pref("browser.toolbarbuttons.introduced.sidebar-button", true);
+
+// Spaces: containers are on, a restart loads no Essential or pin by itself, and closing the last tab
+// keeps the window open (docs/home.md, "Last exit" is off by default).
+pref("privacy.userContext.enabled", true);
+pref("privacy.userContext.ui.enabled", true);
+pref("browser.sessionstore.restore_pinned_tabs_on_demand", true);
+pref("browser.tabs.closeWindowWithLastTab", false);
 
 // Mozilla's location service is not asked which country this PC is in.
 pref("browser.region.network.url", "");

@@ -50,6 +50,7 @@ is("pins and Essentials without a page do not stop Home", S.isEmpty, true);
 
 // Another Space with its own logins
 const { ContextualIdentityService: C } = ChromeUtils.importESModule("resource://gre/modules/ContextualIdentityService.sys.mjs");
+is("Firefox's example containers are gone", C.getPublicIdentities().length, 0);
 const box = C.create("University", "fingerprint", "toolbar").userContextId;
 const thesis = S.create({ name: "Thesis", icon: "school", color: "violet", container: box }); await wait(300);
 is("a new Space is empty and current", [S.now.name, shown(), S.isEmpty], ["Thesis", [], true]);
