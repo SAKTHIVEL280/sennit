@@ -398,7 +398,13 @@ body {
 
   #TabsToolbar {
     background-color: var(--sennit-color-frame);
-    padding-inline-start: var(--sennit-space-2);
+    /* The icon of the Space stands exactly above the Back button. */
+    padding-inline-start: calc(var(--sennit-space-2) - 1px);
+
+    /* The window is dragged by the free strip after the tabs. */
+    > .titlebar-spacer[type="pre-tabs"] {
+      display: none;
+    }
 
     /* The tabs stand on the bottom of the strip. Everything beside them shares their center line. */
     #tabs-newtab-button {

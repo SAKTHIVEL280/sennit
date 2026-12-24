@@ -25,7 +25,7 @@
     value ? SessionStore.setCustomTabValue(tab, key, value) : SessionStore.deleteCustomTabValue(tab, key);
 
   /** What Firefox opens a window with when nobody asked for a page. */
-  const isStartPage = url => url == "about:blank" || url == "about:privatebrowsing" || url == "about:home";
+  const isStartPage = url => url == "about:privatebrowsing" || isBlankPageURL(url);
 
   gSennit.spaces = {
     /** Private windows have no Spaces, Essentials or pins, so nothing personal shows in them. */

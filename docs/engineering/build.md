@@ -46,7 +46,7 @@ Read `engine/build.log` from the first line that says `error`, not the last. Fin
 
 ## Trying the window without a build
 
-`python3 tests/browser/run.py` puts our files and script patches into Firefox for Linux and runs every test in `tests/browser/` in a fresh profile, without internet. Five files take about half a minute. It uses only the settings Sennit ships, so a Firefox pop-up that Sennit fails to turn off shows up here too.
+`python3 tests/browser/run.py` puts our files and script patches into Firefox for Linux and runs every test in `tests/browser/` in a fresh profile, without internet. All 30 took 7 minutes 44 seconds with the Windows VM open. Name the ones you need, such as `run.py home align`. It uses only the settings Sennit ships, so a Firefox pop-up that Sennit fails to turn off shows up here too.
 
 A test is `name.js`, with `name.after.js` for what must be true after a restart. The helpers in `kit.js` are there without importing them. Add `--pictures folder` to look at the result.
 

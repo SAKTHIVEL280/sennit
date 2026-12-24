@@ -45,7 +45,7 @@ SETTINGS = {
     'browser.newtabpage.enabled': False,
     'browser.shell.checkDefaultBrowser': False,
     'browser.startup.homepage': 'about:blank',
-    'browser.startup.page': 0,
+    'browser.startup.page': 1,
     'browser.tabs.inTitlebar': 1,
     'browser.theme.native-theme': False,
     'browser.toolbars.bookmarks.visibility': 'never',

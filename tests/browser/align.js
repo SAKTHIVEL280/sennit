@@ -52,4 +52,8 @@ await picture("column");
 await layout({ edge: "top" });
 const strip = [...document.querySelectorAll("#TabsToolbar .tab-icon-image, #TabsToolbar .sennit-space-button .sennit-tile, #tabs-newtab-button .toolbarbutton-icon, #alltabs-button .toolbarbutton-icon")].filter(e => e.getBoundingClientRect().width);
 strip.forEach(e => near(`strip on top: ${e.closest("[id]")?.id || e.className}`, box(e).y, box(strip[0]).y));
+// Windows draws the title bar this way. A window that is not maximized then gets room to drag before its tabs.
+is("the window is not maximized", window.windowState, window.STATE_NORMAL);
+document.documentElement.toggleAttribute("customtitlebar", true); await wait(300);
+near("the Space above the Back button", box("#TabsToolbar .sennit-space-button .sennit-tile").x, box("#back-button .toolbarbutton-icon").x);
 await picture("top");

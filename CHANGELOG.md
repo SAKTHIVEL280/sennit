@@ -6,6 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- Home with its cards, their styles, sizes and backgrounds, the look of Home, a blank Home, a Home for one Space and the Home button. Seen in Firefox for Linux, not yet in Windows. The timer, Today, Pick up here and the reading list come with their milestones (HOM-01 to HOM-06, HOM-09 to HOM-15).
 - Reset layout also brings back removed toolbar buttons and offers Undo. It can be reached with Alt, V, L, R in every layout, and Troubleshoot Mode starts with the usual layout. Seen in Firefox for Linux, not yet in Windows (LAY-07).
 - A site can always open with one account. Any other tab stops before it opens the site, names both accounts and asks. Seen in Firefox for Linux, not yet in Windows (SPC-03).
 - Private windows show no bookmarks, history or old searches of normal windows, also not in the address bar, and save no bookmarks. Seen in Firefox for Linux, not yet in Windows (SPC-10).
@@ -56,6 +57,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- Sennit starts on Home. The first Windows build showed an empty tab, because Firefox starts on a blank page of its own that Home did not know. The tests now start the way Sennit does (HOM-01).
+- With tabs on top the icon of the Space stands exactly above the Back button, also when the window is not maximized (LAY-02).
 - Ctrl+L works while the address is hidden in compact mode (LAY-09).
 - Full-screen pages fill the whole window with tabs on the left, right or bottom (LAY-01).
 
