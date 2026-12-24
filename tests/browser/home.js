@@ -1,8 +1,5 @@
-// Which Home appears, in a real window. The runner gives wait(ms) and serves invented pages on 127.0.0.1:8765.
-window.wait = t => new Promise(r => setTimeout(r, t));
-const bad = [];
-const is = (what, got, want) => (window.sennitStep = what, JSON.stringify(got) == JSON.stringify(want) || bad.push(`${what}: got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`));
-const url = name => `http://127.0.0.1:8765/${name}`;
+// Which Home appears, in a real window.
+await until("Spaces are ready", () => S.row);
 // Real key presses, as Firefox receives them from a keyboard, so its own shortcuts answer too.
 const key = (name, { alt = false, code = 0 } = {}, win = window) => {
   const input = Cc["@mozilla.org/text-input-processor;1"].createInstance(Ci.nsITextInputProcessor);
@@ -21,8 +18,6 @@ const typing = () => gURLBar.focused;
 const button = document.getElementById("home-button");
 const press = async () => (button.click(), await wait(250));
 const close = async (win = window) => (win.BrowserCommands.closeTabOrWindow({ ctrlKey: true }), await wait(250));
-for (let i = 0; i < 40 && !gSennit.spaces.row; i++) await wait(100);
-await wait(300);
 
 // The empty view
 is("a new window opens on Home without a tab", [look(), gBrowser.visibleTabs.length], [["empty-local", true], 0]);
@@ -69,6 +64,20 @@ gURLBar.value = url("Second"); gURLBar.handleCommand(); await wait(900);
 is("an address typed there opens its own tab", gBrowser.visibleTabs.map(t => t.label).sort(), ["Second", "Start"]);
 is("and the page below is still there", start.linkedBrowser.currentURI.spec, url("Start"));
 
+// Cards fade in for the pointer, and are there at once for the keyboard
+gBrowser.selectedTab = start; await wait(200);
+gURLBar.focus(); // A focused page would get the key first, and the window a little later.
+const fades = () => document.querySelector("#sennit-home .cards").getAnimations().length;
+altHome();
+is("nothing fades after a key press", [look(), fades()], [["overlay-local", true], 0]);
+altHome(); await wait(100);
+const place = button.getBoundingClientRect();
+for (const type of ["mousedown", "mouseup"]) {
+  window.synthesizeMouseEvent(type, place.x + 9, place.y + 9, { button: 0, clickCount: 1 }, { isDOMEventSynthesized: false });
+}
+is("the cards fade in after a click", [look(), fades()], [["overlay-local", true], 1]);
+await press();
+
 // A new tab is a real tab
 BrowserCommands.openTab(); await wait(700);
 is("Ctrl+T opens a tab with Home", [look(), gBrowser.visibleTabs.length, typing()], [["tab-local", true], 3, true]);
@@ -76,8 +85,8 @@ await close();
 is("and Ctrl+W closes it", gBrowser.visibleTabs.length, 2);
 Services.prefs.setBoolPref("sennit.newtab.blank", true);
 BrowserCommands.openTab(); await wait(600);
-is("it can be blank", [look(), document.querySelectorAll("#sennit-home .card").length], [["tab-blank", true], 0]);
-is("and then has no words either", document.getElementById("sennit-home").textContent, "");
+is("it can be blank", [look(), document.querySelector("#sennit-home .page").getClientRects().length], [["tab-blank", true], 0]);
+is("and nothing ticks behind it", gSennit.home.ticking, false);
 await close(); Services.prefs.clearUserPref("sennit.newtab.blank");
 
 // Their own Home site
@@ -116,4 +125,3 @@ last.gBrowser.selectedTab = last.gBrowser.addTrustedTab(url("Only")); await wait
 last.BrowserCommands.closeTabOrWindow({ ctrlKey: true }); await wait(900);
 is("the window closes with its last tab if they chose that", last.closed, true);
 Services.prefs.clearUserPref("browser.tabs.closeWindowWithLastTab");
-return bad.length ? bad : "PASS";

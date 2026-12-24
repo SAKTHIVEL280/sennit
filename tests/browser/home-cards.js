@@ -1,13 +1,7 @@
-// The cards of Home, in a real window. The runner gives wait(ms) and serves invented pages on 127.0.0.1:8765.
-window.wait = t => new Promise(r => setTimeout(r, t));
-const bad = [];
-const is = (what, got, want) => (window.sennitStep = what, JSON.stringify(got) == JSON.stringify(want) || bad.push(`${what}: got ${JSON.stringify(got)}, wanted ${JSON.stringify(want)}`));
-const url = name => `http://127.0.0.1:8765/${name}`;
+// The cards of Home, in a real window.
+await until("Spaces are ready", () => S.row);
 const { home, spaces } = gSennit;
-const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
 const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs");
-for (let i = 0; i < 40 && !spaces.row; i++) await wait(100);
-await wait(300);
 const card = kind => document.querySelector(`#sennit-home .card[data-kind="${kind}"]`);
 const kinds = () => [...document.querySelectorAll("#sennit-home .card")].map(c => c.dataset.kind);
 const set = async (...cards) => (home.change(saved => (saved.cards = cards.map(([kind, more], i) => HomeRules.makeCard(kind, { id: `${kind}${i}`, ...more })))), await wait(150));
@@ -82,19 +76,19 @@ const undo = spaces.create({ name: "Thesis", icon: "book", color: "teal", contai
 is("a new Space shows the same Home", kinds(), ["clock", "spaces", "calc"]);
 is("Other Spaces names the others", card("spaces").textContent.includes("Personal") && !card("spaces").textContent.includes("Thesis"), true);
 is("with what is open there", /2 open tabs/.test(card("spaces").textContent), true);
-card("spaces").querySelector("button").click(); await wait(500);
+card("spaces").querySelector(".in button").click(); await wait(500);
 is("and goes there", spaces.now.name, "Personal");
 await set(["closed"]);
 const gone = gBrowser.tabs.find(t => t.label == "Second");
 gBrowser.removeTab(gone); await wait(500);
 if (home.element.hidden) { BrowserCommands.home(); await wait(200); }
-is("Recently closed lists the tab", card("closed").querySelector("button").textContent, "Second");
-card("closed").querySelector("button").click(); await wait(900);
+is("Recently closed lists the tab", card("closed").querySelector(".in button").textContent, "Second");
+card("closed").querySelector(".in button").click(); await wait(900);
 is("and brings it back", [gBrowser.selectedTab.label, home.element.hidden], ["Second", true]);
 BrowserCommands.home(); await wait(200);
 gBrowser.removeTab(gBrowser.tabs.find(t => t.label == "Second")); await wait(400);
 Services.obs.notifyObservers(null, "browser:purge-session-history"); await wait(400);
-is("clearing history empties it", card("closed").querySelectorAll("button").length, 0);
+is("clearing history empties it", card("closed").querySelectorAll(".in button").length, 0);
 await set(["zones", { zones: ["Asia/Tokyo", "Not/A_City", "America/New_York"] }], ["month"]);
 is("World clock names cities and leaves out what is none", [...card("zones").querySelectorAll(".in .cut")].map(e => e.firstChild.textContent), ["Tokyo", "New York"]);
 is("the calendar marks today", card("month").querySelector(".today").textContent, String(new Date().getDate()));
@@ -113,4 +107,3 @@ is("an old Undo never takes a newer change with it", [kinds(), home.saved.cards[
 await set();
 is("a Home without cards is blank", [kinds(), look()], [[], true]);
 function look() { return !home.element.hidden; }
-return bad.length ? bad : "PASS";

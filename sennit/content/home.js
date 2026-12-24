@@ -12,7 +12,11 @@
   const { HomePage } = ChromeUtils.importESModule("resource:///modules/HomePage.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { SpaceRules } = ChromeUtils.importESModule("resource:///modules/sennit/SpaceRules.sys.mjs");
+  const { tint, rgb, css } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs");
+  const { blend, pattern } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
   const { h, spaces } = gSennit;
+
+  const DARK = "(prefers-color-scheme: dark)";
 
   /** What can change a card although no tab or Space did. */
   const NEWS = ["sessionstore-closed-objects-changed", "wake_notification", "intl:app-locales-changed"];
@@ -33,7 +37,7 @@
       byId("tabbrowser-tabbox").append(this.element);
       this.private ? this.element.append(this.privateNote()) : this.build();
       // Firefox's menu, button and shortcut for Home all end here.
-      BrowserCommands.home = event => event?.button != 2 && this.command();
+      BrowserCommands.home = event => event?.button != 2 && this.command(event);
       window.addEventListener("keydown", event => this.key(event), true);
       gBrowser.tabContainer.addEventListener("TabClose", event => this.closed(event));
       const widgets = { onWidgetAdded: id => id == "home-button" && this.drawButton() };
@@ -43,13 +47,16 @@
 
     build() {
       this.grid = h("div", { class: "cards" });
-      this.foot = h("div", { class: "foot" });
-      this.page = h("div", { class: "page" }, this.grid, this.foot);
+      this.editButton = h("button", { onclick: event => this.edit(!this.editing, event) });
+      this.page = h("div", { class: "page" }, this.grid, h("div", { class: "foot" }, this.editButton));
       this.scroller = h("div", { class: "scroller" }, this.page);
       this.element.append(this.scroller);
+      this.drawEditButton();
+      this.watchPointer();
       new ResizeObserver(() => this.place()).observe(this.scroller);
       const refresh = () => this.refresh();
       window.addEventListener("activate", refresh);
+      matchMedia(DARK).addEventListener("change", () => this.drawCards());
       for (const topic of NEWS) {
         Services.obs.addObserver(refresh, topic);
       }
@@ -74,7 +81,7 @@
      * Changes the cards or the look of Home.
      *
      * @param {Function} change gets the saved Home and changes it
-     * @returns {Function} puts this Home back as it was. It does nothing once Home was changed again after that.
+     * @returns {Function} puts this Home back as it was and returns true. Once it was changed again it returns false.
      */
     change(change) {
       this.draft = null;
@@ -85,14 +92,17 @@
       change(wanted);
       const after = HomeRules.clean(wanted);
       const put = (data, home) => (own ? SpaceRules.editSpace(data, own, { home }) : (data.home = home));
-      return Spaces.change(data => {
+      let undone = false;
+      const back = Spaces.change(data => {
         put(data, after);
         return later => {
-          if (homeOf(later) == after) {
+          undone = homeOf(later) == after;
+          if (undone) {
             put(later, before);
           }
         };
       });
+      return () => (back(), undone);
     },
 
     get isOver() {
@@ -112,8 +122,8 @@
       return "tabs";
     },
 
-    /** The Home button, Alt+Home and Firefox's own menu entry. */
-    command() {
+    /** The Home button, Alt+Home and Firefox's own menu entry. A key or a menu comes without a pointer event. */
+    command(event) {
       if (this.isOver) {
         this.goBack();
         return;
@@ -131,6 +141,9 @@
       if (!spaces.isEmptyPage(tab)) {
         this.below = here == "empty" ? null : tab;
         gBrowser.selectedTab = spaces.emptyPage();
+        if (event?.detail) {
+          gSennit.animate(this.grid, [{ opacity: 0 }, { opacity: 1 }], "base", "fade");
+        }
       }
       gURLBar.focus();
     },
@@ -157,8 +170,22 @@
 
     /** Escape leaves Home once nothing in front of it, such as a form, a menu or a text field, needs the key. */
     key(event) {
-      const popup = () => [...document.querySelectorAll("panel, menupopup")].some(p => p.state == "open");
-      if (event.key != "Escape" || !this.isOver || spaces.sheet || popup()) {
+      if (event.key == "Escape" && this.dragging) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.dragging.stop();
+        return;
+      }
+      const popup = () => this.element.querySelector(":popover-open") || [...document.querySelectorAll("panel, menupopup")].some(p => p.state == "open");
+      if (event.key != "Escape" || spaces.sheet || popup()) {
+        return;
+      }
+      if (this.editing && this.element.contains(event.target)) {
+        event.preventDefault();
+        this.edit(false);
+        return;
+      }
+      if (!this.isOver) {
         return;
       }
       const inAddress = gURLBar.focused && !gURLBar.value && !gURLBar.view.isOpen;
@@ -190,6 +217,9 @@
       this.element.hidden = surface == "tabs";
       if (!this.private) {
         this.page.hidden = !surface.endsWith("-local");
+        if (this.editing && (this.element.hidden || this.page.hidden || spaces.now.id != this.editing)) {
+          this.edit(false);
+        }
         this.drawCards();
       }
       this.drawButton();
@@ -197,7 +227,7 @@
 
     /** Puts the cards in their order. One that is there already stays the same element, with what is typed in it. */
     drawCards() {
-      const now = JSON.stringify([this.saved, spaces.now.color]);
+      const now = JSON.stringify([this.saved, spaces.now.color, spaces.now.theme, matchMedia(DARK).matches]);
       if (this.element.hidden || this.page.hidden || now == this.drawn) {
         this.refresh();
         return;
@@ -210,9 +240,12 @@
         const box = old.get(card.id) ?? this.makeBox(card);
         old.delete(card.id);
         box.card = card;
-        box.element.className = `card in-${card.frame}`;
-        box.element.style.setProperty("--tint", card.tint || `var(--sennit-mark-${spaces.now.color})`);
         this.boxes.set(card.id, box);
+        for (const frame of Object.keys(HomeRules.FRAMES)) {
+          box.element.classList.toggle(`in-${frame}`, frame == card.frame);
+        }
+        box.element.style.setProperty("--tint", card.tint || `var(--sennit-mark-${spaces.now.color})`);
+        this.drawTools(box, at, shown.length);
         const there = this.grid.children[at];
         if (there != box.element) {
           // Moving, unlike inserting again, keeps the focus and the place in a list.
@@ -222,8 +255,10 @@
       for (const { element } of old.values()) {
         element.remove();
       }
+      this.paint(this.saved.look);
       this.refresh();
       this.place();
+      this.drawPanel();
     },
 
     makeBox(card) {
@@ -231,12 +266,48 @@
       const inside = h("div", { class: "in" });
       const element = h(
         "section",
-        { "aria-label": name, "data-kind": card.kind },
+        { class: "card", "aria-label": name, "data-kind": card.kind },
         h("header", {}, h("h3", { class: "cut" }, name)),
         inside
       );
-      return { element, inside };
+      return this.addTools({ card, name, element, inside });
     },
+
+    /** Its colors, pattern, lettering and spacing. Text stays readable, see Color.sys.mjs. */
+    paint(look) {
+      const { page } = this;
+      const { theme, color } = spaces.now;
+      const mode = matchMedia("(forced-colors: active)").matches ? "plain" : look.mode;
+      const like = mode == "space" ? theme : look;
+      const ink = like.pattern ? (like.ink ?? 9) / 100 : 0;
+      const [colors, strength] = {
+        plain: [[gSennit.token("color-surface")], 0],
+        picture: [[gSennit.token("color-surface")], 0],
+        own: [look.colors, look.strength / 100],
+        space: [theme.colors?.length ? theme.colors : [gSennit.token(`mark-${color}`)], (theme.strength ?? 16) / 100],
+      }[mode];
+      const mixed = tint(rgb(gSennit.token("color-surface")), colors.map(rgb), strength, ink);
+      for (const name of ["frame", "text", "hover", "muted", "divider", "control-border"]) {
+        page.style.setProperty(`--home-${name}`, css(mixed[name]));
+      }
+      const images = [ink && pattern(like.pattern, mixed.text, ink), blend(mixed.ends, like)].filter(Boolean);
+      page.style.backgroundImage = mode == "picture" ? "none" : images.join() || "none";
+      page.style.setProperty("--scale", look.scale);
+      page.toggleAttribute("tint", mode == "space" || mode == "own");
+      page.toggleAttribute("picture", mode == "picture" && !!look.picture);
+      page.toggleAttribute("narrow", look.width == "narrow");
+      page.toggleAttribute("bare", !look.names);
+      page.setAttribute("face", look.face);
+      this.weaker = mixed.weaker;
+      const picture = mode == "picture" && look.picture ? PathUtils.toFileURI(this.pictureFile(look.picture)) : "";
+      if (this.wall?.src != picture) {
+        this.wall?.remove();
+        this.wall = picture ? h("img", { class: "wall", src: picture, alt: "" }) : null;
+        page.prepend(...(this.wall ? [this.wall] : []));
+      }
+    },
+
+    pictureFile: name => PathUtils.join(PathUtils.profileDir, "sennit", name),
 
     /** Draws the cards that have something new to show, and waits for the next minute or second if one shows the time. */
     refresh() {

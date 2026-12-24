@@ -10,13 +10,14 @@
   z-index: 2;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  container: sennit-home / inline-size;
   background: var(--sennit-color-surface);
   color: var(--sennit-color-text);
   font: var(--sennit-weight-regular) var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
 
   &[hidden],
   [hidden] {
-    display: none;
+    display: none !important; /* Whatever a part of Home is otherwise laid out as. */
   }
 
   :is(h1, h2, h3, h4, p, ul, fieldset) {
@@ -89,8 +90,125 @@
     display: grid;
   }
 
+  /* A lone button starts where the cards start. */
   .foot {
-    min-height: var(--sennit-control-height);
+    position: relative;
+
+    > .plain {
+      display: flex;
+      align-items: center;
+      gap: var(--sennit-space-2);
+      height: var(--sennit-control-height);
+      padding-inline: var(--sennit-space-2);
+      margin-inline-start: calc(-1 * var(--sennit-space-2));
+      color: var(--sennit-color-text-muted);
+    }
+  }
+
+  .page[narrow] > :is(.cards, .foot) {
+    width: min(100%, 960px);
+    margin-inline: auto;
+  }
+
+  .page[face="ui"] {
+    --sennit-font-display: var(--sennit-font-ui);
+  }
+
+  .page[face="serif"] {
+    --sennit-font-display: Cambria, Georgia, serif;
+  }
+
+  .page[face="mono"] {
+    --sennit-font-display: "Cascadia Mono", Consolas, monospace;
+  }
+
+  /* The colors of a page, kept for cards with a background of their own on a colored Home. */
+  --page-surface: var(--sennit-color-surface);
+  --page-text: var(--sennit-color-text);
+  --page-muted: var(--sennit-color-text-muted);
+  --page-divider: var(--sennit-color-divider);
+  --page-border: var(--sennit-color-control-border);
+  --page-hover: var(--sennit-color-hover);
+  --page-accent: var(--sennit-color-accent);
+
+  .page[tint] {
+    background-color: var(--home-frame);
+    color: var(--home-text);
+    --sennit-color-surface: var(--home-frame);
+    --sennit-color-text: var(--home-text);
+    --sennit-color-text-muted: var(--home-muted);
+    --sennit-color-divider: var(--home-divider);
+    --sennit-color-control-border: var(--home-control-border);
+    --sennit-color-hover: var(--home-hover);
+    --sennit-color-accent: var(--home-text);
+    --sennit-color-focus-ring: var(--home-text);
+  }
+
+  .page[tint] .card:is(.in-color, .in-solid),
+  .page[picture] :is(.card, .foot > button) {
+    --sennit-color-surface: var(--page-surface);
+    --sennit-color-text: var(--page-text);
+    --sennit-color-text-muted: var(--page-muted);
+    --sennit-color-divider: var(--page-divider);
+    --sennit-color-control-border: var(--page-border);
+    --sennit-color-hover: var(--page-hover);
+    --sennit-color-accent: var(--page-accent);
+    --sennit-color-focus-ring: var(--page-accent);
+    color: var(--page-text);
+  }
+
+  .page[picture] {
+    position: relative;
+
+    .card:not(.in-color),
+    .foot > button {
+      background-color: var(--sennit-color-surface);
+    }
+
+    .card {
+      padding: var(--sennit-space-3) var(--sennit-space-4);
+    }
+
+    > .wall {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  /* Small buttons with only a drawing. */
+  .tool {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--sennit-control-height);
+    height: var(--sennit-control-height);
+    background: center / 16px no-repeat;
+    -moz-context-properties: fill;
+    fill: currentColor;
+
+    &.back {
+      background-image: url("chrome://global/skin/icons/arrow-left.svg");
+    }
+
+    &.on {
+      background-image: url("chrome://global/skin/icons/arrow-right.svg");
+    }
+
+    &:is(.back, .on):-moz-locale-dir(rtl) {
+      scale: -1 1;
+    }
+
+    &.close {
+      background-image: url("chrome://global/skin/icons/close.svg");
+    }
+  }
+
+  button[aria-disabled="true"],
+  button:disabled {
+    opacity: 0.4;
   }
 }
 
@@ -202,6 +320,51 @@
     }
   }
 
+  /* Its corner. It shows when the pointer or the keyboard is there. */
+  > .size {
+    position: absolute;
+    inset-inline-end: -10px;
+    inset-block-end: -10px;
+    z-index: 1;
+    width: 28px;
+    height: 28px;
+    cursor: nwse-resize;
+    touch-action: none;
+    opacity: 0;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline-end: 7px;
+      inset-block-end: 7px;
+      width: 10px;
+      height: 10px;
+      border: solid var(--sennit-color-text-muted);
+      border-width: 0;
+      border-inline-end-width: 2px;
+      border-block-end-width: 2px;
+    }
+
+    &:-moz-locale-dir(rtl) {
+      cursor: nesw-resize;
+    }
+  }
+
+  &:hover > .size,
+  &.held > .size,
+  > .size:focus-visible,
+  #sennit-home[editing] & > .size {
+    opacity: 1;
+  }
+
+  .cards:not([wide]) > & > .size {
+    display: none;
+  }
+
+  > header > .tool {
+    display: none;
+  }
+
   /* The background a card can have. */
   &:is(.in-line, .in-fill, .in-color, .in-solid) {
     padding: var(--sennit-space-3) var(--sennit-space-4);
@@ -224,9 +387,52 @@
   }
 }
 
-#sennit-home .card[data-kind="clock"] {
-  /* It says what it is. Its name stays for screen readers. */
+/* While Home is edited every card has an outline, its name and its buttons. */
+#sennit-home[editing] .card {
+  padding: var(--sennit-space-2) var(--sennit-space-3);
+  box-shadow: inset 0 0 0 1px var(--sennit-color-control-border);
+
   > header {
+    margin-inline-end: calc(-1 * var(--sennit-space-2));
+    cursor: grab;
+    touch-action: none;
+  }
+
+  > header > .tool {
+    display: grid;
+  }
+
+  &.held {
+    outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
+  }
+}
+
+#sennit-home .card {
+  container: card / inline-size;
+}
+
+/* A narrow card keeps its name. Moving and removing it are in its menu too. */
+@container card (width < 220px) {
+  #sennit-home[editing] .card > header > .tool:is(.back, .on) {
+    display: none;
+  }
+}
+
+@container card (width < 160px) {
+  #sennit-home[editing] .card > header > .tool.close {
+    display: none;
+  }
+
+  #sennit-home[editing] .card > header > h3 {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+#sennit-home:not([editing]) {
+  .page[bare] .card > header,
+  .card[data-kind="clock"] > header {
+    /* The name stays for screen readers. A clock says what it is. */
     position: absolute;
     width: 1px;
     height: 1px;
@@ -234,7 +440,9 @@
     overflow: hidden;
     clip-path: inset(50%);
   }
+}
 
+#sennit-home .card[data-kind="clock"] {
   time {
     display: block;
     font-size: clamp(var(--sennit-text-title), min(30cqw, 40cqh) * var(--scale, 1), min(20cqw, 70cqh));
@@ -272,14 +480,19 @@
   grid-template-columns: repeat(7, minmax(0, 1fr));
   align-items: center;
   text-align: center;
+  font-size: clamp(10px, 8cqw, var(--sennit-text-body)); /* Two digits always leave room before the next day. */
+
+  > .small {
+    font-size: min(1em, var(--sennit-text-small));
+  }
 
   > .num {
     display: grid;
     place-items: center;
 
     > span {
-      min-width: 24px;
-      line-height: 24px;
+      min-width: 1.75em;
+      line-height: 1.75;
       border-radius: var(--sennit-radius-control);
     }
   }
@@ -331,6 +544,348 @@
       &:hover {
         background-color: var(--sennit-color-hover);
       }
+    }
+  }
+}
+
+/* The panel beside the cards, and the menu of one card */
+#sennit-home :is(aside, .menu) {
+  background: var(--sennit-color-surface);
+  color: var(--sennit-color-text);
+
+  h2 {
+    font: var(--sennit-weight-statement) var(--sennit-text-title) / var(--sennit-line-title) var(--sennit-font-display);
+  }
+
+  h3 {
+    font: inherit;
+    font-weight: var(--sennit-weight-strong);
+  }
+
+  fieldset {
+    min-width: 0;
+    border: 0;
+  }
+
+  legend {
+    padding: 0;
+    margin-block-end: 6px;
+    font-weight: var(--sennit-weight-strong);
+  }
+
+  .choice {
+    > div {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+    }
+
+    label {
+      position: relative;
+      display: grid;
+    }
+
+    input {
+      appearance: none;
+      position: absolute;
+      inset: 0;
+      margin: 0;
+    }
+
+    span {
+      display: flex;
+      align-items: center;
+      min-height: 28px;
+      padding-inline: 10px;
+      border: var(--sennit-border-width) solid var(--sennit-color-divider);
+      border-radius: var(--sennit-radius-control);
+    }
+
+    input:not(:checked):hover + span {
+      background: var(--sennit-color-hover);
+    }
+
+    input:checked + span {
+      border-color: var(--sennit-color-text);
+      background: var(--sennit-color-text);
+      color: var(--sennit-color-surface);
+    }
+
+    input:focus-visible + span {
+      outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
+      outline-offset: 1px;
+    }
+
+    > p {
+      margin-block-start: 6px;
+    }
+  }
+
+  .slider {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--sennit-space-1);
+
+    > span {
+      font-weight: var(--sennit-weight-strong);
+    }
+
+    > input {
+      grid-column: 1 / -1;
+      width: 100%;
+      height: 24px;
+      margin: 0;
+      accent-color: var(--sennit-color-action);
+    }
+  }
+
+  .tick {
+    display: flex;
+    align-items: center;
+    gap: var(--sennit-space-2);
+
+    > input {
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      accent-color: var(--sennit-color-action);
+    }
+  }
+
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 28px);
+    justify-content: space-between;
+    gap: var(--sennit-space-1);
+    margin-inline: -4px; /* A round color starts where the words start, not its ring. */
+
+    > input {
+      appearance: none;
+      box-sizing: border-box;
+      width: 28px;
+      height: 28px;
+      margin: 0;
+      border: 4px solid var(--sennit-color-surface);
+      border-radius: 50%;
+      background: var(--mark);
+
+      &:checked {
+        border-width: 3px;
+        box-shadow: inset 0 0 0 2px var(--sennit-color-surface), 0 0 0 2px var(--sennit-color-text);
+      }
+    }
+  }
+
+  :is(.slot, .blends > button, .tick > input, .slider > input, .swatches > input):focus-visible {
+    outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+#sennit-home > aside {
+  box-sizing: border-box;
+  width: 336px;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  border-inline-start: var(--sennit-border-width) solid var(--sennit-color-divider);
+
+  > header {
+    display: flex;
+    align-items: center;
+    gap: var(--sennit-space-2);
+    padding: var(--sennit-space-2) var(--sennit-space-2) var(--sennit-space-2) var(--sennit-space-4);
+
+    > h2 {
+      flex: 1;
+    }
+  }
+
+  > .body {
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sennit-color-control-border) transparent;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: var(--sennit-space-4);
+    padding: var(--sennit-space-2) var(--sennit-space-4) var(--sennit-space-4);
+
+    > .sennit-button {
+      justify-self: start;
+    }
+  }
+
+  .weaker:empty {
+    display: none;
+  }
+
+  .slots {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sennit-space-1);
+    margin-block-end: var(--sennit-space-2);
+
+    > .slot {
+      appearance: none;
+      width: 40px;
+      height: var(--sennit-control-height);
+      margin: 0;
+      border: 0;
+      border-radius: var(--sennit-radius-control);
+      background: var(--mark);
+
+      &[aria-pressed="true"] {
+        box-shadow: inset 0 0 0 2px var(--sennit-color-text), inset 0 0 0 5px var(--sennit-color-surface);
+      }
+    }
+  }
+
+  .own {
+    display: flex;
+    align-items: center;
+    gap: var(--sennit-space-2);
+    margin-block-start: var(--sennit-space-2);
+
+    > input {
+      appearance: none;
+      width: 40px;
+      height: 28px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: var(--sennit-radius-control);
+      overflow: hidden;
+    }
+  }
+
+  .blends {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: var(--sennit-space-2);
+
+    > button {
+      appearance: none;
+      display: grid;
+      gap: 2px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-size: var(--sennit-text-small);
+      line-height: var(--sennit-line-small);
+
+      > i {
+        height: 36px;
+        border-radius: var(--sennit-radius-control);
+      }
+
+      &:hover {
+        text-decoration: underline;
+      }
+
+      &[aria-pressed="true"] {
+        font-weight: var(--sennit-weight-strong);
+
+        > i {
+          outline: 2px solid var(--sennit-color-text);
+          outline-offset: 2px;
+        }
+      }
+    }
+  }
+
+  .file {
+    position: relative;
+
+    > input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+    }
+
+    &:focus-within {
+      outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
+      outline-offset: 2px;
+    }
+
+    + p {
+      margin-block-start: 6px;
+    }
+  }
+
+  ul {
+    display: grid;
+    gap: var(--sennit-space-2);
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--sennit-space-3);
+
+    > span {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+    }
+  }
+}
+
+/* In a small window the choices take the whole place, and closing them shows the cards again. */
+@container sennit-home (width < 640px) {
+  #sennit-home > aside {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    border: 0;
+  }
+}
+
+#sennit-home > .menu {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  width: 340px;
+  max-width: calc(100% - 16px);
+  max-height: calc(100% - 16px);
+  margin: 0;
+  padding: var(--sennit-space-4);
+  overflow: auto;
+  scrollbar-width: thin;
+  border: var(--sennit-border-width) solid var(--sennit-color-divider);
+  border-radius: var(--sennit-radius-card);
+  box-shadow: var(--sennit-shadow-raised);
+
+  &:popover-open {
+    display: grid;
+    gap: var(--sennit-space-4);
+  }
+
+  .sennit-row {
+    gap: var(--sennit-space-2);
+  }
+
+  .city {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--sennit-control-height);
+    margin-inline-end: calc(-1 * var(--sennit-space-2));
+  }
+
+  .found {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sennit-space-2);
+    margin-block-start: var(--sennit-space-2);
+
+    &:empty {
+      display: none;
     }
   }
 }
