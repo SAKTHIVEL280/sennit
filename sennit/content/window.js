@@ -24,6 +24,7 @@ var gSennit = {
       "resource:///modules/sennit/SpaceRules.sys.mjs"
     ));
     ChromeUtils.importESModule("resource:///modules/sennit/Sleep.sys.mjs").Sleep.start();
+    ChromeUtils.importESModule("resource:///modules/sennit/Accounts.sys.mjs").Accounts.start();
     if (window.toolbar.visible === false || this.root.hasAttribute("taskbartab")) {
       return; // A small window that a website opened keeps Firefox's plain toolbar.
     }

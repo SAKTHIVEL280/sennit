@@ -136,11 +136,16 @@ def copy(source, target):
 
 class Pages(BaseHTTPRequestHandler):
     """/Any title?color is a page with that title. The part after # runs as a script of that page.
-    /slow answers after a minute. /seen-requests lists what was asked for since the last look."""
+    /slow answers after a minute. /to/address sends the browser on to that address. /seen-requests lists what was asked for since the last look."""
     seen = []
 
     def do_GET(self):
         kind, status = 'text/html', 200
+        if self.path.startswith('/to/'):
+            self.send_response(302)
+            self.send_header('Location', unquote(self.path[4:]))
+            self.end_headers()
+            return
         if self.path == '/slow':
             time.sleep(60)
         if self.path == '/seen-requests':

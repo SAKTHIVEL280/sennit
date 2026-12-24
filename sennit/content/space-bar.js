@@ -10,6 +10,7 @@
 {
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { SpaceRules } = ChromeUtils.importESModule("resource:///modules/sennit/SpaceRules.sys.mjs");
+  const { Accounts } = ChromeUtils.importESModule("resource:///modules/sennit/Accounts.sys.mjs");
   const { Sleep } = ChromeUtils.importESModule("resource:///modules/sennit/Sleep.sys.mjs");
   const { ICONS, ICON_GROUPS } = ChromeUtils.importESModule("resource:///modules/sennit/Icons.sys.mjs");
   const { tint, rgb, css, ratio } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs");
@@ -340,10 +341,18 @@
       });
       awake.id = "sennit-keep-awake";
       awake.setAttribute("type", "checkbox");
+      const always = item("", () => {
+        const { currentURI } = TabContextMenu.contextTab.linkedBrowser;
+        const { userContextId } = TabContextMenu.contextTab;
+        const isRule = Accounts.ruleFor(currentURI) === userContextId;
+        Accounts.choose(currentURI, isRule ? null : userContextId);
+      });
+      always.id = "sennit-account";
+      always.setAttribute("type", "checkbox");
       send.setAttribute("label", "Move to another Space");
       const popup = document.createXULElement("menupopup");
       send.append(popup);
-      loose.after(pin, send, awake);
+      loose.after(pin, send, awake, always);
       popup.addEventListener("popupshowing", event => {
         event.stopPropagation();
         const tab = TabContextMenu.contextTab;
@@ -360,7 +369,9 @@
         }
         const tab = TabContextMenu.contextTab;
         const what = this.describe(tab);
-        awake.hidden = !Sleep.canKeep(tab);
+        awake.hidden = always.hidden = !Sleep.canKeep(tab);
+        always.setAttribute("label", `Always open this site with ${Accounts.name(tab.userContextId)}`);
+        always.toggleAttribute("checked", Accounts.ruleFor(tab.linkedBrowser.currentURI) === tab.userContextId);
         awake.toggleAttribute("checked", !awake.hidden && Sleep.isKept(tab));
         pin.hidden = what.essential;
         pin.setAttribute("label", what.pin ? "Unpin" : `Pin to ${this.now.name}`);

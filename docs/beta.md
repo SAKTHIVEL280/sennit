@@ -107,7 +107,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | SPC-01 | [Spaces](product.md) | Returning to a Space restores its tabs, layout and Home | In progress |
 | LAY-06 | Profile, Space and single-window layouts | The worked example in [field tests](field-tests.md) passes | Not started |
 | SPC-02 | Containers people create, name, color and delete | A link opens in the container the rules predict and its label is visible | In progress |
-| SPC-03 | Destination and account rules | No case in the routing tests opens another account silently | Not started |
+| SPC-03 | Destination and account rules | No case in the routing tests opens another account silently | In progress |
 | SPC-04 | [Essentials that work as in Zen](product.md) | Every rule in the Essentials section passes, including full rows and separate sets per container | In progress |
 | SPC-05 | [Pinned tabs](product.md) | A tab can be pinned by menu, keyboard and dragging. Unpinning, closing and changing the address stay separate actions | In progress |
 | SPC-06 | [Tab groups](product.md) | Groups survive layout changes and restart | In progress |
