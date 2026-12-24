@@ -1,0 +1,155 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Peek: a page over the page that links to it. The page under it stays in view, dark and out of reach. */
+
+#tabbrowser-tabpanels[sennit-peek] {
+  > [sennit-under] {
+    -moz-subtree-hidden-only-visually: 0;
+    visibility: inherit;
+    /* A click beside Peek reaches the area behind the pages, which closes Peek. */
+    pointer-events: none;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: light-dark(
+      color-mix(in srgb, var(--sennit-color-text) 38%, transparent),
+      color-mix(in srgb, var(--sennit-color-frame) 72%, transparent)
+    );
+  }
+
+  > [sennit-over] {
+    z-index: 2;
+    box-sizing: border-box;
+    justify-self: center;
+    width: min(100% - 2 * var(--sennit-space-6), 960px);
+    margin-block: var(--sennit-space-6);
+    border-radius: var(--sennit-radius-card);
+    background: var(--sennit-color-surface);
+    box-shadow: var(--sennit-shadow-raised);
+    overflow: clip;
+  }
+
+  &[sennit-peek="side"] > [sennit-over] {
+    justify-self: end;
+    width: min(100%, max(56%, 420px));
+    margin-block: 0;
+    border-radius: 0;
+  }
+}
+
+@media (width < 720px) {
+  #tabbrowser-tabpanels[sennit-peek] > [sennit-over] {
+    width: calc(100% - 2 * var(--sennit-space-2));
+    margin-block: var(--sennit-space-2);
+  }
+
+  .sennit-peek-login {
+    display: none;
+  }
+}
+
+:root[inDOMFullscreen] #tabbrowser-tabpanels[sennit-peek] {
+  &::before,
+  #sennit-peek-bar {
+    display: none;
+  }
+
+  > [sennit-over] {
+    width: 100%;
+    margin: 0;
+    border-radius: 0;
+  }
+}
+
+#sennit-peek-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sennit-space-1);
+  height: 44px;
+  flex: none;
+  box-sizing: border-box;
+  padding-inline: var(--sennit-space-3) var(--sennit-space-1);
+  background: var(--sennit-color-surface);
+  color: var(--sennit-color-text-muted);
+  font: menu;
+
+  > button {
+    appearance: none;
+    flex: none;
+    width: var(--sennit-control-height);
+    height: var(--sennit-control-height);
+    padding: 0;
+    border: 0;
+    border-radius: var(--sennit-radius-control);
+    background: transparent center / 16px no-repeat;
+    -moz-context-properties: fill;
+    fill: var(--sennit-color-text);
+
+    &:hover {
+      background-color: var(--sennit-color-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
+      outline-offset: calc(-1 * var(--sennit-focus-width));
+    }
+  }
+}
+
+.sennit-peek-tab {
+  background-image: url("chrome://global/skin/icons/open-in-new.svg") !important;
+}
+
+.sennit-peek-close {
+  background-image: url("chrome://global/skin/icons/close.svg") !important;
+}
+
+.sennit-peek-lock {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-inline-end: var(--sennit-space-1);
+  background: url("chrome://global/skin/icons/security-broken.svg") center / 16px no-repeat;
+  -moz-context-properties: fill;
+  fill: currentColor;
+
+  &[safe] {
+    background-image: url("chrome://global/skin/icons/security.svg");
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.sennit-peek-address {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+
+  > b {
+    color: var(--sennit-color-text);
+    font-weight: inherit;
+  }
+}
+
+.sennit-peek-login {
+  flex: none;
+  max-width: 30%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding-inline: var(--sennit-space-2);
+
+  &[hidden] {
+    display: none;
+  }
+}

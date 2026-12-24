@@ -6,6 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- Peek opens links that ask for a new tab, and any link with Shift+click, over the page. Seen in Firefox for Linux, not yet in Windows. Opening it beside the page and its settings are not built (SPC-13).
 - Unused tabs sleep after two hours and busy ones stay awake (SPC-09).
 - Tab groups that belong to a Space, move to another one whole and come back in order with Undo (SPC-06).
 - Undo takes back only its own change, a broken file of Spaces is restored from the save before, and a window with 40 Spaces opens tabs without delay (SPC-01, SPC-04, SPC-05).

@@ -5,22 +5,29 @@ Remove:  never. This is the one door from the browser window to our code.
 
 --- a/browser/base/content/browser.xhtml
 +++ b/browser/base/content/browser.xhtml
-@@ -53,6 +53,8 @@
+@@ -53,6 +53,10 @@
      rel="stylesheet"
      href="chrome://global/content/resistfingerprinting/letterboxing.css"
    />
 +  <link rel="stylesheet" href="chrome://browser/content/sennit/theme.css" />
 +  <link rel="stylesheet" href="chrome://browser/content/sennit/spaces.css" />
++  <link rel="stylesheet" href="chrome://browser/content/sennit/home.css" />
++  <link rel="stylesheet" href="chrome://browser/content/sennit/peek.css" />
  
    <link rel="localization" href="branding/brand.ftl"/>
    <link rel="localization" href="browser/allTabsMenu.ftl"/>
-@@ -102,6 +104,9 @@
+@@ -102,6 +106,14 @@
  
    <script src="chrome://browser/content/global-scripts.js"></script>
    <script src="chrome://browser/content/browser-main.js"></script>
 +  <script src="chrome://browser/content/sennit/window.js"></script>
 +  <script src="chrome://browser/content/sennit/spaces.js"></script>
 +  <script src="chrome://browser/content/sennit/space-bar.js"></script>
++  <script src="chrome://browser/content/sennit/peek.js"></script>
++  <script src="chrome://browser/content/sennit/library.js"></script>
++  <script src="chrome://browser/content/sennit/home-cards.js"></script>
++  <script src="chrome://browser/content/sennit/home.js"></script>
++  <script src="chrome://browser/content/sennit/home-edit.js"></script>
  </head>
  <html:body xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul">
  # All sets except for popupsets (commands, keys, and stringbundles)

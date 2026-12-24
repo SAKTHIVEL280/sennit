@@ -45,7 +45,9 @@ var gSennit = {
     this.watchEdges();
     this.watchEssentials();
     this.watchAddress();
+    this.home.init();
     this.spaces.init();
+    this.peek.init();
   },
 
   /** Puts the layout on the window. A change of place fades, everything else is immediate. */

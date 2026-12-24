@@ -4,7 +4,7 @@ const close = () => BrowserCommands.closeTabOrWindow({ ctrlKey: true });
 
 is("a new profile has one Space", Spaces.all.map(s => s.name), ["Personal"]);
 const first = S.now;
-const begin = gBrowser.selectedTab;
+const begin = gBrowser.selectedTab = await open("Begin"); await wait(100);
 S.create({ name: "Short stay", icon: "folder", color: "leaf", container: 0 }); await wait(200);
 is("the first tab of a window stays in its Space", [shown(), S.tabsOf(first).includes(begin)], [[], true]);
 await S.delete(S.now); await wait(300);

@@ -64,6 +64,7 @@ export const Sleep = {
     if (
       tab.selected ||
       tab.splitview ||
+      tab.documentGlobal.gSennit?.peek.over(tab) ||
       tab.soundPlaying ||
       tab.pictureinpicture ||
       tab.undiscardable ||

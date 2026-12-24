@@ -70,6 +70,7 @@
 
   gSennit.h = h;
   gSennit.icon = icon;
+  gSennit.tile = tile;
 
   // The message at the bottom, with Undo
 
@@ -173,6 +174,7 @@
     },
 
     draw() {
+      gSennit.home.draw();
       if (!this.row) {
         return;
       }
@@ -186,6 +188,12 @@
         tab.toggleAttribute("sennit-pin", what.pin);
         tab.toggleAttribute("sennit-idle", !what.live);
         this.showSleep(tab, what.live);
+        // Firefox then opens a link to another site beside the tab. Peek takes it from there.
+        const page = tab.linkedPanel && tab.linkedBrowser.browsingContext;
+        const stays = what.essential || what.pin;
+        if (page && page.isAppTab != stays) {
+          page.isAppTab = stays;
+        }
       }
       this.name.replaceChildren(h("span", { dir: "auto" }, now.name));
       this.name.setAttribute("aria-label", `Space: ${now.name}`);
@@ -218,7 +226,6 @@
       }
       this.fitDock();
       this.paint();
-      this.drawHome?.();
     },
 
     fitDock() {

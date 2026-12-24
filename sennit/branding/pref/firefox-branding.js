@@ -39,6 +39,14 @@ pref("browser.newtabpage.activity-stream.feeds.section.topstories", false);
 pref("browser.newtabpage.activity-stream.system.showWeather", false);
 pref("browser.newtabpage.activity-stream.showWeather", false);
 
+// Sennit's Home stands over a blank page (docs/home.md). Firefox's own Home and new tab page never load.
+pref("browser.startup.homepage", "about:blank");
+pref("browser.newtabpage.enabled", false);
+// No welcome page at the first start and no news page after an update.
+pref("startup.homepage_welcome_url", "");
+pref("startup.homepage_welcome_url.additional", "");
+pref("startup.homepage_override_url", "");
+
 // No promotion of Mozilla's other products. Sync is outside the beta, so its account is off too.
 pref("identity.fxaccounts.enabled", false);
 pref("browser.aboutwelcome.enabled", false);

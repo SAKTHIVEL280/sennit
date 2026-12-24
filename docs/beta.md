@@ -117,7 +117,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | SPC-10 | Private windows | Nothing personal is shown in them or saved from them | Not started |
 | SPC-11 | Icon collection for containers and Spaces | Any icon is found by search or keyboard, offline, and scrolling holds 60 FPS | In progress |
 | SPC-12 | [Spaces as a row of icons](product.md) | With 40 Spaces every one is reachable by pointer and keyboard, each icon is at least 24 pixels and names appear on hover and focus | In progress |
-| SPC-13 | [Peek](product.md) | Every row of the Peek tables passes, and the address shown is always that of the page in Peek | Not started |
+| SPC-13 | [Peek](product.md) | Every row of the Peek tables passes, and the address shown is always that of the page in Peek | In progress |
 
 ### M4 Home
 

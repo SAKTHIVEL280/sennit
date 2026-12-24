@@ -1,0 +1,68 @@
+// What the Library accepts, without a browser. Run with: node tests/library.mjs
+import assert from "node:assert/strict";
+import { LibraryRules as R } from "../sennit/modules/LibraryRules.sys.mjs";
+
+const bad = (kind, fields, why) => assert.throws(() => R.check(kind, fields), R.Invalid, why);
+
+// Missing fields get their usual value, so a card never has to ask whether one is there.
+assert.deepEqual(R.check("note", { text: "Ask about plot 7" }), { text: "Ask about plot 7", title: "", space: null, source: null, pinned: false });
+assert.deepEqual(R.check("task", { title: "  Mail the library  " }), { title: "Mail the library", due: null, space: null, source: null, bookmark: null });
+
+// Nothing unknown, wrong or too long gets in.
+bad("diary", {}, "an unknown kind");
+bad("note", { text: "a", evil: 1 }, "an undeclared field");
+bad("note", { text: 3 }, "a number as text");
+bad("note", { text: "a".repeat(200001) }, "too long");
+bad("note", { text: "a\0b" }, "a zero character");
+bad("task", {}, "a task without a title");
+bad("task", { title: "   " }, "an empty title");
+bad("task", { title: "a", due: "2026-02-30" }, "a day that does not exist");
+bad("task", { title: "a", due: "tomorrow" }, "words as a date");
+assert.equal(R.check("task", { title: "a", due: "2028-02-29" }).due, "2028-02-29");
+
+// Addresses: ordinary websites only, and never with a password inside.
+for (const source of ["javascript:alert(1)", "file:///etc/passwd", "about:config", "https://ana:secret@site.example/", "not an address", "data:text/html,x"]) {
+  bad("note", { text: "a", source }, source);
+}
+assert.equal(R.check("note", { text: "a", source: "https://site.example/a?b=1#c" }).source, "https://site.example/a?b=1#c");
+
+// Wrong types and limits of ids, lists, addresses and of the fields themselves.
+bad("note", { text: "a", space: 7 }, "a number as an id");
+bad("note", { text: "a", space: "a b" }, "an id with a space");
+bad("note", { text: "a", space: "a".repeat(65) }, "a long id");
+bad("note", { text: "a", source: 7 }, "a number as an address");
+bad("note", { text: "a", source: `https://site.example/${"a".repeat(8200)}` }, "a long address");
+bad("note", { text: "a", pinned: "yes" }, "words as yes or no");
+bad("habit", { title: "a", days: "2026-12-24" }, "a word as a list");
+bad("habit", { title: "a", days: Array(20001).fill("2026-12-24") }, "a long list");
+for (const fields of [null, undefined, [], "text"]) {
+  bad("note", fields, `${JSON.stringify(fields)} as the fields`);
+}
+
+// Habits count each day once and in order.
+assert.deepEqual(R.check("habit", { title: "Read", days: ["2026-12-24", "2026-12-01", "2026-12-24"] }).days, ["2026-12-01", "2026-12-24"]);
+bad("habit", { title: "Read", days: ["2026-13-01"] }, "a month that does not exist");
+
+// Changing keeps what was not named.
+assert.deepEqual(R.merge("task", R.check("task", { title: "a", due: "2026-12-24" }), { title: "b" }).due, "2026-12-24");
+
+// An export with one id twice: the second would destroy the first.
+const twin = (kind, fields) => ({ id: "same", kind, state: "open", created: 1, changed: 1, ...fields });
+const read = R.readExport(JSON.stringify({ format: "sennit-library", version: 1, records: [twin("note", { text: "mine" }), twin("task", { title: "other" })] }));
+assert.deepEqual([read.records.map(r => r.text), read.refused], [["mine"], 1]);
+
+// Links that may carry a login are shown before they are saved.
+for (const [url, private_] of [["https://site.example/a?page=2#part", 0], ["https://site.example/reset?token=ab12", 1], ["https://site.example/?access_token=x", 1], ["https://site.example/#id_token=x", 1], ["https://site.example/?SID=x", 1], ["https://site.example/keyboards?q=token", 0], ["https://site.example/?X-Amz-Signature=x", 1], ["https://site.example/?monkey=1", 0]]) {
+  assert.equal(R.looksPrivate(url), !!private_, url);
+}
+
+// Which states follow each other.
+for (const [from, to, ok] of [["open", "done", 1], ["open", "archived", 1], ["done", "archived", 1], ["done", "open", 1], ["archived", "open", 1], ["archived", "done", 0], ["open", "open", 0], ["open", "gone", 0]]) {
+  assert.equal(R.canGo(from, to), !!ok, `${from} to ${to}`);
+}
+
+// Search ignores case and accents and needs every word.
+const note = R.check("note", { text: "Die Prüfung im CAFÉ: sample sizes" });
+assert.ok(R.matches(note, "cafe SAMPLE") && R.matches(note, "prufung"));
+assert.ok(!R.matches(note, "cafe tractor"));
+console.log("PASS Library rules: fields, addresses, dates, states and search");

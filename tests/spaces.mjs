@@ -11,7 +11,10 @@ for (const saved of [undefined, null, {}, { spaces: [] }, { spaces: "x" }, { spa
   assert.equal(data.spaces.length, 1);
   assert.equal(data.spaces[0].name, "Personal");
   assert.equal(data.spaces[0].container, 0);
+  assert.equal(data.home.look.mode, "plain", "and one Home that every Space shows");
+  assert.equal(data.spaces[0].home, null);
 }
+assert.deepEqual(R.clean({ spaces: [{ name: "A", home: { cards: [] } }] }, id).spaces[0].home.cards, [], "or its own");
 
 // Known fields stay, unknown ones go, and a repeated id does not make two Spaces one.
 let data = R.clean(
