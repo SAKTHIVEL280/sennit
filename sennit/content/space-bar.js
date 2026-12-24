@@ -376,8 +376,11 @@
         const tab = TabContextMenu.contextTab;
         const what = this.describe(tab);
         awake.hidden = always.hidden = !Sleep.canKeep(tab);
-        always.setAttribute("label", `Always open this site with ${Accounts.name(tab.userContextId)}`);
-        always.toggleAttribute("checked", Accounts.ruleFor(tab.linkedBrowser.currentURI) === tab.userContextId);
+        const container = tab.userContextId, rule = Accounts.ruleFor(tab.linkedBrowser.currentURI);
+        // Without containers there is nothing to choose between.
+        always.hidden ||= !container && rule === null && !Containers.all.length;
+        always.setAttribute("label", `Always open this site ${Accounts.how(container)}`);
+        always.toggleAttribute("checked", rule === container);
         awake.toggleAttribute("checked", !awake.hidden && Sleep.isKept(tab));
         pin.hidden = what.essential;
         pin.setAttribute("label", what.pin ? "Unpin" : `Pin to ${this.now.name}`);

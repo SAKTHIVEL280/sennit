@@ -59,8 +59,7 @@
   --tab-inner-inline-margin: var(--sennit-space-2);
   --toolbarbutton-outer-padding: 2px;
   --toolbar-start-end-padding: 0px;
-  --toolbarbutton-inner-padding: calc((var(--sennit-control-height) - var(--sennit-icon-size)) / 2);
-  --toolbarbutton-padding-inner: calc((var(--sennit-control-height) - var(--sennit-icon-size)) / 2);
+  --toolbarbutton-padding-inner: calc((var(--sennit-control-height) - 16px) / 2); /* Firefox adds 16px in every spacing. */
   --urlbar-min-height: var(--sennit-control-height);
   --urlbar-padding-block: calc(var(--sennit-space-3) / 2);
   --icon-size: var(--sennit-icon-size);
@@ -84,6 +83,22 @@ body {
   color: var(--sennit-color-text);
   min-height: calc(var(--sennit-control-height) + var(--sennit-space-3));
   border-block-end: var(--sennit-border-width) solid var(--sennit-color-divider);
+}
+
+/* The bookmarks bar is the second line of the bar above it, so the line to the page stands below both. */
+#PersonalToolbar {
+  background-color: var(--sennit-color-surface);
+  color: var(--sennit-color-text);
+  border-block-end: var(--sennit-border-width) solid var(--sennit-color-divider);
+
+  :root[sennit] & {
+    --bookmark-block-padding: calc((var(--sennit-control-height) - var(--sennit-line-body)) / 2);
+    padding-inline-start: calc(var(--sennit-control-height) / 2); /* The first icon is under the one of Back. */
+  }
+}
+
+:root[sennit][sennit-bookmarks]:not([sennit-column]) #nav-bar {
+  border-block-end-color: transparent;
 }
 
 .tab-background,
@@ -422,18 +437,32 @@ body {
   }
 }
 
-/* Firefox's own ways to change what View → Layout and Customize change, its list of open pages, and its form for
-   reports to Mozilla. */
+/* Firefox's own ways to change what View → Layout and Customize change, its list of open pages, its buttons for the
+   sidebar and bookmarks that Sennit has itself, and the help, forms and offers on Mozilla's websites. */
 #toolbar-context-toggle-vertical-tabs,
 #toolbar-context-turn-on-vertical-tabs,
 #sidebarRevampSeparator,
 #toggle_PersonalToolbar,
 #firefox-view-button,
+#customization-titlebar-visibility-checkbox,
+#customization-toolbar-visibility-button,
+#customization-uidensity-button,
+#customization-lwtheme-link,
+#wrapper-sidebar-button,
+#wrapper-library-button,
+#wrapper-bookmarks-menu-button,
 #appMenu-report-broken-site-button,
-#appMenu_help_reportBrokenSite,
-#help_reportBrokenSite,
+:is(#help_reportBrokenSite, #appMenu_help_reportBrokenSite),
+:is(#menu_openHelp, #appMenu_menu_openHelp),
+:is(#feedbackPage, #appMenu_feedbackPage),
+:is(#helpSwitchDevice, #appMenu_helpSwitchDevice),
+#unified-extensions-empty-state > img,
 #nav-bar #alltabs-button {
   display: none;
+}
+
+#customization-panelHolder > #widget-overflow-fixed-list::before {
+  background-image: none; /* a drawing of Mozilla's */
 }
 
 /* Tabs on top or at the bottom: one strip across the window. */
@@ -445,8 +474,8 @@ body {
 
   #TabsToolbar {
     background-color: var(--sennit-color-frame);
-    /* The icon of the Space stands exactly above the Back button. */
-    padding-inline-start: calc(var(--sennit-space-2) - 1px);
+    /* The icon of the Space stands exactly above the Back button, in every spacing. */
+    padding-inline-start: calc(var(--sennit-control-height) / 2 - 9px);
 
     /* The window is dragged by the free strip after the tabs. */
     > .titlebar-spacer[type="pre-tabs"] {
@@ -508,8 +537,20 @@ body {
 }
 
 :root[sennit][sennit-edge="bottom"] {
-  body > #navigator-toolbox {
-    display: contents;
+  body {
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+
+    > #browser {
+      grid-row: 1 / 5;
+
+      > * {
+        grid-row: 4;
+      }
+    }
+
+    > #navigator-toolbox {
+      display: contents;
+    }
   }
 
   #toolbar-menubar {
@@ -520,8 +561,12 @@ body {
     grid-area: 2 / 1 / 3 / -1;
   }
 
+  #PersonalToolbar {
+    grid-area: 3 / 1 / 4 / -1;
+  }
+
   #TabsToolbar {
-    grid-area: 4 / 1 / 5 / -1;
+    grid-area: 5 / 1 / 6 / -1;
   }
 
   #tabbrowser-tabs .tab-background {
@@ -613,7 +658,6 @@ body {
 
   #PersonalToolbar {
     grid-area: 1 / 2 / 2 / -1;
-    background-color: var(--sennit-color-surface);
   }
 
   &[sennit-bookmarks] #PersonalToolbar {
@@ -698,6 +742,7 @@ body {
 /* Compact mode. A hidden bar lies over the page and slides in from its edge. The page never moves. */
 :root[sennit] {
   --bar-move: transform var(--sennit-duration-base) var(--sennit-ease-out);
+  --bar-height: calc(var(--urlbar-min-height) + 2 * var(--urlbar-padding-block) + var(--sennit-border-width)); /* of the bar with the address */
 
   &:is([sennit-show-tabs], [sennit-show-bar]) {
     --bar-move: transform var(--sennit-duration-moderate) var(--sennit-ease-out);
@@ -724,6 +769,15 @@ body {
 
   body > #browser > #sidebar-launcher-splitter {
     display: none;
+  }
+
+  /* Firefox draws the address above everything. So the column never goes over the bar that holds it. */
+  &:not([sennit-hide-bar], [sennit-column]) body > #browser > #sidebar-container {
+    grid-row: 3 / -1;
+  }
+
+  &:not([sennit-column]) body > #navigator-toolbox {
+    z-index: 6;
   }
 
   &:not([sennit-show-tabs]) {
@@ -798,13 +852,13 @@ body {
   }
 }
 
-:root[sennit][sennit-hide-bar]:not([sennit-column]):is([sennit-edge="left"], [sennit-edge="right"], [sennit-hide-tabs]) {
-  /* Firefox draws the address above everything, so it has to be hidden by itself. */
-  &:not([sennit-show-bar], [sennit-show-tabs][sennit-edge="top"]) #urlbar:not([focused]) {
-    opacity: 0; /* Not visibility, which would keep the focus out. The focus is what brings it back. */
-    pointer-events: none;
-  }
+/* Firefox draws the address above everything, so it has to be hidden by itself. */
+:root[sennit][sennit-hide-bar]:not([sennit-column], [sennit-show-bar], [sennit-hide-tabs][sennit-show-tabs][sennit-edge="top"]) #urlbar:not([focused]) {
+  opacity: 0; /* Not visibility, which would keep the focus out. The focus is what brings it back. */
+  pointer-events: none;
+}
 
+:root[sennit][sennit-hide-bar]:not([sennit-column]):is([sennit-edge="left"], [sennit-edge="right"], [sennit-edge="top"][sennit-hide-tabs]) {
   body > #navigator-toolbox {
     position: absolute;
     inset-block-start: 0;
@@ -837,6 +891,15 @@ body {
     transform: translateY(var(--strip-height));
     box-shadow: var(--sennit-shadow-raised);
   }
+
+  /* Firefox draws the address in a layer of its own, which does not move with the bar. */
+  #urlbar {
+    transition: var(--bar-move);
+  }
+
+  &[sennit-show-tabs] #urlbar {
+    transform: translateY(var(--strip-height));
+  }
 }
 
 /* Only the address bar is hidden: it comes out from under the tabs. */
@@ -851,15 +914,56 @@ body {
     z-index: 1;
   }
 
-  #nav-bar {
+  #nav-bar,
+  #PersonalToolbar {
     position: absolute;
     inset-inline: 0;
     inset-block-start: 100%;
     transition: var(--bar-move);
   }
 
-  &:not([sennit-show-bar]) #nav-bar {
-    transform: translateY(-100%);
+  #PersonalToolbar {
+    margin-block-start: var(--bar-height);
+  }
+
+  &:not([sennit-show-bar]) :is(#nav-bar, #PersonalToolbar) {
+    transform: translateY(calc(-100% - var(--bar-height)));
+  }
+}
+
+/* Tabs at the bottom: every bar is a part of the window's grid by itself, so each one moves by itself. */
+:root[sennit][sennit-edge="bottom"] {
+  &[sennit-hide-tabs] #TabsToolbar,
+  &[sennit-hide-bar] :is(#nav-bar, #PersonalToolbar) {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 4;
+    transition: var(--bar-move);
+  }
+
+  &[sennit-hide-tabs] #TabsToolbar {
+    inset-block-end: 0;
+  }
+
+  &[sennit-hide-tabs]:not([sennit-show-tabs]) #TabsToolbar {
+    transform: translateY(100%);
+  }
+
+  &[sennit-hide-bar] #nav-bar {
+    inset-block-start: 0;
+  }
+
+  &[sennit-hide-bar] #PersonalToolbar {
+    inset-block-start: var(--bar-height);
+  }
+
+  &[sennit-hide-bar]:not([sennit-show-bar]) :is(#nav-bar, #PersonalToolbar) {
+    transform: translateY(calc(-100% - var(--bar-height)));
+  }
+
+  &[sennit-show-tabs] #TabsToolbar,
+  &[sennit-show-bar] :is(#nav-bar, #PersonalToolbar) {
+    box-shadow: var(--sennit-shadow-raised);
   }
 }
 

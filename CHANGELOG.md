@@ -63,6 +63,10 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- Compact mode with tabs at the bottom hid only the address and left both bars standing. Every bar now hides and comes back on every edge, also the bookmarks bar, and the address moves with its bar (LAY-09, LAY-11).
+- The bookmarks bar has the color of the bar above it and follows the spacing, and its first icon stands under Back. With touch spacing every toolbar button is 44 pixels (LAY-11, DSN-01).
+- Firefox’s “Customize sidebar” panel, its density, toolbar and theme menus, its buttons for the sidebar and library, and the help and feedback pages of Mozilla no longer appear. Restore Defaults for toolbar buttons leaves the layout alone (CUS-10, LAY-07).
+- The entry “Always open this site with No container” is gone where there are no containers, and says “without a container” elsewhere (SPC-03).
 - Every Space comes back with its tabs after a restart. Sennit had kept Firefox’s default of one empty tab, and the tests hid it (SPC-01, SPC-08).
 - The Space button above the tabs can be clicked in Windows, which had taken the click for dragging the window (SPC-01).
 - A private window made from a window with History open showed that history. It opens no side panel of Firefox’s any more (SPC-10).

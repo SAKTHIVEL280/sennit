@@ -55,6 +55,13 @@ Two earlier runs of `eng-02.ps1` stopped because of the test itself: the install
 | 24 December 2026 | `6f30008` | 20261224164807 | `tests/windows/eng-06.ps1`, first run | **Failed.** Windows answers “Element not found” (0x80070490) when it is asked about an app that has never shown an alert, and Sennit passed that on as an error. Windows still answers “off” when alerts are off for every app, so the error only means that nobody turned Sennit’s off. Fixed after this build. |
 | 24 December 2026 | `6f30008` | 20261224164807 | The same test again, with alerts for Sennit switched off by an experiment before it | **Failed**, because of the test. It proved the case “off”: Sennit reported that alerts are not allowed and Windows showed none. Scheduling, replacing, canceling and refusing bad input passed. No alert has been seen on the screen yet. |
 
+## ENG-07 Automatic checks and scripted builds
+
+| Date | Commit | Build ID | What was run | Result |
+| --- | --- | --- | --- | --- |
+| 24 December 2026 | Pull requests 13 and 14, closed without merging | None | One with a broken link, one with an invented token | **Partly passed.** The check failed on both, with “broken link docs/nowhere.md” and “possible access token”. GitHub marks them as failed and would still let them be merged, because the branches are not protected. Protecting them is a GitHub setting, so it is on the owner’s list. |
+| 24 December 2026 | `15023f0` | 20261224104434 | The build command on a clean checkout, see ENG-01 | **Passed.** It ended with an installable build. |
+
 ## Seen in Windows beyond M0
 
 These features belong to later milestones. Nothing here counts as their test.
@@ -68,9 +75,8 @@ These features belong to later milestones. Nothing here counts as their test.
 | 25 December 2026 | `5bc2a4e` | 20261224192828 | No trending searches. Edit Home, a pattern, two tasks and a note work, and Shift+click opens Peek. **Failed:** Esc did not close Peek, and a private window showed the History panel of the window it was made from. |
 | 25 December 2026 | `957c544` | 20261224193912 | Both are right. Ctrl+D, Containers, Your data, dark mode and compact mode work. **Failed:** in compact mode the bars vanished under a pointer held still at the top edge. |
 | 25 December 2026 | `9e53d24` | 20261224195044 | The bars stay under a still pointer. |
-
-The window buttons above tabs at the bottom are fixed since `5bc2a4e` and tested in Firefox for Linux, and not yet seen in Windows.
+| 25 December 2026 | `fb9a397` | 20261224200448 | The window buttons stand on top with tabs at the bottom. Settings use two columns, and Links, tab groups, an Essential, Ctrl+D, the list of bookmarks and its import screen work. **Failed:** compact mode with tabs at the bottom hid only the address. Firefox’s “Customize sidebar” panel opened from the tab column, and its own menus for density, toolbars and themes from Customize Toolbar. |
 
 ## Not run yet
 
-ENG-03 waits for the next Firefox release. ENG-07, ENG-08 and the baselines for network, outside services, memory and speed have no result here yet.
+ENG-03 waits for the next Firefox release. ENG-08 and the baselines for network, outside services, memory and speed have no result here yet.

@@ -105,6 +105,7 @@ var gSennit = {
       "browser.toolbars.bookmarks.visibility",
       saved.bookmarks ? "always" : "never" // for every window, so a private one must not decide it
     );
+    setToolbarVisibility(BookmarkingUI.toolbar, now.bookmarks, false, false); // Firefox would wait for another page.
     for (const side of ["tabs", "bar"]) {
       this.show(side, false);
     }
@@ -304,7 +305,9 @@ var gSennit = {
   /** Asks for the place, because :hover does not notice a bar that slides under a pointer that is held still. */
   pointerIn(side) {
     const [x, y] = this.pointer;
-    return this.parts(side).some(part => {
+    // The way from the top edge to the bar leads over the tabs, if they stand there.
+    const way = side == "bar" && this.now.edge == "top" ? [document.getElementById("TabsToolbar")] : [];
+    return [...this.parts(side), ...way].some(part => {
       const box = part?.getBoundingClientRect();
       return part?.matches(":hover") || (box && x >= box.left && x < box.right && y >= box.top && y < box.bottom);
     });
@@ -469,7 +472,10 @@ var gSennit = {
 
   // View > Layout
 
-  /** Above Settings in the main menu, whose window Firefox builds when it is first needed. */
+  /**
+   * Above Settings in the main menu, whose window Firefox builds when it is first needed. Firefox's own panel for
+   * its sidebar opens Sennit's instead, and its Restore Defaults leaves the layout alone.
+   */
   addCustomize() {
     const settings = PanelMultiView.getViewNode(document, "appMenu-settings-button");
     const button = document.createXULElement("toolbarbutton");
@@ -478,6 +484,17 @@ var gSennit = {
     button.setAttribute("label", "Customize");
     button.addEventListener("command", () => this.customize.open());
     settings.before(button);
+    const strip = document.getElementById("toolbar-context-customize-sidebar");
+    strip.removeAttribute("data-l10n-id");
+    strip.setAttribute("label", "Customize");
+    const { show } = SidebarController;
+    SidebarController.show = function (id, ...rest) {
+      return id == "viewCustomizeSidebar" ? gSennit.customize.open("window") : show.call(this, id, ...rest);
+    };
+    document.getElementById("navigator-toolbox").addEventListener("aftercustomization", () => {
+      this.applied = null;
+      this.apply();
+    });
   },
 
   addMenu() {

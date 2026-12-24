@@ -57,7 +57,7 @@ These are the numbers of the approved [clickable design](../design/screens.html)
 - In a window narrower than 720 pixels the address returns to a bar on top and the tabs become the icon rail. The saved choice does not change.
 - Zen hides the window buttons until the pointer reaches the top edge. Sennit keeps them visible unless compact mode hides the bar they are in.
 
-**Bookmarks bar.** It is off at first and works in every layout. With the address on top it is a second line below the address. Bookmarks that do not fit move into a menu at its end. An empty bar says what it is for. The single short row of horizontal tabs with hidden titles has no room for it, so it is not drawn there.
+**Bookmarks bar.** It is off at first and works in every layout. With the address on top it is a second line below the address, in the same color, and its first icon stands under the Back button. Bookmarks that do not fit move into a menu at its end. An empty bar says what it is for. The single short row of horizontal tabs with hidden titles has no room for it, so it is not drawn there.
 
 ### The floating address bar
 
@@ -99,6 +99,7 @@ With everything in one column the choices are the column, the bookmarks bar, or 
 
 **Bringing a bar back.** It slides over the page, which never moves or resizes.
 
+- **Order.** A tab column slides in below a top bar that stays. If both are hidden and both come, the top bar lies over the column, so nothing ever covers the address.
 - **Pointer.** Move to the window edge where the bar lives. It opens after 120 ms and closes 300 ms after the pointer leaves. Passing over the edge quickly opens nothing. Both delays can be changed.
 - **Keyboard.** A hidden bar appears as soon as the focus enters it, for example with F6 or Tab, and leaves with the focus. Ctrl+L brings the address the same way, or opens the floating address bar where that is on.
 - **Touch.** Swipe in from that edge. Unproven until it is tried on a touch screen.
