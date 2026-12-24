@@ -1221,6 +1221,10 @@ python3 checks/review.py
 <td>Decided by the owner</td>
 </tr>
 <tr>
+<td>The tab column can be resized, <a href="#layouts">never under 200 or over 360 pixels</a></td>
+<td>Decided by the owner, with the limits of the approved design</td>
+</tr>
+<tr>
 <td>A layout with everything in the tab column and only bookmarks on top, as in Zen</td>
 <td>Decided by the owner</td>
 </tr>
@@ -2239,6 +2243,38 @@ python3 checks/review.py
 </table></div>
 <p>Offer an optional label for each saved layout, a thumbnail drawn from generic shapes, and a <strong>Try in this window</strong> action. No screenshot of a real page should enter a layout file. The <a href="#product">setup window</a> asks people to choose from three pictures: tabs on the left, all in one column, or tabs on top. It then asks what stays on screen. Skipping without choosing gives horizontal top tabs with everything visible. All start with comfortable spacing. No evidence establishes a universal default.</p>
 <p>Every layout change follows the <a href="#motion">motion requirement</a>: 60 FPS or better, smooth curves and at most one page resize.</p>
+<h3>Width of the tab column</h3>
+<p><strong>Owner decision, 24 December 2026.</strong> The tab column can be made wider and narrower, within a minimum and a maximum.</p>
+<div><table>
+<thead>
+<tr>
+<th>Width</th>
+<th>Pixels</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Smallest</td>
+<td>200</td>
+</tr>
+<tr>
+<td>At first</td>
+<td>256</td>
+</tr>
+<tr>
+<td>Largest</td>
+<td>360</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are the numbers of the approved clickable design.</p>
+<ul>
+<li><strong>Pointer.</strong> Drag the line between the column and the page. The column stops at both limits and never closes by dragging.</li>
+<li><strong>Keyboard.</strong> Focus the line and press the left or right arrow. Each press changes 8 pixels.</li>
+<li><strong>Back to the first width.</strong> Double-click the line.</li>
+<li>The width holds for the left and the right side and for one column. One drag is one step to undo.</li>
+<li>The icon rail has one fixed width. The chosen width returns when the titles do.</li>
+</ul>
 <h2>One column: only a vertical bar</h2>
 <p><strong>Owner decision, 24 December 2026.</strong> One layout puts everything in the tab column, as in Zen. Only bookmarks stay on top. Zen calls this its single toolbar.</p>
 <p><strong>Proposed.</strong> From top to bottom the column holds the navigation buttons and menu, the address, the Essentials, the Space’s name, its tabs and the row of Spaces.</p>

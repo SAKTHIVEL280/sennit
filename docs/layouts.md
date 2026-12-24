@@ -22,6 +22,24 @@ Offer an optional label for each saved layout, a thumbnail drawn from generic sh
 
 Every layout change follows the [motion requirement](motion.md): 60 FPS or better, smooth curves and at most one page resize.
 
+### Width of the tab column
+
+**Owner decision, 24 December 2026.** The tab column can be made wider and narrower, within a minimum and a maximum.
+
+| Width | Pixels |
+| --- | --- |
+| Smallest | 200 |
+| At first | 256 |
+| Largest | 360 |
+
+These are the numbers of the approved [clickable design](../design/screens.html).
+
+- **Pointer.** Drag the line between the column and the page. The column stops at both limits and never closes by dragging.
+- **Keyboard.** Focus the line and press the left or right arrow. Each press changes 8 pixels.
+- **Back to the first width.** Double-click the line.
+- The width holds for the left and the right side and for one column. One drag is one step to undo.
+- The icon rail has one fixed width. The chosen width returns when the titles do.
+
 ## One column: only a vertical bar
 
 **Owner decision, 24 December 2026.** One layout puts everything in the tab column, as in Zen. Only bookmarks stay on top. Zen calls this its single toolbar.
