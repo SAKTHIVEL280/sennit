@@ -132,6 +132,28 @@ Remove:  when these names follow the branding folder in Firefox itself. The pinn
                      MB_OK | MB_ICONERROR | MB_SETFOREGROUND);
        } else {
          showMessageBox = false;
+--- a/browser/branding/branding-common.mozbuild
++++ b/browser/branding/branding-common.mozbuild
+@@ -16,7 +16,7 @@
+ 
+     if CONFIG["MOZ_WIDGET_TOOLKIT"] == "windows":
+         FINAL_TARGET_FILES[".."] += [
+-            "firefox.VisualElementsManifest.xml",
++            "sennit.VisualElementsManifest.xml",
+             "private_browsing.VisualElementsManifest.xml",
+         ]
+         FINAL_TARGET_FILES.VisualElements += [
+--- a/browser/installer/package-manifest.in
++++ b/browser/installer/package-manifest.in
+@@ -159,7 +159,7 @@
+ ; [Base Browser Files]
+ #ifndef XP_UNIX
+ @BINPATH@/@MOZ_APP_NAME@.exe
+-@BINPATH@/firefox.VisualElementsManifest.xml
++@BINPATH@/@MOZ_APP_NAME@.VisualElementsManifest.xml
+ @BINPATH@/browser/VisualElements/VisualElements_150.png
+ @BINPATH@/browser/VisualElements/VisualElements_70.png
+ @BINPATH@/private_browsing.exe
 --- a/browser/installer/windows/app.tag
 +++ b/browser/installer/windows/app.tag
 @@ -1,4 +1,4 @@

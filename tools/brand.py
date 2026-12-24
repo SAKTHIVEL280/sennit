@@ -101,8 +101,8 @@ def installer_program(output, app_icon):
 def main():
     with tempfile.TemporaryDirectory() as folder:
         fresh = Path(folder) / 'sennit'
-        # Mac, Store and small-download files that this build never uses.
-        shutil.copytree(base, fresh, ignore=shutil.ignore_patterns('*.icns', 'Assets.car', 'dsstore'))
+        # Without Mac files, and without the Start menu file that is named after the program.
+        shutil.copytree(base, fresh, ignore=shutil.ignore_patterns('*.icns', 'Assets.car', 'dsstore', 'firefox.Visual*'))
         for file in [f for f in fresh.rglob('*') if f.is_file()]:
             kind, name = file.suffix, file.stem
             if kind == '.ico':
