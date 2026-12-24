@@ -12,7 +12,7 @@ When the current Space has no open pages, show its local Home by default. Keep t
 
 | Widget | First usable version | Later options and traps |
 | --- | --- | --- |
-| Clock | Local time, date, 12/24-hour choice, optional seconds | Multiple cities, meeting overlap. Follow system changes and label the zone. |
+| Clock | Local time, date, 12/24-hour choice, optional seconds. Smaller than the next step while one is showing. | Multiple cities, meeting overlap. Follow system changes and label the zone. |
 | Notes | Plain text, autosave, undo, pin, search and export | Optional selected text and source link. Show save failure immediately. Never overwrite two concurrent edits silently. |
 | Timer | Start, pause, resume, reset, named presets and remaining time in the sidebar | Repeating focus and rest cycles, sound selection and a quiet finish. Never start another timer by rendering the same card twice. |
 | Tasks | Quick add, complete, reopen, due date, reorder, link to a tab or bookmark | Subtasks, tags, priorities and repeat rules. A due date alone need not trigger an alert. |
