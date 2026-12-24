@@ -4,6 +4,17 @@
 
 /* Home. It has the color of the toolbar above it, so the two are one surface. */
 
+/* Sennit's own colors, from outside the theme of a Space, for cards that have a background. */
+:root {
+  --page-surface: var(--sennit-color-surface);
+  --page-text: var(--sennit-color-text);
+  --page-muted: var(--sennit-color-text-muted);
+  --page-divider: var(--sennit-color-divider);
+  --page-border: var(--sennit-color-control-border);
+  --page-hover: var(--sennit-color-hover);
+  --page-accent: var(--sennit-color-accent);
+}
+
 #sennit-home {
   position: absolute;
   inset: 0;
@@ -121,15 +132,6 @@
     --sennit-font-display: "Cascadia Mono", Consolas, monospace;
   }
 
-  /* The colors of a page, kept for cards with a background of their own on a colored Home. */
-  --page-surface: var(--sennit-color-surface);
-  --page-text: var(--sennit-color-text);
-  --page-muted: var(--sennit-color-text-muted);
-  --page-divider: var(--sennit-color-divider);
-  --page-border: var(--sennit-color-control-border);
-  --page-hover: var(--sennit-color-hover);
-  --page-accent: var(--sennit-color-accent);
-
   .page[tint] {
     background-color: var(--home-frame);
     color: var(--home-text);
@@ -144,6 +146,7 @@
   }
 
   .page[tint] .card:is(.in-color, .in-solid),
+  :root[sennit-tint] & .card:is(.in-color, .in-solid),
   .page[picture] :is(.card, .foot > button) {
     --sennit-color-surface: var(--page-surface);
     --sennit-color-text: var(--page-text);

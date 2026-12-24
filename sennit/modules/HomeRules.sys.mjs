@@ -157,7 +157,13 @@ export const HomeRules = {
     }
     const cards = Array.isArray(saved?.cards)
       ? saved.cards.filter(known).map(c => makeCard(c.kind, c))
-      : [makeCard("next"), makeCard("clock", { w: 4, h: 2 }), makeCard("tasks", { h: 5 }), makeCard("notes", { w: 4 })];
+      : [
+          makeCard("next"),
+          makeCard("clock", { w: 4, h: 2 }),
+          makeCard("sites", { w: 4, h: 2 }),
+          makeCard("tasks", { h: 4, frame: "solid" }),
+          makeCard("notes", { w: 4, h: 4, frame: "solid" }),
+        ];
     const ids = new Set();
     let next = 0;
     for (const card of cards) {

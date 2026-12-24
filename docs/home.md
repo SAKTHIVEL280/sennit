@@ -78,7 +78,7 @@ The interface says “card” for a widget.
 - Cards with a color or a solid background keep the normal text colors, also on a dark blend.
 - Reset returns to the plain look, keeps the cards and can be undone.
 - A Space with its own Home has its own look too.
-- A new profile starts with a large clock, tasks and notes, so the page is not empty. An entirely blank Home stays possible.
+- A new profile starts with a large clock and shortcuts above tasks and notes, the last two on solid cards, so the page is balanced and not empty. **Proposed**, changed on 25 December 2026. An entirely blank Home stays possible.
 
 ### The Home button
 

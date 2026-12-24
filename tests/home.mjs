@@ -46,7 +46,7 @@ for (const [surface, stable, replaced] of table("| Surface | Stable target | Rep
 
 // A new profile is not empty, and a blank Home stays blank
 const kinds = home => home.cards.map(c => c.kind);
-assert.deepEqual(kinds(HomeRules.clean(undefined)), ["next", "clock", "tasks", "notes"]);
+assert.deepEqual(kinds(HomeRules.clean(undefined)), ["next", "clock", "sites", "tasks", "notes"]);
 assert.deepEqual(HomeRules.clean({ cards: [] }).cards, []);
 
 // Damaged data becomes something that can be drawn
