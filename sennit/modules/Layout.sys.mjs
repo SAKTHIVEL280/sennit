@@ -50,8 +50,11 @@ export const Layout = {
     return Math.round(Math.min(WIDTH.max, Math.max(WIDTH.min, width)));
   },
 
-  /** The profile's layout. A damaged setting gives the default layout instead of an error. */
+  /** The profile's layout. A damaged setting gives the default layout, and so does Troubleshoot Mode, for that run. */
   get() {
+    if (Services.appinfo?.inSafeMode) {
+      return this.clean();
+    }
     try {
       return this.clean(JSON.parse(Services.prefs.getStringPref(PREF, "{}")));
     } catch (e) {

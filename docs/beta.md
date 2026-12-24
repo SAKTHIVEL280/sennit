@@ -97,7 +97,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | LAY-03 | Comfortable, dense and touch spacing | Works independently of compact mode | In progress |
 | LAY-04 | Overflow and all-tabs search | 100 tabs stay reachable and the selected tab stays visible | Not started |
 | LAY-05 | Equal commands in every layout | The parity list in the layout chapter passes in all five modes | Not started |
-| LAY-07 | Undo, reset and safe layout | A broken layout is recoverable with the keyboard alone | Not started |
+| LAY-07 | Undo, reset and safe layout | A broken layout is recoverable with the keyboard alone | In progress |
 | LAY-08 | Windows Snap, mixed display scaling, touch and pen | The Windows checks in field tests pass | Not started |
 
 ### M3 Spaces

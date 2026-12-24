@@ -1,0 +1,40 @@
+// LAY-07: a layout that someone cannot use any more is repaired with the keyboard alone.
+const { Layout } = gSennit;
+const tip = Cc["@mozilla.org/text-input-processor;1"].createInstance(Ci.nsITextInputProcessor);
+const key = async (name, code, hold = null) => {
+  tip.beginInputTransactionForTests(window);
+  const alt = new KeyboardEvent("", { key: "Alt", code: "AltLeft", keyCode: 18 });
+  hold && tip.keydown(alt);
+  const event = new KeyboardEvent("", { key: name, keyCode: code });
+  tip.keydown(event); tip.keyup(event);
+  hold && tip.keyup(alt);
+  await wait(500);
+};
+const bar = document.getElementById("toolbar-menubar"), view = document.getElementById("view-menu"), mine = document.getElementById("sennit-layout-menu");
+gBrowser.selectedTab = await open("Reading");
+const buttons = () => CustomizableUI.getWidgetIdsInArea("nav-bar");
+await layout({ edge: "top" }, 1280, 800);
+const usual = buttons();
+for (const broken of [
+  { edge: "left", address: "column", compact: true, floating: "never" },
+  { edge: "bottom", compact: true },
+  { edge: "right", compact: true, hide: "titles" },
+  { edge: "top", compact: true, spacing: "touch" },
+]) {
+  const name = JSON.stringify(broken);
+  await layout(broken, 1280, 800);
+  CustomizableUI.removeWidgetFromArea("home-button"); CustomizableUI.removeWidgetFromArea("back-button");
+  gBrowser.selectedBrowser.focus(); await wait(1500);
+  await key("v", 86, "Alt");
+  is(`${name}: Alt+V opens View`, view.open, true);
+  const place = bar.getBoundingClientRect();
+  is(`${name}: where it can be seen`, [place.width > 200, place.height > 10, place.top >= 0, getComputedStyle(bar).opacity], [true, true, true, "1"]);
+  await key("l", 76);
+  is(`${name}: L opens Layout`, mine.open, true);
+  await key("r", 82); await wait(600);
+  is(`${name}: R resets it`, [Layout.get().edge, Layout.get().compact, buttons()], ["top", false, usual]);
+  is(`${name}: the address is there`, gURLBar.checkVisibility({ opacityProperty: true }), true);
+  document.querySelector("#sennit-message button").click(); await wait(600);
+  is(`${name}: with Undo`, [Layout.get().edge, Layout.get().compact, buttons().includes("home-button")], [broken.edge, true, false]);
+  CustomizableUI.reset();
+}

@@ -335,6 +335,15 @@ var gSennit = {
     window.addEventListener("mousemove", e => open(e.clientX, e.clientY), true);
     window.addEventListener("dragover", e => open(e.clientX, e.clientY), true);
     this.root.addEventListener("mouseleave", () => open(-9, -9));
+    // Alt opens the menus, which are part of the hidden bar when everything is on top. They take no focus.
+    window.addEventListener("DOMMenuBarActive", () => {
+      for (const side of ["tabs", "bar"]) {
+        if (this.isHidden(side) && !this.now.side) {
+          this.show(side, true);
+        }
+      }
+    });
+    window.addEventListener("DOMMenuBarInactive", () => ["tabs", "bar"].forEach(side => this.leave(side)));
     // The keyboard brings a hidden bar back as soon as the focus enters it.
     window.addEventListener(
       "focusin",
@@ -510,8 +519,27 @@ var gSennit = {
       item("Undo layout change", () => this.Layout.undo(), {
         disabled: !this.Layout.canUndo,
       }),
-      item("Reset layout", () => this.Layout.reset())
+      item("Reset layout", () => this.resetLayout())
     );
+  },
+
+  /** Also brings back buttons that someone took off the toolbar, or moved. */
+  resetLayout() {
+    const areas = CustomizableUI.areas.filter(area => CustomizableUI.getAreaType(area) == "toolbar");
+    const before = CustomizableUI.inDefaultState ? [] : areas.map(area => [area, CustomizableUI.getWidgetIdsInArea(area)]);
+    const layout = this.Layout.get();
+    this.Layout.reset();
+    if (before.length) {
+      CustomizableUI.reset();
+    }
+    this.say("The layout is reset", () => {
+      this.Layout.set(layout);
+      for (const [area, buttons] of before) {
+        const gone = CustomizableUI.getWidgetIdsInArea(area).filter(id => !buttons.includes(id));
+        gone.filter(id => CustomizableUI.isWidgetRemovable(id)).forEach(id => CustomizableUI.removeWidgetFromArea(id));
+        buttons.forEach((id, i) => CustomizableUI.addWidgetToArea(id, area, i));
+      }
+    });
   },
 };
 
