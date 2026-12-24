@@ -62,7 +62,20 @@ Never attach a personal computer to this public repository as a GitHub build mac
 
 Windows 11 x64 is the only platform that counts for test results. Mozilla documents native [Windows builds](https://source.firefox.dev/docs/setup/windows_build.html), with 8 GB or more of memory recommended and at least 40 GB of free disk space.
 
-Two shortcuts need proof in M0 before anyone relies on them:
+Two routes need proof in M0 before anyone relies on them:
 
-- **Building for Windows from Linux.** Mozilla’s steps appear on a page written for [ESR 115](https://source.firefox.dev/docs/contributing/build/working_with_esr_115.html). They may not work for the current ESR.
+- **Building for Windows from Linux.** Mozilla builds [ESR 153 for Windows this way](https://github.com/mozilla-firefox/firefox/blob/esr153/taskcluster/kinds/build/windows.yml). Its step-by-step page was written for [ESR 115](https://source.firefox.dev/docs/contributing/build/working_with_esr_115.html), so version numbers there may be wrong for us. See the build environment below.
 - **Artifact builds.** These download Mozilla’s compiled parts, so only script, style and markup can change. The [guide](https://source.firefox.dev/docs/contributing/build/artifact_builds.html) calls them delicate and does not mention forks.
+
+### Build environment
+
+Read from Mozilla’s ESR 153 source on 24 December 2026. Not yet tried here.
+
+| Need | Reason |
+| --- | --- |
+| A Podman container without administrator rights | The PC’s own tools change with every system update. Docker on this PC needs administrator rights. |
+| Python 3.12 in the container | Firefox’s build tool looks for versions up to 3.12. The PC has 3.14. |
+| `msitools` in the container | Unpacks the Windows files |
+| `--target=x86_64-pc-windows-msvc` and `--enable-bootstrap` | Build for Windows, and let Mozilla’s tool fetch the matching compilers and Windows files |
+| The owner’s agreement to Microsoft’s license terms | The build downloads about 2 GB of Microsoft’s Visual Studio and Windows SDK files. They are used to build and never enter this repository. |
+| Windows VM closed during a build | Both need a lot of the PC’s 32 GB of memory |

@@ -4,7 +4,7 @@ How each M0 feature is proven. Nothing here has been run. Record the date, Git c
 
 ## Order of work
 
-1. Build Firefox ESR unchanged and open it in Windows. Until this works, change nothing.
+1. Prepare the [build environment](architecture.md), then build Firefox ESR unchanged and open it in Windows. Until this works, change nothing.
 2. Add the name, icon and profile folder. Build again.
 3. Test extensions, containers and notifications in that build.
 4. Rehearse an upgrade last, when there are real patches to carry.
