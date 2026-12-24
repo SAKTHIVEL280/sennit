@@ -7,6 +7,7 @@ is("with its own tab only", shown(), ["Journal"]);
 is("and its login", gBrowser.visibleTabs[0].userContextId, S.now.container);
 S.switchTo(Spaces.all[0]); await wait(600);
 is("the other Space has its tabs in order", shown(), ["Mail", "Calendar", "Draft", "Start"]);
+is("and its group", gBrowser.tabGroups.map(g => [g.label, g.color, g.collapsed, g.tabs.map(t => t.label), g.hidden]), [["Trees", "green", true, ["Oak", "Elm"], false]]);
 const asked = await (await fetch("http://127.0.0.1:8765/seen-requests")).json();
 is("no Essential or pin was loaded by the restart", asked.filter(p => /Mail|Calendar|Draft/.test(p)), []);
 is("the open tab was", asked.some(p => p.startsWith("/Start")), true);

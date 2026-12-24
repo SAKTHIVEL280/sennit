@@ -11,6 +11,8 @@ EXTRA_JS_MODULES.sennit += [
     "modules/Color.sys.mjs",
     "modules/Icons.sys.mjs",
     "modules/Layout.sys.mjs",
+    "modules/Sleep.sys.mjs",
+    "modules/SleepChild.sys.mjs",
     "modules/SpaceRules.sys.mjs",
     "modules/Spaces.sys.mjs",
 ]

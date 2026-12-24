@@ -113,7 +113,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | SPC-06 | [Tab groups](product.md) | Groups survive layout changes and restart | In progress |
 | SPC-07 | Separate profiles | One profile cannot see another’s titles, notes or logins | Not started |
 | SPC-08 | Close, undo and session restore | The [Home decision table](home.md) passes in the real browser | In progress |
-| SPC-09 | [Sleeping tabs](product.md) | Calls, uploads and unsaved forms are never put to sleep | Not started |
+| SPC-09 | [Sleeping tabs](product.md) | Calls, uploads and unsaved forms are never put to sleep | In progress |
 | SPC-10 | Private windows | Nothing personal is shown in them or saved from them | Not started |
 | SPC-11 | Icon collection for containers and Spaces | Any icon is found by search or keyboard, offline, and scrolling holds 60 FPS | In progress |
 | SPC-12 | [Spaces as a row of icons](product.md) | With 40 Spaces every one is reachable by pointer and keyboard, each icon is at least 24 pixels and names appear on hover and focus | In progress |
