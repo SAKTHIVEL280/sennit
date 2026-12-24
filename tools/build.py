@@ -3,6 +3,7 @@
   python3 tools/build.py fetch   download Firefox, check its SHA-256 and unpack it
   python3 tools/build.py build   build it in a container and write the installer to dist/
 """
+from datetime import datetime, timezone
 from pathlib import Path
 import hashlib
 import json
@@ -64,6 +65,8 @@ def build():
     subprocess.run(['nice', 'podman', 'run', '--rm', '--userns=keep-id', '--workdir=/engine/firefox',
                     f'--volume={engine}:/engine', f'--volume={root / "tools/mozconfig"}:/mozconfig:ro',
                     '--env=HOME=/engine/home', '--env=CARGO_HOME=/engine/home/.cargo',
+                    # One build ID for every part. Otherwise mach makes a new one when it packages.
+                    f'--env=MOZ_BUILD_DATE={datetime.now(timezone.utc):%Y%m%d%H%M%S}',
                     '--env=MOZBUILD_STATE_PATH=/engine/mozbuild', '--env=MOZCONFIG=/mozconfig',
                     image, 'sh', '-ec', './mach --no-interactive build && ./mach --no-interactive package'], check=True)
     installer, = output.glob('*.installer.exe')

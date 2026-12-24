@@ -5,7 +5,8 @@ Everything is downloaded and built on Linux, by owner decision. Windows only ins
 ## Needed on the PC
 
 - Podman, Python 3.11 or newer, `tar` and `xz`. No administrator rights.
-- 40 GB of free disk for the first build and 16 GB of memory. The build refuses to start below 20 GB free.
+- 40 GB of free disk for the first build. Source, tools and output take 29 GB. The build refuses to start below 20 GB free.
+- 32 GB of memory with swap. One compiler step alone needs about 13 GB. Close other large programs, or a build of 35 minutes can take hours.
 - The Windows VM closed. The build and the VM do not fit in memory together.
 
 ## Steps
@@ -36,6 +37,7 @@ Read `engine/build.log` from the first line that says `error`, not the last. Fin
 | 24 December 2026 | The download of Microsoft’s files stopped for nine minutes without an error | Wi-Fi had dropped, and Mozilla’s downloader never gives up on a dead connection. The container now sets a 60-second limit, so the downloader notices and tries again. |
 | 24 December 2026 | The build finished, but on a clean Windows every program in it stopped with “MSVCP140.dll was not found” | Only Mozilla’s own machines add Microsoft’s runtime files by default. `--with-redist` in `tools/mozconfig` adds them here. |
 | 24 December 2026 | The first build from an empty folder stopped at “Geographic area:” | An Ubuntu package asked a question while the container was made. An earlier build had hidden this by reusing a finished container. The container now installs packages without questions. |
+| 24 December 2026 | The installed browser and its `application.ini` named two different builds | Mozilla’s tool makes a new build ID when it packages. `tools/build.py` now sets one ID, as Mozilla’s own machines do. |
 
 ## Testing in the Windows VM
 
