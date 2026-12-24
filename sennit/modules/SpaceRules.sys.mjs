@@ -183,4 +183,15 @@ export const SpaceRules = {
     const [space] = data.spaces.splice(index, 1);
     return later => later.spaces.splice(index, 0, space);
   },
+
+  /** Its logins are gone for good, so there is no way back. Spaces that used it go on without a container. */
+  dropContainer(data, container) {
+    delete data.essentials[container];
+    for (const space of data.spaces) {
+      if (space.container == container) {
+        space.container = 0;
+      }
+    }
+    return nothing;
+  },
 };

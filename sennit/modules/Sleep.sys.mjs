@@ -64,6 +64,7 @@ export const Sleep = {
     if (
       tab.selected ||
       tab.splitview ||
+      tab.documentGlobal.gSennit?.peek.over(tab) ||
       tab.soundPlaying ||
       tab.pictureinpicture ||
       tab.undiscardable ||
@@ -73,6 +74,7 @@ export const Sleep = {
       !top ||
       lazy.PrivateBrowsingUtils.isBrowserPrivate(browser) ||
       lazy.webrtcUI.browserHasStreams(browser) ||
+      ["geo", "xr", "serial"].some(use => browser._sharingState?.[use]) || // follows the location, for one
       this.isKept(tab)
     ) {
       return true;

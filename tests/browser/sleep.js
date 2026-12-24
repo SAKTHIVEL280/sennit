@@ -30,6 +30,8 @@ for (const [name, code] of Object.entries({
 })) {
   busy[name] = await doing(name, code);
 }
+busy.location = await open("location");
+gBrowser.updateBrowserSharing(busy.location.linkedBrowser, { geo: true });
 const used = await open("In use");
 gBrowser.selectedTab = used;
 await wait(1500); // the pages finish loading

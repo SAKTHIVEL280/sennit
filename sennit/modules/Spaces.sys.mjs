@@ -40,6 +40,9 @@ export const Spaces = {
         },
       });
       file.ensureDataReady();
+      Services.obs.addObserver(({ wrappedJSObject: gone }) => {
+        this.change(data => SpaceRules.dropContainer(data, Number(gone.userContextId)));
+      }, "contextual-identity-deleted");
     }
     return file.data;
   },

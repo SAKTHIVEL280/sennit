@@ -1,5 +1,6 @@
 Purpose: Tabs follow Spaces. A new tab gets the logins of its Space, closing never lands on an Essential,
          closing the last tab of a Space shows Home, and closing an Essential or a pin keeps its icon.
+         Links from other programs get the logins of the Space on show.
 Feature: SPC-01, SPC-03, SPC-04, SPC-05, HOM-01
 Remove:  when Firefox offers these choices itself.
 
@@ -76,3 +77,17 @@ Remove:  when Firefox offers these choices itself.
      ) {
        if (gBrowser.visibleTabs.length > gBrowser.pinnedTabCount) {
          gBrowser.tabContainer.selectedIndex = gBrowser.pinnedTabCount;
+--- a/browser/modules/BrowserDOMWindow.sys.mjs
++++ b/browser/modules/BrowserDOMWindow.sys.mjs
+@@ -137,6 +137,11 @@
+       loadInBackground = lazy.loadDivertedInBackground;
+     }
+ 
++    // A link from another program uses the logins of the Space on show.
++    if (aIsExternal) {
++      aUserContextId = win.gSennit?.spaces?.container ?? aUserContextId;
++    }
++
+     const uriString = aURI ? aURI.spec : "about:blank";
+     const tabOptions = {
+       triggeringPrincipal: aTriggeringPrincipal,
