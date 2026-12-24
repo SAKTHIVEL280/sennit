@@ -82,6 +82,8 @@ These are the numbers of the approved [clickable design](../design/screens.html)
 - **A permission prompt or warning that arrives while it is open** appears at once, above the darkened window. It does not take the typing, so an Enter meant for the address never answers it.
 - It is Firefox’s own address bar in another place, so search settings, warnings and private windows work as they do there. Site information and permission prompts stay at the address in the column.
 
+**Open for the owner.** Two proposed rules do not match how it is built. Firefox holds a permission prompt back while an address is being typed and shows it afterwards (`browser/base/content/browser.js`, `shouldSuppress`). That already keeps an Enter from answering it, so we recommend this over “appears at once”. And because there is only one field, the lock moves with it instead of staying in the column.
+
 ## Compact mode: hide it, then bring it back
 
 Compact mode gives the space to the page. The person chooses what hides, as in [Zen’s compact mode](https://docs.zen-browser.app/user-manual/compact-mode).

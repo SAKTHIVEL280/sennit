@@ -45,6 +45,7 @@ var gSennit = {
     this.watchEdges();
     this.watchEssentials();
     this.watchAddress();
+    this.address.init();
     this.home.init();
     this.spaces.init();
     this.peek.init();
@@ -60,6 +61,7 @@ var gSennit = {
     }
     this.applied = key;
     this.now = now;
+    this.address.close();
     const set = (name, value) =>
       value === false || value === ""
         ? this.root.removeAttribute(name)
@@ -245,7 +247,7 @@ var gSennit = {
   /** A bar stays while someone uses it: focus, an open menu, a prompt or a dragged tab. */
   isHeld(side) {
     const parts = this.parts(side);
-    if (parts.some(p => p?.contains(document.activeElement))) {
+    if (!this.address.isOpen && parts.some(p => p?.contains(document.activeElement))) {
       return true;
     }
     if (gBrowser.tabContainer.hasAttribute("movingtab")) {
@@ -337,6 +339,7 @@ var gSennit = {
         for (const side of ["tabs", "bar"]) {
           if (
             this.isHidden(side) &&
+            !this.address.isOpen &&
             this.parts(side).some(p => p?.contains(e.target))
           ) {
             this.show(side, true);
@@ -438,6 +441,7 @@ var gSennit = {
     ["edge", "Tabs", { top: "On top", bottom: "At the bottom", left: "On the left", right: "On the right" }],
     ["address", "Address", { bar: "In a bar on top", column: "In the tab column" }],
     ["hide", "Compact mode hides", { both: "Tabs and top bar", tabs: "Tabs", bar: "Top bar", titles: "Tab titles" }],
+    ["floating", "Floating address bar", { column: "In one column", always: "Always", never: "Never" }],
     ["spacing", "Spacing", { comfortable: "Comfortable", dense: "Dense", touch: "Touch" }],
   ],
 

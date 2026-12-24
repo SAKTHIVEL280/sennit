@@ -6,6 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- The floating address bar: in one column the address opens in the middle of the darkened window by click, Ctrl+L or typing. Seen in Firefox for Linux, not yet in Windows. The list before typing and the name of the container are not built (LAY-12).
 - Peek opens links that ask for a new tab, and any link with Shift+click, over the page. Seen in Firefox for Linux, not yet in Windows. Opening it beside the page and its settings are not built (SPC-13).
 - Unused tabs sleep after two hours and busy ones stay awake (SPC-09).
 - Tab groups that belong to a Space, move to another one whole and come back in order with Undo (SPC-06).
@@ -49,6 +50,11 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - Tests that install a build in the Windows VM and use it
 - Sennit has its own name, icon, installer, profile folder and default settings, and can be installed beside Firefox (ENG-02)
 - Mozilla’s usage reports, studies, crash uploads, installer reports, uninstall survey, sponsored content and promotions are off or left out of the build (ENG-02)
+
+### Fixed
+
+- Ctrl+L works while the address is hidden in compact mode (LAY-09).
+- Full-screen pages fill the whole window with tabs on the left, right or bottom (LAY-01).
 
 ### Changed
 

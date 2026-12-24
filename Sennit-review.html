@@ -600,7 +600,7 @@ python3 checks/review.py
 <td>LAY-12</td>
 <td><a href="#layouts">Floating address bar</a></td>
 <td>It opens by click, Ctrl+L and typing without losing a letter, also with an input method such as Japanese. The tabs darken behind it, every row works by keyboard, and no key meant for it can answer a permission prompt.</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 <tr>
 <td>LAY-03</td>
@@ -2353,6 +2353,7 @@ python3 checks/review.py
 <li><strong>A permission prompt or warning that arrives while it is open</strong> appears at once, above the darkened window. It does not take the typing, so an Enter meant for the address never answers it.</li>
 <li>It is Firefox’s own address bar in another place, so search settings, warnings and private windows work as they do there. Site information and permission prompts stay at the address in the column.</li>
 </ul>
+<p><strong>Open for the owner.</strong> Two proposed rules do not match how it is built. Firefox holds a permission prompt back while an address is being typed and shows it afterwards (<code>browser/base/content/browser.js</code>, <code>shouldSuppress</code>). That already keeps an Enter from answering it, so we recommend this over “appears at once”. And because there is only one field, the lock moves with it instead of staying in the column.</p>
 <h2>Compact mode: hide it, then bring it back</h2>
 <p>Compact mode gives the space to the page. The person chooses what hides, as in <a href="https://docs.zen-browser.app/user-manual/compact-mode">Zen’s compact mode</a>.</p>
 <div><table>

@@ -10,6 +10,7 @@ browser.jar:
     content/browser/sennit/home.css     (content/home.css)
     content/browser/sennit/home.js      (content/home.js)
     content/browser/sennit/library.js   (content/library.js)
+    content/browser/sennit/address.js   (content/address.js)
     content/browser/sennit/peek.css     (content/peek.css)
     content/browser/sennit/peek.js      (content/peek.js)
     content/browser/sennit/space-bar.js (content/space-bar.js)

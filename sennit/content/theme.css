@@ -709,7 +709,8 @@ body {
 
 /* Firefox draws the address above everything, so it has to be hidden by itself here too. */
 :root[sennit][sennit-column][sennit-hide-tabs]:not([sennit-show-tabs]) #urlbar:not([focused]) {
-  visibility: hidden;
+  opacity: 0; /* Not visibility, which would keep the focus out. The focus is what brings it back. */
+  pointer-events: none;
 }
 
 /* One column with a hidden bookmarks bar: the page starts at the top and the bar slides over it. */
@@ -736,7 +737,8 @@ body {
 :root[sennit][sennit-hide-bar]:not([sennit-column]):is([sennit-edge="left"], [sennit-edge="right"], [sennit-hide-tabs]) {
   /* Firefox draws the address above everything, so it has to be hidden by itself. */
   &:not([sennit-show-bar], [sennit-show-tabs][sennit-edge="top"]) #urlbar:not([focused]) {
-    visibility: hidden;
+    opacity: 0; /* Not visibility, which would keep the focus out. The focus is what brings it back. */
+    pointer-events: none;
   }
 
   body > #navigator-toolbox {
@@ -833,5 +835,62 @@ body {
 
   :root[sennit-rail] & {
     display: none;
+  }
+}
+
+/* The floating address bar, see address.js. Firefox gives its field the inline values that are overruled here. */
+:root[sennit][sennit-floating] #urlbar::backdrop {
+  background: light-dark(
+    color-mix(in srgb, var(--sennit-color-text) 38%, transparent),
+    color-mix(in srgb, var(--sennit-color-frame) 72%, transparent)
+  );
+  opacity: 0;
+}
+
+:root[sennit][sennit-seek] {
+  body,
+  body > #browser > * {
+    pointer-events: none;
+  }
+
+  &[sennit-seek="mouse"] #urlbar::backdrop {
+    transition: opacity var(--sennit-duration-base) var(--sennit-ease-out);
+  }
+
+  #urlbar::backdrop {
+    opacity: 1;
+  }
+
+  #urlbar[breakout] {
+    --urlbar-height: 56px !important;
+    --urlbar-border-radius: var(--sennit-radius-card);
+    --urlbar-background-border-radius: var(--sennit-radius-card);
+    pointer-events: auto;
+    top: round(18vh, 1px) !important;
+    inset-inline: 0;
+    margin: 0 auto !important;
+    width: min(720px, 100vw - 2 * var(--sennit-space-4));
+    font-size: var(--sennit-text-title);
+    /* Icons and words of the field and of its list stand on the same lines. Firefox's values are parts of an em. */
+    --urlbar-input-gap: 10px;
+    --urlbarView-row-gutter: 2px;
+
+    > .urlbar-background {
+      inset: 0;
+      border: var(--sennit-border-width) solid var(--sennit-color-control-border);
+      outline-color: transparent;
+      box-shadow: var(--sennit-shadow-raised);
+    }
+
+    > .urlbar-input-container {
+      height: 56px;
+      padding-inline: var(--sennit-space-3);
+    }
+
+    > .urlbarView {
+      max-height: calc(82vh - 56px - var(--sennit-space-4));
+      overflow: hidden auto;
+      font-size: var(--sennit-text-body);
+    }
   }
 }
