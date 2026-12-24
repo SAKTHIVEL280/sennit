@@ -19,10 +19,13 @@
     appearance: [],
     ai: [],
     tabsBrowsing: ["tabs", "pageNavigation", "media", "performance"],
+    // Without a card that reports trouble with Firefox's updater and offers Firefox, and without Mozilla's VPN.
+    privacy: ["securityPrivacyWarnings", "etpStatus", "cookiesAndSiteData2", "history2", "nonTechnicalPrivacy2", "dnsOverHttps", "connectionLink"],
+    connectionSecurity: ["httpsOnly", "networkProxy", "privacyPanel", "certificates"],
     about: ["updates"], // The other group leads to Mozilla's help.
   };
   /** Single settings that would change what Sennit's own sections change. */
-  const DROP = new Set(["browserContainersbox", "tabGroupSuggestions", "linkPreviewEnabled"]);
+  const DROP = new Set(["enableSafeBrowsing", "safeBrowsingWarningMessageBox", "browserContainersbox", "tabGroupSuggestions", "linkPreviewEnabled"]);
 
   for (const [id, groups] of Object.entries(KEEP)) {
     const pane = CONFIG_PANES[id];
@@ -31,12 +34,21 @@
     }
     pane.groupIds.splice(0, Infinity, ...groups);
   }
+  CONFIG_PANES.privacy.groupIds.unshift("browsingProtection"); // It says what is missing, see below.
   const INFO = "chrome://global/skin/icons/info.svg";
   CONFIG_PANES.about.iconSrc = INFO; // Instead of a drawing of the fox.
 
   const without = items => items.filter(item => !DROP.has(item.id)).map(item => (item.items ? { ...item, items: without(item.items) } : item));
   const { registerGroups } = SettingGroupManager;
   SettingGroupManager.registerGroups = function (groups) {
+    if (groups.browsingProtection) {
+      // shortcut: SafeBrowsing.sys.mjs does nothing without a key from Google, take this out when M9 brings one.
+      const message = "Sennit does not warn about dangerous websites and downloads yet. Check the address before you enter a password.";
+      Preferences.addSetting({ id: "sennitNoWarnings" });
+      // A name of its own: Firefox's says that dangerous sites are blocked.
+      Object.assign(groups.browsingProtection, { l10nId: undefined, controlAttrs: { label: "Dangerous websites and downloads" } });
+      groups.browsingProtection.items.push({ id: "sennitNoWarnings", control: "moz-message-bar", controlAttrs: { type: "warning", message } });
+    }
     const ours = Object.entries(groups).map(([id, group]) => [id, group.items ? { ...group, items: without(group.items) } : group]);
     return registerGroups.call(this, Object.fromEntries(ours));
   };

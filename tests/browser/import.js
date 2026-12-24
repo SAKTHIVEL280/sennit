@@ -14,6 +14,14 @@ const look = async from => {
 MigrationUtils.showMigrationWizard(window, { entrypoint: MigrationUtils.MIGRATION_ENTRYPOINTS.BOOKMARKS_TOOLBAR }); await look("bar");
 [...page().querySelectorAll("button, moz-button")].find(b => b.textContent == "Import from another browser").click(); await look("settings");
 
+// Without a key for Google's list there are no warnings, so no switch may promise them.
+openPreferences("privacy"); const said = await until("Settings says what is missing", () => page().querySelector("#sennitNoWarnings")); await wait(600);
+is("in plain words", [said.message, said.checkVisibility(), !!page().querySelector("#enableSafeBrowsing, #blockDownloads")], ["Sennit does not warn about dangerous websites and downloads yet. Check the address before you enter a password.", true, false]);
+const group = said.closest("moz-fieldset");
+is("and nothing beside it says otherwise", [group.label, group.description || ""], ["Dangerous websites and downloads", ""]);
+is("no card about Firefox's updates", !!page().querySelector("security-privacy-card"), false);
+said.scrollIntoView({ block: "center" }); await wait(300); await picture("no-warnings");
+
 // Commands that lead to a section of Firefox's that Sennit took out show the first section and never an empty page.
 const at = () => [...page().querySelectorAll(".sennit-pane")].filter(p => !p.hidden).map(p => p.querySelector("h1").textContent).join();
 for (const name of ["sync", "general", "paneSync", "ai", "appearance", "no-such-section"]) {

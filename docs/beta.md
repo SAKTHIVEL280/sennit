@@ -290,6 +290,6 @@ Owner decisions date from 24 December 2026. Proposed items are the working plan 
 | A touch-screen Windows PC to borrow for a day | Touch and pen checks for LAY-08 | M2 |
 | An 8 GB Windows PC to borrow for a day | Proof that Sennit is smooth on modest hardware. The owner runs the test, so no build leaves the project. | Before M10 |
 | A proper trademark search for the name and logo | Any release beyond invited friends | Before a public release |
-| A Google account for a Safe Browsing key, if M0 shows one is needed | Phishing and malware warnings | M9 |
+| A Google account for a Safe Browsing key. M0 showed that one is needed and that Google allows non-commercial use only. | Phishing and malware warnings | M9 |
 | A small server for crash reports and a place to host updates | Crash reports and updates | M9 |
 | Names of up to 20 testers and a private contact for security reports | The beta itself | M10 |

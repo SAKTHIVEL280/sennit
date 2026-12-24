@@ -103,6 +103,24 @@ These features belong to later milestones. Nothing here counts as their test.
 
 **Why Firefox paints first.** From its second start on, Firefox puts up a placeholder window 33 to 57 ms after the start, before the browser itself is loaded (`mozglue/misc/PreXULSkeletonUI.cpp`). It shows Firefox’s toolbar. Its very first start has no placeholder and painted after 436 ms, as Sennit does. Sennit leaves the placeholder out, because it would show the wrong colors and the tabs in the wrong place.
 
+## Outside services
+
+Read on 25 December 2026 in the pinned source and in the finished build (`AppConstants.sys.mjs`). “Permission” is what the provider’s own pages say. Mozilla’s pages that were read do not say whether a browser made from Firefox may use its servers. That is **unproven**, and the owner has to ask Mozilla before the beta.
+
+| Service | Who runs it | In our build | Permission and key |
+| --- | --- | --- | --- |
+| Warnings about phishing and dangerous downloads | Google | **Off.** The build has no key, and `SafeBrowsing.sys.mjs` skips Google’s lists without one. Settings says so in plain words. | Needs our own key. Google allows [non-commercial use only](https://developers.google.com/safe-browsing/v4/usage-limits), meaning “not for sale or revenue generating purposes”, and wants people [told about its limits](https://developers.google.com/safe-browsing/terms). |
+| Tracking protection lists | Mozilla, through remote settings | On, no key needed | Unproven |
+| Location for websites | Windows. Google’s service is left out of Windows builds (`all.js`). | On, asks for each website | No key needed |
+| Page translation | Mozilla, through remote settings. The translation itself runs on the PC. | On, fetches a language when it is first used | No key needed, permission unproven |
+| Extension updates and the block list for harmful extensions | Mozilla (`versioncheck.addons.mozilla.org`, remote settings) | On | No key needed, permission unproven |
+| Remote settings, which also carry certificate lists | Mozilla | On | No key needed, permission unproven |
+| Check for a network’s sign-in page | Mozilla (`detectportal.firefox.com`) | On | No key needed, permission unproven |
+| Video with copy protection (Widevine) and the H.264 part for calls | Google and Cisco, found through `aus5.mozilla.org` | On, not tried with a paid video service | Permission unproven |
+| Crash reports | Mozilla | **Left out** of the build | Our own server is planned for M9 |
+| Browser updates | Mozilla | **Left out** of the build | Our own place is planned for M9 |
+| Usage reports and studies | Mozilla | **Left out** of the build or off | None |
+
 ## Not run yet
 
-ENG-03 waits for the next Firefox release. ENG-08 and the baselines for network and outside services have no result here yet.
+ENG-03 waits for the next Firefox release. ENG-08 and the network baseline have no result here yet.
