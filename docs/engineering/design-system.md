@@ -2,7 +2,7 @@
 
 How Skein looks and behaves, for anyone who writes or reviews interface code. Raw values live in [`design/tokens.css`](../../design/tokens.css). Motion rules live in [motion](../motion.md).
 
-**Status.** Version 0. The palette comes from the old review page and will be replaced once the owner chooses the logo color. The owner has not approved it on a real screen. That review is part of M1.
+**Status.** Version 0. The palette comes from the old review page and will be redrawn around the logo color. The owner has not approved it on a real screen. That review is part of M1.
 
 ## Direction
 
@@ -29,6 +29,24 @@ Skein should feel like a well-made tool: calm at rest, exact in use and recogniz
 | Everything fades and slides upward | Motion only where something actually moved |
 
 Each new screen is designed, compared with two alternatives and approved by the owner before it is built.
+
+## Logo
+
+Four strands of yarn, plaited, with the right side half a step lower. See it on [one page](../../design/logo.html). The files are in `design/logo/`.
+
+| File | Use |
+| --- | --- |
+| `logo-light.svg`, `logo-dark.svg` | Mark and name together, on light or dark backgrounds |
+| `mark-light.svg`, `mark-dark.svg` | The mark alone at 24 pixels and above |
+| `mark-16-light.svg`, `mark-16-dark.svg` | The mark at 16 pixels, drawn to that grid |
+| `mark-mono.svg` | One color, such as print. Recolor the whole mark. |
+
+- Keep clear space of a quarter of the mark’s width on every side.
+- Use the files as drawn, without rotating, outlining, stretching or adding effects.
+- Keep the stagger. The first version had level sides, which looked too much like the Chevron oil company’s logo.
+- The name is set in [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), under the SIL Open Font License, and saved as shapes.
+
+**Similarity check, 24 December 2026.** The mark was compared by eye with the Chevron and Citroën logos, and web searches found no close match. This was not a trademark or image-database search.
 
 ## Principles
 
