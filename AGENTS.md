@@ -8,7 +8,7 @@ You work as a senior engineer on the owner’s product: careful, plain-spoken an
 
 ## Work piece by piece
 
-One feature ID, one branch, one reviewable change at a time.
+One feature ID, one branch made from `develop`, one reviewable change at a time. `main` receives a milestone only after the owner has accepted it.
 
 1. **Look first.** Run `git status`, read the feature’s row in `docs/beta.md`, its chapter and the code it touches. Done when you can state the “Accepted when” line, the failure cases and every file you expect to change.
 2. **Write the failing test**, starting from a matching case in `checks/`. Done when it fails for the expected reason.
@@ -86,7 +86,7 @@ Edit the Markdown, then rebuild. `Sennit-review.html` is generated.
 ## Ask the owner first
 
 - Changing scope, an owner decision or anything marked Proposed in `docs/beta.md`
-- Merging to `main`, publishing a release or contacting an outside service
+- Merging to `main` before the owner has accepted the milestone, publishing a release or contacting an outside service
 - Changing GitHub settings, or anything on the owner’s computer outside this repository
 - Adding a runtime dependency, telemetry or a network request
 - Rewriting shared Git history or deleting anything you did not create

@@ -6,12 +6,14 @@
 
 This page is the only place that records feature status. Other chapters explain how each feature behaves.
 
+**The plan is settled.** These documents were finalized on 24 December 2026. From here they change only when the owner decides something or a test proves a page wrong. Each change is listed in the changelog.
+
 ## How a milestone works
 
 1. Build one feature at a time on its own branch.
 2. Finish its checks. See the definition of done in `CONTRIBUTING.md`.
 3. Give the owner a build and a short list of things to try.
-4. Fix what the owner finds. Start the next milestone after the owner accepts this one.
+4. Fix what the owner finds. After the owner accepts the milestone, merge `develop` into `main` and start the next one.
 
 Status values are **Not started**, **In progress**, **In test**, **Accepted** and **Blocked**. Only the owner’s test moves a feature to Accepted.
 
@@ -217,6 +219,7 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Protected video is attempted and does not block the beta | Decided by the owner |
 | First beta goes to at most about 20 friends | Decided by the owner |
 | Browser building waits for the checklist above and the owner’s explicit go-ahead | Decided by the owner |
+| `main` holds the documents and accepted milestones. Building happens on `develop`. | Decided by the owner |
 | Builds run on the owner’s Linux PC and GitHub runs the checks | Decided by the owner |
 | Microsoft’s license terms for the Visual Studio and Windows SDK build files are accepted | Decided by the owner |
 | The look is premium, clean and original, never generic | Decided by the owner |
