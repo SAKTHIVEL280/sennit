@@ -6,7 +6,7 @@
 <p>Sennit is in planning. There is nothing to install yet. It will be built on Gecko, the Firefox engine, and the first beta will contain <a href="#beta">every feature on this list</a>. A sennit is a cord braided from several strands.</p>
 <h2>Pick up here</h2>
 <p>Save a page with the next thing you want to do. Come back to the exact question, comparison or check you left unfinished. Close the last tab and Home appears with whatever you chose to keep there: a timer and two assignments, a single clock, or nothing at all.</p>
-<p>Every interface animation must run at <a href="#motion">60 FPS or better with smooth curves</a>. Horizontal and vertical tabs have equal priority, and compact mode works with both.</p>
+<p>Every interface animation must run at <a href="#motion">60 FPS or better with smooth curves</a>, or a steady 30 on battery, and never flutter. Horizontal and vertical tabs have equal priority, and compact mode works with both.</p>
 <section id="setup" aria-label="Optional setup demonstration">
 <style>
 #setup{scroll-margin-top:65px;background:#123d3d;color:#fff;padding:clamp(16px,4vw,36px);border-radius:18px;margin:30px 0}
@@ -1181,7 +1181,7 @@ python3 checks/review.py
 <td>Decided by the owner</td>
 </tr>
 <tr>
-<td>60 FPS or better with smooth curves</td>
+<td>60 FPS or better with smooth curves, a steady 30 allowed on battery, and never any flutter</td>
 <td>Decided by the owner</td>
 </tr>
 <tr>
@@ -1301,7 +1301,7 @@ python3 checks/review.py
 <td>Decided by the owner</td>
 </tr>
 <tr>
-<td>Builds run on the owner’s Linux PC and GitHub runs the checks</td>
+<td>Everything is downloaded and built on the owner’s Linux PC. Windows only tests the app. GitHub runs the checks.</td>
 <td>Decided by the owner</td>
 </tr>
 <tr>
@@ -1441,7 +1441,7 @@ python3 checks/review.py
 </table></div>
 </article><article id="motion"><small>Chapter 2</small><h1>Motion that never stutters</h1>
 <p><a href="#README">Review index</a> · Required behavior and how to prove it</p>
-<p><strong>Owner requirement, 24 December 2026.</strong> Every animation runs at 60 frames per second or better and follows a clean, smooth curve.</p>
+<p><strong>Owner requirement, 24 December 2026.</strong> Every animation runs at 60 frames per second or better and follows a clean, smooth curve. On battery it may drop to a steady 30. It never flutters, on any supported PC, plugged in or not.</p>
 <p>This covers everything Sennit draws in its own interface: tabs, sidebar, menus, panels, Home, widgets and Focus. Websites control their own animations.</p>
 <h2>What the requirement means</h2>
 <div><table>
@@ -1458,7 +1458,15 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>Or better</td>
-<td>Match the display. The main test laptop runs at 144 Hz, which leaves 6.9 ms for each frame. 60 is the floor on any supported PC.</td>
+<td>Match the display. The main test laptop runs at 144 Hz, which leaves 6.9 ms for each frame. Plugged in, 60 is the floor on any supported PC.</td>
+</tr>
+<tr>
+<td>On battery</td>
+<td>Aim for 60 here too. If the PC cannot hold it, use a lower rate that stays even and never falls below 30. Never switch rate in the middle of an animation.</td>
+</tr>
+<tr>
+<td>No flutter</td>
+<td>Every frame stays on screen for the same time. Nothing flashes, jumps, tears or appears half drawn. Switching between 60 and 30 is flutter, even with a high average.</td>
 </tr>
 <tr>
 <td>Smooth curve</td>
@@ -1466,7 +1474,7 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>Pass</td>
-<td>No missed frame in ten consecutive runs on both reference setups at 60 Hz. At 144 Hz record the result and never fall below 60. An average of 60 hides stutter and does not count.</td>
+<td>Plugged in, no missed frame in ten consecutive runs on both reference setups at 60 Hz. On battery, ten runs at an even 30 or better. No flutter in either. At 144 Hz record the result and never fall below 60. An average of 60 hides stutter and does not count.</td>
 </tr>
 <tr>
 <td>Fail</td>
@@ -1716,8 +1724,8 @@ python3 checks/review.py
 <td>Every change once the harness exists</td>
 </tr>
 <tr>
-<td>Real frame rate</td>
-<td>Record presented frames and a Gecko profile on Windows for each catalog row</td>
+<td>Real frame rate and evenness</td>
+<td>Record presented frames, the time each one stays on screen and a Gecko profile on Windows for each catalog row</td>
 <td>Each milestone and release</td>
 </tr>
 <tr>
@@ -1742,11 +1750,11 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>Modest</td>
-<td>The same laptop on battery with Windows power saving, integrated graphics and memory limited to 8 GB</td>
+<td>The same laptop with Windows power saving, integrated graphics and memory limited to 8 GB, tested plugged in and again on battery</td>
 </tr>
 </tbody>
 </table></div>
-<p>The modest setup is a stand-in. Its processor is still faster than a budget laptop’s, so a borrowed 8 GB PC must pass before the beta, tested by the owner. A virtual machine never counts.</p>
+<p>The modest setup is a stand-in. Its processor is still faster than a budget laptop’s, so a borrowed 8 GB PC must pass before the beta, plugged in and on battery, tested by the owner. A virtual machine never counts.</p>
 <p>Run the frame-rate check on both setups. Repeat it with 1, 20 and 100 tabs, while a video plays and on the first run after launch.</p>
 <p><strong>Status.</strong> No animation has been built or measured. The curves and durations are engineering proposals that meet the requirement on paper. The test harness is feature DSN-05 in the <a href="#beta">beta scope</a>.</p>
 </article><article id="audit"><small>Chapter 3</small><h1>What broke when we challenged Sennit</h1>
@@ -4022,7 +4030,7 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>Run every catalog animation with 1, 20 and 100 tabs</td>
-<td>No missed frame on either reference setup. See <a href="#motion">motion</a>.</td>
+<td>No missed frame plugged in, an even 30 or better on battery, and no flutter on either reference setup. See <a href="#motion">motion</a>.</td>
 <td>Presented-frame record and engine profile</td>
 </tr>
 <tr>
@@ -4148,7 +4156,7 @@ Open all 3      Edit      Mark done      Delete
 <h2>Required layout behavior</h2>
 <p>Support horizontal and vertical tabs, independent compact mode, readable labels, touch-friendly spacing, reversible customization and full command access in each configuration. Verify the <a href="#field-tests">state matrix and transitions</a> before treating one orientation as complete.</p>
 <h2>Required motion quality</h2>
-<p>Every interface animation runs at 60 FPS or better and follows a smooth named curve. The <a href="#motion">motion requirement</a> defines how to measure it. An animation that cannot pass ships without motion.</p>
+<p>Every interface animation runs at 60 FPS or better and follows a smooth named curve. On battery a steady 30 is allowed, and flutter never is. The <a href="#motion">motion requirement</a> defines how to measure it. An animation that cannot pass ships without motion.</p>
 <h2>Prototype with sample pages</h2>
 <div><table>
 <thead>
@@ -4265,7 +4273,7 @@ Open all 3      Edit      Mark done      Delete
 </article><article id="windows"><small>Chapter 18</small><h1>Windows development and testing</h1>
 <p><a href="#README">Overview</a> · Proposed plan for a fresh start</p>
 <h2>Build on Linux, prove on Windows</h2>
-<p>Windows 11 x64 is the test environment, and only results from Windows count as evidence. Builds come from the owner’s Linux PC if M0 proves that works. The fallback is a native build in Windows with Mozilla’s MozillaBuild shell. GitHub’s free machines are too small for a browser build and run the repository checks only. See where each job runs. Keep dependencies pinned. Decide older Windows and ARM64 support separately.</p>
+<p>Windows 11 x64 is the test environment, and only results from Windows count as evidence. Everything is downloaded and built on the owner’s Linux PC, by owner decision. Windows only installs and tests the finished app. GitHub’s free machines are too small for a browser build and run the repository checks only. See where each job runs. Keep dependencies pinned. Decide older Windows and ARM64 support separately.</p>
 <p>Start with the <a href="#field-tests">Windows integration and field plan</a>, including the 96 base layout states. Measure default and customized windows separately.</p>
 <h2>Optional study after the core layout prototype</h2>
 <p>Build a clickable prototype with fictional pages and local sample data. Compare it with participants’ existing method, including saved groups or workspaces if they use them. Use equivalent tasks and alternate which tool each participant tries first.</p>
@@ -4311,7 +4319,7 @@ Open all 3      Edit      Mark done      Delete
 <li>Test the two reference setups in <a href="#motion">motion</a>, then a borrowed 8 GB PC before the beta. Record OS, engine build, power mode, display scaling and extension set.</li>
 <li>Run cold launch and warm launch separately. Repeat five times with 1, 20 and 100 sample tabs. Record time to usable address bar, peak working set across processes, idle CPU and resume latency.</li>
 <li>Compare against Edge using identical pages and profiles with equivalent settings. Report ranges and failures. Avoid claims about battery life until measured unplugged under matched conditions.</li>
-<li>Record frame rates for every animation in the <a href="#motion">motion catalog</a> on both reference setups. A missed frame is a failure.</li>
+<li>Record frame rates for every animation in the <a href="#motion">motion catalog</a> on both reference setups. A missed frame while plugged in is a failure, and so is any flutter on battery.</li>
 <li>Test keyboard only, Narrator, NVDA and, where available, JAWS. Check screen-reader announcements, reduced motion, high contrast, snapped windows and mixed-DPI monitors.</li>
 <li>Before real browsing, review permissions, origin display, sandboxing, profile storage, update delivery and the handling of sensitive addresses. Keep sample data until these checks pass.</li>
 </ul>

@@ -222,7 +222,7 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | --- | --- |
 | Gecko, the Firefox engine | Decided by the owner |
 | Every listed feature in the first beta, tested one at a time | Decided by the owner |
-| 60 FPS or better with smooth curves | Decided by the owner |
+| 60 FPS or better with smooth curves, a steady 30 allowed on battery, and never any flutter | Decided by the owner |
 | First launch asks for vertical or horizontal tabs | Decided by the owner |
 | Setup is a window of its own that asks everything before the browser starts, as in Zen | Decided by the owner |
 | Tabs become Essentials or pins by dragging or right-clicking | Decided by the owner |
@@ -252,7 +252,7 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | First beta goes to at most about 20 friends | Decided by the owner |
 | Browser building waits for the checklist above and the owner’s explicit go-ahead | Decided by the owner |
 | `main` holds the documents and accepted milestones. Building happens on `develop`. | Decided by the owner |
-| Builds run on the owner’s Linux PC and GitHub runs the checks | Decided by the owner |
+| Everything is downloaded and built on the owner’s Linux PC. Windows only tests the app. GitHub runs the checks. | Decided by the owner |
 | Microsoft’s license terms for the Visual Studio and Windows SDK build files are accepted | Decided by the owner |
 | The look is premium, clean and original, never generic | Decided by the owner |
 | Sennit follows its [own design rules](engineering/design-system.md) and is not modeled on another browser | Decided by the owner |

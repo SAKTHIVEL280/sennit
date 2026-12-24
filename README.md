@@ -10,7 +10,7 @@ Sennit is in planning. There is nothing to install yet. It will be built on Geck
 
 Save a page with the next thing you want to do. Come back to the exact question, comparison or check you left unfinished. Close the last tab and Home appears with whatever you chose to keep there: a timer and two assignments, a single clock, or nothing at all.
 
-Every interface animation must run at [60 FPS or better with smooth curves](docs/motion.md). Horizontal and vertical tabs have equal priority, and compact mode works with both.
+Every interface animation must run at [60 FPS or better with smooth curves](docs/motion.md), or a steady 30 on battery, and never flutter. Horizontal and vertical tabs have equal priority, and compact mode works with both.
 
 ## Start here
 

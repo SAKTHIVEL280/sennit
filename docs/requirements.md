@@ -10,7 +10,7 @@ Support horizontal and vertical tabs, independent compact mode, readable labels,
 
 ## Required motion quality
 
-Every interface animation runs at 60 FPS or better and follows a smooth named curve. The [motion requirement](motion.md) defines how to measure it. An animation that cannot pass ships without motion.
+Every interface animation runs at 60 FPS or better and follows a smooth named curve. On battery a steady 30 is allowed, and flutter never is. The [motion requirement](motion.md) defines how to measure it. An animation that cannot pass ships without motion.
 
 ## Prototype with sample pages
 

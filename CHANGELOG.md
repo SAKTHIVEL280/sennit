@@ -40,6 +40,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Changed
 
+- Animations may run at a steady 30 FPS on battery, and flutter is defined and never allowed
+- Everything is built on Linux. The backup plan of building on Windows is gone.
 - Essentials fill their rows with at most four in each, and Spaces are a row of icons at the bottom instead of a list (SPC-04, SPC-12)
 - Design system version 1: nine rules of Sennit’s own, steps for designing any screen and six tests before the owner sees it. The checks now block common generated-looking effects.
 - New neutral colors, a calmer main button in dark mode and Windows text sizes. The clock is no longer the largest text on Home.

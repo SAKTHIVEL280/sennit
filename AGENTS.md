@@ -81,7 +81,8 @@ Edit the Markdown, then rebuild. `Sennit-review.html` is generated.
 
 - Interface values come from `design/tokens.css`.
 - Every screen uses its space fully and in the same way. Before calling one finished, look at pictures of it at each width under “Using space” in `docs/engineering/design-system.md` and clear all five faults listed there.
-- Animations hold 60 FPS or ship without motion.
+- Animations hold 60 FPS, or an even 30 on battery, without flutter. Otherwise they ship without motion.
+- Download, edit and build on Linux. Windows only installs and tests the finished app.
 - Test with invented accounts, notes and addresses. Real browsing data stays out of tests, logs, screenshots and commits.
 - State evidence exactly. The models in `checks/` prove rules, never browser behavior.
 - When two documents disagree, stop and point out the conflict. Owner decisions in `docs/beta.md` win until it is resolved.

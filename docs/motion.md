@@ -2,7 +2,7 @@
 
 [Review index](../README.md) · Required behavior and how to prove it
 
-**Owner requirement, 24 December 2026.** Every animation runs at 60 frames per second or better and follows a clean, smooth curve.
+**Owner requirement, 24 December 2026.** Every animation runs at 60 frames per second or better and follows a clean, smooth curve. On battery it may drop to a steady 30. It never flutters, on any supported PC, plugged in or not.
 
 This covers everything Sennit draws in its own interface: tabs, sidebar, menus, panels, Home, widgets and Focus. Websites control their own animations.
 
@@ -11,9 +11,11 @@ This covers everything Sennit draws in its own interface: tabs, sidebar, menus, 
 | Term | Definition |
 | --- | --- |
 | 60 FPS | A new frame at every refresh of a 60 Hz display. Each frame has 16.7 ms. Mozilla’s [front-end performance guide](https://source.firefox.dev/docs/performance/bestpractices.html) budgets 16 ms for all script, style, layout and paint work. |
-| Or better | Match the display. The main test laptop runs at 144 Hz, which leaves 6.9 ms for each frame. 60 is the floor on any supported PC. |
+| Or better | Match the display. The main test laptop runs at 144 Hz, which leaves 6.9 ms for each frame. Plugged in, 60 is the floor on any supported PC. |
+| On battery | Aim for 60 here too. If the PC cannot hold it, use a lower rate that stays even and never falls below 30. Never switch rate in the middle of an animation. |
+| No flutter | Every frame stays on screen for the same time. Nothing flashes, jumps, tears or appears half drawn. Switching between 60 and 30 is flutter, even with a high average. |
 | Smooth curve | One of the three named curves below. They start and stop without a jump and never overshoot. |
-| Pass | No missed frame in ten consecutive runs on both reference setups at 60 Hz. At 144 Hz record the result and never fall below 60. An average of 60 hides stutter and does not count. |
+| Pass | Plugged in, no missed frame in ten consecutive runs on both reference setups at 60 Hz. On battery, ten runs at an even 30 or better. No flutter in either. At 144 Hz record the result and never fall below 60. An average of 60 hides stutter and does not count. |
 | Fail | Simplify the animation until it passes. If it still fails, ship that change without animation. |
 
 **Limits outside our control.** A display running below 60 Hz, including some battery-saving modes, caps the frame rate. There the animation must keep up with the display. Other programs can also starve the PC. Record those runs as invalid and repeat them. Never record them as passes.
@@ -96,7 +98,7 @@ Follow the Windows animation setting and offer the same choice inside Sennit. Re
 | Correct values | `checks/repo.py` rejects unnamed curves and durations | Every change |
 | Runs on the compositor | Browser test asserts each catalog animation reports compositor playback, except where the catalog records an exception | Every change once the harness exists |
 | No repeated layout | Browser test counts reflows, following Mozilla’s tab-open and window-open reflow tests | Every change once the harness exists |
-| Real frame rate | Record presented frames and a Gecko profile on Windows for each catalog row | Each milestone and release |
+| Real frame rate and evenness | Record presented frames, the time each one stays on screen and a Gecko profile on Windows for each catalog row | Each milestone and release |
 | Feel | Slow playback, interruption, reduced motion and a second person’s review | Each new animation |
 
 **Reference setups**
@@ -104,9 +106,9 @@ Follow the Windows animation setting and offer the same choice inside Sennit. Re
 | Setup | What it is |
 | --- | --- |
 | Fast | The owner’s 144 Hz laptop in Windows on mains power, tested at 144 Hz and again at 60 Hz |
-| Modest | The same laptop on battery with Windows power saving, integrated graphics and memory limited to 8 GB |
+| Modest | The same laptop with Windows power saving, integrated graphics and memory limited to 8 GB, tested plugged in and again on battery |
 
-The modest setup is a stand-in. Its processor is still faster than a budget laptop’s, so a borrowed 8 GB PC must pass before the beta, tested by the owner. A virtual machine never counts.
+The modest setup is a stand-in. Its processor is still faster than a budget laptop’s, so a borrowed 8 GB PC must pass before the beta, plugged in and on battery, tested by the owner. A virtual machine never counts.
 
 Run the frame-rate check on both setups. Repeat it with 1, 20 and 100 tabs, while a video plays and on the first run after launch.
 

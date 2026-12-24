@@ -53,7 +53,7 @@ Modified Firefox files remain under the [Mozilla Public License](https://www.moz
 
 | Where | Job |
 | --- | --- |
-| Linux development PC | Edits code and makes the Windows build, if M0 proves this works |
+| Linux development PC | Downloads the source, edits code and makes every Windows build. Nothing is built on Windows, by owner decision. M0 proves this route. |
 | GitHub | Stores the code and checks every change. Its free machines have [14 GB of disk and four processors](https://docs.github.com/en/actions/reference/runners/github-hosted-runners), and jobs [stop after six hours](https://docs.github.com/en/actions/reference/limits). A full Firefox build does not fit. |
 | Windows VM on the Linux PC | Installs each build and runs functional tests |
 | The same PC restarted into Windows | Frame rate, battery, display scaling and final acceptance. Collect these tests into one session, because Linux and its build tools are unavailable meanwhile. |

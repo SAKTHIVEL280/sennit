@@ -4,7 +4,7 @@
 
 ## Build on Linux, prove on Windows
 
-Windows 11 x64 is the test environment, and only results from Windows count as evidence. Builds come from the owner’s Linux PC if M0 proves that works. The fallback is a native build in Windows with Mozilla’s MozillaBuild shell. GitHub’s free machines are too small for a browser build and run the repository checks only. See [where each job runs](engineering/architecture.md). Keep dependencies pinned. Decide older Windows and ARM64 support separately.
+Windows 11 x64 is the test environment, and only results from Windows count as evidence. Everything is downloaded and built on the owner’s Linux PC, by owner decision. Windows only installs and tests the finished app. GitHub’s free machines are too small for a browser build and run the repository checks only. See [where each job runs](engineering/architecture.md). Keep dependencies pinned. Decide older Windows and ARM64 support separately.
 
 Start with the [Windows integration and field plan](field-tests.md), including the 96 base layout states. Measure default and customized windows separately.
 
@@ -37,7 +37,7 @@ Run the same scenario on viable candidates. Reject any option that cannot meet e
 - Test the two reference setups in [motion](motion.md), then a borrowed 8 GB PC before the beta. Record OS, engine build, power mode, display scaling and extension set.
 - Run cold launch and warm launch separately. Repeat five times with 1, 20 and 100 sample tabs. Record time to usable address bar, peak working set across processes, idle CPU and resume latency.
 - Compare against Edge using identical pages and profiles with equivalent settings. Report ranges and failures. Avoid claims about battery life until measured unplugged under matched conditions.
-- Record frame rates for every animation in the [motion catalog](motion.md) on both reference setups. A missed frame is a failure.
+- Record frame rates for every animation in the [motion catalog](motion.md) on both reference setups. A missed frame while plugged in is a failure, and so is any flutter on battery.
 - Test keyboard only, Narrator, NVDA and, where available, JAWS. Check screen-reader announcements, reduced motion, high contrast, snapped windows and mixed-DPI monitors.
 - Before real browsing, review permissions, origin display, sandboxing, profile storage, update delivery and the handling of sensitive addresses. Keep sample data until these checks pass.
 
