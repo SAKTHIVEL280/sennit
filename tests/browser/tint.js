@@ -10,6 +10,7 @@ for (const edge of ["top", "left"]) for (const dark of [0, 1]) {
     const name = `${edge} ${dark ? "dark" : "light"} ${mark}`, bar = document.getElementById("nav-bar"), back = tab.querySelector(".tab-background");
     is(`${name}: the bar has the Space's color`, colorful(color(bar)) > 6 || color(bar), true);
     is(`${name}: the tab is one piece with it`, color(back), color(bar));
+    if (dark) is(`${name}: the open tab stands out`, ratio(color(bar), color(document.getElementById(edge == "top" ? "TabsToolbar" : "sidebar-container"))) >= 1.25, true);
     is(`${name}: text can be read`, [ratio(color(bar, "color"), color(bar)) >= 4.5, ratio(color(tab.querySelector(".tab-label"), "color"), color(back)) >= 4.5], [true, true]);
     if (mark == "violet") await picture(`tint-${edge}-${dark ? "dark" : "light"}`);
   }

@@ -44,7 +44,8 @@ for p in docs:
         if stale in content:
             raise ValueError('Retired rule in '+p.name+': '+stale)
 print('PASS chapter coverage, internal links and retired wording checks',flush=True)
-for script in sorted((root/'checks'/'design').glob('*.cjs')):
+# The browser drops a script with a syntax error without a word that a test would see.
+for script in sorted([*(root/'checks'/'design').glob('*.cjs'),*(root/'sennit').rglob('*.js'),*(root/'sennit').rglob('*.mjs')]):
     subprocess.run(['node','--check',script],check=True)
 subprocess.run(['node','checks/preview.cjs'],cwd=root,check=True)
 subprocess.run([sys.executable,'checks/concept.py'],cwd=root,check=True)

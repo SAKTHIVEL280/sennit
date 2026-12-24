@@ -15,6 +15,7 @@ const CHOICES = {
   hide: ["both", "tabs", "bar", "titles"],
   spacing: ["comfortable", "dense", "touch"],
   floating: ["column", "always", "never"],
+  corners: ["soft", "square", "round"],
 };
 
 /** Width of the tab column in pixels. The limits are the owner's, see docs/layouts.md. */
@@ -31,6 +32,16 @@ export const Layout = {
     ...Object.fromEntries(Object.entries(CHOICES).map(([k, v]) => [k, v[0]])),
     width: WIDTH.start,
   }),
+
+  /** What people read for each choice, in menus, Customize and Settings. */
+  MENU: [
+    ["edge", "Tabs", { top: "On top", bottom: "At the bottom", left: "On the left", right: "On the right" }],
+    ["address", "Address", { bar: "In a bar on top", column: "In the tab column" }],
+    ["hide", "Compact mode hides", { both: "Tabs and top bar", tabs: "Tabs", bar: "Top bar", titles: "Tab titles" }],
+    ["floating", "Floating address bar", { column: "In one column", always: "Always", never: "Never" }],
+    ["corners", "Corners", { soft: "Soft", square: "Square", round: "Round" }],
+    ["spacing", "Spacing", { comfortable: "Comfortable", dense: "Dense", touch: "Touch" }],
+  ],
 
   /** Keeps known choices with known values and fills the rest with the defaults. */
   clean(saved) {
@@ -120,6 +131,7 @@ export const Layout = {
       width: layout.width,
       bookmarks: layout.bookmarks && !(!side && !narrow && hide == "titles"),
       spacing: layout.spacing,
+      corners: layout.corners,
       floating:
         layout.floating == "always" || (layout.floating == "column" && column),
     };

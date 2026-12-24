@@ -256,7 +256,7 @@ def run_test(name, program, work, settings, pictures):
             finally:
                 if browser:
                     browser.stop()
-    ours = re.compile(r'^JavaScript error: .*/sennit/.*', re.M)
+    ours = re.compile(r'^JavaScript error: .*/(?:sennit|preferences)/.*', re.M)
     return wrong + sorted(set(ours.findall(log_file.read_text(encoding='utf8', errors='replace'))))
 
 

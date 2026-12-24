@@ -1,0 +1,39 @@
+// CUS-10 and "One of each": Customize and the settings page change the same things, at once and with a way back.
+const mouse = (el, view = window) => { el.scrollIntoView({ block: "center" }); const r = el.getBoundingClientRect(); for (const type of ["mousemove", "mousedown", "mouseup"]) view.synthesizeMouseEvent(type, r.x + r.width / 2, r.y + r.height / 2, { button: 0, clickCount: 1, inputSource: MouseEvent.MOZ_SOURCE_MOUSE }, { isDOMEventSynthesized: false }); };
+const panel = () => document.getElementById("sennit-customize"), key = (name, at = panel()) => at.querySelector(`[data-key="${name}"]`);
+const label = (name, at) => { const input = key(name, at); return input.closest("label") ?? input; };
+const strip = () => getComputedStyle(gSennit.root).getPropertyValue("--sennit-strip-frame"), bar = () => getComputedStyle(document.getElementById("nav-bar")).backgroundColor;
+const theme = () => S.now.theme, L = gSennit.Layout;
+await layout({ edge: "top" }, 1280, 800);
+await open("Sample sizes");
+const menu = document.getElementById("PanelUI-menu-button"); mouse(menu); const item = await until("Customize is in the main menu", () => { const b = document.getElementById("sennit-menu-customize"); return b?.getBoundingClientRect().height && PanelUI.panel.state == "open" && b; });
+await wait(400); await picture("menu"); mouse(item); await until("the panel opens from the menu", panel); await wait(400);
+const page = document.getElementById("tabbrowser-tabpanels").getBoundingClientRect(); is("the page stays beside the panel", page.right <= panel().getBoundingClientRect().left + 0.5, true);
+is("nothing to undo yet", key("undo").disabled, true);
+const before = [strip(), bar()]; mouse(key("blend-Dawn")); await wait(500);
+is("a blend shows on the tabs and on the bar", [strip() != before[0], bar() != before[1], theme().colors.length], [true, true, 3]); await picture("blend");
+mouse(key("undo")); await wait(500); is("Undo brings the old colors back", [strip(), bar(), theme().colors ?? null, key("undo").disabled], [...before, null, true]);
+mouse(label("light-1")); await wait(600); is("dark is one click", [matchMedia("(prefers-color-scheme: dark)").matches, key("light-1").checked], [true, true]); await picture("dark");
+mouse(key("undo")); await wait(500); is("and one click back", matchMedia("(prefers-color-scheme: dark)").matches, false);
+mouse(label("pattern-" + gSennit.controls.pairs(ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs").PATTERNS).at(-1)[0])); await wait(500); is("a pattern is drawn", getComputedStyle(document.getElementById("TabsToolbar")).backgroundImage.startsWith("url"), true); await picture("pattern"); mouse(key("reset-theme")); await wait(400); is("Reset colors", JSON.stringify(theme()), "{}");
+mouse(panel().querySelectorAll("[role=tab]")[1]); await wait(500);
+mouse(label("edge-left")); await wait(800); is("tabs move to the left", [L.get().edge, gSennit.root.getAttribute("sennit-edge")], ["left", "left"]);
+mouse(label("corners-round")); await wait(400); is("round corners", gSennit.token("radius-control"), "12px"); await picture("window");
+mouse(key("reset-layout")); await wait(700); is("Reset the window works", [L.get().edge, L.get().corners], [L.DEFAULTS.edge, "soft"]); mouse(key("undo")); await wait(700); is("and can be undone", [L.get().edge, L.get().corners], ["left", "round"]);
+mouse(panel().querySelector(".close")); await wait(300); is("closed, the page has the room again", [panel(), Math.round(document.getElementById("tabbrowser-tabpanels").getBoundingClientRect().right)], [null, window.innerWidth]);
+await layout({ edge: "top" }, 1280, 800);
+
+// The settings page
+openPreferences(); const tab = await until("settings open", () => gBrowser.currentURI.spec.startsWith("about:preferences") && gBrowser.selectedTab); const win = tab.linkedBrowser.contentWindow, d = win.document;
+const pane = await until("on Look", () => d.querySelector('[data-category="paneSennitLook"]:not([hidden]) [data-key="blend-Harbor"]')); await wait(800); await picture("settings");
+mouse(pane, win); await wait(500); is("the same colors change here", theme().colors?.length, 2);
+const go = async view => { mouse(d.querySelector(`#categories > [view="${view}"]`), win); await wait(900); return d.querySelector(`#mainPrefPane > [data-category="${view}"]:not([hidden])`) ?? (bad.push(`${view} does not open`), d.body); };
+const w = await go("paneSennitWindow"); mouse(label("edge-right", w), win); await wait(800); is("the same layout changes here", gSennit.root.getAttribute("sennit-edge"), "right"); mouse(key("undo", w), win); await wait(700); is("with a way back", L.get().edge, "top");
+const l = await go("paneSennitLinks"); mouse(label("links-false", l), win); await wait(300); is("Peek can be turned off", Services.prefs.getBoolPref("sennit.peek.links"), false); mouse(key("undo", l), win); await wait(300);
+const views = [...d.querySelectorAll("#categories > moz-page-nav-button")].filter(b => b.getBoundingClientRect().height).map(b => b.getAttribute("view") ?? b.id);
+is("no section of Firefox for the same things", views.filter(v => /sync|appearance|^paneAi|experimental|mozilla|help/i.test(v)), []);
+for (const v of views.filter(v => v.startsWith("pane"))) { await go(v); const now = [...d.querySelectorAll("#mainPrefPane > [data-category]:not([hidden])")]; is(`${v} is not empty`, now.some(p => p.getBoundingClientRect().height > 60), true); await picture(`settings-${v}`); }
+is("no switch of Firefox for tabs at a side", d.querySelectorAll("#browserLayoutRadioGroup, #browserContainersbox").length, 0);
+Services.prefs.setIntPref("ui.systemUsesDarkTheme", 1); await go("paneSennitLook"); await picture("settings-dark"); Services.prefs.clearUserPref("ui.systemUsesDarkTheme");
+const site = await open("A website"); gBrowser.selectedTab = site; await wait(300);
+const { Pages } = ChromeUtils.importESModule("resource:///modules/sennit/Pages.sys.mjs"); is("the page style is on", typeof Pages.start, "function");

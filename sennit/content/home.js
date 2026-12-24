@@ -174,6 +174,15 @@
     },
 
     /** Leaves Home for the page it was opened over. */
+    /** Shows Home, ready to be changed, from anywhere. */
+    customize() {
+      spaces.closeForm();
+      if (!spaces.isEmptyPage(gBrowser.selectedTab)) {
+        this.command();
+      }
+      this.edit(true);
+    },
+
     goBack() {
       const tab = this.below;
       this.below = null;

@@ -59,6 +59,7 @@ pref("startup.homepage_welcome_url.additional", "");
 pref("browser.preonboarding.enabled", false);
 pref("termsofuse.bypassNotification", true);
 pref("browser.preferences.moreFromMozilla", false);
+pref("browser.settings-redesign.promo.dismissed", true);
 pref("browser.vpn_promo.enabled", false);
 pref("browser.promo.focus.enabled", false);
 pref("browser.promo.pin.enabled", false);

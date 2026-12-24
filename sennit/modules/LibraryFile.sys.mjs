@@ -93,7 +93,7 @@ export class LibraryFile {
       throw new NotSaved("The change was not saved", { cause: error });
     }
     this.#changedSinceCopy = true;
-    if (Date.now() - this.#copied > this.#copyAfter) {
+    if (Date.now() - this.#copied >= this.#copyAfter) {
       await this.#renewCopy(db);
     }
     return result;

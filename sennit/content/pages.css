@@ -1,0 +1,101 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Sennit's look for the browser's own pages. Pages.sys.mjs loads it for those pages only. The values must win over
+   Firefox's own, so each is !important. */
+
+:root {
+  --color-accent-primary: var(--sennit-color-action) !important;
+  --color-accent-primary-hover: color-mix(in srgb, var(--sennit-color-action) 88%, var(--sennit-color-text)) !important;
+  --color-accent-primary-active: color-mix(in srgb, var(--sennit-color-action) 76%, var(--sennit-color-text)) !important;
+  --color-accent-primary-selected: var(--sennit-color-action) !important;
+  --text-color-accent-primary-selected: var(--sennit-color-on-action) !important;
+  --button-text-color-primary: var(--sennit-color-on-action) !important;
+  --button-text-color-primary-hover: var(--sennit-color-on-action) !important;
+  --button-text-color-primary-active: var(--sennit-color-on-action) !important;
+  --background-color-canvas: var(--sennit-color-surface) !important;
+  --background-color-box: var(--sennit-color-surface) !important;
+  --background-color-box-info: var(--sennit-color-frame) !important;
+  --background-color-list-item-hover: var(--sennit-color-hover) !important;
+  --text-color: var(--sennit-color-text) !important;
+  --text-color-deemphasized: var(--sennit-color-text-muted) !important;
+  --border-color: var(--sennit-color-divider) !important;
+  --border-color-deemphasized: var(--sennit-color-divider) !important;
+  --border-color-interactive: var(--sennit-color-control-border) !important;
+  --border-color-interactive-hover: var(--sennit-color-control-border) !important;
+  --border-color-interactive-active: var(--sennit-color-control-border) !important;
+  --border-color-selected: var(--sennit-color-action) !important;
+  --border-radius-small: var(--sennit-radius-control) !important;
+  --border-radius-medium: var(--sennit-radius-control) !important;
+  --border-radius-large: var(--sennit-radius-card) !important;
+  --focus-outline-color: var(--sennit-color-focus-ring) !important;
+  --input-text-background-color: var(--sennit-color-surface) !important;
+  --link-color: var(--sennit-color-accent) !important;
+  --link-color-hover: var(--sennit-color-accent) !important;
+  --link-color-active: var(--sennit-color-accent) !important;
+  --link-color-visited: var(--sennit-color-accent) !important;
+  --box-shadow-level-1: none !important;
+  --box-shadow-level-2: none !important;
+  --box-shadow-card: none !important;
+  --box-shadow-card-hover: none !important;
+}
+
+html {
+  scrollbar-color: var(--sennit-color-control-border) transparent !important;
+}
+
+body {
+  font-family: var(--sennit-font-ui) !important;
+}
+
+/* The settings page */
+
+/* The chosen section is marked by its surface and weight, without a stripe. */
+moz-page-nav-button {
+  --page-nav-button-indicator-width: 0 !important;
+  --page-nav-button-indicator-color: var(--sennit-color-text) !important;
+  --page-nav-button-background-color-selected: var(--sennit-color-hover) !important;
+}
+
+/* Firefox's drawings, and the help pages about Firefox at Mozilla */
+.image-container:has(img[src*="illustrations/kit-"]),
+img[src*="illustrations/shield-"],
+#helpButton {
+  display: none !important;
+}
+
+/* Firefox Labs offers unfinished Firefox features. Firefox shows and hides the link by itself, so it cannot be removed. */
+#category-experimental {
+  display: none !important;
+}
+
+.sennit-pane {
+  display: grid;
+  gap: var(--sennit-space-2);
+  padding-block-end: var(--sennit-space-8);
+
+  &[hidden] {
+    display: none;
+  }
+
+  > h1 {
+    display: flex;
+    align-items: center;
+    gap: var(--sennit-space-2);
+    min-height: var(--button-min-height);
+    margin: 0;
+
+    > img {
+      width: var(--sennit-icon-size);
+      height: var(--sennit-icon-size);
+      -moz-context-properties: fill;
+      fill: currentColor;
+    }
+  }
+
+  > .about {
+    margin: 0 0 var(--sennit-space-4);
+    color: var(--sennit-color-text-muted);
+  }
+}

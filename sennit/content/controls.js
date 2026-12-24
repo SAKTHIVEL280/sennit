@@ -1,0 +1,236 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The parts Sennit's screens are made of. The browser window and the settings page both load this file, so a control
+   looks and works the same in both. */
+
+"use strict";
+
+var gSennit = window.gSennit ?? {};
+
+{
+  const { ICONS } = ChromeUtils.importESModule("resource:///modules/sennit/Icons.sys.mjs");
+  const { PAINTS, BLENDS, blend } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
+  const { rgb, ratio } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs");
+
+  /** Makes an HTML element. Texts are always set as text, so a name can never become markup. */
+  const h = (tag, attributes = {}, ...children) => {
+    const element = document.createElementNS("http://www.w3.org/1999/xhtml", tag);
+    for (const [name, value] of Object.entries(attributes)) {
+      if (name.startsWith("on")) {
+        element.addEventListener(name.slice(2), value);
+      } else if (value !== false && value != null) {
+        element.setAttribute(name, value === true ? "" : value);
+      }
+    }
+    element.append(...children.filter(child => child != null && child !== false));
+    return element;
+  };
+
+  const SVG = "http://www.w3.org/2000/svg";
+  const icon = (name, size = 16) => {
+    const svg = document.createElementNS(SVG, "svg");
+    for (const [key, value] of Object.entries({ viewBox: "0 0 24 24", width: size, height: size, "aria-hidden": "true" })) {
+      svg.setAttribute(key, value);
+    }
+    svg.classList.add("sennit-icon");
+    // The drawings ship with Sennit (Icons.sys.mjs). Nothing a person types comes near this parser.
+    const parsed = new DOMParser().parseFromString(`<svg xmlns="${SVG}">${(ICONS[name] ?? ICONS.user)[0]}</svg>`, "image/svg+xml");
+    svg.append(...parsed.documentElement.children);
+    return svg;
+  };
+  const tile = (of, full = false) =>
+    h("span", { class: `sennit-tile${full ? " full" : ""}`, style: `--mark: var(--sennit-mark-${of.color})` }, icon(of.icon, 14));
+
+  let radios = 0;
+
+  /** One of a few. `options` are pairs of a value and its name. */
+  const choice = (key, legend, options, now, act, note) => {
+    const name = `sennit-choice-${++radios}`;
+    return h(
+      "fieldset",
+      { class: "choice" },
+      h("legend", {}, legend),
+      h(
+        "div",
+        {},
+        ...options.map(([value, text]) =>
+          h(
+            "label",
+            {},
+            h("input", { type: "radio", name, "data-key": `${key}-${value}`, checked: value === now, onchange: () => act(value) }),
+            h("span", {}, text)
+          )
+        )
+      ),
+      note && h("p", { class: "small muted" }, note)
+    );
+  };
+  const pairs = object => Object.entries(object);
+
+  /** `show` runs while the thumb moves, `act` once at the end. */
+  const slider = (key, name, { min, max, step = 1, unit = "" }, now, show, act) => {
+    const output = h("output", { class: "num muted" }, `${now}${unit}`);
+    const input = h("input", {
+      type: "range",
+      "aria-label": name,
+      "data-key": key,
+      min,
+      max,
+      step,
+      value: now,
+      oninput: () => {
+        output.textContent = `${input.value}${unit}`;
+        show(Number(input.value));
+      },
+      onchange: () => act(Number(input.value)),
+    });
+    return h("label", { class: "slider" }, h("span", {}, name), output, input);
+  };
+
+  const tick = (key, name, now, act) =>
+    h("label", { class: "tick" }, h("input", { type: "checkbox", "data-key": key, checked: now, onchange: e => act(e.target.checked) }), h("span", {}, name));
+
+  /** The 24 colors. `first` is an extra one before them, as value and name. */
+  const swatches = (key, legend, now, act, first) => {
+    const name = `sennit-choice-${++radios}`;
+    return h(
+      "div",
+      { class: "swatches", role: "radiogroup", "aria-label": legend },
+      ...[...(first ? [first] : []), ...Object.entries(PAINTS).map(([text, color]) => [color, text])].map(([value, text]) =>
+        h("input", {
+          type: "radio",
+          name,
+          title: text,
+          "aria-label": text,
+          "data-key": `${key}-${text}`,
+          checked: value == now,
+          style: `--mark: ${value || "var(--tint)"}`,
+          onchange: () => act(value),
+        })
+      )
+    );
+  };
+
+  const button = (key, text, act, more = {}) => h("button", { type: "button", class: "sennit-button", "data-key": key, onclick: act, ...more }, text);
+
+  /** A list of names that can each be taken away. `items` are a key, a name and what to do. */
+  const drops = (legend, items, ...more) =>
+    h(
+      "fieldset",
+      {},
+      h("legend", {}, legend),
+      ...items.map(([key, name, act]) =>
+        h(
+          "div",
+          { class: "drop" },
+          h("span", { class: "cut", dir: "auto" }, name),
+          h("button", { class: "plain tool close", title: "Remove", "aria-label": `Remove ${name}`, "data-key": `drop-${key}`, onclick: act })
+        )
+      ),
+      ...more
+    );
+
+  /**
+   * Up to three colors, how they mix and how strong they are. Edit Home and the theme of a Space share it.
+   *
+   * @param {object} look with colors, shape, angle and strength
+   * @param {object} acts set(change) saves, preview(change) shows while a slider moves, keep() saves what it showed
+   */
+  let slot = 0;
+  const colorControls = (look, { set, preview, keep }) => {
+    const { colors } = look;
+    const at = Math.min(slot, colors.length - 1);
+    const more = () => {
+      const fresh = Object.values(PAINTS).find(c => !colors.includes(c) && ratio(rgb(c), rgb(colors[0])) > 1.6);
+      slot = colors.length;
+      set({ colors: [...colors, fresh] });
+    };
+    const paints = h("div");
+    const drawPaints = n => {
+      slot = n;
+      paints.replaceChildren(swatches("paint", `Color ${n + 1}`, colors[n], color => set({ colors: colors.with(n, color) })));
+    };
+    const slots = colors.map((color, n) =>
+      h("button", {
+        type: "button",
+        class: "slot",
+        "data-key": `slot-${n}`,
+        "aria-pressed": String(n == at),
+        "aria-label": `Color ${n + 1} of ${colors.length}`,
+        style: `--mark: ${color}`,
+        onclick: () => {
+          drawPaints(n);
+          slots.forEach((one, i) => one.setAttribute("aria-pressed", String(i == n)));
+          own.value = colors[n];
+        },
+      })
+    );
+    const own = h("input", { type: "color", "data-key": "own", value: colors[at], onchange: event => set({ colors: colors.with(slot, event.target.value) }) });
+    drawPaints(at);
+    return [
+      h(
+        "fieldset",
+        {},
+        h("legend", {}, colors.length > 1 ? "Colors, mixed into each other" : "Color"),
+        h(
+          "div",
+          { class: "slots" },
+          ...slots,
+          colors.length < 3 && button("more", colors.length > 1 ? "Third color" : "Mix in a second color", more),
+          colors.length > 1 && button("less", "Remove", () => set({ colors: colors.toSpliced(slot, 1) }))
+        ),
+        paints,
+        h("label", { class: "own" }, own, h("span", {}, "Any other color"))
+      ),
+      h(
+        "fieldset",
+        {},
+        h("legend", {}, "Ready-made blends"),
+        h(
+          "div",
+          { class: "blends" },
+          ...Object.entries(BLENDS).map(([name, list]) =>
+            h(
+              "button",
+              {
+                type: "button",
+                "data-key": `blend-${name}`,
+                "aria-pressed": String(list.join() == colors.join()),
+                onclick: () => set({ colors: [...list], strength: 60 }),
+              },
+              h("i", { style: `background: ${blend(list.map(rgb))}` }),
+              name
+            )
+          )
+        )
+      ),
+      ...(colors.length > 1 ? [choice("shape", "Blend", [["line", "Straight"], ["round", "From the corner"]], look.shape, shape => set({ shape }))] : []),
+      ...(colors.length > 1 && look.shape == "line"
+        ? [slider("angle", "Direction", { min: 0, max: 345, step: 15, unit: "°" }, look.angle, angle => preview({ angle }), keep)]
+        : []),
+      slider("strength", "Strength", { min: 0, max: 100, step: 4, unit: "%" }, look.strength, strength => preview({ strength }), keep),
+      h("p", { class: "small muted weaker" }),
+    ];
+  };
+
+  /** Draws a part again and keeps the keyboard and the place in it where they were. */
+  const redraw = (part, draw) => {
+    const { scrollTop } = part;
+    const key = part.contains(document.activeElement) && document.activeElement.dataset.key;
+    draw();
+    part.scrollTop = scrollTop;
+    if (key) {
+      (part.querySelector(`[data-key="${CSS.escape(key)}"]`) ?? part.querySelector("input, button"))?.focus({ preventScroll: true });
+    }
+  };
+
+  Object.assign(gSennit, {
+    h,
+    icon,
+    tile,
+    button: (text, onclick, more = {}) => h("button", { type: "button", class: "sennit-button", onclick, ...more }, text),
+    controls: { button, choice, colorControls, drops, pairs, redraw, slider, swatches, tick },
+  });
+}

@@ -1,0 +1,42 @@
+Purpose: Opens the settings page on Sennit's own sections and loads them there. sennit/content/settings.js also takes
+         out Firefox's switches for the same things.
+Feature: CUS-10, and "One of each" in docs/engineering/architecture.md
+Remove:  never. Sennit has one settings page.
+
+--- a/browser/components/preferences/preferences.js
++++ b/browser/components/preferences/preferences.js
+@@ -656,9 +656,9 @@
+   let redesignEnabled = srdSectionPrefs.all;
+   let categories = document.getElementById("categories");
+   const kDefaultCategoryInternalName = redesignEnabled
+-    ? "paneSync"
++    ? "paneSennitLook"
+     : "paneGeneral";
+-  const kDefaultCategory = redesignEnabled ? "sync" : "general";
++  const kDefaultCategory = redesignEnabled ? "sennitLook" : "general";
+   let hash = document.location.hash;
+   let category = aCategory || hash.substring(1) || kDefaultCategoryInternalName;
+ 
+--- a/browser/components/preferences/preferences.xhtml
++++ b/browser/components/preferences/preferences.xhtml
+@@ -38,6 +38,10 @@
+   <link rel="stylesheet" href="chrome://browser/content/preferences/widgets/setting-group.css" />
+   <link rel="stylesheet" href="chrome://browser/content/preferences/widgets/setting-pane.css" />
+   <link rel="stylesheet" href="chrome://browser/content/preferences/widgets/setting-control.css" />
++
++  <link rel="stylesheet" href="chrome://browser/content/sennit/tokens.css"/>
++  <link rel="stylesheet" href="chrome://browser/content/sennit/spaces.css"/>
++  <link rel="stylesheet" href="chrome://browser/content/sennit/controls.css"/>
+ 
+   <link rel="localization" href="branding/brand.ftl"/>
+   <link rel="localization" href="browser/browser.ftl"/>
+@@ -80,6 +84,9 @@
+   <script src="chrome://browser/content/utilityOverlay.js"/>
+   <script src="chrome://global/content/preferencesBindings.js"/>
+   <script src="chrome://browser/content/preferences/preferences.js"/>
++  <script src="chrome://browser/content/sennit/controls.js"/>
++  <script src="chrome://browser/content/sennit/customize.js"/>
++  <script src="chrome://browser/content/sennit/settings.js"/>
+   <script src="chrome://browser/content/preferences/extensionControlled.js"/>
+   <script src="chrome://browser/content/preferences/findInPage.js"/>
+   <script src="chrome://browser/content/migration/migration-wizard.mjs" type="module"></script>

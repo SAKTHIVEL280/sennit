@@ -1,0 +1,104 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Sennit's part of the settings page. There is one settings page: Sennit's sections come first, and what Firefox offers
+   for the same things is taken out, so two switches never change one thing (docs/engineering/architecture.md, "One of
+   each"). Loaded after Firefox's preferences.js and before it builds the page. */
+
+"use strict";
+
+{
+  const { MigrationUtils } = ChromeUtils.importESModule("resource:///modules/MigrationUtils.sys.mjs");
+  const { h, button, choices, keepDrawn, undoButton } = gSennit;
+  const win = () => window.browsingContext.topChromeWindow;
+
+  /** What stays of each of Firefox's sections. An empty list takes the section away. */
+  const KEEP = {
+    sync: [], // An account at Mozilla, which Sennit does not use. Importing moved to "Your data".
+    home: ["defaultBrowserHome", "startupHome"],
+    appearance: [],
+    ai: [],
+    tabsBrowsing: ["tabs", "pageNavigation", "media", "performance"],
+    about: ["updates"], // The other group leads to Mozilla's help.
+  };
+  /** Single settings that would change what Sennit's own sections change. */
+  const DROP = new Set(["browserContainersbox", "tabGroupSuggestions", "linkPreviewEnabled"]);
+
+  for (const [id, groups] of Object.entries(KEEP)) {
+    const pane = CONFIG_PANES[id];
+    if (!pane || !groups.every(group => pane.groupIds.includes(group))) {
+      throw new Error(`Firefox's settings changed: ${id}`); // An update must not bring its own switches back unseen.
+    }
+    pane.groupIds.splice(0, Infinity, ...groups);
+  }
+
+  const without = items => items.filter(item => !DROP.has(item.id)).map(item => (item.items ? { ...item, items: without(item.items) } : item));
+  const { registerGroups } = SettingGroupManager;
+  SettingGroupManager.registerGroups = function (groups) {
+    const ours = Object.entries(groups).map(([id, group]) => [id, group.items ? { ...group, items: without(group.items) } : group]);
+    return registerGroups.call(this, Object.fromEntries(ours));
+  };
+
+  /** Opens one of Sennit's screens, which stand over the page. */
+  const go = (text, open) => button(text, () => open(win().gSennit));
+
+  const SECTIONS = {
+    look: ["Look", "Colors of the Space you are in, and light or dark", () => [...choices.look(win()), undoButton()]],
+    window: ["Window", "Where tabs and the address are, and what stays on screen", () => [...choices.window(), undoButton()]],
+    links: ["Links", "What happens when a link asks for a new tab", () => [...choices.links(), undoButton()]],
+    spaces: [
+      "Spaces and Home",
+      "Spaces keep the tabs of one task together. Home is what you see when nothing is open.",
+      () => [
+        h("div", { class: "sennit-row" }, go("New Space", s => s.spaces.openForm()), go("Edit this Space", s => s.spaces.openForm(s.spaces.now)), go("Containers", s => s.spaces.openContainers()), go("Edit Home", s => s.home.customize())),
+      ],
+    ],
+    data: [
+      "Your data",
+      "Bookmarks, and everything you write down in Sennit. It stays on this computer.",
+      () => [
+        h("div", { class: "sennit-row" }, go("Bookmarks", s => s.bookmarks.open()), go("What Sennit keeps", s => s.data.open())),
+        h(
+          "div",
+          { class: "sennit-row" },
+          button("Import from another browser", () =>
+            MigrationUtils.showMigrationWizard(win(), { entrypoint: MigrationUtils.MIGRATION_ENTRYPOINTS.PREFERENCES })
+          )
+        ),
+      ],
+    ],
+  };
+  const paneOf = id => `paneSennit${id[0].toUpperCase()}${id.slice(1)}`;
+
+  const icon = id => `chrome://browser/content/sennit/settings-${id}.svg`;
+
+  const build = () => {
+    document.documentElement.setAttribute("sennit", "");
+    const nav = document.getElementById("categories");
+    const panes = document.getElementById("mainPrefPane");
+    const first = nav.firstElementChild;
+    for (const [id, [name, about, draw]] of Object.entries(SECTIONS)) {
+      const link = h("moz-page-nav-button", { view: paneOf(id), iconsrc: icon(id) });
+      link.textContent = name;
+      nav.insertBefore(link, first);
+      const body = h("div", { class: "sennit-settings" });
+      const pane = h("div", { class: "sennit-pane", "data-category": paneOf(id), hidden: true }, h("h1", {}, h("img", { src: icon(id), alt: "" }), name), h("p", { class: "about" }, about), body);
+      panes.append(pane);
+      window.register_module(paneOf(id), { init: () => keepDrawn(body, draw) });
+    }
+    nav.insertBefore(h("hr"), first);
+  };
+  // Firefox builds the page when this event reaches the document. Sennit's sections have to be there before, and the
+  // links of the sections it took out can only go after.
+  window.addEventListener("DOMContentLoaded", build, { once: true, capture: true });
+  window.addEventListener(
+    "DOMContentLoaded",
+    () => {
+      for (const id of Object.keys(KEEP).filter(name => !KEEP[name].length)) {
+        document.querySelector(`#categories > [view="${friendlyPrefCategoryNameToInternalName(id)}"]`)?.remove();
+      }
+    },
+    { once: true }
+  );
+}

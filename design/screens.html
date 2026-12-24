@@ -149,6 +149,16 @@ SOFTWARE.
   --sennit-icon-size: 20px;
 }
 
+:root[sennit-corners="square"] {
+  --sennit-radius-control: 2px;
+  --sennit-radius-card: 3px;
+}
+
+:root[sennit-corners="round"] {
+  --sennit-radius-control: 12px;
+  --sennit-radius-card: 16px;
+}
+
 /* Windows contrast themes own every color. */
 @media (forced-colors: active) {
   :root {
@@ -241,10 +251,12 @@ h1,h2,h3{font-size:inherit;font-weight:var(--sennit-weight-strong)}
 .head .addr{flex:none;width:100%;margin:0;background:var(--strip-field,var(--sennit-color-surface));color:var(--page-text);--sennit-color-text:var(--page-text);--sennit-color-text-muted:var(--page-muted);--sennit-color-focus-ring:var(--page-text)}
 .head .box .cut{display:none}
 .strip{min-width:0;min-height:0;display:flex;background:var(--sennit-color-frame);color:var(--sennit-color-text)}
-/* The theme of a Space reaches the strip and stops there. A selected tab is part of the page, so it takes the page's colors back. */
+/* The theme of a Space is strong on the strip and lighter on the top bar, the selected tab and a plain Home, which share one surface. */
 .win{--page-text:var(--sennit-color-text);--page-muted:var(--sennit-color-text-muted);--page-divider:var(--sennit-color-divider);--page-border:var(--sennit-color-control-border);--page-surface:var(--sennit-color-surface);--page-hover:var(--sennit-color-hover);--page-accent:var(--sennit-color-accent)}
 [data-tint]>.strip{--sennit-color-frame:var(--strip-frame);--sennit-color-text:var(--strip-text);--sennit-color-hover:var(--strip-hover);--sennit-color-text-muted:var(--strip-muted);--sennit-color-divider:var(--strip-divider);--sennit-color-control-border:var(--strip-control-border);--sennit-color-focus-ring:var(--strip-text);--sennit-color-accent:var(--strip-text);background-image:var(--strip-image)}
-[data-tint]>.strip .tab.sel{--sennit-color-text:var(--page-text);--sennit-color-text-muted:var(--page-muted);--sennit-color-divider:var(--page-divider);--sennit-color-focus-ring:var(--page-text);color:var(--sennit-color-text)}
+[data-tint]>.strip .tab.sel{--sennit-color-selected:var(--bar-frame);--sennit-color-text:var(--bar-text);--sennit-color-text-muted:var(--bar-muted);--sennit-color-divider:var(--bar-divider);--sennit-color-focus-ring:var(--bar-text);color:var(--sennit-color-text)}
+[data-tint]>.tools,[data-tint] .home:not([data-tint]){--sennit-color-surface:var(--bar-frame);--sennit-color-text:var(--bar-text);--sennit-color-hover:var(--bar-hover);--sennit-color-text-muted:var(--bar-muted);--sennit-color-divider:var(--bar-divider);--sennit-color-control-border:var(--bar-control-border);color:var(--sennit-color-text)}
+[data-tint] .home:not([data-tint]){background-color:var(--sennit-color-surface)}
 .tools{min-width:0;display:grid;align-content:start;background:var(--sennit-color-surface)}
 .nav{height:var(--row);min-width:0;display:flex;align-items:center;gap:var(--sennit-space-1);padding-inline-start:var(--sennit-space-2)}
 .marks{min-width:0;height:var(--sennit-control-height);display:flex;align-items:center;padding-inline:var(--sennit-space-2);overflow:hidden}
@@ -1387,11 +1399,16 @@ const colorsOf = (sp) => (sp.theme?.colors || [COLORS[sp.color][dark() ? 1 : 0]]
 const homeSet = () => cur().home || D.home;
 function paint() {
   const sp = form ? draftSpace() : cur(), th = setup && setup.step < 3 && !setup.painted ? { strength: 0 } : sp.theme || {}, s = win.style, h = homeSet(), ht = h.mode === 'space' ? th : h;
-  const layer = (to, base, colors, t, strength) => {
-    const v = tint(rgbOf(token(base)), colors, strength, inkOf(t)), on = strength || t.pattern; for (const k of ['frame', 'text', 'hover', 'muted', 'divider', 'control-border']) on ? s.setProperty(`--${to}-${k}`, css(v[k])) : s.removeProperty(`--${to}-${k}`);
+  const layer = (to, base, colors, t, strength, lift = 0) => {
+    const v = tint(mix(rgbOf(token(base)), WHITE, lift), colors, strength, inkOf(t)), on = strength || t.pattern; for (const k of ['frame', 'text', 'hover', 'muted', 'divider', 'control-border']) on ? s.setProperty(`--${to}-${k}`, css(v[k])) : s.removeProperty(`--${to}-${k}`);
     s.setProperty(`--${to}-image`, [t.pattern && pattern(t.pattern, css(v.text), inkOf(t)), strength && blend(v.ends, t)].filter(Boolean).join() || 'none'); return v;
   };
   const v = layer('strip', 'color-frame', colorsOf(sp), th, (th.strength ?? SOFT) / 100); frameRGB = v.all; weaker = { space: v.weaker, form: v.weaker };
+  // A strong color brings the two dark surfaces close together. The bar gets lighter until the open tab stands out.
+  for (let lift = 0, bar; lift <= 0.3; lift += 0.03) {
+    bar = layer('bar', 'color-surface', colorsOf(sp), {}, ((th.strength ?? SOFT) / 100) * (dark() ? 1 : 0.6), lift);
+    if (!dark() || ratio(bar.frame, v.frame) >= 1.3) break;
+  }
   win.toggleAttribute('data-tint', !!((th.strength ?? SOFT) || th.pattern)); s.setProperty('--side', D.set.side + 'px');
   weaker.home = layer('home', 'color-surface', h.mode === 'own' ? (h.colors || [PAINTS.sky]).map(rgbOf) : colorsOf(sp), ht, ['own', 'space'].includes(h.mode) ? (ht.strength ?? (h.mode === 'own' ? 40 : SOFT)) / 100 : 0).weaker;
   const r = document.documentElement; r.toggleAttribute('sennit-density', !!D.set.density); if (D.set.density) r.setAttribute('sennit-density', D.set.density);

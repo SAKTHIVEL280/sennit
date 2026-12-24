@@ -23,6 +23,14 @@ const nothing = () => {};
 const anchorsOf = (data, { space, container }) =>
   space ? data.spaces.find(s => s.id == space)?.pins : (data.essentials[container] ??= []);
 
+/** Only what the person chose. An empty theme is the soft color of the icon. */
+const cleanTheme = saved => {
+  const { colors, strength, shape, angle, pattern, ink } = HomeRules.cleanLook(saved);
+  const clean = { colors, strength, shape, angle, pattern, ink };
+  const given = name => isObject(saved) && (name == "colors" ? Array.isArray(saved.colors) && saved.colors.join() == colors.join() : saved[name] === clean[name]);
+  return Object.fromEntries(Object.entries(clean).filter(([name]) => given(name)));
+};
+
 export const SpaceRules = {
   COLORS,
   canKeep,
@@ -75,7 +83,7 @@ export const SpaceRules = {
         icon: text(space.icon, 64) || "user",
         color: COLORS.includes(space.color) ? space.color : COLORS[0],
         container: Number.isInteger(space.container) && space.container > 0 ? space.container : 0,
-        theme: isObject(space.theme) ? space.theme : {},
+        theme: cleanTheme(space.theme),
         home: isObject(space.home) ? HomeRules.clean(space.home, lost) : null,
         pins: anchors(space.pins),
       });

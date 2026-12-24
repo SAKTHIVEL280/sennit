@@ -12,41 +12,14 @@
   const { SpaceRules } = ChromeUtils.importESModule("resource:///modules/sennit/SpaceRules.sys.mjs");
   const { Accounts } = ChromeUtils.importESModule("resource:///modules/sennit/Accounts.sys.mjs");
   const { Sleep } = ChromeUtils.importESModule("resource:///modules/sennit/Sleep.sys.mjs");
-  const { ICONS, ICON_GROUPS } = ChromeUtils.importESModule("resource:///modules/sennit/Icons.sys.mjs");
-  const { tint, rgb, css, ratio } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs");
+  const { ICON_GROUPS } = ChromeUtils.importESModule("resource:///modules/sennit/Icons.sys.mjs");
+  const { blend, pattern } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
+  const { tint, rgb, css, mix, ratio } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs");
   const { Containers } = ChromeUtils.importESModule("resource:///modules/sennit/Containers.sys.mjs");
 
+  const { h, icon, tile } = gSennit;
   const byId = id => document.getElementById(id);
   const count = (n, one, many) => `${n} ${n == 1 ? one : many}`;
-
-  /** Makes an HTML element. Texts are always set as text, so a name can never become markup. */
-  const h = (tag, attributes = {}, ...children) => {
-    const element = document.createElementNS("http://www.w3.org/1999/xhtml", tag);
-    for (const [name, value] of Object.entries(attributes)) {
-      if (name.startsWith("on")) {
-        element.addEventListener(name.slice(2), value);
-      } else if (value !== false && value != null) {
-        element.setAttribute(name, value === true ? "" : value);
-      }
-    }
-    element.append(...children.filter(child => child != null && child !== false));
-    return element;
-  };
-
-  const SVG = "http://www.w3.org/2000/svg";
-  const icon = (name, size = 16) => {
-    const svg = document.createElementNS(SVG, "svg");
-    for (const [key, value] of Object.entries({ viewBox: "0 0 24 24", width: size, height: size, "aria-hidden": "true" })) {
-      svg.setAttribute(key, value);
-    }
-    svg.classList.add("sennit-icon");
-    // The drawings ship with Sennit (Icons.sys.mjs). Nothing a person types comes near this parser.
-    const parsed = new DOMParser().parseFromString(`<svg xmlns="${SVG}">${(ICONS[name] ?? ICONS.user)[0]}</svg>`, "image/svg+xml");
-    svg.append(...parsed.documentElement.children);
-    return svg;
-  };
-  const tile = (of, full = false) =>
-    h("span", { class: `sennit-tile${full ? " full" : ""}`, style: `--mark: var(--sennit-mark-${of.color})` }, icon(of.icon, 14));
 
   const item = (label, act, { type, checked, disabled = false, key = "" } = {}) => {
     const element = document.createXULElement("menuitem");
@@ -66,11 +39,6 @@
     return element;
   };
   const separator = () => document.createXULElement("menuseparator");
-
-  gSennit.h = h;
-  gSennit.icon = icon;
-  gSennit.tile = tile;
-  gSennit.button = (text, onclick, more = {}) => h("button", { type: "button", class: "sennit-button", onclick, ...more }, text);
 
   // The message at the bottom, with Undo
 
@@ -268,21 +236,34 @@
       const { theme, color } = this.now;
       const strength = (theme.strength ?? 16) / 100;
       const colors = theme.colors?.length ? theme.colors : [gSennit.token(`mark-${color}`)];
-      const plain = !strength || matchMedia("(forced-colors: active)").matches;
+      const plain = !(strength || theme.pattern) || matchMedia("(forced-colors: active)").matches;
       gSennit.root.toggleAttribute("sennit-tint", !plain);
+      gSennit.weaker = false;
       if (plain) {
         return;
       }
-      const layer = (part, base, much) => {
-        const mixed = tint(rgb(gSennit.token(base)), colors.map(rgb), much);
+      const ink = theme.pattern ? (theme.ink ?? 9) / 100 : 0;
+      const layer = (part, base, much, drawn = 0) => {
+        const mixed = tint(base, colors.map(rgb), much, drawn);
         for (const name of ["frame", "text", "hover", "muted", "divider", "control-border"]) {
           style.setProperty(`--sennit-${part}-${name}`, css(mixed[name]));
         }
         return mixed;
       };
-      const mixed = layer("strip", "color-frame", strength);
+      const mixed = layer("strip", rgb(gSennit.token("color-frame")), strength, ink);
+      gSennit.weaker = mixed.strength < strength - 0.005;
+      const images = [ink && pattern(theme.pattern, mixed.text, ink), blend(mixed.ends, theme)].filter(Boolean);
+      style.setProperty("--sennit-strip-image", images.join() || "none");
       const dark = matchMedia("(prefers-color-scheme: dark)").matches; // The same part of a color shows less on a dark surface.
-      layer("bar", "color-surface", strength * (dark ? 1 : 0.6));
+      const surface = rgb(gSennit.token("color-surface"));
+      let bar;
+      // A strong color brings the two dark surfaces close together. The bar gets lighter until the open tab stands out.
+      for (let lift = 0; lift <= 0.3; lift += 0.03) {
+        bar = layer("bar", mix(surface, [255, 255, 255], lift), strength * (dark ? 1 : 0.6));
+        if (!dark || ratio(bar.frame, mixed.frame) >= 1.3) {
+          break;
+        }
+      }
       const seen = Spaces.all.every(s => mixed.all.every(f => ratio(rgb(gSennit.token(`mark-${s.color}`)), f) >= 3));
       gSennit.root.toggleAttribute("sennit-plain-marks", !seen);
     },
@@ -315,6 +296,7 @@
           }),
           separator(),
           item("New Space", () => this.openForm()),
+          item("Customize", () => gSennit.customize.open()),
           item("Containers", () => this.openContainers()),
           ...(gSennit.library.store ? [item("Your data", () => gSennit.data.open())] : []),
         ],
@@ -332,6 +314,7 @@
           item("Move later", () => this.move(space, 1), { disabled: at == Spaces.all.length - 1 }),
           separator(),
           item("New Space", () => this.openForm()),
+          item("Customize", () => gSennit.customize.open()),
           item("Containers", () => this.openContainers()),
           ...(gSennit.library.store ? [item("Your data", () => gSennit.data.open())] : []),
           item("Delete Space", () => this.delete(space), { disabled: Spaces.all.length < 2 }),

@@ -25,6 +25,7 @@ var gSennit = {
     ));
     ChromeUtils.importESModule("resource:///modules/sennit/Sleep.sys.mjs").Sleep.start();
     ChromeUtils.importESModule("resource:///modules/sennit/Accounts.sys.mjs").Accounts.start();
+    ChromeUtils.importESModule("resource:///modules/sennit/Pages.sys.mjs").Pages.start();
     if (window.toolbar.visible === false || this.root.hasAttribute("taskbartab")) {
       return; // A small window that a website opened keeps Firefox's plain toolbar.
     }
@@ -51,6 +52,7 @@ var gSennit = {
     this.spaces.init();
     this.peek.init();
     this.bookmarks.init();
+    this.addCustomize();
   },
 
   /** Puts the layout on the window. A change of place fades, everything else is immediate. */
@@ -77,6 +79,7 @@ var gSennit = {
     set("sennit-hide-tabs", now.hideTabs);
     set("sennit-hide-bar", now.hideBar);
     set("sennit-floating", now.floating);
+    set("sennit-corners", now.corners == "soft" ? "" : now.corners);
     set("sennit-density", now.spacing == "comfortable" ? "" : now.spacing);
     set("sennit-bookmarks", now.bookmarks);
 
@@ -452,13 +455,16 @@ var gSennit = {
 
   // View > Layout
 
-  MENU: [
-    ["edge", "Tabs", { top: "On top", bottom: "At the bottom", left: "On the left", right: "On the right" }],
-    ["address", "Address", { bar: "In a bar on top", column: "In the tab column" }],
-    ["hide", "Compact mode hides", { both: "Tabs and top bar", tabs: "Tabs", bar: "Top bar", titles: "Tab titles" }],
-    ["floating", "Floating address bar", { column: "In one column", always: "Always", never: "Never" }],
-    ["spacing", "Spacing", { comfortable: "Comfortable", dense: "Dense", touch: "Touch" }],
-  ],
+  /** Above Settings in the main menu, whose window Firefox builds when it is first needed. */
+  addCustomize() {
+    const settings = PanelMultiView.getViewNode(document, "appMenu-settings-button");
+    const button = document.createXULElement("toolbarbutton");
+    button.id = "sennit-menu-customize";
+    button.className = "subviewbutton";
+    button.setAttribute("label", "Customize");
+    button.addEventListener("command", () => this.customize.open());
+    settings.before(button);
+  },
 
   addMenu() {
     const menu = document.createXULElement("menu");
@@ -490,7 +496,7 @@ var gSennit = {
       return element;
     };
     popup.replaceChildren();
-    for (const [name, label, values] of this.MENU) {
+    for (const [name, label, values] of this.Layout.MENU) {
       const menu = document.createXULElement("menu");
       menu.setAttribute("label", label);
       menu.disabled = name == "address" && !side;

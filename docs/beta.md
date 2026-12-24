@@ -182,8 +182,8 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | CUS-05 | [Side panels](customization.md) | Bookmarks, history, downloads, notes and reading list work on either side | Not started |
 | CUS-06 | Saved, shared and imported layouts | Import previews changes and never runs code | Not started |
 | CUS-07 | [First launch](product.md) in its own window, before the browser starts | All ten questions work by mouse and keyboard, Back keeps every answer, skipping keeps the answers already given, and setup never returns by itself | Not started |
-| CUS-09 | [A theme for each Space](customization.md) | No color, blend, strength or pattern makes text fail its contrast at any point, and contrast themes win | Not started |
-| CUS-10 | [Customize panel](customization.md) | Every change shows at once, works by keyboard and can be undone | Not started |
+| CUS-09 | [A theme for each Space](customization.md) | No color, blend, strength or pattern makes text fail its contrast at any point, and contrast themes win | In progress |
+| CUS-10 | [Customize panel](customization.md) | Every change shows at once, works by keyboard and can be undone | In progress |
 | CUS-08 | [Role and interest suggestions](personalization.md) from Settings | Nothing changes until the person accepts a suggestion | Not started |
 
 ### M9 Daily use
@@ -264,6 +264,7 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | No fixed limit on Spaces | Proposed |
 | The set of 15 cards and their styles | Proposed |
 | A Space’s theme colors the tab strip, the top bar, the selected tab and Home, and is weakened when text would be hard to read | Decided by the owner on 25 December 2026 |
+| Settings is one page of Sennit’s own, and nothing of Firefox’s overlaps with it | Decided by the owner on 25 December 2026 |
 | Setup’s ten questions, their order and first answers, beside a small live picture of the browser | Proposed |
 | Window buttons stay visible in the one-column layout, unlike in Zen | Proposed |
 | The floating address bar is used only in one column unless the person chooses otherwise, and a new tab still shows Home | Proposed |

@@ -10,108 +10,15 @@
 {
   const { HomePictures } = ChromeUtils.importESModule("resource:///modules/sennit/HomePictures.sys.mjs");
   const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs");
-  const { PAINTS, BLENDS, PATTERNS, blend } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
-  const { rgb, ratio } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs");
+  const { PATTERNS } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { h, icon, spaces } = gSennit;
+  const { button, choice, colorControls, drops, pairs, redraw, slider, swatches, tick } = gSennit.controls;
   const { CARDS, FRAMES, WIDE } = HomeRules;
 
   const clamp = (value, least, most) => Math.max(least, Math.min(most, value));
   const byMouse = event => event?.detail > 0;
   const isRtl = element => getComputedStyle(element).direction == "rtl";
-  let radios = 0;
-
-  // The controls of the panel and of the menu of a card
-
-  /** One of a few. `options` are pairs of a value and its name. */
-  const choice = (key, legend, options, now, act, note) => {
-    const name = `sennit-choice-${++radios}`;
-    return h(
-      "fieldset",
-      { class: "choice" },
-      h("legend", {}, legend),
-      h(
-        "div",
-        {},
-        ...options.map(([value, text]) =>
-          h(
-            "label",
-            {},
-            h("input", { type: "radio", name, "data-key": `${key}-${value}`, checked: value === now, onchange: () => act(value) }),
-            h("span", {}, text)
-          )
-        )
-      ),
-      note && h("p", { class: "small muted" }, note)
-    );
-  };
-  const pairs = object => Object.entries(object);
-
-  /** `show` runs while the thumb moves, `act` once at the end. */
-  const slider = (key, name, { min, max, step = 1, unit = "" }, now, show, act) => {
-    const output = h("output", { class: "num muted" }, `${now}${unit}`);
-    const input = h("input", {
-      type: "range",
-      "aria-label": name,
-      "data-key": key,
-      min,
-      max,
-      step,
-      value: now,
-      oninput: () => {
-        output.textContent = `${input.value}${unit}`;
-        show(Number(input.value));
-      },
-      onchange: () => act(Number(input.value)),
-    });
-    return h("label", { class: "slider" }, h("span", {}, name), output, input);
-  };
-
-  const tick = (key, name, now, act) =>
-    h("label", { class: "tick" }, h("input", { type: "checkbox", "data-key": key, checked: now, onchange: e => act(e.target.checked) }), h("span", {}, name));
-
-  /** The 24 colors. `first` is an extra one before them, as value and name. */
-  const swatches = (key, legend, now, act, first) => {
-    const name = `sennit-choice-${++radios}`;
-    return h(
-      "div",
-      { class: "swatches", role: "radiogroup", "aria-label": legend },
-      ...[...(first ? [first] : []), ...Object.entries(PAINTS).map(([text, color]) => [color, text])].map(([value, text]) =>
-        h("input", {
-          type: "radio",
-          name,
-          title: text,
-          "aria-label": text,
-          "data-key": `${key}-${text}`,
-          checked: value == now,
-          style: `--mark: ${value || "var(--tint)"}`,
-          onchange: () => act(value),
-        })
-      )
-    );
-  };
-
-  const button = (key, text, act, more = {}) => h("button", { type: "button", class: "sennit-button", "data-key": key, onclick: act, ...more }, text);
-
-  /** A list of names that can each be taken away. `items` are a key, a name and what to do. */
-  const drops = (legend, items, ...more) =>
-    h(
-      "fieldset",
-      {},
-      h("legend", {}, legend),
-      ...items.map(([key, name, act]) =>
-        h(
-          "div",
-          { class: "drop" },
-          h("span", { class: "cut", dir: "auto" }, name),
-          h("button", { class: "plain tool close", title: "Remove", "aria-label": `Remove ${name}`, "data-key": `drop-${key}`, onclick: act })
-        )
-      ),
-      ...more
-    );
-
-  gSennit.controls = { button, choice, drops, tick };
-
   Object.assign(gSennit.home, {
     /** The id of the Space whose Home is being edited, or an empty text. */
     editing: "",
@@ -475,7 +382,7 @@
       const { name, styles } = CARDS[card.kind];
       const set = (key, value) => {
         this.alterCard(id, saved => (saved[key] = value));
-        this.redraw(menu, () => this.drawMenu(menu, id));
+        redraw(menu, () => this.drawMenu(menu, id));
       };
       const [least, low] = HomeRules.least(card.kind);
       const ordered = [...this.boxes.keys()];
@@ -547,17 +454,6 @@
 
     // The panel
 
-    /** Draws a part again and keeps the keyboard and the place in it where they were. */
-    redraw(part, draw) {
-      const { scrollTop } = part;
-      const key = part.contains(document.activeElement) && document.activeElement.dataset.key;
-      draw();
-      part.scrollTop = scrollTop;
-      if (key) {
-        (part.querySelector(`[data-key="${CSS.escape(key)}"]`) ?? part.querySelector("input, button"))?.focus({ preventScroll: true });
-      }
-    },
-
     drawPanel(first = false) {
       if (!this.panel) {
         return;
@@ -569,7 +465,7 @@
         return; // While a slider moves, the panel under it stays as it is.
       }
       this.panelShows = now;
-      this.redraw(this.panelBody, () => this.panelBody.replaceChildren(...this.lookControls(look, cards)));
+      redraw(this.panelBody, () => this.panelBody.replaceChildren(...this.lookControls(look, cards)));
       if (this.weaker) {
         this.panelBody.querySelector(".weaker")?.append("Drawn a little weaker, so text stays readable.");
       }
@@ -585,7 +481,7 @@
       return [
         h("p", { class: "muted" }, spaces.now.home ? `Changes stay in ${spaces.now.name}.` : "Spaces that share this Home change together."),
         one("mode", "Background", [["plain", "Plain"], ["space", "Like the Space"], ["own", "Its own colors"], ["picture", "A picture"]]),
-        ...(look.mode == "own" ? this.colorControls(look, set) : []),
+        ...(look.mode == "own" ? colorControls(look, { set, preview: change => this.preview(draft => Object.assign(draft.look, change)), keep: () => this.keep() }) : []),
         ...(look.mode == "picture" ? this.pictureControls(set) : []),
         ...(look.mode == "own" || look.mode == "plain" ? [one("pattern", "Pattern", pairs(PATTERNS))] : []),
         ...(look.pattern && (look.mode == "own" || look.mode == "plain") ? [one("ink", "Pattern shows", [[5, "Faint"], [9, "Clear"], [16, "Strong"]])] : []),
@@ -615,77 +511,6 @@
             );
           })
         ),
-      ];
-    },
-
-    colorControls(look, set) {
-      const { colors } = look;
-      const at = Math.min(this.slot, colors.length - 1);
-      const choose = color => set({ colors: colors.with(at, color) });
-      const select = slot => {
-        this.slot = slot;
-        this.drawPanel();
-      };
-      const more = () => {
-        const fresh = Object.values(PAINTS).find(c => !colors.includes(c) && ratio(rgb(c), rgb(colors[0])) > 1.6);
-        this.slot = colors.length;
-        set({ colors: [...colors, fresh] });
-      };
-      const show = key => value => this.preview(draft => (draft.look[key] = value));
-      return [
-        h(
-          "fieldset",
-          {},
-          h("legend", {}, colors.length > 1 ? "Colors, mixed into each other" : "Color"),
-          h(
-            "div",
-            { class: "slots" },
-            ...colors.map((color, n) =>
-              h("button", {
-                class: "slot",
-                "data-key": `slot-${n}`,
-                "aria-pressed": String(n == at),
-                "aria-label": `Color ${n + 1} of ${colors.length}`,
-                style: `--mark: ${color}`,
-                onclick: () => select(n),
-              })
-            ),
-            colors.length < 3 && button("more", colors.length > 1 ? "Third color" : "Mix in a second color", more),
-            colors.length > 1 && button("less", "Remove", () => set({ colors: colors.toSpliced(at, 1) }))
-          ),
-          swatches("paint", `Color ${at + 1}`, colors[at], choose),
-          h(
-            "label",
-            { class: "own" },
-            h("input", { type: "color", "data-key": "own", value: colors[at], onchange: event => choose(event.target.value) }),
-            h("span", {}, "Any other color")
-          )
-        ),
-        h(
-          "fieldset",
-          {},
-          h("legend", {}, "Ready-made blends"),
-          h(
-            "div",
-            { class: "blends" },
-            ...Object.entries(BLENDS).map(([name, list]) =>
-              h(
-                "button",
-                { "data-key": `blend-${name}`, "aria-pressed": String(list.join() == colors.join()), onclick: () => set({ colors: [...list], strength: 60 }) },
-                h("i", { style: `background: ${blend(list.map(rgb))}` }),
-                name
-              )
-            )
-          )
-        ),
-        ...(colors.length > 1
-          ? [choice("shape", "Blend", [["line", "Straight"], ["round", "From the corner"]], look.shape, shape => set({ shape }))]
-          : []),
-        ...(colors.length > 1 && look.shape == "line"
-          ? [slider("angle", "Direction", { min: 0, max: 345, step: 15, unit: "°" }, look.angle, show("angle"), () => this.keep())]
-          : []),
-        slider("strength", "Strength", { min: 0, max: 100, step: 4, unit: "%" }, look.strength, show("strength"), () => this.keep()),
-        h("p", { class: "small muted weaker" }),
       ];
     },
 

@@ -66,7 +66,8 @@ Modified Firefox files remain under the [Mozilla Public License](https://www.moz
 | Pins | The file of Spaces, `sennit/spaces.json` in the profile, with a live tab when open | Rows below the Essentials | None |
 | Containers | Firefox’s, with Sennit’s icon and color beside it in the file of Spaces | Sennit’s container list | Its four example containers and the menus that open its container settings |
 | Undo and session | Firefox’s session store | Sennit’s Undo | None |
-| Layout | One setting, `sennit.layout` | View → Layout, later Customize | Its sidebar settings and switch for vertical tabs |
+| Settings | Firefox’s settings, plus `sennit.*` | One page. `sennit/content/settings.js` adds Sennit’s sections to Firefox’s and stops with an error when an update changes the sections it takes out. | Account and sync, appearance, AI, Labs, layout, containers and recommendations |
+| Layout | One setting, `sennit.layout` | View → Layout, Customize and Settings | Its sidebar settings and switch for vertical tabs |
 
 A test opens each switched-off screen by its command and shortcut and expects Sennit’s instead.
 

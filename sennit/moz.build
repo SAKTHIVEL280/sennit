@@ -20,6 +20,7 @@ EXTRA_JS_MODULES.sennit += [
     "modules/Library.sys.mjs",
     "modules/LibraryFile.sys.mjs",
     "modules/LibraryRules.sys.mjs",
+    "modules/Pages.sys.mjs",
     "modules/Paint.sys.mjs",
     "modules/Sleep.sys.mjs",
     "modules/SleepChild.sys.mjs",

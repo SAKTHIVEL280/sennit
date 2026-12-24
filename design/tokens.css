@@ -113,6 +113,16 @@
   --sennit-icon-size: 20px;
 }
 
+:root[sennit-corners="square"] {
+  --sennit-radius-control: 2px;
+  --sennit-radius-card: 3px;
+}
+
+:root[sennit-corners="round"] {
+  --sennit-radius-control: 12px;
+  --sennit-radius-card: 16px;
+}
+
 /* Windows contrast themes own every color. */
 @media (forced-colors: active) {
   :root {

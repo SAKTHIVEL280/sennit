@@ -9,7 +9,7 @@ const WHITE = [255, 255, 255];
 
 export const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
 export const css = color => `rgb(${color.map(Math.round).join(" ")})`;
-const mix = (a, b, part) => a.map((v, i) => v + (b[i] - v) * part);
+export const mix = (a, b, part) => a.map((v, i) => v + (b[i] - v) * part);
 
 const light = color => {
   const [r, g, b] = color.map(v => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
@@ -48,6 +48,7 @@ export function tint(base, colors, strength, ink = 0) {
       return mix(text, frame, Math.max(0, part));
     };
     return {
+      strength: s,
       ends,
       all,
       frame,

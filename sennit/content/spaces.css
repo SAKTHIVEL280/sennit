@@ -38,6 +38,12 @@
     --sennit-color-divider: var(--sennit-strip-divider);
     --sennit-color-control-border: var(--sennit-strip-control-border);
     --sennit-color-focus-ring: var(--sennit-strip-text);
+    background-image: var(--sennit-strip-image);
+  }
+
+  /* In one column the address stands between the tabs, so all of it shares one drawing. */
+  &[sennit-column] :is(#sidebar-container, #nav-bar) {
+    background-attachment: fixed;
   }
 }
 
