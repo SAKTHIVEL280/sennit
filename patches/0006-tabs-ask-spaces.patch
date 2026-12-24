@@ -1,0 +1,78 @@
+Purpose: Tabs follow Spaces. A new tab gets the logins of its Space, closing never lands on an Essential,
+         closing the last tab of a Space shows Home, and closing an Essential or a pin keeps its icon.
+Feature: SPC-01, SPC-03, SPC-04, SPC-05, HOM-01
+Remove:  when Firefox offers these choices itself.
+
+--- a/browser/components/tabbrowser/content/tabbrowser.js
++++ b/browser/components/tabbrowser/content/tabbrowser.js
+@@ -4162,6 +4162,7 @@
+       if (userContextId == null && openerTab) {
+         userContextId = openerTab.getAttribute("usercontextid") || 0;
+       }
++      userContextId ??= window.gSennit?.spaces?.container;
+ 
+       if (!noInitialLabel) {
+         if (isBlankPageURL(uriString)) {
+@@ -5518,6 +5519,7 @@
+       // can be considered equivalent to closing the window.
+       if (
+         this.tabs.length == tabs.length &&
++        !window.gSennit?.spaces?.on &&
+         Services.prefs.getBoolPref("browser.tabs.closeWindowWithLastTab")
+       ) {
+         window.closeWindow(
+@@ -5628,6 +5630,10 @@
+         telemetrySource,
+       } = {}
+     ) {
++      if (window.gSennit?.spaces?.keeps(aTab)) {
++        return;
++      }
++
+       if (UserInteraction.running("browser.tabs.opening", window)) {
+         UserInteraction.finish("browser.tabs.opening", window);
+       }
+@@ -5745,6 +5751,9 @@
+      * @returns {boolean}
+      */
+     #isLastTabInWindow(tab) {
++      if (window.gSennit?.spaces?.on) {
++        return false;
++      }
+       for (const otherTab of this.tabs) {
+         if (otherTab != tab && otherTab.isOpen && !otherTab.hidden) {
+           return false;
+@@ -6269,7 +6278,11 @@
+         aExcludeTabs.push(FirefoxViewHandler.tab);
+       }
+ 
+-      let excludeTabs = new Set(aExcludeTabs);
++      let spaces = window.gSennit?.spaces;
++      let excludeTabs = new Set([
++        ...aExcludeTabs,
++        ...(spaces?.skipped(aTab) ?? []),
++      ]);
+ 
+       // If this tab has a successor, it should be selectable, since
+       // hiding or closing a tab removes that tab as a successor.
+@@ -6325,7 +6338,7 @@
+         });
+       }
+ 
+-      return tab;
++      return tab ?? spaces?.fallback;
+     }
+ 
+     _blurTab(aTab) {
+--- a/browser/base/content/browser-commands.js
++++ b/browser/base/content/browser-commands.js
+@@ -373,7 +373,8 @@
+     if (
+       event &&
+       (event.ctrlKey || event.metaKey || event.altKey) &&
+-      gBrowser.selectedTab.pinned
++      gBrowser.selectedTab.pinned &&
++      !window.gSennit?.spaces?.on
+     ) {
+       if (gBrowser.visibleTabs.length > gBrowser.pinnedTabCount) {
+         gBrowser.tabContainer.selectedIndex = gBrowser.pinnedTabCount;

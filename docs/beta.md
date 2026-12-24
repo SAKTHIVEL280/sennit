@@ -104,19 +104,19 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
-| SPC-01 | [Spaces](product.md) | Returning to a Space restores its tabs, layout and Home | Not started |
+| SPC-01 | [Spaces](product.md) | Returning to a Space restores its tabs, layout and Home | In progress |
 | LAY-06 | Profile, Space and single-window layouts | The worked example in [field tests](field-tests.md) passes | Not started |
-| SPC-02 | Containers people create, name, color and delete | A link opens in the container the rules predict and its label is visible | Not started |
+| SPC-02 | Containers people create, name, color and delete | A link opens in the container the rules predict and its label is visible | In progress |
 | SPC-03 | Destination and account rules | No case in the routing tests opens another account silently | Not started |
-| SPC-04 | [Essentials that work as in Zen](product.md) | Every rule in the Essentials section passes, including full rows and separate sets per container | Not started |
-| SPC-05 | [Pinned tabs](product.md) | A tab can be pinned by menu, keyboard and dragging. Unpinning, closing and changing the address stay separate actions | Not started |
+| SPC-04 | [Essentials that work as in Zen](product.md) | Every rule in the Essentials section passes, including full rows and separate sets per container | In progress |
+| SPC-05 | [Pinned tabs](product.md) | A tab can be pinned by menu, keyboard and dragging. Unpinning, closing and changing the address stay separate actions | In progress |
 | SPC-06 | [Tab groups](product.md) | Groups survive layout changes and restart | Not started |
 | SPC-07 | Separate profiles | One profile cannot see another’s titles, notes or logins | Not started |
-| SPC-08 | Close, undo and session restore | The [Home decision table](home.md) passes in the real browser | Not started |
+| SPC-08 | Close, undo and session restore | The [Home decision table](home.md) passes in the real browser | In progress |
 | SPC-09 | [Sleeping tabs](product.md) | Calls, uploads and unsaved forms are never put to sleep | Not started |
 | SPC-10 | Private windows | Nothing personal is shown in them or saved from them | Not started |
-| SPC-11 | Icon collection for containers and Spaces | Any icon is found by search or keyboard, offline, and scrolling holds 60 FPS | Not started |
-| SPC-12 | [Spaces as a row of icons](product.md) | With 40 Spaces every one is reachable by pointer and keyboard, each icon is at least 24 pixels and names appear on hover and focus | Not started |
+| SPC-11 | Icon collection for containers and Spaces | Any icon is found by search or keyboard, offline, and scrolling holds 60 FPS | In progress |
+| SPC-12 | [Spaces as a row of icons](product.md) | With 40 Spaces every one is reachable by pointer and keyboard, each icon is at least 24 pixels and names appear on hover and focus | In progress |
 | SPC-13 | [Peek](product.md) | Every row of the Peek tables passes, and the address shown is always that of the page in Peek | Not started |
 
 ### M4 Home

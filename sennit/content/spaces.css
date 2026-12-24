@@ -1,0 +1,461 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Spaces: the row of icons, the name above the tabs, the form, the message and the Space's color. */
+
+:root[sennit][sennit-tint] {
+  #sidebar-container,
+  #TabsToolbar,
+  &[sennit-column] #nav-bar {
+    --sennit-color-frame: var(--sennit-strip-frame);
+    --sennit-color-text: var(--sennit-strip-text);
+    --sennit-color-hover: var(--sennit-strip-hover);
+    --sennit-color-text-muted: var(--sennit-strip-muted);
+    --sennit-color-divider: var(--sennit-strip-divider);
+    --sennit-color-control-border: var(--sennit-strip-control-border);
+    --sennit-color-focus-ring: var(--sennit-strip-text);
+  }
+}
+
+.sennit-icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sennit-tile {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  color: var(--mark);
+
+  &.full {
+    background: var(--mark);
+    color: var(--sennit-color-surface);
+  }
+
+  /* A strong theme can come close to an icon's color. Then the icons use the color of the text. */
+  :root[sennit-plain-marks] #sennit-spaces &:not(.full) {
+    color: var(--sennit-color-text);
+  }
+
+  @media (forced-colors: active) {
+    border: 1px solid currentColor;
+  }
+}
+
+/* Buttons of the strip share one look. */
+#sennit-space-name,
+.sennit-space-button,
+.sennit-space,
+.sennit-more,
+.sennit-add {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  color: var(--sennit-color-text);
+  font: inherit;
+  border-radius: var(--sennit-radius-control);
+  transition: background-color var(--sennit-duration-fast) var(--sennit-ease-fade);
+
+  &:hover {
+    background-color: var(--sennit-color-hover);
+  }
+
+  &:focus-visible {
+    outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
+    outline-offset: calc(-1 * var(--sennit-focus-width));
+  }
+
+  > span[dir] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* The Space's name stands above its tabs. */
+#sennit-space-name {
+  flex: none;
+  display: flex;
+  align-items: center;
+  height: calc(var(--sennit-tab-height) - 6px);
+  margin-inline: 0 var(--sennit-space-2);
+  padding-inline: var(--sennit-space-4) var(--sennit-space-2);
+  font-weight: var(--sennit-weight-strong);
+
+  #tabbrowser-tabs:is([orient="horizontal"], :not([expanded])) > & {
+    display: none;
+  }
+}
+
+/* The row of Spaces at the bottom of the column. */
+#sidebar-container:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+
+  > sidebar-main {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+  }
+}
+
+#sennit-spaces {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: var(--sennit-space-2);
+
+  > .sennit-space-button {
+    display: none;
+  }
+
+  :root[sennit-rail] & {
+    > .sennit-space-button {
+      display: grid;
+      width: var(--sennit-tab-height);
+      height: var(--sennit-tab-height);
+
+      > span[dir] {
+        display: none;
+      }
+    }
+
+    > :not(.sennit-space-button) {
+      display: none;
+    }
+  }
+}
+
+.sennit-dock {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+
+.sennit-space {
+  flex: 1 1 var(--sennit-control-height);
+  min-width: 24px;
+  max-width: var(--sennit-control-height);
+  height: var(--sennit-control-height);
+  display: grid;
+  place-items: center;
+
+  &.on .sennit-tile {
+    width: 24px;
+    height: 24px;
+    background: var(--mark);
+    color: var(--sennit-color-frame);
+  }
+
+  &.over {
+    background-color: var(--sennit-color-divider);
+  }
+}
+
+.sennit-more,
+.sennit-add,
+#sennit-message > .close {
+  flex: none;
+  width: var(--sennit-control-height);
+  height: var(--sennit-control-height);
+  background: center / 16px no-repeat;
+  -moz-context-properties: fill;
+  fill: currentColor;
+}
+
+.sennit-more {
+  background-image: url("chrome://global/skin/icons/arrow-up.svg");
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.sennit-add {
+  background-image: url("chrome://global/skin/icons/plus.svg");
+}
+
+/* With tabs on top or at the bottom, one button opens the list of Spaces. */
+#tabbrowser-tabs > .sennit-space-button {
+  display: none;
+}
+
+#tabbrowser-tabs[orient="horizontal"] > .sennit-space-button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sennit-space-2);
+  max-width: 200px;
+  height: var(--sennit-tab-height);
+  padding-inline: var(--sennit-space-2);
+  margin-inline-end: var(--sennit-space-1);
+
+  :root[sennit-short] & > span[dir] {
+    display: none;
+  }
+}
+
+/* A pin or an Essential without an open page steps back. */
+.tabbrowser-tab[sennit-idle] .tab-stack {
+  opacity: 0.6;
+}
+
+/* The message with Undo */
+#sennit-message {
+  position: absolute;
+  inset-block-end: var(--sennit-space-4);
+  inset-inline: 0;
+  margin-inline: auto;
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--sennit-space-4));
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: var(--sennit-space-2);
+  padding: var(--sennit-space-1) var(--sennit-space-1) var(--sennit-space-1) var(--sennit-space-4);
+  border-radius: var(--sennit-radius-card);
+  background: var(--sennit-color-text);
+  color: var(--sennit-color-surface);
+  box-shadow: var(--sennit-shadow-raised);
+
+  > span {
+    overflow-wrap: anywhere;
+  }
+
+  > button {
+    appearance: none;
+    min-height: var(--sennit-control-height);
+    padding-inline: var(--sennit-space-3);
+    border: 0;
+    border-radius: var(--sennit-radius-control);
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: var(--sennit-weight-strong);
+
+    &:hover {
+      background-color: color-mix(in srgb, currentColor 16%, transparent);
+    }
+
+    &:focus-visible {
+      outline: var(--sennit-focus-width) solid currentColor;
+      outline-offset: calc(-1 * var(--sennit-focus-width));
+    }
+
+    &.close {
+      background-image: url("chrome://global/skin/icons/close.svg");
+      padding: 0;
+    }
+  }
+}
+
+/* The form for a Space stands where the page is. */
+#sennit-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: var(--sennit-space-8) max(48px, (100% - 560px) / 2);
+  display: grid;
+  align-content: start;
+  gap: var(--sennit-space-6);
+  background: var(--sennit-color-surface);
+  color: var(--sennit-color-text);
+  font: var(--sennit-weight-regular) var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
+
+  h1 {
+    margin: 0;
+    font: var(--sennit-weight-statement) var(--sennit-text-title) / var(--sennit-line-title) var(--sennit-font-display);
+  }
+
+  h3 {
+    margin: var(--sennit-space-4) 0 var(--sennit-space-2);
+    font: inherit;
+    color: var(--sennit-color-text-muted);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend,
+  label.name {
+    display: block;
+    padding: 0;
+    margin-block-end: 6px;
+    font-weight: var(--sennit-weight-strong);
+  }
+
+  .note {
+    color: var(--sennit-color-text-muted);
+    font-size: var(--sennit-text-small);
+    line-height: var(--sennit-line-small);
+  }
+}
+
+.sennit-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sennit-space-2) var(--sennit-space-4);
+}
+
+.sennit-field {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--sennit-control-height);
+  margin: 0;
+  padding: 5px 10px;
+  border: var(--sennit-border-width) solid var(--sennit-color-control-border);
+  border-radius: var(--sennit-radius-control);
+  background: var(--sennit-color-surface);
+  color: inherit;
+  font: inherit;
+}
+
+.sennit-button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sennit-control-height);
+  margin: 0;
+  padding: 0 var(--sennit-space-4);
+  border: var(--sennit-border-width) solid var(--sennit-color-control-border);
+  border-radius: var(--sennit-radius-control);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+
+  &:hover {
+    background: var(--sennit-color-hover);
+  }
+
+  &.main {
+    border-color: var(--sennit-color-action);
+    background: var(--sennit-color-action);
+    color: var(--sennit-color-on-action);
+  }
+}
+
+.sennit-field,
+.sennit-button,
+.sennit-icons button,
+.sennit-dots input,
+.sennit-choice input {
+  &:focus-visible {
+    outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+.sennit-look {
+  display: flex;
+  align-items: center;
+  gap: var(--sennit-space-2);
+}
+
+.sennit-dots {
+  display: flex;
+  gap: var(--sennit-space-1);
+
+  input {
+    appearance: none;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    border: 4px solid var(--sennit-color-surface);
+    border-radius: 50%;
+    background: var(--mark);
+
+    &:checked {
+      border-width: 3px;
+      box-shadow: 0 0 0 2px var(--mark);
+    }
+  }
+}
+
+.sennit-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sennit-space-2);
+  padding-block: 6px;
+
+  input {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 2px 0;
+    accent-color: var(--sennit-color-action);
+  }
+
+  > span {
+    min-width: 0;
+    display: grid;
+    overflow-wrap: anywhere;
+  }
+}
+
+.sennit-wrong {
+  margin-block-start: var(--sennit-space-1) !important;
+  color: var(--sennit-color-danger);
+}
+
+.sennit-icons {
+  margin-block-start: var(--sennit-space-3);
+  max-height: 320px;
+  overflow: auto;
+  padding: var(--sennit-focus-width) var(--sennit-space-1) var(--sennit-space-1) var(--sennit-focus-width);
+
+  &[hidden] {
+    display: none;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 36px);
+    justify-content: space-between;
+  }
+
+  button {
+    appearance: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--sennit-radius-control);
+    background: none;
+    color: inherit;
+
+    &:hover {
+      background: var(--sennit-color-hover);
+    }
+
+    &[aria-pressed="true"] {
+      background: var(--sennit-color-divider);
+    }
+  }
+}

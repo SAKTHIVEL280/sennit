@@ -20,6 +20,9 @@ var gSennit = {
     ({ Layout: this.Layout } = ChromeUtils.importESModule(
       "resource:///modules/sennit/Layout.sys.mjs"
     ));
+    ({ SpaceRules: this.SpaceRules } = ChromeUtils.importESModule(
+      "resource:///modules/sennit/SpaceRules.sys.mjs"
+    ));
     if (window.toolbar.visible === false || this.root.hasAttribute("taskbartab")) {
       return; // A small window that a website opened keeps Firefox's plain toolbar.
     }
@@ -41,6 +44,7 @@ var gSennit = {
     this.watchEdges();
     this.watchEssentials();
     this.watchAddress();
+    this.spaces.init();
   },
 
   /** Puts the layout on the window. A change of place fades, everything else is immediate. */
@@ -405,21 +409,11 @@ var gSennit = {
     }
   },
 
-  // Essentials fill their rows: at most four in a row, as even as possible, and every row full.
-
-  spans(count) {
-    const rows = Math.ceil(count / 4);
-    const spans = [];
-    for (let row = 0; row < rows; row++) {
-      const inRow = Math.floor(count / rows) + (row < count % rows ? 1 : 0);
-      spans.push(...Array(inRow).fill(12 / inRow));
-    }
-    return spans;
-  },
+  // Essentials fill their rows, see SpaceRules.rows.
 
   layEssentials() {
     const tabs = gBrowser.tabs.filter(t => t.pinned && !t.hidden);
-    const spans = this.spans(tabs.length);
+    const spans = this.SpaceRules.rows(tabs.length);
     tabs.forEach((tab, i) => (tab.style.gridColumn = `span ${spans[i]}`));
   },
 

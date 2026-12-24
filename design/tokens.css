@@ -20,6 +20,15 @@
   --sennit-color-warning: #7a4d00;
   --sennit-color-danger: #a3261b;
 
+  /* Colors of Spaces and containers */
+  --sennit-mark-violet: #7a3e9d;
+  --sennit-mark-blue: #2560b0;
+  --sennit-mark-teal: #0b6e80;
+  --sennit-mark-leaf: #3f7a1f;
+  --sennit-mark-ochre: #80630f;
+  --sennit-mark-orange: #a84d08;
+  --sennit-mark-rose: #a8305c;
+
   /* Type */
   --sennit-font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --sennit-font-display: "Hanken Grotesk", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
@@ -82,6 +91,13 @@
     --sennit-color-focus-ring: #5cc79f;
     --sennit-color-warning: #f0c060;
     --sennit-color-danger: #ff9c8f;
+    --sennit-mark-violet: #cda6e4;
+    --sennit-mark-blue: #8ebbf2;
+    --sennit-mark-teal: #6cc6d6;
+    --sennit-mark-leaf: #a3cf7b;
+    --sennit-mark-ochre: #dbbd58;
+    --sennit-mark-orange: #f2ab73;
+    --sennit-mark-rose: #f39bb8;
     --sennit-shadow-raised: 0 4px 16px rgb(0 0 0 / 0.48);
   }
 }

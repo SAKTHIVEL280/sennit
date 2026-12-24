@@ -1,0 +1,84 @@
+// The rules of Spaces, pins and Essentials, without a browser. Run with: node tests/spaces.mjs
+import assert from "node:assert/strict";
+import { SpaceRules as R } from "../sennit/modules/SpaceRules.sys.mjs";
+
+let n = 0;
+const id = () => `id${++n}`;
+
+// A new profile, and a file that is damaged or empty, always gives one usable Space.
+for (const saved of [undefined, null, {}, { spaces: [] }, { spaces: "x" }, { spaces: [null, 3, { name: "" }] }]) {
+  const data = R.clean(saved, id);
+  assert.equal(data.spaces.length, 1);
+  assert.equal(data.spaces[0].name, "Personal");
+  assert.equal(data.spaces[0].container, 0);
+}
+
+// Known fields stay, unknown ones go, and a repeated id does not make two Spaces one.
+let data = R.clean(
+  {
+    spaces: [
+      { id: "a", name: "  Thesis ", icon: "school", color: "violet", container: 2, evil: 1 },
+      { id: "a", name: "Copy", color: "no such color", container: -4 },
+    ],
+    essentials: { 2: [{ id: "e", url: "https://mail.example/", title: "Inbox" }, { url: "javascript:alert(1)" }] },
+  },
+  id
+);
+assert.equal(data.spaces[0].name, "Thesis");
+assert.equal("evil" in data.spaces[0], false);
+assert.notEqual(data.spaces[0].id, data.spaces[1].id);
+assert.deepEqual([data.spaces[1].color, data.spaces[1].container], ["violet", 0]);
+assert.equal(data.essentials[2].length, 1);
+
+// Essentials fill their rows: at most four in a row and no empty place.
+assert.deepEqual(R.rows(1), [12]);
+assert.deepEqual(R.rows(4), [3, 3, 3, 3]);
+assert.deepEqual(R.rows(5), [4, 4, 4, 6, 6]);
+assert.deepEqual(R.rows(9), Array(9).fill(4));
+for (let count = 1; count <= 12; count++) {
+  assert.equal(R.rows(count).length, count);
+  assert.equal(R.rows(count).reduce((a, b) => a + b) % 12, 0);
+}
+
+// At most 12 Essentials, one per address, and only from the same container.
+data = R.clean({ spaces: [{ id: "a", name: "A", container: 2 }] }, id);
+for (let i = 0; i < 12; i++) {
+  assert.equal(R.canAddEssential(data, 2, `https://s${i}.example/`, 2), "");
+  data.essentials[2] = [...(data.essentials[2] ?? []), { id: id(), url: `https://s${i}.example/`, title: "" }];
+}
+assert.equal(R.canAddEssential(data, 2, "https://one-more.example/", 2), "full");
+assert.equal(R.canAddEssential(data, 5, "https://s1.example/", 2), "other container");
+assert.equal(R.canAddEssential(R.clean(null, id), 0, "about:config", 0), "no address");
+data.essentials[2].length = 3;
+assert.equal(R.canAddEssential(data, 2, "https://s1.example/", 2), "there already");
+
+// Which tabs a window shows. A tab without a Space belongs to the current one.
+const spaces = [{ id: "a", container: 2 }, { id: "b", container: 0 }];
+const shown = (tab, now) => R.isShown(tab, spaces.find(s => s.id == now));
+assert.equal(shown({ space: "a" }, "a"), true);
+assert.equal(shown({ space: "a" }, "b"), false);
+assert.equal(shown({ essential: true, container: 2 }, "a"), true);
+assert.equal(shown({ essential: true, container: 2 }, "b"), false);
+assert.equal(shown({ essential: true, container: 0 }, "b"), true);
+
+// The Home decision table: only open tabs of this Space count as Here. A live Essential is Elsewhere.
+const here = tabs => R.isEmpty(tabs, spaces[0]);
+assert.equal(here([]), true);
+assert.equal(here([{ essential: true, container: 2, live: true }]), true);
+assert.equal(here([{ space: "a", pin: true, live: false }]), true);
+assert.equal(here([{ space: "a", pin: true, live: true }]), false);
+assert.equal(here([{ space: "a", live: false }]), false); // A sleeping tab is still open.
+assert.equal(here([{ space: "b", live: true }]), true);
+
+// The last Space cannot be deleted, and a deleted one comes back where it was.
+data = R.clean({ spaces: [{ id: "a", name: "A" }, { id: "b", name: "B" }, { id: "c", name: "C" }] }, id);
+const gone = R.remove(data, "b");
+assert.deepEqual(data.spaces.map(s => s.id), ["a", "c"]);
+R.putBack(data, gone);
+assert.deepEqual(data.spaces.map(s => s.id), ["a", "b", "c"]);
+R.remove(data, "a");
+R.remove(data, "b");
+assert.equal(R.remove(data, "c"), null);
+assert.equal(data.spaces.length, 1);
+
+console.log("PASS Spaces: damaged files, containers, Essentials, pins, Home and the last Space");

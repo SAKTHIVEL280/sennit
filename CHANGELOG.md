@@ -6,6 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- Spaces with their own tabs, logins, pins and color, and Essentials for each container. Seen in Firefox for Linux, not yet in Windows (SPC-01, SPC-04, SPC-05, SPC-12).
 - Sennit's own look in the browser window, with tabs on any of the four edges, one column, compact mode and a View → Layout menu. Seen in Firefox for Linux, not yet in Windows (DSN-01, LAY-01, LAY-02, LAY-09 to LAY-11).
 - The tab column can be dragged wider or narrower, from 200 to 360 pixels, also with the arrow keys (LAY-01)
 - [Clickable designs](design/screens.html) of the browser window, Home, New Space and first launch, approved by the owner on 24 December 2026. One offline page, with the directions that were not chosen. Tabs can be dragged or right-clicked to pin them or make them Essentials.

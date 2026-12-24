@@ -1,0 +1,534 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Spaces in one window: which tabs belong where, which ones show, and what closing them does.
+   Essentials are Firefox's pinned tabs. A pin is an ordinary tab with a remembered address. */
+
+"use strict";
+
+{
+  const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
+  const { SpaceRules } = ChromeUtils.importESModule("resource:///modules/sennit/SpaceRules.sys.mjs");
+
+  // Notes on a tab. Firefox keeps them with the session.
+  const SPACE = "sennit.space"; // the Space it belongs to
+  const ANCHOR = "sennit.anchor"; // the Essential or pin it shows
+  const IDLE = "sennit.idle"; // that Essential or pin has no open page
+  const EMPTY = "sennit.empty"; // the hidden page behind Home
+
+  const read = (tab, key) => SessionStore.getCustomTabValue(tab, key);
+  const write = (tab, key, value) =>
+    value ? SessionStore.setCustomTabValue(tab, key, value) : SessionStore.deleteCustomTabValue(tab, key);
+
+  gSennit.spaces = {
+    /** Private windows have no Spaces, Essentials or pins, so nothing personal shows in them. */
+    on: false,
+    now: null,
+    last: new Map(),
+    leaving: new WeakSet(),
+
+    async init() {
+      if (PrivateBrowsingUtils.isWindowPrivate(window)) {
+        return;
+      }
+      await SessionStore.promiseInitialized;
+      if (window.closed) {
+        return;
+      }
+      this.on = true;
+      this.now = Spaces.get(SessionStore.getCustomWindowValue(window, SPACE));
+      const tabs = gBrowser.tabContainer;
+      const on = (type, act) => tabs.addEventListener(type, act);
+      on("TabOpen", e => this.opened(e.target));
+      on("TabSelect", e => this.selected(e.target));
+      on("TabPinned", e => this.pinned(e.target));
+      on("TabUnpinned", e => this.unpinned(e.target));
+      on("TabMove", () => this.saveOrder());
+      on("SSTabRestoring", e => this.restored(e.target));
+      window.addEventListener("SSWindowRestored", () => this.refresh());
+      gBrowser.addProgressListener({
+        QueryInterface: ChromeUtils.generateQI(["nsIWebProgressListener", "nsISupportsWeakReference"]),
+        onLocationChange: () => this.leftHome(),
+      });
+      const stop = Spaces.listen(() => this.refresh());
+      window.addEventListener("unload", stop, { once: true });
+      this.refresh();
+    },
+
+    // What a tab is
+
+    isEmptyPage(tab) {
+      return !!read(tab, EMPTY);
+    },
+
+    describe(tab) {
+      return {
+        essential: tab.pinned,
+        container: tab.userContextId,
+        space: read(tab, SPACE) || this.now.id,
+        pin: !tab.pinned && !!read(tab, ANCHOR),
+        live: !read(tab, IDLE),
+      };
+    },
+
+    /** Every tab of the window except the hidden page behind Home. */
+    get tabs() {
+      return gBrowser.tabs.filter(tab => !tab.closing && !this.isEmptyPage(tab));
+    },
+
+    tabsOf(space) {
+      return this.tabs.filter(tab => {
+        const what = this.describe(tab);
+        return !what.essential && what.space == space.id;
+      });
+    },
+
+    openCount(space) {
+      return this.tabsOf(space).filter(tab => this.describe(tab).live).length;
+    },
+
+    get isEmpty() {
+      return SpaceRules.isEmpty(this.tabs.map(tab => this.describe(tab)), this.now);
+    },
+
+    // Showing
+
+    /** Firefox refuses to hide a selected or pinned tab, and one that shares the screen, which is right to stay. */
+    setHidden(tab, hide) {
+      if (tab.hidden == hide || (hide && tab.linkedBrowser._sharingState?.webRTC?.sharing)) {
+        return;
+      }
+      tab.toggleAttribute("hidden", hide);
+      gBrowser.tabContainer._invalidateCachedVisibleTabs();
+      gBrowser.tabContainer._updateCloseButtons();
+      tab.dispatchEvent(new CustomEvent(hide ? "TabHide" : "TabShow", { bubbles: true }));
+    },
+
+    showTabs() {
+      for (const tab of gBrowser.tabs) {
+        const show = !this.isEmptyPage(tab) && SpaceRules.isShown(this.describe(tab), this.now);
+        this.setHidden(tab, !show);
+      }
+      gSennit.layEssentials();
+    },
+
+    switchTo(space, wanted = null) {
+      const old = this.now;
+      const tab = gBrowser.selectedTab;
+      if (!tab.pinned && !this.isEmptyPage(tab) && read(tab, SPACE) == old.id) {
+        this.last.set(old.id, tab);
+      }
+      this.now = Spaces.get(space.id);
+      SessionStore.setCustomWindowValue(window, SPACE, this.now.id);
+      const open = this.tabsOf(this.now).filter(t => this.describe(t).live);
+      const last = this.last.get(this.now.id);
+      const next =
+        wanted ??
+        (open.includes(last) ? last : open.sort((a, b) => b.lastAccessed - a.lastAccessed)[0]) ??
+        this.emptyPage();
+      this.setHidden(next, this.isEmptyPage(next));
+      gBrowser.selectedTab = next;
+      this.showTabs();
+      this.draw();
+    },
+
+    /** Firefox always needs a selected tab, so behind Home is a hidden blank one with the Space's logins. */
+    emptyPage() {
+      const old = gBrowser.tabs.filter(tab => !tab.closing && this.isEmptyPage(tab));
+      let page = old.find(tab => tab.userContextId == this.now.container);
+      if (!page) {
+        this.adding = true;
+        page = gBrowser.addTrustedTab("about:blank", {
+          skipAnimation: true,
+          userContextId: this.now.container,
+        });
+        this.adding = false;
+        write(page, EMPTY, "1");
+        this.setHidden(page, true);
+      }
+      for (const tab of old) {
+        if (tab != page && !tab.selected) {
+          this.remove(tab);
+        }
+      }
+      return page;
+    },
+
+    /** An address typed on Home opened in the hidden page, so that page is a tab now. */
+    leftHome() {
+      const tab = gBrowser.selectedTab;
+      if (this.isEmptyPage(tab) && gBrowser.currentURI.spec != "about:blank") {
+        write(tab, EMPTY, "");
+        write(tab, SPACE, this.now.id);
+        this.showTabs();
+        this.draw();
+      }
+    },
+
+    // Firefox tells us what happened to a tab
+
+    opened(tab) {
+      if (this.adding) {
+        return;
+      }
+      const from = tab.openerTab;
+      const space = (from && !from.pinned && read(from, SPACE)) || this.now.id;
+      write(tab, SPACE, space);
+      this.showTabs();
+      this.draw();
+    },
+
+    restored(tab) {
+      if (!read(tab, SPACE) && !tab.pinned && !this.isEmptyPage(tab)) {
+        write(tab, SPACE, this.now.id);
+      }
+      this.showTabs();
+      this.draw();
+    },
+
+    /** A tab that something else selected, such as Undo or a notification, brings its Space along. */
+    selected(tab) {
+      if (read(tab, IDLE)) {
+        write(tab, IDLE, "");
+      }
+      if (this.isEmptyPage(tab)) {
+        this.setHidden(tab, true); // Firefox shows every tab that gets selected.
+        this.draw();
+        return;
+      }
+      const what = this.describe(tab);
+      if (!SpaceRules.isShown(what, this.now)) {
+        const space = what.essential
+          ? Spaces.all.find(s => s.container == what.container)
+          : Spaces.all.find(s => s.id == what.space);
+        if (space) {
+          this.switchTo(space, tab);
+          return;
+        }
+      }
+      this.draw();
+    },
+
+    // Hooks in Firefox's own tab code, see patches/0006
+
+    /** New tabs use the Space's logins, unless the caller or the page that opened them says otherwise. */
+    get container() {
+      return this.on ? this.now.container : 0;
+    },
+
+    /** Tabs that closing another one must not land on: Essentials, and pins without a page. */
+    skipped(closing) {
+      if (!this.on) {
+        return [];
+      }
+      return gBrowser.tabs.filter(tab => {
+        const what = this.describe(tab);
+        return tab != closing && (what.essential || !what.live || this.isEmptyPage(tab));
+      });
+    },
+
+    /** Where closing the last tab of a Space lands. */
+    get fallback() {
+      return this.on ? this.emptyPage() : null;
+    },
+
+    /** Closing an Essential or a pin puts its page away and keeps the icon. Home has nothing to close. */
+    keeps(tab) {
+      if (!this.on || this.leaving.has(tab)) {
+        return false;
+      }
+      if (this.isEmptyPage(tab)) {
+        return true;
+      }
+      if (!read(tab, ANCHOR)) {
+        return false;
+      }
+      this.reset(tab);
+      return true;
+    },
+
+    // Essentials and pins
+
+    anchorOf(tab) {
+      const id = read(tab, ANCHOR);
+      const space = Spaces.all.find(s => s.id == read(tab, SPACE));
+      const anchors = tab.pinned ? Spaces.essentials(tab.userContextId) : (space?.pins ?? []);
+      return anchors.find(a => a.id == id);
+    },
+
+    addAnchorTab(anchor, { container, space = "", index }) {
+      this.adding = true;
+      const tab = gBrowser.addTrustedTab(anchor.url, {
+        createLazyBrowser: true,
+        lazyTabTitle: anchor.title || anchor.url,
+        skipAnimation: true,
+        userContextId: container,
+      });
+      // Not with addTab's own option: making a tab without a page restores one, and that unpins it.
+      if (!space) {
+        gBrowser.pinTab(tab);
+      }
+      if (index != undefined) {
+        gBrowser.moveTabTo(tab, { tabIndex: index });
+      }
+      this.adding = false;
+      write(tab, ANCHOR, anchor.id);
+      write(tab, IDLE, "1");
+      write(tab, SPACE, space);
+      tab.setAttribute("image", `page-icon:${anchor.url}`);
+      return tab;
+    },
+
+    remove(tab) {
+      this.leaving.add(tab);
+      gBrowser.removeTab(tab, { skipPermitUnload: true, skipSessionStore: true, closeWindowWithLastTab: false });
+    },
+
+    /** Page warnings come first. Then the tab is replaced by one that loads the saved address on the next click. */
+    async reset(tab) {
+      if (read(tab, IDLE) && !tab.selected) {
+        return;
+      }
+      if (tab.linkedPanel && (await gBrowser.runBeforeUnloadForTabs([tab]))) {
+        return;
+      }
+      const anchor = this.anchorOf(tab);
+      if (tab.closing || !anchor) {
+        return;
+      }
+      if (tab.selected) {
+        gBrowser._blurTab(tab);
+      }
+      this.addAnchorTab(anchor, {
+        container: tab.userContextId,
+        space: tab.pinned ? "" : read(tab, SPACE),
+        index: tab._tPos,
+      });
+      this.remove(tab);
+      this.showTabs();
+      this.draw();
+    },
+
+    /** Firefox's pinning is the one way to add an Essential, so its menu, dragging and extensions all work. */
+    pinned(tab) {
+      if (this.adding || read(tab, ANCHOR)) {
+        gSennit.layEssentials();
+        return;
+      }
+      const url = tab.linkedBrowser.currentURI.spec;
+      const why = SpaceRules.canAddEssential(Spaces.data, tab.userContextId, url, this.now.container);
+      if (why) {
+        gBrowser.unpinTab(tab);
+        gSennit.say(
+          {
+            "no address": "Only web pages can be Essentials",
+            "other container": "This tab uses the logins of another container",
+            "there already": "This page is already an Essential",
+            full: "There is room for 12 Essentials",
+          }[why]
+        );
+        return;
+      }
+      const anchor = { id: Spaces.newId(), url, title: tab.label };
+      const container = tab.userContextId;
+      write(tab, ANCHOR, anchor.id);
+      write(tab, SPACE, "");
+      const undo = Spaces.change(data => {
+        data.essentials[container] = [...(data.essentials[container] ?? []), anchor];
+      });
+      this.saveOrder();
+      gSennit.say("Added to Essentials", undo);
+    },
+
+    unpinned(tab) {
+      const anchor = read(tab, ANCHOR);
+      if (!anchor) {
+        return;
+      }
+      write(tab, ANCHOR, "");
+      write(tab, SPACE, this.now.id);
+      const container = tab.userContextId;
+      const undo = Spaces.change(data => {
+        data.essentials[container] = (data.essentials[container] ?? []).filter(e => e.id != anchor);
+      });
+      gSennit.say("Removed from Essentials", undo);
+    },
+
+    pin(tab) {
+      const url = tab.linkedBrowser.currentURI.spec;
+      if (!SpaceRules.canKeep(url)) {
+        gSennit.say("Only web pages can be pinned");
+        return;
+      }
+      const anchor = { id: Spaces.newId(), url, title: tab.label };
+      const space = read(tab, SPACE);
+      write(tab, ANCHOR, anchor.id);
+      if (tab.group) {
+        gBrowser.ungroupTab(tab);
+      }
+      const undo = Spaces.change(data => data.spaces.find(s => s.id == space).pins.push(anchor));
+      gSennit.say(`Pinned to ${Spaces.get(space).name}`, undo);
+    },
+
+    unpin(tab) {
+      const anchor = read(tab, ANCHOR);
+      const undo = Spaces.change(data => {
+        for (const space of data.spaces) {
+          space.pins = space.pins.filter(p => p.id != anchor);
+        }
+      });
+      gSennit.say("Unpinned", undo);
+    },
+
+    moveTo(tab, space) {
+      const from = read(tab, SPACE);
+      if (read(tab, ANCHOR)) {
+        return;
+      }
+      if (tab.selected) {
+        gBrowser._blurTab(tab);
+      }
+      write(tab, SPACE, space.id);
+      this.showTabs();
+      this.draw();
+      gSennit.say(`Moved to ${space.name}`, () => {
+        write(tab, SPACE, from);
+        this.showTabs();
+        this.draw();
+      });
+    },
+
+    /** Makes this window's tabs agree with the saved Spaces, pins and Essentials. */
+    refresh() {
+      this.now = Spaces.get(this.now.id);
+      const wanted = new Map();
+      for (const [container, anchors] of Object.entries(Spaces.data.essentials)) {
+        for (const anchor of anchors) {
+          wanted.set(anchor.id, { anchor, container: Number(container), space: "" });
+        }
+      }
+      for (const space of Spaces.all) {
+        for (const anchor of space.pins) {
+          wanted.set(anchor.id, { anchor, container: space.container, space: space.id });
+        }
+      }
+      const have = new Set();
+      for (const tab of this.tabs) {
+        const id = read(tab, ANCHOR);
+        if (!id) {
+          continue;
+        }
+        const want = wanted.get(id);
+        if (want && !have.has(id) && !!want.space != tab.pinned) {
+          have.add(id);
+        } else if (read(tab, IDLE) && !tab.selected) {
+          this.remove(tab);
+        } else {
+          // It is no Essential or pin any more, and its page is open, so it stays as an ordinary tab.
+          write(tab, ANCHOR, "");
+          write(tab, SPACE, Spaces.all.some(s => s.id == read(tab, SPACE)) ? read(tab, SPACE) : this.now.id);
+          if (tab.pinned) {
+            gBrowser.unpinTab(tab);
+          }
+        }
+      }
+      for (const [id, want] of wanted) {
+        if (!have.has(id)) {
+          this.addAnchorTab(want.anchor, want);
+        }
+      }
+      this.sort([...wanted.keys()]);
+      const tab = gBrowser.selectedTab;
+      this.switchTo(this.now, !this.isEmptyPage(tab) && this.tabsShown.includes(tab) ? tab : null);
+    },
+
+    get tabsShown() {
+      return this.tabs.filter(tab => SpaceRules.isShown(this.describe(tab), this.now));
+    },
+
+    /** Essentials and pins stand in the saved order, and pins come before the other tabs. */
+    sort(ids) {
+      this.sorting = true;
+      const byId = new Map(this.tabs.map(tab => [read(tab, ANCHOR), tab]));
+      let pinned = 0;
+      let index = gBrowser.pinnedTabCount;
+      for (const id of ids) {
+        const tab = byId.get(id);
+        const to = tab?.pinned ? pinned++ : index++;
+        if (tab && tab._tPos != to) {
+          gBrowser.moveTabTo(tab, { tabIndex: to });
+        }
+      }
+      this.sorting = false;
+    },
+
+    /** The person dragged a tab. Essentials and pins remember the new order. */
+    saveOrder() {
+      if (this.sorting || this.adding) {
+        return;
+      }
+      const order = this.tabs.map(tab => read(tab, ANCHOR));
+      const sort = anchors => anchors.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+      const lists = data => [...Object.values(data.essentials), ...data.spaces.map(s => s.pins)];
+      const before = JSON.stringify(lists(Spaces.data));
+      if (before != JSON.stringify(lists(structuredClone(Spaces.data)).map(sort))) {
+        Spaces.change(data => lists(data).forEach(sort));
+      }
+    },
+
+    // Whole Spaces
+
+    create({ name, icon, color, container, theme = {}, home = null }) {
+      const space = { id: Spaces.newId(), name, icon, color, container, theme, home, pins: [] };
+      Spaces.change(data => data.spaces.push(space));
+      this.switchTo(space);
+      return space;
+    },
+
+    edit(space, change) {
+      return Spaces.change(data => Object.assign(data.spaces.find(s => s.id == space.id), change));
+    },
+
+    move(space, by) {
+      const undo = Spaces.change(data => {
+        const from = data.spaces.findIndex(s => s.id == space.id);
+        data.spaces.splice(from + by, 0, data.spaces.splice(from, 1)[0]);
+      });
+      gSennit.say(`Moved ${space.name}`, undo);
+    },
+
+    /** Page warnings come first. One Undo brings the Space, its pins and its tabs back. */
+    async delete(space) {
+      if (Spaces.all.length < 2) {
+        return;
+      }
+      const tabs = this.tabsOf(space);
+      if (await gBrowser.runBeforeUnloadForTabs(tabs.filter(tab => tab.linkedPanel))) {
+        return;
+      }
+      const closed = tabs.filter(tab => !read(tab, ANCHOR)).map(tab => SessionStore.getTabState(tab));
+      const at = Spaces.all.findIndex(s => s.id == space.id);
+      if (this.now.id == space.id) {
+        this.switchTo(Spaces.all[at + 1] ?? Spaces.all[at - 1]);
+      }
+      tabs.forEach(tab => this.remove(tab));
+      const undo = Spaces.change(data => SpaceRules.remove(data, space.id));
+      gSennit.say(`Deleted ${space.name}`, () => {
+        undo();
+        for (const state of closed) {
+          const tab = gBrowser.addTrustedTab("about:blank", {
+            createLazyBrowser: true,
+            skipAnimation: true,
+            userContextId: JSON.parse(state).userContextId ?? 0,
+          });
+          SessionStore.setTabState(tab, state);
+        }
+        this.switchTo(Spaces.get(space.id));
+      });
+    },
+
+    /** space-bar.js draws the Spaces. */
+    draw() {},
+  };
+}
