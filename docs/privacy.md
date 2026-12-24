@@ -44,4 +44,6 @@ See [layout recovery and import tests](field-tests.md). Treat layout files as da
 
 Use the maintained engine’s sandbox, certificate handling, credential storage and site protections. Keep secrets out of layout exports. Document local data paths, retention, backup contents, reset, export, uninstall and the difference between clearing history and deleting personal records. A private window does not conceal traffic from every network observer.
 
+[Peek](product.md) loads a page exactly as a tab would, with the same protections, container and private state. It loads nothing before the click and never previews a link on hover.
+
 Before a public build, assign an update owner, test signed distribution and urgent patches, independently review isolation and notification handling, and publish known limitations. Stop the release for a cross-profile disclosure, a bypassable identity indicator, silent data loss or an unsupported engine. These are proposed requirements and still need verification.

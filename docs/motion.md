@@ -55,8 +55,12 @@ Every animation in the beta appears here. Add a row before adding an animation.
 | Setup ends | The small browser grows into the real window | transform | slow, out |
 | Menu or popover | Fades in from its button | opacity, transform | base, out |
 | Compact rail expands | Overlay slides from the window edge. The page stays still. | transform | moderate, out |
+| Hidden tabs or top bar come back | The bar slides in over the page from its edge, and out again | transform | moderate then base, out |
+| Peek opens | It grows from the link that was pressed while the page behind darkens | opacity, transform | moderate, out |
+| Peek closes | It fades | opacity | fast, out |
+| Tooltip | The first one fades in after a short wait. The next ones appear at once. | opacity | fast, fade |
 | Docked sidebar or panel opens | Panel slides in. The page resizes once. | transform | moderate, out |
-| Tab position changes | Old strip fades out, layout changes once, new strip fades in | opacity | fast each way, fade |
+| Tab position, address place or bookmarks bar changes | Old strip fades out, layout changes once, new strip fades in | opacity | fast each way, fade |
 | Space changes | Tab list slides toward the chosen Space. The page changes immediately. | transform, opacity | moderate, in-out |
 | Home appears | Cards fade in together | opacity | base, fade |
 | Home card moved or resized | Other cards slide to their new places | transform | base, in-out |
@@ -68,7 +72,8 @@ These stay instant:
 - **Switching tabs and typing in the address bar.** People do both hundreds of times a day.
 - **Commands run from the keyboard.** The result appears at once.
 - **Permission prompts, certificate warnings and recording indicators.** A security signal must never be delayed or half visible.
-- **Clock and timer digits.** A display that moves every second is a distraction.
+- **Clock and timer digits, rings and bars.** They step once a second without sliding. A display that moves every second is a distraction.
+- **Theme, spacing and corner changes in Customize.** The person is comparing, so the result must be there at once.
 
 ## Rules for building an animation
 

@@ -20,7 +20,7 @@ RAW_VALUE = re.compile(r'#[0-9a-fA-F]{3,8}\b(?=[^{}]*[;}])|\b(?:rgba?|hsla?|oklc
                        r'|(?<![\w.-])\d*\.?\d+m?s\b|(?<![\w-])(?:ease|ease-in|ease-out|ease-in-out|linear)(?![\w(-])')
 
 # Effects the design rules ban. Reasons: docs/engineering/design-system.md.
-BANNED = re.compile(r'gradient\(|backdrop-filter|\bblur\(|drop-shadow\(|text-shadow|background-clip:\s*text'
+BANNED = re.compile(r'gradient\((?!\$\{\[where, \.\.\.ends)|backdrop-filter|\bblur\(|drop-shadow\(|text-shadow|background-clip:\s*text'
                     r'|text-transform:\s*uppercase|transition(?:-property)?:\s*all\b|outline:\s*(?:none|0)\b')
 
 LEAKS = {
@@ -118,7 +118,7 @@ def screens(html, css):
     """The clickable designs must use the current tokens and work without a network."""
     if f'<style id="tokens">\n{css}</style>' not in html:
         yield 'screens.html: its copy of the tokens differs from design/tokens.css'
-    for found in re.finditer(r'<link\b|@import|\b(?:src|href)="(?!data:|\$)|url\((?!data:)', html):
+    for found in re.finditer(r'<link\b|@import|\b(?:src|href)="(?!data:|\$|#)|url\((?!data:)', html):
         yield f'screens.html: {found[0]} would load another file'
 
 

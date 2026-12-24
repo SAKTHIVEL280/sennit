@@ -2,14 +2,18 @@
 
 How Sennit looks and behaves, for anyone who writes or reviews interface code. Raw values live in [`design/tokens.css`](../../design/tokens.css). Motion rules live in [motion](../motion.md).
 
-**Status.** Version 1, 24 December 2026. The owner asked for Sennit’s own rules instead of following another browser. They have used Chrome, Zen, Edge, Brave and Helium and find them good, but none premium. These rules were tried in rough still pictures, in light and dark, with tabs on the left and on top. [Clickable designs](../../design/screens.html) of the browser window, Home, New Space and first launch are ready to review. The owner looked at the first round on 24 December 2026: good overall, but parts still feel generic and need refining along the way. Setup was then redrawn as a window of its own at their request. No screen is approved yet, and nothing has been seen in the real browser on Windows.
+**Status.** Version 1, 24 December 2026. The owner asked for Sennit’s own rules instead of following another browser. They have used Chrome, Zen, Edge, Brave and Helium and find them good, but none premium. These rules were tried in rough still pictures, in light and dark, with tabs on the left and on top. [Clickable designs](../../design/screens.html) of the browser window, Home, New Space and first launch are ready to review. The owner looked at the first round on 24 December 2026: good overall, but parts still feel generic and need refining along the way. Setup was then redrawn as a window of its own at their request. A third round the same day added full rows of Essentials, Spaces as icons, bars that hide, Space themes, more cards and Peek. No screen is approved yet, and nothing has been seen in the real browser on Windows.
 
 **Proposed in the clickable designs.** These become rules only if the owner approves them.
 
-- The active Space joins Home the way a selected tab joins its page. While a page is open, the Space is marked by a filled icon and a bold name.
+- The active Space is a filled icon in the bottom row, with its name in bold above its tabs. The Home button is pressed while Home shows.
 - An open Essential in the full column takes the tab color but does not touch the page, because it sits in a row of icons.
-- People choose from seven colors for Spaces and containers. Each has a light and a dark value with at least 3 to 1 contrast. They need tokens before M3.
-- Below 720 pixels, tabs on the left become the icon rail, and tabs on top use two rows even in compact mode. The saved layout does not change.
+- A Space’s color tints the tab strip, and Home if the person chooses that. The selected tab keeps the color of the page, so rule 1 holds in every theme.
+- Cards on Home have no box unless the person chooses one. They keep the size they were given, and numbers grow with them.
+- A corner mark on a card appears on pointing, on keyboard focus and while editing. It is the handle for resizing.
+- Peek and the darkened page behind it are the one place where something lies over a website.
+- A person can color a Space and Home with one of 24 colors or a blend. Icons and containers use the first seven. Each has a light and a dark value with at least 3 to 1 contrast. They need tokens before M3.
+- Below 720 pixels, tabs on the left become the icon rail, an address in the tab column returns to the top, and tabs on top use two rows even in compact mode. The saved layout does not change.
 - A dragged tab carries a short label that says what letting go will do. A thin accent line shows where it will land.
 - Setup shows the person’s real browser beside each question instead of an illustration.
 - “Pick up here” and extension buttons leave the toolbar below 900 pixels. “Pick up here” stays in the menu.
@@ -18,16 +22,17 @@ How Sennit looks and behaves, for anyone who writes or reviews interface code. R
 
 Sennit should feel like a well-made tool: calm at rest, exact in use and recognizable without its logo. It must never look generated. Premium here means precision, never decoration.
 
-### Eight rules that make it Sennit
+### Nine rules that make it Sennit
 
-1. **The tab and its page are one piece.** The selected tab has the same color as the toolbar and Home, and touches them with no gap or line between. This holds on all four edges. Its title is also bold, so the state never depends on color.
+1. **The tab and its page are one piece.** The selected tab has the same color as the toolbar, and as Home until a person colors it, and touches them with no gap or line between. This holds on all four edges. Its title is also bold, so the state never depends on color.
 2. **The page reaches the window edge.** No margin around it, no rounded page corners and no shadow under it. The space goes to the website.
 3. **Everything nested moves by half a step.** The logo’s right side sits half a step lower than its left. Grouped tabs are indented by `half-step`, which is half a tab’s height. The gap between groups of rows is the same half step.
-4. **Their words are the largest text.** On Home, the next step the person wrote uses `text-statement`. The clock, date and headings are always smaller while a next step is showing.
+4. **Their words are the largest text.** On Home, the next step the person wrote uses `text-statement`. The clock, date and headings start smaller while a next step is showing. A person can enlarge any card.
 5. **Green means “you are here” or “do this next”.** At most one filled button per view, plus the keyboard focus ring and the Pick up here line. Every other color on screen belongs to the person or to a website.
 6. **Two voices.** Segoe UI Variable for every control, so Sennit reads like part of Windows. Hanken Grotesk, the logo’s typeface, only for text of 20 pixels and above on Home and in setup.
-7. **Space separates, lines rarely do.** Try spacing first, then a change of surface, then a line. Never use two of them for the same job.
-8. **Only floating things have a shadow.** Menus, dialogs and dragged items. There is one shadow.
+7. **Room is used.** Empty room first makes pictures larger, shows more rows or sets things side by side. Nothing is squeezed, cut or scrolled while there is room next to it. Never fill room with decoration, and never stretch something that has nothing more to show.
+8. **Space separates, lines rarely do.** Try spacing first, then a change of surface, then a line. Never use two of them for the same job.
+9. **Only floating things have a shadow.** Menus, dialogs and dragged items. There is one shadow.
 
 **One bold thing.** The Pick up here line on Home is the only signature drawing. Everything around it stays quiet.
 
@@ -37,7 +42,7 @@ Reject any screen that shows one of these. `checks/repo.py` blocks the ones mark
 
 | Avoid | Do instead |
 | --- | --- |
-| Gradients, glows, glass blur, gradient text ★ | Flat color and good spacing |
+| Gradients, glows, glass blur, gradient text ★ | Flat color and good spacing. The only exception is a blend that a person mixes for a Space or for Home. |
 | Capital-letter labels above headings ★ | A clear heading, or none |
 | `transition: all`, or a removed focus outline ★ | Named properties and a visible focus ring |
 | Every item in an identical rounded, shadowed card | Plain rows. A card only for something a person can move. |
@@ -60,7 +65,7 @@ Do these in order for every new or restyled screen. Load the skill named in each
 4. **Choose one and say why the others lost.** Render all three at real size, in light and dark, and look at the pictures.
 5. **Add motion last.** Only rows in the [motion catalog](../motion.md). Skill: `emil-design-eng`.
 6. **Try to break it.** Long titles, one letter, right-to-left text, nothing at all, 100 tabs, 200% scaling and the smallest window. Skill: `break-ui`.
-7. **Run the five tests below**, fix what fails, then show the owner.
+7. **Run the six tests below**, fix what fails, then show the owner.
 
 | Test | Passes when |
 | --- | --- |
@@ -68,6 +73,7 @@ Do these in order for every new or restyled screen. Load the skill named in each
 | Squint | Blurred, the most important item is still the first thing seen |
 | Gray | Without color, every state can still be told apart |
 | Removal | Nothing can be taken away without losing meaning. Remove one thing and look again. |
+| Room | At 1280 and 1920 pixels wide, no large empty area sits beside something small, cut or scrolling |
 | Next day | It still looks right after a break, with fresh eyes |
 
 An agent that has not looked at a rendered picture reports the design as unseen. The owner approves each new screen before it is built.
@@ -93,7 +99,7 @@ A sennit is braided cord. The mark is four strands, plaited, with the right side
 ## Principles
 
 1. **Quiet.** The web page is the subject. Color marks state, never decoration.
-2. **Predictable.** A control keeps its place, name and behavior in every layout.
+2. **Predictable.** A control keeps its name and behavior in every layout, and its place within one.
 3. **Recoverable.** Every change can be undone, and the way back is visible.
 4. **Honest.** Say what happened. A failed save says it failed.
 
@@ -128,6 +134,9 @@ Build from these. A new component needs a reason the existing ones cannot serve.
 | --- | --- | --- |
 | Button | An action | Verb label. Filled for the main action, outlined for the rest. |
 | Icon button | Toolbar action | Accessible name and tooltip with the shortcut |
+| Tooltip | The name of an icon | Also appears on keyboard focus. Waits 400 ms, then the next one is instant. Never holds the only copy of an instruction. |
+| Choice row | One of two to five short options | Real radio buttons. The chosen one is filled with the text color, never green. |
+| Peek | A linked page over the current one | Its own address bar. Escape closes it, Undo returns it. |
 | Field | Text entry | Visible label. An error keeps the typed text. |
 | Tab | One open page | Selected, audio, recording and sleeping states each work without color |
 | Menu | Commands | Full keyboard movement. Focus returns to the opener. |
@@ -154,9 +163,9 @@ Build from these. A new component needs a reason the existing ones cannot serve.
 - A rounded box inside another uses the outer radius minus the gap between them.
 - Spacing uses the `space` tokens. Density changes control size, never which controls exist.
 - Click targets are at least 24 × 24 px. In touch spacing they are at least 44 × 44 px.
-- Check every interface at 100%, 150% and 200% display scaling, in all four tab positions and with compact mode on and off.
+- Check every interface at 100%, 150% and 200% display scaling, in all four tab positions, with the address on top and in the column, and with compact mode on and off.
 - Use logical properties such as `margin-inline-start` so right-to-left languages work.
-- When space runs out, move optional controls into the overflow menu. The site address and window buttons always stay.
+- When space runs out, move optional controls into the overflow menu. The site address and window buttons always stay, unless the person hides the top bar with compact mode.
 
 ## Accessibility
 
@@ -174,12 +183,12 @@ Build from these. A new component needs a reason the existing ones cannot serve.
 
 ## Protected surfaces
 
-The address, site identity, permission prompts, recording indicators, certificate warnings and window buttons use Firefox’s own behavior. Sennit may position the toolbar that contains them. Themes, widgets and imported layouts can never hide, cover, imitate or animate them.
+The address, site identity, permission prompts, recording indicators, certificate warnings and window buttons use Firefox’s own behavior. Sennit may position the toolbar that contains them. Themes, widgets and imported layouts can never hide, cover, imitate or animate them. Only the person can hide the bar that holds them, with compact mode, under the conditions in [ADR 5](../adr/0005-compact-mode-may-hide-the-address.md). A prompt that needs an answer appears at once, without sliding.
 
 ## Before you open a pull request
 
 1. All values come from tokens and `python3 checks/repo.py` passes.
-2. The five tests under “Designing a screen” pass.
+2. The six tests under “Designing a screen” pass.
 3. Every required state is shown in screenshots, in light, dark and a contrast theme.
 4. The keyboard path works from start to finish.
 5. New animations have a row in the [motion catalog](../motion.md) and a frame-rate result.

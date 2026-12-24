@@ -19,10 +19,10 @@ Open [the interactive review](Sennit-review.html) in a browser, or go straight t
 | Document | What it covers |
 | --- | --- |
 | [First beta](docs/beta.md) | Every feature, its milestone, acceptance check and status. The list to finish before building starts. |
-| [Product behavior](docs/product.md) | Spaces, containers, Essentials, pins, Focus and bookmarks that remember why you saved a page |
-| [Layouts](docs/layouts.md) | Tab positions, compact mode, competing preferences and recovery |
+| [Product behavior](docs/product.md) | Spaces, containers, Essentials, pins, Peek, Focus and bookmarks that remember why you saved a page |
+| [Layouts](docs/layouts.md) | Tab positions, everything in one column, compact mode, competing preferences and recovery |
 | [Home and reminders](docs/home.md) | Clock, notes, tasks, timers, scheduling and Windows sleep behavior |
-| [Customization](docs/customization.md) | Themes, toolbars, shortcuts and panels |
+| [Customization](docs/customization.md) | Space themes, the Customize panel, toolbars, shortcuts and panels |
 | [Motion](docs/motion.md) | The 60 FPS requirement, curves, animation catalog and tests |
 | [Privacy and extensions](docs/privacy.md) | uBlock Origin, permissions and data controls |
 | [Suggestions](docs/personalization.md) | Optional tools for 13 situations, offered from Settings |
@@ -42,7 +42,7 @@ Open [the interactive review](Sennit-review.html) in a browser, or go straight t
 | [Delivery](docs/delivery.md), [field tests](docs/field-tests.md) and [Windows testing](docs/windows.md) | Technical boundaries, failure cases and measurements |
 | [Glossary](GLOSSARY.md) | The one name for each concept |
 
-Decisions: [Gecko](docs/adr/0001-gecko-engine.md), [full beta scope](docs/adr/0002-full-scope-beta.md), [patches over pinned source](docs/adr/0003-patches-over-pinned-source.md), [Essentials belong to containers](docs/adr/0004-essentials-belong-to-containers.md). Coding agents start with `AGENTS.md`.
+Decisions: [Gecko](docs/adr/0001-gecko-engine.md), [full beta scope](docs/adr/0002-full-scope-beta.md), [patches over pinned source](docs/adr/0003-patches-over-pinned-source.md), [Essentials belong to containers](docs/adr/0004-essentials-belong-to-containers.md), [compact mode may hide the address](docs/adr/0005-compact-mode-may-hide-the-address.md). Coding agents start with `AGENTS.md`.
 
 `main` holds the settled plan and every accepted milestone. Work in progress is on `develop`.
 

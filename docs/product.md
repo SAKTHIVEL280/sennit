@@ -14,16 +14,21 @@
 
 | Question | Already selected | What the small browser shows |
 | --- | --- | --- |
-| Where do you want your tabs? | On top | Tabs move to the chosen side |
+| Where do you want your tabs? On the left, all in one column, or on top | On top | The whole layout changes. [One column](layouts.md) also takes the address. |
+| What should stay on screen? Also offers a bookmarks bar | Everything, without a bookmarks bar | The chosen bars hide or appear |
+| What color should your browser be? 24 colors, 12 blends or none, also for Home, and light, dark or like Windows | A soft color, like Windows | The tabs, and Home if chosen, take the color |
 | Bring your things along? | Start fresh | Nothing changes. Copying starts when Sennit opens. |
 | Which sites do you open every day? | None | Each chosen site becomes an Essential |
 | Block ads and trackers? | No | The uBlock Origin shield appears in the toolbar |
 | Where should searches go? | Firefox’s own default for that country | The address bar names the search engine |
+| How should links open? | Over the page, in Peek | Nothing changes. The question explains Esc and Shift. |
 | Open links from other apps in Sennit? | Not now | Nothing changes. Windows asks for confirmation later. |
-| What do you want to do first? | Empty | The words appear as a task on Home |
+| What do you want to do first? Also which of 12 cards Home shows | Empty, with clock, tasks and notes | The words appear as a task on Home, and cards come and go |
 
-- Every question has a safe answer selected, so accepting all seven as they are is fine. **Back** keeps every answer.
-- **Skip setup** starts the browser at once. Answers already given are kept and the rest use the selected answer above. Skipping on the first question without choosing gives tabs on top and no extension.
+- Every question has a safe answer selected, so accepting all ten as they are is fine. **Back** keeps every answer.
+- **Skip setup** starts the browser at once. Answers already given are kept and the rest use the selected answer above. Skipping on the first question without choosing gives tabs on top, nothing hidden, no bookmarks bar and no extension.
+- The answers use the room of the window. Layouts, hidden bars and links are chosen from large pictures.
+- Ten is long for a setup. The owner wants every layout choice asked, so each question fits on one screen, needs at most one click and can be skipped. Watch in M8 where testers stop reading.
 - Setup never opens by itself again, including after its window is closed halfway. The menu item **Set up Sennit again** and Settings hold every choice.
 - Setup makes no network request before the person chooses something that needs one. The icons of the suggested sites ship with Sennit.
 - Which data each browser allows Sennit to copy, passwords above all, is unproven until M9.
@@ -32,7 +37,7 @@ The proposed [Pick up here](identity.md) action works with or without personaliz
 
 ## Imagine an ordinary morning
 
-Sennit opens to Home. In this example the student has chosen vertical tabs. A narrow left column shows the current Space and four Essentials. The page has a clock, today's next task and a button to add a widget. Press Ctrl+L and start typing immediately. Open a website and Home gives way to the page. The sidebar now shows live tabs. Nothing else has to move.
+Sennit opens to Home. In this example the student has chosen vertical tabs. A left column shows four Essentials in one row, the tabs, and the Spaces as icons at the bottom. The page has a clock, today's next task and a button to add a widget. Press Ctrl+L and start typing immediately. Open a website and Home gives way to the page. The sidebar now shows live tabs. Nothing else has to move.
 
 Switch from Personal to Study. The chosen container opens the university site. Check the signed-in account on the page. A saved article carries the note “Compare the sample sizes”. Turn that into a task for 4 pm. Start a 25-minute focus session with the article and a PDF side by side. When the final tab closes, Study Home shows that task and its source if the student enabled the Tasks card. Returning to Personal restores its previous active tab.
 
@@ -55,6 +60,7 @@ Switch from Personal to Study. The chosen container opens the university site. C
 **Owner decision, 24 December 2026.** Essentials work as they do in Zen. The behavior below was read from [Zen’s source](https://github.com/zen-browser/desktop/blob/dev/src/zen/tabs/ZenPinnedTabManager.mjs) and its default settings on that date.
 
 - Essentials are a grid of up to 12 icons above the pins and tabs. With horizontal tabs they come first in the strip.
+- **They fill their rows.** One takes the whole row, two share it, and a row holds at most four. Uneven numbers are spread, so five become three and two and no row has an empty place. In Zen some numbers leave a gap. In the icon rail they stay one below the other.
 - Each container has its own set. Two Spaces that share a container show the same Essentials. Changing to a Space with another container changes the set.
 - After a restart an Essential loads on the first click. It then stays live while the person moves between Spaces.
 - Ctrl+W resets the Essential to its saved address, unloads it and moves to another tab. Page warnings about unsaved work come first. If no tab is open in the Space, Home appears.
@@ -70,6 +76,61 @@ Switch from Personal to Study. The chosen container opens the university site. C
 - While a tab is dragged, both areas are outlined and a label beside the pointer says what letting go will do: “Add to Essentials”, “Pin to Thesis” or “Unpin”. Escape, or letting go over the page, cancels.
 - If a Space has no pins or Essentials yet, a labeled empty area appears during the drag.
 
+### Spaces at the bottom
+
+**Owner decision, 24 December 2026.** With tabs on the left or right, Spaces are one row of icons at the bottom of the column, as in [Zen](https://docs.zen-browser.app/user-manual/workspaces). Pointing at an icon shows the Space’s name. The current Space is filled, and its name stands above its tabs. With tabs on top, and in the icon rail, one Space button opens the list instead.
+
+**Proposed details.**
+
+| Situation | What happens |
+| --- | --- |
+| How many Spaces? | No fixed limit, as in Zen. The clickable designs show 40. The number that stays fast is measured in M3. |
+| More icons than fit | They shrink to 24 pixels and no further. Then the row scrolls sideways, the current Space stays in view, and a button opens a list of all Spaces by name. Zen shrinks spare icons to 4-pixel dots, which are hard to hit. |
+| Two Spaces look alike | The name appears on pointing, on keyboard focus and in the list. Screen readers hear the name and the number of open tabs. |
+| Only one Space | It keeps its icon, so there is a place to right-click and a **+** beside it. |
+| Right-click an icon | Theme, edit name, icon and logins, move earlier or later, delete. The Space’s name above the tabs opens the same menu. |
+| Changing the logins | Tabs already open keep the logins they have. Only new tabs use the new container. |
+| Drag a tab onto an icon | The label says “Move to Thesis”. The tab keeps its login. **Move to another Space** is in the tab’s menu. An Essential cannot be moved, because it belongs to a container. |
+| Delete a Space | Its tabs close after the normal page warnings and one Undo brings everything back. Bookmarks, containers and Essentials stay. The last Space cannot be deleted. |
+
+### Peek: a link without a new tab
+
+**Owner decision, 24 December 2026.** Pressing a link that would open a new tab opens a pop-up over the page instead, like [Glance in Zen](https://docs.zen-browser.app/user-manual/glance). In Sennit it is called Peek. The behavior of Zen was read from its manual and from [its source](https://github.com/zen-browser/desktop/blob/dev/src/zen/glance/ZenGlanceManager.mjs) on that date. Zen needs a key held down for ordinary tabs. Its manual says Alt, and the installed version 1.26 uses Shift.
+
+**Proposed rules.**
+
+| Action | Result |
+| --- | --- |
+| Click a link that asks for a new tab | Opens in Peek |
+| Click any other link | Changes the page as usual, so search results and menus behave as people expect |
+| Click a link to another site in an Essential or pin | Opens in Peek, so the Essential stays on its own site |
+| Shift+click any link | Opens in Peek |
+| Ctrl+click or middle-click | Opens a background tab |
+| Right-click a link | Offers Peek, a new tab and a background tab |
+| Click a link inside Peek | Stays in the same Peek |
+
+- Peek has its own bar with the real address, the lock, the container, **Open as a tab**, **Open beside this page** and **Close**. People never have to guess which site they are typing into.
+- Escape or a click outside closes it and Undo brings it back. If the page has unsaved text, the normal page warning comes first.
+- There is one Peek for each tab. It hides when the person changes tab and is there on return. It does not count as an open tab, and closing its tab closes it.
+- It uses the login of the page underneath. Site rules for containers are checked before it opens.
+- While Peek is open the page underneath cannot be clicked, reached by keyboard or read by a screen reader. It keeps playing sound.
+- **Open as a tab** places it beside its page without loading it again.
+- Settings can turn Peek off for ordinary clicks. Shift+click still works. Peek can sit in the middle or at the side.
+
+**Cases that need care.**
+
+| Case | Rule |
+| --- | --- |
+| Sign-in, payment and other windows opened by a website’s script | Stay real windows. They need to talk to the page that opened them. |
+| A website tries to open Peek by itself | Not possible. It needs a click, and pop-up blocking still applies. |
+| Mail links, app links, downloads and local files | Handled as usual, never in Peek |
+| Camera, location and other prompts | Belong to Peek and name its site. The page underneath cannot ask while it is covered. |
+| Full-screen video inside Peek | Allowed. Leaving full screen returns to Peek. |
+| Restart or crash | The tab returns. Its Peek is offered in recently closed. |
+| Private window | Peek is private too and leaves nothing in history |
+| **Pick up here** while Peek is open | Saves the page in Peek |
+| Window narrower than 720 pixels | Peek covers the page, with the same bar |
+
 ### Containers and Spaces belong to the user
 
 - **Containers.** Anyone can create, rename, recolor and delete them, and give each an icon. Deleting one first lists its Essentials, open tabs and Spaces.
@@ -82,7 +143,7 @@ Switch from Personal to Study. The chosen container opens the university site. C
 - Resolve the destination before looking for duplicates. Never expose a saved-work match from a different profile or private session. For the same exact address, require the intended container and a still-valid browsing context. If identity is uncertain, request confirmation without revealing another account’s tab contents. A container name cannot establish who is logged in. Switching Space or window requires an explicit choice. Never switch silently.
 - For new navigation use explicit user choice, then a confirmed site rule, then the shortcut’s saved container, then the Space default. When identities disagree, show both names before navigation. Cancel leaves the original page alone.
 - Links opened from a page inherit its container. When a site rule conflicts, offer to reopen the destination in the other container. Never transfer a submitted form, session token or cookies between contexts. Stop redirect loops and let the person decide.
-- Moving a live tab between Spaces keeps its identity and visible badge. Changing identity opens a fresh tab. Never imply that moving a page logs the person out.
+- Moving a live tab between Spaces keeps its login and visible badge. Changing identity opens a fresh tab. Never imply that moving a page logs the person out.
 - External links open in the selected profile. Offer a chooser for ambiguous work and personal destinations. Private sessions cannot leave persistent widget history or reminders. Keep saving from private windows unavailable in the first build.
 - Closing the final open page in this Space reveals local Home by default. Sleeping pages still count. Shortcuts alone do not. No placeholder enters tab history. Ctrl+Shift+T restores only an eligible tab in its original context. If the original Space or container is missing, stop and ask before opening a fresh page. Deleted profiles and closed private sessions have no recovery path through normal undo. Ctrl+W on an empty view does nothing, on a Home overlay dismisses it, and on a real new tab requests a normal close. Follow the [Home decision table](home.md) for each case. Alt+F4 requests a window close. Last-tab exit is optional and requires every Space in this window to be empty, reflecting [last-tab feedback](https://connect.mozilla.org/t5/ideas/when-closing-the-last-open-tab-firefox-could-default-to-a-home/idi-p/116).
 

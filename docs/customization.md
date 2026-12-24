@@ -8,6 +8,34 @@ A student working on a small laptop, a researcher with 90 tabs and a person navi
 
 Use the [layout specification](layouts.md) for the required combinations. Compact mode controls what stays visible. Density controls spacing independently.
 
+## One place to change things
+
+**Owner decision, 24 December 2026.** Sennit offers plenty of customization, and each Space can have its own theme.
+
+**Proposed.** **Customize** in the main menu opens one panel beside the page. Every change shows at once in the real browser, and each part can be reset with Undo.
+
+| Part | What can be changed |
+| --- | --- |
+| Space | Name, icon, logins, up to three theme colors with direction and strength, pattern, light or dark |
+| Window | Tab position, address in the tab column, bookmarks bar, compact mode and what it hides, spacing, corners, width of the tab column, Essentials look and names, close button, Home and Pick up here buttons |
+| Home | [Background, pattern, lettering, spacing and width](home.md), and every card with its style, size and color |
+| Links | Whether links open in [Peek](product.md), and where Peek appears |
+
+The fuller toolbar editor, shortcuts, side panels and shared layouts come later in M8.
+
+### A theme for each Space
+
+- **Color.** One of 24, or any color the person picks. The first seven also color the Space’s icon and its container. The theme tints the tab strip and nothing else. In the one-column layout that includes the navigation buttons. The selected tab, the address bar, menus and pages keep Sennit’s colors, so warnings always look the same.
+- **Blends.** Up to three colors can be mixed into each other, straight in any direction or outward from a corner. Twelve blends are ready-made. A blend is always the person’s choice. Sennit’s own controls stay flat.
+- **Strength.** 0 to 100%, starting at a soft 16% for one color and 60% for a blend.
+- **Always readable.** If a color would make text hard to read, Sennit draws it weaker and says so. Text keeps a contrast of at least 4.5 to 1 and outlines at least 3 to 1, whatever is chosen. On a blend this holds at every point, with the pattern and a pointed-at row on top.
+- **Pattern.** None, braid, lines, dots, grid, waves, checks or crosses, in three strengths.
+- **Light or dark** can follow Windows or be fixed for one Space.
+- **Use in every Space** copies the theme to all of them. **Reset theme** returns to the soft color of the Space’s icon. Both can be undone.
+- A Windows contrast theme always wins, and then no Space color is drawn.
+- Color is never the only sign of a Space. Its icon and name stay visible.
+- Setup asks for the color, and for light or dark, of the first Space.
+
 ## Choosing where tabs live
 
 [Vertical-tab users](https://www.reddit.com/r/browsers/comments/1frhank) describe the value of readable labels on wide displays. [Other users](https://www.reddit.com/r/browsers/comments/1yoik6v/what_is_the_single_most_important_thing_a_browser/) want to keep their page width and dislike controls that disappear. [Firefox supports switching orientations](https://support.mozilla.org/en-US/kb/use-sidebar-access-tools-and-vertical-tabs). [Zen’s compact mode](https://docs.zen-browser.app/user-manual/compact-mode) offers another approach to freeing space. These are reasons to prototype several layouts. They do not establish which one should be the default.

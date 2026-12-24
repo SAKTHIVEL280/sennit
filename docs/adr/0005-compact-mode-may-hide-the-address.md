@@ -1,0 +1,19 @@
+# ADR 5: Compact mode may hide the address
+
+**Status.** Hiding both bars was decided by the owner on 24 December 2026. The conditions below are proposed.
+
+The design rules used to say that the site address and window buttons always stay visible. The owner wants the tabs and the top bar to hide and come back on hover, as in Zen. A hidden address makes it easier for a page to imitate the browser, so hiding it needs conditions.
+
+**Conditions.**
+
+- Only the person can turn it on, in Sennit’s own interface. Websites, themes and imported layouts cannot.
+- The real address shows for 1.6 seconds whenever the tab or the site changes.
+- A permission prompt, certificate warning or pending download opens the bar and holds it open until it is answered.
+- Recording indicators stay visible while the bars are hidden.
+- The bar always opens over the page, at the top edge, by pointer, keyboard or touch.
+- When the address is in the tab column, the column takes the place of the bar in every condition above and opens at its side edge.
+
+**Consequences.**
+
+- A page could draw a fake bar at the top. The real one slides over it when the pointer reaches the edge. Test with people whether they notice, in M2.
+- If the conditions cannot be met with Firefox’s own prompts, the bar or column with the address stays visible and only the other one hides.

@@ -10,15 +10,79 @@ When the current Space has no open pages, show its local Home by default. Keep t
 
 [Feedback on Firefox widgets](https://connect.mozilla.org/t5/discussions/feedback-on-new-tab-experimentation-with-widgets/m-p/120507) asks for resizing, rearrangement, notes and a timer people can still find while working. [Vivaldi tasks](https://help.vivaldi.com/calendar/calendar-advanced/tasks-panel/) show how tasks and calendar views can share records. This supports testing flexible placement and a shared data model. It does not establish that everyone wants a dashboard.
 
+The interface says “card” for a widget.
+
 | Widget | First usable version | Later options and traps |
 | --- | --- | --- |
-| Clock | Local time, date, 12/24-hour choice, optional seconds. Smaller than the next step while one is showing. | Multiple cities, meeting overlap. Follow system changes and label the zone. |
+| Clock | Local time, date, 12/24-hour choice, optional seconds. Smaller than the next step while one is showing. | Meeting overlap. Follow system changes. |
+| World clock | Up to six chosen cities | Label the zone and the day when it differs. City names ship with Sennit. |
 | Notes | Plain text, autosave, undo, pin, search and export | Optional selected text and source link. Show save failure immediately. Never overwrite two concurrent edits silently. |
 | Timer | Start, pause, resume, reset, named presets and remaining time in the sidebar | Repeating focus and rest cycles, sound selection and a quiet finish. Never start another timer by rendering the same card twice. |
 | Tasks | Quick add, complete, reopen, due date, reorder, link to a tab or bookmark | Subtasks, tags, priorities and repeat rules. A due date alone need not trigger an alert. |
 | Reminders | Choose date, local time, repeat, snooze, dismiss, reschedule or cancel. Missed list and generic notification text. | Quiet hours. Dismiss and complete are different actions. |
 | Scheduler | Today and week views, time blocks, agenda, conflicts and keyboard editing | External calendar integration after separate consent. Event duration differs from task deadline. Never send an invitation while editing a local block. |
 | Quick tools | Pinned sites, saved tasks, calculator and reading list available on demand | Offline weather fallback, RSS, calendar and device cards remain optional. See [widget catalog](customization.md). |
+
+### Cards, styles and sizes
+
+**Owner decision, 24 December 2026.** Home offers more cards, and each can look different. Every card below is built into Sennit, stores its data on the computer and makes no network request.
+
+**Proposed set.** Try all of them under **Edit Home** in the [clickable designs](../design/screens.html).
+
+| Card | Styles |
+| --- | --- |
+| Pick up here | With its pages, words only |
+| Clock | Digits, dial, words such as “Half past two” |
+| Tasks | List, one at a time, by day |
+| Notes | Plain, lined, paper |
+| Timer | Digits, ring, bar |
+| Today | List, blocks, next only |
+| Calendar | Month, week |
+| Countdown to a date | Number, bar |
+| World clock | Digits, day and night |
+| Shortcuts | Icons, names |
+| Reading list | List, one at a time |
+| Calculator | One line, keys |
+| Other Spaces | Next steps, names only |
+| Recently closed | List |
+| Habits | This week, days in a row |
+
+- **Every card also has** its own size and five backgrounds: none, outline, gray, solid or any of 24 colors. The same card can be added more than once in different styles.
+- **Changing one.** Choose **Edit Home** and use the buttons on the card, or right-click the card at any time. Move it by dragging its heading or with its two arrows. Every change can be undone.
+- **Any size.** Home has eight columns. Drag the corner of a card, use the arrow keys on that corner, or use the two sliders in its menu, from the smallest size that works up to eight wide and eight high. Undo brings the old size back.
+- **The content uses the size.** Clock, timer, countdown and calendar grow with their card. Lists show more rows and scroll when there are too many. A card never cuts words. If they need more room, it becomes higher.
+- **Cards keep their size.** A clock two columns wide leaves the rest of the row to the next card. People who prefer no gaps can choose **Cards grow to fill them**. This replaces the earlier rule that always stretched cards.
+- **Windows.** Rows become a little higher to use a tall page. When Home is narrower than 560 pixels it has fewer columns and cards grow to fill them. The chosen sizes come back with the room.
+- Styles change how records look, never what is stored. Habits and countdowns are new kinds of records, so the data manager must list, export and clear them.
+- Recently closed never lists private pages and forgets when history is cleared.
+- The calculator reads arithmetic only. It never runs what is typed as code.
+
+### The look of Home
+
+**Owner decision, 24 December 2026.** Home can be styled as freely as a Space, with colors, blends and more.
+
+**Proposed.** **Edit Home** opens these choices beside the page. Every change shows at once.
+
+| Part | Choices |
+| --- | --- |
+| Background | Plain, like the Space, its own [colors or blend](customization.md), or a picture from this computer |
+| Pattern | None or one of seven, in three strengths |
+| Lettering of large text | Hanken Grotesk, Segoe UI, a serif or a typewriter face |
+| Size of large text | Normal, large, extra large |
+| Space between cards | Little, normal, much |
+| Width | Whole page or a centered column |
+| Empty places | Cards keep their size, or grow |
+| All cards | One background for every card, names shown or hidden |
+
+- A picture is copied into the profile and never sent anywhere. Every card then gets a solid background, because no color of text is readable on every picture.
+- Cards with a color or a solid background keep the normal text colors, also on a dark blend.
+- Reset returns to the plain look, keeps the cards and can be undone.
+- A Space with its own Home has its own look too.
+- A new profile starts with a large clock, tasks and notes, so the page is not empty. An entirely blank Home stays possible.
+
+### The Home button
+
+The top bar has a Home button beside Reload. It shows Home over the current page, and pressing it again goes back to the page. No tab is created or closed. It can be hidden, and Alt+Home always works. If the person has set their own Home site, the button opens that site in a tab as the table below says.
 
 ### What “Home” means in each window
 

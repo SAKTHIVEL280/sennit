@@ -25,6 +25,8 @@ Status values are **Not started**, **In progress**, **In test**, **Accepted** an
 | SPC-08 Close and restore | Tabs, undo and restore, with a plain empty view | M4, with the full Home decision table |
 | HOM-08 Data manager | Notes, tasks and layouts | Every milestone that stores something new |
 | HOM-09 Quick tools | Calculator, pinned sites and saved tasks | M5, with the reading list |
+| HOM-11 Card styles | The cards that exist in M4 | M5 for Pick up here and the reading list, M6 for the timer and Today |
+| SPC-13 Peek | Everything except opening it beside the page | M7, with split view |
 
 ## Ready to build
 
@@ -85,9 +87,12 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | --- | --- | --- | --- |
 | LAY-01 | [Tabs on top, bottom, left or right](layouts.md) | Changing edge never reloads a page | Not started |
 | LAY-02 | Compact mode with any edge | Every hidden command has a visible route | Not started |
+| LAY-09 | [Hidden tabs and top bar that come back on hover](layouts.md) | Every choice works by pointer, keyboard and touch, and no prompt, warning or recording sign is ever hidden | Not started |
+| LAY-10 | [Address and buttons in the tab column](layouts.md) | Every command, prompt and warning of the top bar works from the column, the end of a long site name stays visible, and the window buttons are always reachable | Not started |
+| LAY-11 | [Bookmarks bar](layouts.md) | It shows in every layout that has room, what does not fit is in its menu, and turning it off deletes nothing | Not started |
 | LAY-03 | Comfortable, dense and touch spacing | Works independently of compact mode | Not started |
 | LAY-04 | Overflow and all-tabs search | 100 tabs stay reachable and the selected tab stays visible | Not started |
-| LAY-05 | Equal commands in every layout | The parity list in the layout chapter passes in all four modes | Not started |
+| LAY-05 | Equal commands in every layout | The parity list in the layout chapter passes in all five modes | Not started |
 | LAY-07 | Undo, reset and safe layout | A broken layout is recoverable with the keyboard alone | Not started |
 | LAY-08 | Windows Snap, mixed display scaling, touch and pen | The Windows checks in field tests pass | Not started |
 
@@ -99,7 +104,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | LAY-06 | Profile, Space and single-window layouts | The worked example in [field tests](field-tests.md) passes | Not started |
 | SPC-02 | Containers people create, name, color and delete | A link opens in the container the rules predict and its label is visible | Not started |
 | SPC-03 | Destination and account rules | No case in the routing tests opens another account silently | Not started |
-| SPC-04 | [Essentials that work as in Zen](product.md) | Every rule in the Essentials section passes, including separate sets per container | Not started |
+| SPC-04 | [Essentials that work as in Zen](product.md) | Every rule in the Essentials section passes, including full rows and separate sets per container | Not started |
 | SPC-05 | [Pinned tabs](product.md) | A tab can be pinned by menu, keyboard and dragging. Unpinning, closing and changing the address stay separate actions | Not started |
 | SPC-06 | [Tab groups](product.md) | Groups survive layout changes and restart | Not started |
 | SPC-07 | Separate profiles | One profile cannot see another’s titles, notes or logins | Not started |
@@ -107,6 +112,8 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | SPC-09 | [Sleeping tabs](product.md) | Calls, uploads and unsaved forms are never put to sleep | Not started |
 | SPC-10 | Private windows | Nothing personal is shown in them or saved from them | Not started |
 | SPC-11 | Icon collection for containers and Spaces | Any icon is found by search or keyboard, offline, and scrolling holds 60 FPS | Not started |
+| SPC-12 | [Spaces as a row of icons](product.md) | With 40 Spaces every one is reachable by pointer and keyboard, each icon is at least 24 pixels and names appear on hover and focus | Not started |
+| SPC-13 | [Peek](product.md) | Every row of the Peek tables passes, and the address shown is always that of the page in Peek | Not started |
 
 ### M4 Home
 
@@ -122,6 +129,11 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | HOM-08 | Data manager | Lists, exports and clears everything Sennit stores | Not started |
 | HOM-09 | Quick tools | Calculator, pinned sites, saved tasks and reading list open on demand | Not started |
 | HOM-10 | Shared Home or own Home, chosen when creating a Space | Changing the choice can be undone and never deletes notes or tasks | Not started |
+| HOM-11 | [Card styles, sizes and backgrounds](home.md) | Every style of every card fits at every size, a card keeps the size it was given, and a card’s data never depends on its style | Not started |
+| HOM-14 | [Resizing a card](home.md) by its corner, the arrow keys or its menu | The content grows with the card, words are never cut and Undo restores the size | Not started |
+| HOM-15 | [The look of Home](home.md): colors, blends, picture, lettering, spacing | Text passes its contrast on every choice, and a picture never leaves the computer | Not started |
+| HOM-12 | [More cards](home.md): world clock, countdown, calendar, shortcuts, other Spaces, recently closed and habits | Each works offline, and its records can be listed, exported and cleared | Not started |
+| HOM-13 | Home button | It follows the Home decision table and can be hidden | Not started |
 
 ### M5 Pick up here
 
@@ -165,7 +177,9 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | CUS-04 | Shortcuts, mouse actions and gestures | Conflicts are shown and each action can be reset | Not started |
 | CUS-05 | [Side panels](customization.md) | Bookmarks, history, downloads, notes and reading list work on either side | Not started |
 | CUS-06 | Saved, shared and imported layouts | Import previews changes and never runs code | Not started |
-| CUS-07 | [First launch](product.md) in its own window, before the browser starts | All seven questions work by mouse and keyboard, Back keeps every answer, skipping keeps the answers already given, and setup never returns by itself | Not started |
+| CUS-07 | [First launch](product.md) in its own window, before the browser starts | All ten questions work by mouse and keyboard, Back keeps every answer, skipping keeps the answers already given, and setup never returns by itself | Not started |
+| CUS-09 | [A theme for each Space](customization.md) | No color, blend, strength or pattern makes text fail its contrast at any point, and contrast themes win | Not started |
+| CUS-10 | [Customize panel](customization.md) | Every change shows at once, works by keyboard and can be undone | Not started |
 | CUS-08 | [Role and interest suggestions](personalization.md) from Settings | Nothing changes until the person accepts a suggestion | Not started |
 
 ### M9 Daily use
@@ -208,6 +222,16 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | First launch asks for vertical or horizontal tabs | Decided by the owner |
 | Setup is a window of its own that asks everything before the browser starts, as in Zen | Decided by the owner |
 | Tabs become Essentials or pins by dragging or right-clicking | Decided by the owner |
+| Essentials fill their row, at most four in a row | Decided by the owner |
+| Spaces are icons in a row at the bottom, named on hover | Decided by the owner |
+| Tabs and top bar can both hide and come back on hover | Decided by the owner |
+| A layout with everything in the tab column and only bookmarks on top, as in Zen | Decided by the owner |
+| Setup asks about every one of these choices | Decided by the owner |
+| Home can be styled with colors and more, and its cards can be resized freely | Decided by the owner |
+| Spaces and Home can have blends of several colors | Decided by the owner |
+| Every screen uses the space it has | Decided by the owner |
+| Links that would open a new tab open in a pop-up over the page, as in Zen | Decided by the owner |
+| A Home button, a theme for each Space, and more cards with several styles | Decided by the owner |
 | uBlock Origin offered during setup | Decided by the owner |
 | Essentials work as in Zen, one set per container | Decided by the owner |
 | New Spaces use the same Home unless the person chooses otherwise | Decided by the owner |
@@ -227,7 +251,17 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Microsoft’s license terms for the Visual Studio and Windows SDK build files are accepted | Decided by the owner |
 | The look is premium, clean and original, never generic | Decided by the owner |
 | Sennit follows its [own design rules](engineering/design-system.md) and is not modeled on another browser | Decided by the owner |
-| Setup’s seven questions, beside a small live picture of the browser | Proposed |
+| The name Peek, its rules and its own address bar | Proposed |
+| Compact mode hides both bars unless the person chooses otherwise | Proposed |
+| No fixed limit on Spaces | Proposed |
+| The set of 15 cards and their styles | Proposed |
+| A Space’s theme colors only the tab strip and is weakened when text would be hard to read | Proposed |
+| Setup’s ten questions, their order and first answers, beside a small live picture of the browser | Proposed |
+| Window buttons stay visible in the one-column layout, unlike in Zen | Proposed |
+| The bookmarks bar is off until the person turns it on | Proposed |
+| 24 theme colors, 12 ready-made blends and at most three colors in one blend | Proposed |
+| Cards keep their size and leave gaps unless the person lets them grow | Proposed |
+| Home starts with a clock, tasks and notes | Proposed |
 | Role and interest suggestions move from setup to Settings | Proposed |
 | Hanken Grotesk, the logo’s typeface, ships with Sennit for large text on Home and in setup | Proposed |
 | Full uBlock Origin must work before M0 is accepted | Proposed |

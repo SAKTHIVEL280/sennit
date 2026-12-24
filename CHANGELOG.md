@@ -7,7 +7,14 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 ### Added
 
 - [Clickable designs](design/screens.html) of the browser window, Home, New Space and first launch, waiting for the owner’s approval. One offline page, with the directions that were not chosen. Tabs can be dragged or right-clicked to pin them or make them Essentials.
-- Setup is a window of its own that asks seven questions, shows the browser taking shape beside them, and then starts it
+- Peek: a link that would open a new tab opens over the page instead, as in Zen (SPC-13)
+- Hidden tabs and top bar that come back on hover or keyboard focus (LAY-09), with a decision record on hiding the address
+- A layout with the address and everything else in the tab column and only bookmarks on top, as in Zen (LAY-10), and a bookmarks bar for the other layouts (LAY-11)
+- A theme for each Space, and one Customize panel for the window, Home and links (CUS-09, CUS-10)
+- Fifteen Home cards with up to three styles, any size and five backgrounds each, and a Home button (HOM-11 to HOM-14)
+- A look for Home: colors, blends, a picture, patterns, lettering and spacing (HOM-15)
+- Blends of up to three colors for Spaces and Home, always drawn so that text stays readable
+- Setup is a window of its own that asks ten questions, shows the browser taking shape beside them, and then starts it
 - Role and interest suggestions moved from setup to Settings as CUS-08
 - A check that the clickable designs use the current tokens and load nothing from the network
 - Requirement that every interface animation runs at 60 FPS or better with smooth curves
@@ -28,7 +35,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Changed
 
-- Design system version 1: eight rules of Sennit’s own, steps for designing any screen and five tests before the owner sees it. The checks now block common generated-looking effects.
+- Essentials fill their rows with at most four in each, and Spaces are a row of icons at the bottom instead of a list (SPC-04, SPC-12)
+- Design system version 1: nine rules of Sennit’s own, steps for designing any screen and six tests before the owner sees it. The checks now block common generated-looking effects.
 - New neutral colors, a calmer main button in dark mode and Windows text sizes. The clock is no longer the largest text on Home.
 - The plan is settled. Building happens on `develop`, and `main` receives a milestone after the owner accepts it.
 - Profile, Space and window layouts (LAY-06) moved from M2 to M3, because they need Spaces. Checks that reach into a later milestone are now listed.

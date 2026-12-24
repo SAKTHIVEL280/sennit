@@ -2,36 +2,89 @@
 
 [Review index](../README.md) · Windows interaction specification
 
-**Required.** Horizontal tabs, vertical tabs and compact mode all ship as core capabilities. Compact works with either orientation. Comfortable and touch spacing remain available. Everything below describes proposed behavior to test.
+**Required.** Horizontal tabs, vertical tabs and compact mode all ship as core capabilities. Compact works with either orientation. Comfortable and touch spacing remain available. The owner decided on 24 December 2026 that both the tabs and the top bar can hide and come back on hover. They also decided on a layout with everything in one column, as in Zen, and that setup asks about all of it. Everything else below describes proposed behavior to test.
 
 ## A ten-second change
 
 A writer has a small screen and wants more room for a draft. They open **View → Layout**, select **Compact** and see the effect immediately. They can still find all their tabs. At a desk they move the strip to the right, widen the titles and choose **Save for this Space**. Back on the laptop, **Use profile layout** removes that override. Their open tabs, signed-in accounts, drafts and reading positions stay put.
 
-Three independent choices keep the menus short.
+Five choices keep the menus short. The first one limits the second, the rest are independent.
 
 | Choice | Visible options | What stays unchanged |
 | --- | --- | --- |
 | Tab position | Top, bottom, left, right | Open pages, group hierarchy, active item and reading order |
-| Compact mode | Off, on | Pointer target preference, page zoom, account, pins and shortcuts |
+| Address | In a bar on top, or in the tab column when tabs are on the left or right | The address, its buttons, warnings and Ctrl+L |
+| Bookmarks bar | Off, on | The bookmarks themselves |
+| Compact mode | Off, on, and what it hides | Pointer target preference, page zoom, account, pins and shortcuts |
 | Spacing | Comfortable, dense, touch | Which controls exist and what they do |
 
-Offer an optional label for each saved layout, a thumbnail drawn from generic shapes, and a **Try in this window** action. No screenshot of a real page should enter a layout file. The [setup window](product.md) asks people to choose vertical or horizontal tabs from two pictures. Skipping without choosing gives horizontal top tabs. Both start with comfortable spacing. No evidence establishes a universal default.
+Offer an optional label for each saved layout, a thumbnail drawn from generic shapes, and a **Try in this window** action. No screenshot of a real page should enter a layout file. The [setup window](product.md) asks people to choose from three pictures: tabs on the left, all in one column, or tabs on top. It then asks what stays on screen. Skipping without choosing gives horizontal top tabs with everything visible. All start with comfortable spacing. No evidence establishes a universal default.
 
 Every layout change follows the [motion requirement](motion.md): 60 FPS or better, smooth curves and at most one page resize.
 
-## Four equally supported experiences
+## One column: only a vertical bar
+
+**Owner decision, 24 December 2026.** One layout puts everything in the tab column, as in Zen. Only bookmarks stay on top. Zen calls this its single toolbar.
+
+**Proposed.** From top to bottom the column holds the navigation buttons and menu, the address, the Essentials, the Space’s name, its tabs and the row of Spaces.
+
+| Bookmarks bar | Top of the window | Window buttons |
+| --- | --- | --- |
+| On | Only the bookmarks bar | At the end of the bookmarks bar |
+| Off | Nothing. The page starts at the top edge. | At the top of the column |
+
+- A narrow column cuts the address. The path goes first. If the site’s name alone is too long, its start is cut and its end stays, because the end says whose site it is.
+- The address field keeps Sennit’s own colors on every Space color.
+- Pick up here is an icon without words here, and the menu, prompts and site information open beside the column.
+- In a window narrower than 720 pixels the address returns to a bar on top and the tabs become the icon rail. The saved choice does not change.
+- Zen hides the window buttons until the pointer reaches the top edge. Sennit keeps them visible unless compact mode hides the bar they are in.
+
+**Bookmarks bar.** It is off at first and works in every layout. With the address on top it is a second line below the address. Bookmarks that do not fit move into a menu at its end. An empty bar says what it is for. The single short row of horizontal tabs with hidden titles has no room for it, so it is not drawn there.
+
+## Compact mode: hide it, then bring it back
+
+Compact mode gives the space to the page. The person chooses what hides, as in [Zen’s compact mode](https://docs.zen-browser.app/user-manual/compact-mode).
+
+| Compact mode hides | What stays |
+| --- | --- |
+| Tabs and top bar (already selected) | Only the page |
+| Tabs | The top bar |
+| Top bar | The tabs |
+| Tab titles | An icon rail on the side, or one short row on top |
+
+With everything in one column the choices are the column, the bookmarks bar, or both. Hiding tab titles is not offered, because the address needs the width.
+
+**Bringing a bar back.** It slides over the page, which never moves or resizes.
+
+- **Pointer.** Move to the window edge where the bar lives. It opens after 120 ms and closes 300 ms after the pointer leaves. Passing over the edge quickly opens nothing. Both delays can be changed.
+- **Keyboard.** A hidden bar appears as soon as the focus enters it, for example with Ctrl+L, F6 or Tab, and leaves with the focus.
+- **Touch.** Swipe in from that edge. Unproven until it is tried on a touch screen.
+- A bar stays open while its menu is open, while someone types in it and while a tab is dragged.
+- Turning compact mode on says which edge to use and offers Undo.
+
+**What hiding may never do.** See the [decision record](adr/0005-compact-mode-may-hide-the-address.md).
+
+- The address appears for 1.6 seconds whenever the page changes to another site or tab. In one column, the whole column appears.
+- A permission prompt, a certificate warning or a download that needs an answer opens the bar that holds the address and keeps it open until it is answered.
+- A camera, microphone or screen recording indicator stays visible while a bar is hidden.
+- The window buttons are always in one of the bars. The top edge leads to them, except in one column without a bookmarks bar, where the side edge does. Test in M2 whether people look for them at the top.
+- Setup shows hidden bars only while it asks about them. No website, theme or imported layout can turn it on.
+
+In a window narrower than 720 pixels, a tab column that is not hidden becomes the icon rail.
+
+## Five equally supported experiences
 
 | Mode | Visible by default | How to handle 60 tabs |
 | --- | --- | --- |
 | Horizontal | Scrollable strip, readable minimum width, group labels, new tab and all-tabs search | Keep the selected item visible. Show overflow direction and counts. Offer fit-to-width down to a chosen floor. |
-| Horizontal compact | One short row with an active title, pinned icons and a count for remaining pages | Open a searchable list anchored to the count. Return focus to its trigger on dismissal. Allow a scrolling icon strip instead. |
+| Horizontal, titles hidden | One short row with an active title, pinned icons and a count for remaining pages | Open a searchable list anchored to the count. Return focus to its trigger on dismissal. Allow a scrolling icon strip instead. |
 | Vertical | Resizable list on either side, titles, indentation, audio and group controls | Keep pinned items reachable without letting them consume the list. Scroll to selection and remember each Space’s position. |
-| Vertical compact | Icon rail, selected marker and a button to expand temporarily | Repeated icons get accessible names and a title list on command. Offer a click-open overlay without moving page content. |
+| Vertical, titles hidden | Icon rail, selected marker and a button to expand temporarily | Repeated icons get accessible names and a title list on command. Offer a click-open overlay without moving page content. |
+| One column | The vertical list, with the address and its buttons above it | As in Vertical. The address and the Spaces stay in place while the tabs scroll. |
 
-A click or keyboard command always works. Optional hover expansion has separate open and close delays, a preview and an off switch. Avoid opening during edge resizing, drag operations or pointer travel toward window controls. A touch user never has to hover. An expanded rail stays open while focus is inside. Escape closes it and returns to the activating control.
+A click or keyboard command always works. Hover has separate open and close delays and an off switch. Avoid opening during edge resizing or pointer travel toward window controls. Dragging a tab to the edge does open the bar, so it can be dropped there. A touch user never has to hover. An expanded rail stays open while focus is inside. Escape closes it and returns to the activating control.
 
-**Parity means capability.** All four support create, find, reorder, multiselect, close, undo, duplicate, mute, pin, group, move to Space, open in another container, split, detach and reopen. Every hidden command has a visible route from the selected tab or all-tabs list. Offer menu actions for “Move before”, “Move after” and “Move to window” alongside dragging.
+**Parity means capability.** All five support create, find, reorder, multiselect, close, undo, duplicate, mute, pin, group, move to Space, open in another container, split, detach and reopen. Every hidden command has a visible route from the selected tab or all-tabs list. Offer menu actions for “Move before”, “Move after” and “Move to window” alongside dragging.
 
 ## Make customization discoverable
 
@@ -48,7 +101,7 @@ These are design hypotheses. Measure whether a person can recover a missing cont
 | Surface | Editable properties | Limits that protect the user |
 | --- | --- | --- |
 | Tabs | Position, width, titles, close-button placement, active underline, audio badge, hover preview, pinned area, scrolling, group colors and opening order | Keep selected, recording and audio states perceivable without color. Never activate or close a page merely by hovering. |
-| Navigation | Button order, optional Home and reload controls, flexible gaps, search box, bookmark bar, extension buttons, toolbar labels and overflow order | Preserve real origin, warnings, permissions, recording indicators and Windows controls. Prevent user content from posing as browser prompts. |
+| Navigation | Button order, optional Home, reload and Pick up here buttons, flexible gaps, search box, bookmark bar, extension buttons, toolbar labels and overflow order | Preserve real origin, warnings, permissions, recording indicators and Windows controls. Prevent user content from posing as browser prompts. |
 | Mouse and keys | Tab cycling order, wheel action, double-click, middle-click, gestures, key chords and menu access keys | Show collisions and per-action reset. Preserve text entry, assistive technology and OS shortcuts. |
 | Visual style | Font, scale, spacing, accent, active and inactive windows, opacity, animations, wallpaper, theme schedule and profile markers | Honor contrast themes and reduced motion. Animations can be shortened or turned off, and always meet the [motion requirement](motion.md). Provide text alternatives for badges. |
 | Work area | Panel side, width, docked or overlay, split ratio, Space switcher, Essentials order, focus exclusions | Show the focused pane and account. Constrain sizes and keep a visible way out. |

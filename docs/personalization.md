@@ -4,7 +4,7 @@
 
 ## From installation to a useful first page
 
-The installer installs Sennit. A [setup window](product.md) then asks seven short questions and starts the browser. Its last question lets a person write a first task and choose what Home shows. Setup never returns by itself.
+The installer installs Sennit. A [setup window](product.md) then asks ten short questions and starts the browser. Its last question lets a person write a first task and choose what Home shows. Setup never returns by itself.
 
 **Proposed.** Role and interest suggestions are not part of setup, which is long enough. The prompts below open from **Find tools for me** in Settings, whenever the person wants them.
 

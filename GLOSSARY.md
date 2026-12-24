@@ -26,6 +26,14 @@ _Avoid_: New tab page, dashboard, start page
 One item on Home, such as the clock or notes. It shows records and never owns them.
 _Avoid_: Widget (in the interface), tile
 
+**Bookmarks bar**:
+A row of saved pages above the page, off until the person turns it on.
+_Avoid_: Favorites bar, links toolbar
+
+**One column**:
+The layout where the address, its buttons and the tabs share one column at the side.
+_Avoid_: Single toolbar, sidebar mode
+
 **Setup**:
 The window that asks a few questions before the browser starts for the first time.
 _Avoid_: Onboarding, wizard, welcome screen
@@ -63,6 +71,10 @@ _Avoid_: Folder, Space
 A tab that is still open but has freed its memory.
 _Avoid_: Unloaded, discarded, suspended
 
+**Peek**:
+A linked page opened over the page that links to it, without a new tab.
+_Avoid_: Glance, preview, pop-up (in the interface)
+
 ### Returning to work
 
 **Pick up here**:
@@ -91,8 +103,16 @@ _Avoid_: Theme
 Colors, type and wallpaper.
 _Avoid_: Layout, skin
 
+**Blend**:
+Two or three colors a person mixes into each other for a Space or for Home.
+_Avoid_: Gradient (in the interface)
+
+**Space theme**:
+The colors, strength, pattern and light or dark choice of one Space. It colors the tab strip, and Home if the person wants.
+_Avoid_: Space skin, workspace color
+
 **Compact mode**:
-A setting that shows fewer controls. It is separate from spacing.
+A setting that hides the tabs, the top bar, both, or only the tab titles until they are needed. It is separate from spacing.
 _Avoid_: Dense mode
 
 **Spacing**:
