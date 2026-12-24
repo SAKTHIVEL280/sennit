@@ -92,7 +92,7 @@ A sennit is braided cord. The mark is four strands, plaited, with the right side
 | `mark-mono.svg` | One color, such as print. Recolor the whole mark. |
 
 - Keep clear space of a quarter of the mark’s width on every side.
-- Use the files as drawn, without rotating, outlining, stretching or adding effects.
+- Use the files as drawn, without rotating, outlining, stretching or adding effects. The app icon is the one exception: each half moves or widens by less than one pixel to reach the pixel grid.
 - Keep the stagger. The first version had level sides, which looked too much like the Chevron oil company’s logo.
 - The name is set in [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk), under the SIL Open Font License, and saved as shapes.
 
