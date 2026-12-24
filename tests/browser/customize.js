@@ -41,3 +41,10 @@ const { Pages } = ChromeUtils.importESModule("resource:///modules/sennit/Pages.s
 // After making a Space a person types an address at once.
 S.openForm(); await wait(300); document.getElementById("sennit-name").value = "Garden"; document.getElementById("sennit-name").dispatchEvent(new Event("input", { bubbles: true })); mouse(document.querySelector("#sennit-sheet .sennit-button.main")); await wait(500);
 is("a new Space is ready for typing", [S.now.name, gURLBar.focused, !!document.getElementById("sennit-sheet")], ["Garden", true, false]);
+// Nothing of Firefox's changes the same things from its menus or shortcuts.
+await layout({ edge: "top" }, 1280, 800);
+const bars = document.getElementById("toolbar-context-menu"), spot = document.getElementById("nav-bar").getBoundingClientRect(); const rightClick = (x, y) => { for (const type of ["mousedown", "mouseup", "contextmenu"]) window.synthesizeMouseEvent(type, x, y, { button: 2, clickCount: 1, inputSource: MouseEvent.MOZ_SOURCE_MOUSE }, { isDOMEventSynthesized: false }); };
+rightClick(spot.right - 90, spot.y + 3); await until("the menu of the toolbar opens", () => bars.state == "open"); await wait(300); await picture("toolbar-menu");
+const seen = [...bars.children].filter(i => i.getBoundingClientRect().height && i.localName != "menuseparator").map(i => i.id); is("no vertical tabs or bookmarks bar of Firefox in it", seen.filter(id => /vertical|PersonalToolbar|bookmark/i.test(id)), []); bars.hidePopup(); await wait(300);
+const place = S.button.getBoundingClientRect(); rightClick(place.x + 10, place.y + 10); await wait(500); is("a right click on the Space opens its own menu", [bars.state, document.getElementById("sennit-space-menu").state], ["closed", "open"]); await picture("space-menu"); document.getElementById("sennit-space-menu").hidePopup(); await wait(300);
+document.getElementById("viewBookmarksToolbarKb").doCommand(); await wait(500); is("Ctrl+Shift+B changes the layout", L.get().bookmarks, true); document.getElementById("viewBookmarksToolbarKb").doCommand(); await wait(500); is("and back", L.get().bookmarks, false);

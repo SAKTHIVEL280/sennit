@@ -60,6 +60,10 @@ pref("browser.preonboarding.enabled", false);
 pref("termsofuse.bypassNotification", true);
 pref("browser.preferences.moreFromMozilla", false);
 pref("browser.settings-redesign.promo.dismissed", true);
+pref("browser.tabs.splitview.hasUsed", true); // No "New" beside it.
+
+// Menus are drawn in Sennit's colors, so Windows does not put its own material behind them.
+pref("widget.windows.mica.popups", 0);
 pref("browser.vpn_promo.enabled", false);
 pref("browser.promo.focus.enabled", false);
 pref("browser.promo.pin.enabled", false);

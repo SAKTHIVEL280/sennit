@@ -83,13 +83,17 @@
 
     build() {
       const tabs = gBrowser.tabContainer;
-      const list = e => this.openList(e.currentTarget);
+      const list = e => {
+        e.preventDefault(); // Firefox would show the menu of its toolbar on a right click.
+        e.stopPropagation();
+        this.openList(e.currentTarget);
+      };
       this.name = h("button", { id: "sennit-space-name", "aria-haspopup": "menu", onclick: e => this.openMenu(this.now, e.currentTarget) });
       byId("tabbrowser-arrowscrollbox").before(this.name);
-      this.button = h("button", { class: "sennit-space-button", "aria-haspopup": "menu", onclick: list });
+      this.button = h("button", { class: "sennit-space-button", "aria-haspopup": "menu", onclick: list, oncontextmenu: list });
       tabs.prepend(this.button);
       this.dock = h("div", { class: "sennit-dock", role: "group", "aria-label": "Spaces", onkeydown: e => this.arrows(e) });
-      this.railButton = h("button", { class: "sennit-space-button", "aria-haspopup": "menu", onclick: list });
+      this.railButton = h("button", { class: "sennit-space-button", "aria-haspopup": "menu", onclick: list, oncontextmenu: list });
       this.more = h("button", { class: "sennit-more", "aria-haspopup": "menu", "aria-label": "All Spaces", title: "All Spaces", onclick: list });
       this.row = h(
         "div",
@@ -367,6 +371,7 @@
         for (const [element, text] of [[essential, "Add to Essentials"], [loose, "Remove from Essentials"]]) {
           element.removeAttribute("data-l10n-id");
           element.setAttribute("label", text);
+          element.setAttribute("accesskey", "E"); // Firefox's letter belongs to its word, "pin".
         }
         const tab = TabContextMenu.contextTab;
         const what = this.describe(tab);

@@ -53,6 +53,8 @@ var gSennit = {
     this.peek.init();
     this.bookmarks.init();
     this.addCustomize();
+    // Ctrl+Shift+B, which would change Firefox's setting behind the layout.
+    BookmarkingUI.toggleBookmarksToolbar = () => this.Layout.set({ bookmarks: !this.Layout.get().bookmarks });
   },
 
   /** Puts the layout on the window. A change of place fades, everything else is immediate. */
