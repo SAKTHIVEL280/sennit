@@ -282,6 +282,7 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 </tbody>
 </table></div>
 <p>Decisions: Gecko, full beta scope, patches over pinned source, Essentials belong to containers. Coding agents start with <code>AGENTS.md</code>.</p>
+<p><code>main</code> holds the settled plan and every accepted milestone. Work in progress is on <code>develop</code>.</p>
 <p>Run the checks with Python 3 and Node.js. Contributing has the one-time setup.</p>
 <pre><code class="language-sh">python3 checks/repo.py
 python3 checks/review.py
@@ -301,12 +302,13 @@ python3 checks/review.py
 <p><a href="#README">Review index</a> · Scope, order and status</p>
 <p><strong>Owner decision, 24 December 2026.</strong> The first beta contains every feature in this list. Build and test them one milestone at a time. Nobody outside the project receives a build until the whole list passes.</p>
 <p>This page is the only place that records feature status. Other chapters explain how each feature behaves.</p>
+<p><strong>The plan is settled.</strong> These documents were finalized on 24 December 2026. From here they change only when the owner decides something or a test proves a page wrong. Each change is listed in the changelog.</p>
 <h2>How a milestone works</h2>
 <ol>
 <li>Build one feature at a time on its own branch.</li>
 <li>Finish its checks. See the definition of done in <code>CONTRIBUTING.md</code>.</li>
 <li>Give the owner a build and a short list of things to try.</li>
-<li>Fix what the owner finds. Start the next milestone after the owner accepts this one.</li>
+<li>Fix what the owner finds. After the owner accepts the milestone, merge <code>develop</code> into <code>main</code> and start the next one.</li>
 </ol>
 <p>Status values are <strong>Not started</strong>, <strong>In progress</strong>, <strong>In test</strong>, <strong>Accepted</strong> and <strong>Blocked</strong>. Only the owner’s test moves a feature to Accepted.</p>
 <p><strong>Checks that reach into a later milestone.</strong> Accept the feature on what exists, then run the remaining part when its other half arrives.</p>
@@ -1131,6 +1133,10 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>Browser building waits for the checklist above and the owner’s explicit go-ahead</td>
+<td>Decided by the owner</td>
+</tr>
+<tr>
+<td><code>main</code> holds the documents and accepted milestones. Building happens on <code>develop</code>.</td>
 <td>Decided by the owner</td>
 </tr>
 <tr>

@@ -16,7 +16,18 @@ Contributions are accepted under the [Mozilla Public License 2.0](LICENSE).
 
 ## Branches
 
-`main` always works. All changes arrive through short-lived branches, ideally merged within a few days.
+| Branch | Holds | Changes when |
+| --- | --- | --- |
+| `main` | The settled documents, then every milestone the owner has accepted | A milestone is built, tested and accepted |
+| `develop` | The milestone being built | A finished feature is merged |
+
+Work happens on short-lived branches made from `develop` and merged back into it, ideally within a few days. Document changes made during a milestone travel with it.
+
+**Finishing a milestone.** After the owner accepts it, open a pull request from `develop` to `main` and merge it with a merge commit. Squashing or rebasing here would make the two branches drift apart. If any feature is not accepted, `main` stays as it is.
+
+**Before M0 starts** only documents change. They go to `main`, and `develop` is then brought level.
+
+Names for short-lived branches:
 
 | Branch | For |
 | --- | --- |
@@ -24,9 +35,9 @@ Contributions are accepted under the [Mozilla Public License 2.0](LICENSE).
 | `fix/short-description` | A bug fix |
 | `docs/…`, `build/…`, `test/…`, `refactor/…` | Work without product changes |
 | `engine/153.10.0` | A Firefox upgrade, always on its own |
-| `hotfix/0.1.1` | An urgent fix branched from a released tag |
+| `hotfix/0.1.1` | An urgent fix branched from a released tag, merged into both `main` and `develop` |
 
-Update a private branch by rebasing on `main`. Never rewrite `main`, a tag or a branch someone else uses.
+Update a private branch by rebasing on `develop`. Never rewrite `main`, `develop`, a tag or a branch someone else uses.
 
 ## Commits
 

@@ -24,6 +24,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Changed
 
+- The plan is settled. Building happens on `develop`, and `main` receives a milestone after the owner accepts it.
 - Profile, Space and window layouts (LAY-06) moved from M2 to M3, because they need Spaces. Checks that reach into a later milestone are now listed.
 - Pre-beta hardware tests use borrowed PCs, so no build leaves the project early.
 - The product is now called Sennit. It was called Skein.

@@ -44,6 +44,8 @@ Open [the interactive review](Sennit-review.html) in a browser, or go straight t
 
 Decisions: [Gecko](docs/adr/0001-gecko-engine.md), [full beta scope](docs/adr/0002-full-scope-beta.md), [patches over pinned source](docs/adr/0003-patches-over-pinned-source.md), [Essentials belong to containers](docs/adr/0004-essentials-belong-to-containers.md). Coding agents start with `AGENTS.md`.
 
+`main` holds the settled plan and every accepted milestone. Work in progress is on `develop`.
+
 Run the checks with Python 3 and Node.js. [Contributing](CONTRIBUTING.md) has the one-time setup.
 
 ```sh
