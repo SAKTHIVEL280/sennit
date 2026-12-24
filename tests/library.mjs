@@ -46,6 +46,11 @@ bad("habit", { title: "Read", days: ["2026-13-01"] }, "a month that does not exi
 // Changing keeps what was not named.
 assert.deepEqual(R.merge("task", R.check("task", { title: "a", due: "2026-12-24" }), { title: "b" }).due, "2026-12-24");
 
+// An export with one id twice: the second would destroy the first.
+const twin = (kind, fields) => ({ id: "same", kind, state: "open", created: 1, changed: 1, ...fields });
+const read = R.readExport(JSON.stringify({ format: "sennit-library", version: 1, records: [twin("note", { text: "mine" }), twin("task", { title: "other" })] }));
+assert.deepEqual([read.records.map(r => r.text), read.refused], [["mine"], 1]);
+
 // Which states follow each other.
 for (const [from, to, ok] of [["open", "done", 1], ["open", "archived", 1], ["done", "archived", 1], ["done", "open", 1], ["archived", "open", 1], ["archived", "done", 0], ["open", "open", 0], ["open", "gone", 0]]) {
   assert.equal(R.canGo(from, to), !!ok, `${from} to ${to}`);

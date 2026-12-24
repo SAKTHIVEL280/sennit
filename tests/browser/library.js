@@ -83,6 +83,8 @@ is("a note deleted elsewhere is gone here", [watching.state, watching.text], ["g
 
 const long = "x".repeat(200001), torn = await L.edit((await L.add("note", { text: "short" })).record.id);
 torn.set(long); await torn.flush();
+const tries = L.change; let tried = 0; L.change = (...all) => (tried++, tries.apply(L, all)); await wait(5600); L.change = tries;
+is("and not tried again until it changes", tried, 0);
 is("a text that cannot be saved is kept and named", [torn.state, torn.text.length], ["failed", 200001]);
 torn.set("short"); await torn.flush();
 is("typed back to what is saved, it is saved", torn.state, "saved");

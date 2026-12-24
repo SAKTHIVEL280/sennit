@@ -491,7 +491,9 @@ class Draft {
       }
     } catch (error) {
       this.state = "failed";
-      this.#later(RETRY_AFTER);
+      if (error instanceof NotSaved) {
+        this.#later(RETRY_AFTER); // A text that is too long fails until it changes.
+      }
     }
     if (this.state != was && !this.#closed) {
       this.#onChange();

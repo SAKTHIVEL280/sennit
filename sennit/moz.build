@@ -16,4 +16,5 @@ EXTRA_JS_MODULES.sennit += [
     "modules/LibraryRules.sys.mjs",
     "modules/SpaceRules.sys.mjs",
     "modules/Spaces.sys.mjs",
+    "modules/Stored.sys.mjs",
 ]

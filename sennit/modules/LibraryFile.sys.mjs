@@ -26,8 +26,6 @@ ChromeUtils.defineESModuleGetters(lazy, {
   Sqlite: "resource://gre/modules/Sqlite.sys.mjs",
 });
 
-const COPY_AFTER = 60 * 60 * 1000;
-
 /** The change is not on the disk. */
 export class NotSaved extends Error {
   name = "NotSaved";
@@ -59,6 +57,7 @@ const newLifetime = () => Services.uuid.generateUUID().toString().slice(1, -1);
 export class LibraryFile {
   problem = null;
   #folder;
+  #copyAfter;
   #path;
   #copy;
   #fresh;
@@ -66,7 +65,8 @@ export class LibraryFile {
   #copied = 0;
   #changedSinceCopy = false;
 
-  constructor(folder) {
+  constructor(folder, { copyAfter = 60 * 60 * 1000 } = {}) {
+    this.#copyAfter = copyAfter;
     this.#folder = folder;
     this.#path = PathUtils.join(folder, "library.sqlite");
     this.#copy = PathUtils.join(folder, "library-copy.sqlite");
@@ -91,7 +91,7 @@ export class LibraryFile {
       throw new NotSaved("The change was not saved", { cause: error });
     }
     this.#changedSinceCopy = true;
-    if (Date.now() - this.#copied > COPY_AFTER) {
+    if (Date.now() - this.#copied > this.#copyAfter) {
       await this.#renewCopy(db);
     }
     return result;

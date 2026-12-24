@@ -101,11 +101,15 @@ export const LibraryRules = {
       fail("not an export this version reads");
     }
     const records = [];
+    const seen = new Set();
     for (const record of data.records) {
       try {
         const { id: own, kind, revision, state, created, changed, ...fields } = record;
         if (!Object.hasOwn(NEXT, state) || ![created, changed].every(t => Number.isSafeInteger(t) && t >= 0)) {
           fail("record");
+        }
+        if (seen.size == seen.add(id(own)).size) {
+          fail("an id twice");
         }
         records.push({ ...this.check(kind, fields), id: id(own), kind, state, created, changed });
       } catch {}
