@@ -1,6 +1,7 @@
 Purpose: Windows shows Sennit in the installer, Installed apps, Default apps and file properties, and an
          installed Firefox is left alone. Names were fixed text that no build option changes.
          The profile gets its own folder, Sennit, instead of a place inside Mozilla's.
+         Websites are told the name Firefox, because many refuse a browser they do not know.
          The last two files stop a claim that this program is Mozilla's when it asks Windows to pin itself.
 Feature: ENG-02
 Remove:  when these names follow the branding folder in Firefox itself. The pinning part when Microsoft
@@ -34,11 +35,12 @@ Remove:  when these names follow the branding folder in Firefox itself. The pinn
  !endif
 --- a/browser/moz.configure
 +++ b/browser/moz.configure
-@@ -12,6 +12,7 @@
+@@ -12,6 +12,8 @@
  
  
  imply_option("MOZ_APP_VENDOR", "Mozilla")
 +imply_option("MOZ_APP_PROFILE", "Sennit")
++imply_option("MOZ_APP_UA_NAME", "Firefox")
  imply_option("MOZ_APP_ID", "{ec8030f7-c20a-464f-9b0e-13a3a9e97384}")
  # Include the DevTools client, not just the server (which is the default)
  imply_option("MOZ_DEVTOOLS", "all")
