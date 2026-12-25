@@ -206,7 +206,7 @@ if (gSennit.library.store) {
 
     constructor(box) {
       this.#box = box;
-      this.field = h("textarea", { "data-key": "note", "aria-label": "Note", placeholder: "Write a note", dir: "auto", oninput: () => this.#type(), onblur: () => this.#leave() });
+      this.field = h("textarea", { "data-key": "note", "aria-label": "Note", placeholder: "Write a note", dir: "auto", oninput: () => this.#type(), onblur: () => this.#leave(), onkeydown: event => this.#key(event) });
       this.status = h("span", { class: "small muted", role: "status" });
       this.parts = [
         this.field,
@@ -253,9 +253,22 @@ if (gSennit.library.store) {
       this.field.focus();
     }
 
+    get #isUnused() {
+      return this.#fresh && !this.#adding && !this.field.value;
+    }
+
+    /** Escape gives an unused page back first. The next one goes on as everywhere on Home. */
+    #key(event) {
+      if (event.key == "Escape" && this.#isUnused && gSennit.cards.notes.read(this.#box.card).id) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.#leave();
+      }
+    }
+
     /** An empty page that stayed empty gives its place back to the note before. */
     #leave() {
-      if (this.#fresh && !this.#adding && !this.field.value) {
+      if (this.#isUnused) {
         this.#fresh = false;
         this.status.textContent = "";
         this.show(gSennit.cards.notes.read(this.#box.card).id);

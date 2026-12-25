@@ -79,6 +79,9 @@ is("a note deleted under the cursor leaves an empty page, not another note", [no
 await store.add("note", { text: "Theirs" }); await wait(200);
 button(card("notes"), "New note").click(); await wait(200); type(note(), "Third"); await wait(700);
 is("a new note starts empty and is kept", (await store.list("note")).map(n => n.text).sort(), ["Mine", "Theirs", "Third"]);
+button(card("notes"), "New note").click(); await wait(300); is("the pencil gives an empty page", note().value, "");
+note().dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })); await wait(500);
+is("Escape brings the note before it back, ready to write on", [note().value, document.activeElement == note(), (await store.list("note")).length], ["Third", true, 3]);
 home.change(saved => (saved.cards[0].style = "paper")); await wait(300);
 is("another style keeps the note", [note().value, note().classList.contains("paper")], ["Third", true]);
 type(note(), "Third, last words"); home.change(saved => saved.cards.shift()); await wait(500);

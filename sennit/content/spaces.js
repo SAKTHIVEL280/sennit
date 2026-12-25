@@ -521,19 +521,46 @@
       });
     },
 
-    /** A tab dropped above a pin becomes one, and a pin dropped below a tab is one no longer. @returns {?Function} makes that change */
+    /** A tab that lands above a pin becomes one, and a pin that lands below a tab is one no longer. @returns {string} "pin", "unpin" or "" */
+    landing(tab, isAbove) {
+      const others = this.tabsShown.filter(other => other != tab && !other.pinned && !this.isEmptyPage(other));
+      const isPin = other => this.describe(other).pin;
+      if (isPin(tab)) {
+        return others.some(other => isAbove(other) && !isPin(other)) ? "unpin" : "";
+      }
+      return others.some(other => isPin(other) && !isAbove(other)) ? "pin" : "";
+    },
+
+    /** @returns {?Function} makes the change that dropping this tab asks for */
     dropped(tab) {
       if (tab.pinned || this.isEmptyPage(tab)) {
         return null;
       }
-      const others = this.tabsShown.filter(other => other != tab && !other.pinned && !this.isEmptyPage(other));
-      const isPin = other => this.describe(other).pin;
-      const above = others.filter(other => other._tPos < tab._tPos);
-      if (isPin(tab)) {
-        return above.some(other => !isPin(other)) ? () => this.unpin(tab) : null;
+      const isAbove = other => other._tPos < tab._tPos;
+      const act = this.landing(tab, isAbove);
+      const index = this.tabsShown.filter(other => isAbove(other) && this.describe(other).pin).length;
+      return act ? () => (act == "pin" ? this.pin(tab, index) : this.unpin(tab)) : null;
+    },
+
+    /**
+     * What letting go would do now, in the words of the menu. Firefox leaves the landing place in the data of the drag.
+     *
+     * @param {Element} over the element under the pointer
+     */
+    willDo(tab, { dropElement, dropBefore, shouldCreateGroupOnDrop, shouldDropIntoCollapsedTabGroup }, over) {
+      const { pinnedTabsContainer, arrowScrollbox } = gBrowser.tabContainer;
+      if (tab.pinned) {
+        return arrowScrollbox.contains(over) ? "Remove from Essentials" : "";
       }
-      const index = above.filter(isPin).length;
-      return others.filter(isPin).length > index ? () => this.pin(tab, index) : null;
+      if (pinnedTabsContainer.contains(over)) {
+        return "Add to Essentials";
+      }
+      const mark = dropElement?.tabs?.at(dropBefore ? 0 : -1) ?? dropElement;
+      if (!gBrowser.isTab(mark) || mark == tab || this.isEmptyPage(tab) || shouldCreateGroupOnDrop || shouldDropIntoCollapsedTabGroup) {
+        return "";
+      }
+      const act = this.landing(tab, other => other._tPos < mark._tPos || (other == mark && !dropBefore));
+      return { pin: `Pin to ${this.now.name}`, unpin: "Unpin", "": "" }[act];
     },
 
     pin(tab, index) {

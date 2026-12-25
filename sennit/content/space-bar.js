@@ -97,6 +97,28 @@
       }
     },
 
+    /** While a tab is dragged, words beside the pointer say what letting go will do. */
+    watchDrags() {
+      const words = h("div", { id: "sennit-drag", "aria-hidden": "true", hidden: true });
+      document.body.append(words);
+      const hide = () => (words.hidden = true);
+      gBrowser.tabContainer.addEventListener("dragover", event => {
+        const tab = event.dataTransfer.mozGetDataAt("application/x-moz-tabbrowser-tab", 0);
+        const known = this.on && gBrowser.isTab(tab) && tab.ownerDocument == document && tab._dragData;
+        words.textContent = known ? this.willDo(tab, known, event.target) : "";
+        words.hidden = !words.textContent;
+        if (!words.hidden) {
+          const { width, height } = words.getBoundingClientRect();
+          const gap = 16; // room for the pointer
+          const x = event.clientX + gap + width > innerWidth ? event.clientX - gap - width : event.clientX + gap;
+          words.style.translate = `${Math.max(0, x)}px ${Math.min(event.clientY + gap, innerHeight - height)}px`;
+        }
+      });
+      gBrowser.tabContainer.addEventListener("dragleave", event => gBrowser.tabContainer.contains(event.relatedTarget) || hide());
+      window.addEventListener("dragend", hide, true);
+      window.addEventListener("drop", hide, true);
+    },
+
     build() {
       const tabs = gBrowser.tabContainer;
       const list = e => {
@@ -121,6 +143,7 @@
         h("button", { class: "sennit-add", "aria-label": "New Space", title: "New Space", onclick: () => this.openForm() })
       );
       byId("sidebar-container").append(this.row);
+      this.watchDrags();
       new ResizeObserver(() => this.fitDock()).observe(this.dock);
       this.popup = document.createXULElement("menupopup");
       this.popup.id = "sennit-space-menu";
