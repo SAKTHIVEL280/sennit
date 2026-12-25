@@ -78,3 +78,20 @@ document.getElementById("toolbar-menubar").removeAttribute("autohide"); await wa
     const end = t => Math.round(t.getBoundingClientRect().right - t.querySelector(".tab-close-button").getBoundingClientRect().right);
     is(`${how.edge}: asleep`, b.hasAttribute("sennit-asleep"), true); is(`${how.edge}: the close buttons stand in one line`, end(b), end(a)); await picture("close-" + how.edge); }
 }
+
+// One column: each window button fills its strip, its sign is in the middle of it, and that is the line of the Back button. Windows draws these buttons, so they get their Windows size here.
+{
+  const style = document.createElementNS("http://www.w3.org/1999/xhtml", "style");
+  style.textContent = `.titlebar-buttonbox { display: flex !important; appearance: none !important; } .titlebar-button { display: flex !important; appearance: none !important; margin: 0 !important; width: 46px !important; } .titlebar-button.titlebar-restore, #remote-control-box { display: none !important; }`;
+  document.documentElement.append(style);
+  const middle = selector => { const r = document.querySelector(selector).getBoundingClientRect(); return r.top + r.height / 2; };
+  for (const spacing of ["dense", "comfortable", "touch"]) {
+    for (const edge of ["left", "right"]) {
+      await layout({ edge, address: "column", spacing }, 1280, 800); await wait(300);
+      for (const name of ["min", "max", "close"]) near(`${edge} ${spacing}: ${name} is in the middle of its button`, middle(`#TabsToolbar .titlebar-${name} .toolbarbutton-icon`), middle(`#TabsToolbar .titlebar-${name}`));
+      if (edge == "left") { near(`${spacing}: on the line of Back`, middle("#TabsToolbar .titlebar-close"), middle("#back-button .toolbarbutton-icon")); }
+    }
+    if (spacing == "comfortable") { document.querySelector("#TabsToolbar .titlebar-min").style.background = "color-mix(in srgb, currentColor 12%, transparent)"; await layout({ edge: "left", address: "column", spacing }, 1280, 800); await picture("window-buttons"); }
+  }
+  style.remove();
+}

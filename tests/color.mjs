@@ -1,7 +1,8 @@
 // Every Space color keeps text readable. Run with: node tests/color.mjs
 import assert from "node:assert/strict";
-import { colorAt, placeOf, PAINTS } from "../sennit/modules/Paint.sys.mjs";
-import { ratio, rgb, tint } from "../sennit/modules/Color.sys.mjs";
+import { readFileSync } from "node:fs";
+import { BLENDS, colorAt, placeOf, PAINTS } from "../sennit/modules/Paint.sys.mjs";
+import { palette, ratio, rgb, tint } from "../sennit/modules/Color.sys.mjs";
 
 assert.equal(ratio(rgb("#ffffff"), rgb("#000000")), 21);
 const paints = ["#7a3e9d", "#e0a100", "#d9c52e", "#1d3a6b", "#58b794", "#ffffff", "#000000", "#808080"];
@@ -38,3 +39,30 @@ for (let x = 0; x <= 1; x += 0.05) {
 }
 assert.ok(placeOf(PAINTS.teal) > 0.4 && placeOf(PAINTS.teal) < 0.6);
 assert.match(colorAt(7), /^#[0-9a-f]{6}$/);
+
+// Every color and every pair of colors, light and dark, weak and strong, with and without a pattern: what the window
+// really uses stays readable on its ground, halfway through a blend, on a line of the pattern and on a card.
+const tokens = readFileSync(new URL("../design/tokens.css", import.meta.url), "utf8");
+const token = (name, n) => rgb([...tokens.matchAll(new RegExp(`--sennit-color-${name}: (#[0-9a-f]{6})`, "g"))][n][1]);
+const values = css => css.match(/[\d.]+/g).slice(0, 3).map(Number);
+const between = (a, b, part) => a.map((v, i) => v + (b[i] - v) * part);
+const offered = Object.values(PAINTS);
+let looks = 0;
+for (const [n, base] of ["surface", "frame"].entries()) {
+  const signs = { danger: token("danger", n), warning: token("warning", n) };
+  for (const set of [...offered.map(c => [c]), ...offered.flatMap(a => offered.map(b => [a, b])), ...Object.values(BLENDS)]) {
+    for (const strength of [0.16, 0.6, 1]) {
+      for (const ink of [0, 0.16]) {
+        looks += 1;
+        const { ends, text, tokens: used } = palette(token(base, n), set.map(rgb), strength, ink, signs);
+        const spots = ends.flatMap((end, i) => [end, ...(ends[i + 1] ? [0.25, 0.5, 0.75].map(part => between(end, ends[i + 1], part)) : [])]);
+        const grounds = [...spots, ...spots.map(spot => between(spot, text, ink)), ...["surface", "hover", "surface-home"].map(name => values(used[name]))];
+        for (const [name, least] of [["text", 4.5], ["text-muted", 4.5], ["danger", 4.5], ["warning", 4.5], ["control-border", 3]]) {
+          const lowest = Math.min(...grounds.map(ground => ratio(values(used[name]), ground)));
+          assert.ok(lowest >= least, `${name} on ${set} at ${strength}, pattern ${ink}, ${n ? "dark" : "light"}: ${lowest.toFixed(2)}`);
+        }
+      }
+    }
+  }
+}
+console.log(`PASS Every color of the window stays readable in ${looks} looks`);
