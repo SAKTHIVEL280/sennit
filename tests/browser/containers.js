@@ -43,7 +43,16 @@ is("Done closes the list", !!sheet(), false);
 gBrowser.selectedTab = await open("Card", { userContextId: id }); await wait(300);
 const login = document.getElementById("userContext-icons");
 is("the address bar shows the name and the container's own icon", [login.hidden, login.querySelector("label").textContent, login.querySelector(".sennit-tile").getAttribute("style")], [false, "Library card", "--mark: var(--sennit-mark-rose)"]);
-await picture("address"); gBrowser.removeTab(gBrowser.selectedTab);
+await picture("address");
+const label = login.querySelector("label"), stripe = gBrowser.selectedTab.querySelector(".tab-context-line");
+is("no stripe of Firefox on the tab", stripe.checkVisibility(), false);
+for (const [name, how, shown] of [["tabs on the side", { edge: "left" }, true], ["one column", { edge: "left", address: "column" }, false]]) {
+  await layout(how); await wait(400);
+  is(`${name}: the container's icon is there, its name where there is room`, [login.querySelector(".sennit-tile").checkVisibility(), label.checkVisibility(), login.getAttribute("aria-label"), login.title], [true, shown, "Uses the logins in Library card", "Uses the logins in Library card"]);
+  is(`${name}: no stripe`, stripe.checkVisibility(), false);
+  await picture(`address-${how.address ?? "bar"}`);
+}
+await layout({ edge: "left" }); gBrowser.removeTab(gBrowser.selectedTab);
 
 // Deleting lists what depends on it. "Keep" changes nothing.
 const page = await open("Reading", { userContextId: id }); await open("Notes", { userContextId: id }, "olive");

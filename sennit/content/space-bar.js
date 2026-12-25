@@ -195,7 +195,11 @@
       const login = Containers.all.find(c => c.id == gBrowser.selectedTab.userContextId);
       if (login) {
         byId("userContext-label").textContent = login.name;
-        byId("userContext-icons").append(h("span", { id: "sennit-login" }, tile(login)));
+        const icons = byId("userContext-icons");
+        icons.append(h("span", { id: "sennit-login" }, tile(login)));
+        icons.setAttribute("role", "img");
+        icons.title = `Uses the logins in ${login.name}`;
+        icons.setAttribute("aria-label", icons.title);
       }
       this.drawName();
       const focused = this.dock.contains(document.activeElement) && document.activeElement.dataset.space;

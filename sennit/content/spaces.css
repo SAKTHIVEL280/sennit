@@ -539,7 +539,10 @@
   color: var(--sennit-color-text-muted);
 }
 
-#userContext-indicator {
+/* One column has room for the icon only. A stripe on the tab would be a second mark for the same thing. */
+#userContext-indicator,
+:root[sennit-column] #userContext-label,
+.tabbrowser-tab .tab-context-line {
   display: none;
 }
 
