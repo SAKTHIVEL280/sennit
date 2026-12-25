@@ -315,7 +315,7 @@ python3 checks/review.py
 <li>Fix what the owner finds. After the owner accepts the milestone, merge <code>develop</code> into <code>main</code> and start the next one.</li>
 </ol>
 <p>Status values are <strong>Not started</strong>, <strong>In progress</strong>, <strong>In test</strong>, <strong>Accepted</strong> and <strong>Blocked</strong>. Only the owner’s test moves a feature to Accepted.</p>
-<p><strong>In test, 25 December 2026.</strong> These features were used with real clicks and typing in Windows. Tests in Firefox for Linux check the main part of their “Accepted when” line, not every case of it. Two features are not finished: a Space does not keep a layout of its own yet (SPC-01), and nothing shows during a drag what letting go will do (SPC-05). Others stay In progress while a part of their line has not been seen in Windows: touch (LAY-09), an input method such as Japanese (LAY-12), dense and touch spacing (LAY-03), 100 tabs (LAY-04), the full parity list (LAY-05), 40 Spaces (SPC-12), calls and uploads that keep a tab awake (SPC-09), frame rates (SPC-11), and the import and export of bookmarks (BKM-04), among others.</p>
+<p><strong>In test, 25 December 2026.</strong> These features were used with real clicks and typing in Windows. Tests in Firefox for Linux check the main part of their “Accepted when” line, not every case of it. One is not finished and stays In progress: a Space does not keep a layout of its own yet (SPC-01). Pins can be dragged, but nothing shows during the drag what letting go will do (SPC-05). Others stay In progress while a part of their line has not been seen in Windows: touch (LAY-09), an input method such as Japanese (LAY-12), dense and touch spacing (LAY-03), 100 tabs (LAY-04), the full parity list (LAY-05), 40 Spaces (SPC-12), calls and uploads that keep a tab awake (SPC-09), frame rates (SPC-11), and the import and export of bookmarks (BKM-04), among others.</p>
 <p><strong>Checks that reach into a later milestone.</strong> Accept the feature on what exists, then run the remaining part when its other half arrives.</p>
 <div><table>
 <thead>
@@ -680,7 +680,7 @@ python3 checks/review.py
 <td>SPC-05</td>
 <td><a href="#product">Pinned tabs</a></td>
 <td>A tab can be pinned by menu, keyboard and dragging. Unpinning, closing and changing the address stay separate actions</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>SPC-06</td>
