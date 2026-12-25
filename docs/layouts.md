@@ -51,7 +51,11 @@ These are the numbers of the approved [clickable design](../design/screens.html)
 | On | Only the bookmarks bar | At the end of the bookmarks bar |
 | Off | A thin strip, as high as a button | At the end of the strip |
 
-- A narrow column cuts the address. The path goes first. If the site’s name alone is too long, its start is cut and its end stays, because the end says whose site it is.
+- **The address in the column (owner decision, 25 December 2026).** It shows only the site, as in Zen: `example.org` in place of `https://www.example.org/letters/2026?page=3`. A click, Ctrl+L or typing brings all of it, and resting the pointer on it shows it too. `http://` stays in front of a site that is not protected. Zen shows the whole address there. An address that is no website, such as `about:config`, stays whole.
+- If the site’s name alone is too long, its start is cut and its end stays, because the end says whose site it is.
+- The star and a button that copies the address come with the pointer or the keyboard. The shield and the mark of a container always stay.
+- **The buttons are always one row (owner decision, 25 December 2026).** When the column gets too narrow, the last ones go behind a » at its end. A click on it opens a small popup with their names. Home goes first and Forward after it. Back, Reload, the menu and the extensions always stay. They come back when there is room. With the six buttons a new profile has, the » appears below 228 pixels.
+- Everything stands on the two lines of the tabs. The shield is above the site icons, the name of the site above the titles, and the star or the mark of the container above the close buttons. The first button stands on the same line, and a full row ends on the other one at every width.
 - The address field keeps Sennit’s own colors on every Space color.
 - Pick up here is an icon without words here, and the menu, prompts and site information open beside the column.
 - In a window narrower than 720 pixels the address returns to a bar on top and the tabs become the icon rail. The saved choice does not change.
@@ -64,20 +68,23 @@ These are the numbers of the approved [clickable design](../design/screens.html)
 
 ### The floating address bar
 
-**Owner decision, 24 December 2026.** In one column, clicking the address opens it large in the middle of the window, as in Zen. The column is too narrow to read or edit a long address.
+**Owner decision, 24 December 2026, made exact on 25 December 2026: it works as in Zen.** The column is too narrow to read or edit a long address. Zen 1.x with its first settings does two things (`UrlbarInputBase.mjs`, `floating-on-type`), and so does Sennit:
+
+- **A click** on the address in the column widens it where it stands, over the page, up to 640 pixels. Its icon and its words stay on the lines of the tabs, and nothing gets dark. A page cannot copy this, because the field lies over the column.
+- **Ctrl+L and a new tab** open it large in the middle of the darkened window.
 
 **Proposed.** Zen offers [three choices](https://docs.zen-browser.app/user-manual/urlbar) for this. Sennit offers them under **Customize → Window**: in one column (already selected), always, or never. With **Never**, the address is edited where it stands.
 
 | Action | Result |
 | --- | --- |
-| Click the address, press Ctrl+L, or start typing in it | The bar opens with the whole address selected, or with the typed letters |
+| Click the address, or press Ctrl+L | The bar opens in the place named above, with the whole address selected |
 | Nothing typed yet | It lists Essentials, open tabs of this Space and bookmarks |
 | Typing | The first row searches, or goes to the address if it looks like one. Below it are matching tabs from every Space, bookmarks and visited pages. |
 | Arrow keys or Tab, then Enter | Opens the marked row. An open tab is shown again, never opened twice. |
 | Escape | Closes the bar and forgets what was typed |
 | Click outside | Closes the bar and keeps the typed words for that tab until the window closes. Words for a new tab are forgotten. |
 
-- **A page cannot copy it while the tabs are visible.** The whole window darkens behind it, tabs included. A web page can only darken itself. With the tabs hidden this sign is missing, which [ADR 5](adr/0005-compact-mode-may-hide-the-address.md) lists as a case to test.
+- **A page cannot copy it while the tabs are visible.** In the middle, the whole window darkens behind it, tabs included. A web page can only darken itself. With the tabs hidden this sign is missing, which [ADR 5](adr/0005-compact-mode-may-hide-the-address.md) lists as a case to test.
 - The field stays in the same place while the list below it grows and shrinks.
 - It shows the container whose logins the next page will use, by icon and name.
 - **A new tab begins with its address (owner decision, 25 December 2026), as in Zen.** Ctrl+T or the plus opens the empty bar over the page. Enter opens the tab, with the logins of the Space, which the bar names. Escape, a click outside or Ctrl+T once more leaves no tab behind. Where the bar does not float, a new tab shows Home.

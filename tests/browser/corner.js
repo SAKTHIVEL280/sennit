@@ -13,11 +13,12 @@ const inCorner = () => document.elementFromPoint(innerWidth - 1, 0)?.closest(".t
 const covered = () => {
   const all = [...document.querySelectorAll("#nav-bar :is(toolbarbutton, #urlbar-container, .titlebar-button), #TabsToolbar .titlebar-button")]
     .filter(e => e.checkVisibility() && !e.closest("#urlbar, panel, menupopup") && !e.querySelector("toolbarbutton")).map(e => [e.id || e.className, rect(e)]).filter(([, [l, t, r, b]]) => r > l && b > t);
+  const bar = rect(document.getElementById("nav-bar"));
   const hit = all.flatMap(([a, p], i) => all.slice(i + 1).filter(([, q]) => p[0] < q[2] - 1 && q[0] < p[2] - 1 && p[1] < q[3] - 1 && q[1] < p[3] - 1).map(([b]) => `${a} and ${b}`));
-  return [...hit, ...all.filter(([, r]) => r[0] < 0 || r[2] > innerWidth).map(([a]) => `${a} is cut`)];
+  return [...hit, ...all.filter(([a, r]) => r[0] < 0 || r[2] > innerWidth || (/-button$/.test(a) && (r[0] < bar[0] || r[2] > bar[2]))).map(([a]) => `${a} is cut`)];
 };
 gBrowser.selectedTab = await open("Reading");
-const C = CustomizableUI, more = ["library-button", "bookmarks-menu-button", "history-panelmenu", "sidebar-button"];
+const C = CustomizableUI, more = ["library-button", "bookmarks-menu-button", "history-panelmenu", "screenshot-button"];
 const layouts = [];
 for (const edge of ["left", "right", "top", "bottom"]) for (const address of ["left", "right"].includes(edge) ? ["bar", "column"] : ["bar"]) for (const bookmarks of [false, true]) layouts.push({ edge, address, bookmarks });
 const column = layouts.filter(l => l.address == "column");

@@ -42,6 +42,7 @@ var gSennit = {
     );
     this.divider = document.getElementById("sidebar-launcher-splitter");
     this.watchDivider();
+    document.getElementById("forward-button").removeAttribute("overflows"); // Back and Reload always stay.
     this.addMenu();
     this.addFindButton();
     this.hideFirefoxTools();
@@ -113,7 +114,9 @@ var gSennit = {
     for (const side of ["tabs", "bar"]) {
       this.show(side, false);
     }
+    this.fitButtons();
     if (changed) {
+      this.address.renew();
       this.layEssentials();
       this.fade(document.getElementById("navigator-toolbox"));
       this.fade(document.getElementById("sidebar-container"));
@@ -130,6 +133,26 @@ var gSennit = {
     this.width = this.Layout.clampWidth(width);
     this.root.style.setProperty("--sennit-side", `${this.width}px`);
     this.divider.setAttribute("aria-valuenow", this.width);
+    // Between the two lines of the tabs, each 24 pixels from an edge, fit so many buttons of 36 pixels or a little more.
+    const steps = Math.floor((this.width - 48) / 36);
+    this.root.style.setProperty("--sennit-button", `${(this.width - 48) / steps}px`);
+    if (steps != this.steps) {
+      this.steps = steps;
+      this.fitButtons();
+    }
+  },
+
+  /**
+   * Buttons without room go behind the ». Firefox looks only when the window changes, and it counts the » itself
+   * before it lets one back (CustomizableUI.sys.mjs, #moveItemsBackToTheirOrigin). So all come back first, as they do
+   * around its own Customize Toolbar, and then it counts afresh.
+   */
+  fitButtons() {
+    const bar = document.getElementById("nav-bar");
+    if (!bar.hasAttribute("customizing")) {
+      bar.overflowable?.handleEvent({ type: "customizationstarting" });
+      bar.overflowable?.handleEvent({ type: "aftercustomization" });
+    }
   },
 
   /**

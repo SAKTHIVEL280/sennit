@@ -269,6 +269,9 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Home cards go anywhere on a grid, with gaps and without overlapping, and only in Edit Home | Decided by the owner on 25 December 2026 |
 | Customize keeps color, light or dark, the side of the tabs and the place of the address. Everything else moves to Sennit Settings. | Decided by the owner on 25 December 2026 |
 | New Space offers the same colors, blends and patterns as Customize | Decided by the owner on 25 December 2026 |
+| The address in the tab column works as in Zen: only the site at rest, wider where it stands with a click, in the middle with Ctrl+L | Decided by the owner on 25 December 2026 |
+| The buttons in the tab column are always one row. Those without room wait behind a » that opens a small popup. | Decided by the owner on 25 December 2026 |
+| The pattern of a Space covers Home too | Decided by the owner on 25 December 2026 |
 | The owner chooses the look of Home, settings and Customize from three clickable designs each before it is built | Decided by the owner on 25 December 2026 |
 | Two settings pages with a link between them: Sennit Settings for look, tabs, Spaces and Home, and Engine Settings for privacy, passwords, downloads and search. Nothing in them overlaps. This replaces the one page decided earlier the same day. | Decided by the owner on 25 December 2026 |
 | Setup’s ten questions, their order and first answers, beside a small live picture of the browser | Proposed |

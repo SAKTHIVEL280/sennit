@@ -20,7 +20,7 @@ await newTab();
 is("Ctrl+T opens the empty bar over the page", [A.isOpen, gURLBar.focused, field.value, count(), gBrowser.selectedTab == first], [true, true, "", 1, true]);
 await picture("new-tab");
 await keys("x", "y"); await keys("Escape");
-is("Escape leaves no tab behind and brings the address back", [A.isOpen, count(), field.value], [false, 1, address]);
+is("Escape leaves no tab behind and brings the address back", [A.isOpen, count(), gURLBar.untrimmedValue], [false, 1, address]);
 await newTab(); await newTab();
 is("Ctrl+T once more closes it", [A.isOpen, count(), field.value], [false, 1, address]);
 
@@ -28,7 +28,7 @@ await newTab(); gURLBar.value = url("Garden"); await keys("Enter");
 await until("the page opens in a tab of its own", () => gBrowser.selectedTab.label == "Garden");
 is("and the first one stays as it was", [count(), at(first)], [2, url("Reading")]);
 gBrowser.selectedTab = first; await wait(300);
-is("with its own address", field.value, address);
+is("with its own address", gURLBar.untrimmedValue, address);
 
 A.open(); await wait(200); gURLBar.value = url("Letters"); await keys("Enter");
 await until("Ctrl+L still opens it in the same tab", () => first.label == "Letters");

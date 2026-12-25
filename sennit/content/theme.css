@@ -787,17 +787,26 @@ body {
     padding-block-start: var(--sennit-control-height);
   }
 
-  /* The menu, the buttons and the address wrap together, so none can cover another one. */
+  /* The buttons are one row and never two. What has no room waits behind the » at its end (window.js, showWidth).
+     The first place is on the line of the site icons and the last one on the line of the close buttons. */
   #nav-bar {
+    --button: var(--sennit-button);
+    --edge: calc(var(--sennit-space-6) - var(--button) / 2);
     grid-area: 1 / 1 / 3 / 2;
     contain: inline-size;
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    justify-content: start;
     align-items: center;
     align-content: start;
     row-gap: var(--sennit-space-1);
+    overflow-x: clip;
     border: 0;
-    padding: var(--sennit-space-1) calc(var(--sennit-space-2) - 2px) 0;
+    padding: var(--sennit-space-1) var(--edge) 0;
+  }
+
+  #nav-bar > *,
+  #nav-bar-customization-target > * {
+    grid-row: 1;
   }
 
   #nav-bar-customization-target {
@@ -810,7 +819,44 @@ body {
 
   /* Firefox makes the first and the last button wider. Here all are equal, so they stand under each other. */
   #nav-bar .toolbarbutton-1 {
-    padding-inline: 2px !important;
+    box-sizing: border-box;
+    width: var(--button);
+    justify-content: center;
+    margin-inline: 0 !important;
+    padding-inline: 0 !important;
+  }
+
+  /* At rest the field shows the site and its logins. The star comes with the pointer or the keyboard. */
+  #nav-bar:not(:hover, :focus-within) #page-action-buttons > :not(#userContext-icons) {
+    display: none;
+  }
+
+  &:not([sennit-seek]) #urlbar[pageproxystate="valid"] #sennit-copy-address {
+    display: flex;
+  }
+
+  #userContext-icons {
+    box-sizing: border-box;
+    width: 28px; /* as the star */
+    margin: 0;
+    padding: 0 var(--sennit-space-1);
+  }
+
+  &:not([sennit-seek]) #urlbar,
+  &[sennit-seek="here"] #urlbar {
+    --urlbar-input-gap: 2px; /* The site begins where the titles of the tabs do. */
+
+    &:not([searchmode]) .searchmode-switcher {
+      --button-padding: 0;
+      --space-small: 0px; /* Firefox keeps room for a word that is not there. */
+      width: 28px; /* as the shield of a page */
+      min-width: 0;
+      overflow: clip;
+
+      .searchmode-switcher-dropmarker {
+        display: none;
+      }
+    }
   }
 
   #PanelUI-button {
@@ -822,19 +868,15 @@ body {
     order: -1;
   }
 
-  /* Firefox adds up the buttons as one row and moves "too many" into a menu. It leaves out what is
-     not static or relative (CustomizableUI, getOverflowInfo). Here the buttons wrap instead. */
-  #nav-bar > :not(#nav-bar-customization-target),
-  #nav-bar-customization-target > * {
+  /* The address has the second row for itself and is as wide as a tab. Firefox adds up the widths of the row above and
+     leaves out what is not static or relative (CustomizableUI, getOverflowInfo). */
+  #nav-bar-customization-target > #urlbar-container {
+    --width: calc(var(--sennit-side) - 2 * var(--sennit-space-2));
     position: sticky;
-  }
-
-  #urlbar-container {
-    order: 1;
-    --width: calc(100% - 4px); /* Its edges stand under those of the menu and the tabs. */
-    flex: 1 0 var(--width);
+    grid-area: 2 / 1;
     width: var(--width) !important;
-    margin: 0 2px;
+    margin: 0;
+    margin-inline: calc(var(--sennit-space-2) - var(--edge)) calc(var(--edge) - var(--sennit-space-2) - var(--width));
   }
 
   &[sennit-edge="right"] {
@@ -850,6 +892,14 @@ body {
     body > #browser > #sidebar-container {
       grid-column: 5 / 6;
     }
+  }
+}
+
+#sennit-copy-address {
+  display: none;
+
+  > .urlbar-icon {
+    list-style-image: url("chrome://global/skin/icons/edit-copy.svg");
   }
 }
 
@@ -1170,8 +1220,37 @@ body {
     transition: opacity var(--sennit-duration-base) var(--sennit-ease-out);
   }
 
-  #urlbar::backdrop {
+  &:not([sennit-seek="here"]) #urlbar::backdrop {
     opacity: 1;
+  }
+
+  /* A click in the tab column widens the field where it stands, as in Zen. Its icon and its words stay on their lines. */
+  &[sennit-seek="here"] #urlbar[breakout] {
+    --urlbar-height: 40px !important;
+    --urlbar-input-gap: 2px;
+    inset: var(--sennit-here) !important;
+    margin: 0 !important;
+    width: min(640px, 100vw - 2 * var(--sennit-space-2));
+    font-size: inherit;
+
+    > .urlbar-input-container {
+      height: 40px;
+      padding-inline: 1px;
+    }
+
+    > .urlbarView {
+      max-height: calc(82vh - 40px - var(--sennit-space-4));
+      width: auto;
+      margin-inline: var(--sennit-space-1);
+
+      .urlbarView-row-inner {
+        padding-inline: var(--sennit-space-1);
+      }
+
+      .urlbarView-favicon {
+        margin-inline: 0 var(--sennit-space-2);
+      }
+    }
   }
 
   #urlbar[breakout] {

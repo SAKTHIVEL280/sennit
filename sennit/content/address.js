@@ -26,7 +26,7 @@ gSennit.address = {
         event.preventDefault();
         event.stopPropagation();
         if (event.type == "click") {
-          this.open("mouse");
+          this.open(gSennit.now.column ? "here" : "mouse");
         }
       }
     };
@@ -46,17 +46,113 @@ gSennit.address = {
       return this.askedOn && where == "current" ? "tab" : where;
     };
 
-    field.addEventListener("blur", () => document.activeElement != field && this.close());
+    this.shorten();
+    this.addCopy();
+    field.addEventListener("focus", () => this.full());
+    field.addEventListener("blur", () => {
+      if (document.activeElement != field) {
+        this.close();
+        this.renew();
+      }
+    });
     gBrowser.tabContainer.addEventListener("TabSelect", () => this.close());
     // Only the field takes clicks while it is open. Every other one ends here and closes it.
     window.addEventListener("mousedown", e => this.isOpen && !gURLBar.contains(e.target) && this.leave(e, "mouse"), true);
     window.addEventListener("keydown", e => this.key(e), true);
   },
 
-  /** @param {string} by "mouse" fades. With the keyboard it is there at once. */
+  // In the tab column the address is the name of the site only, as in Zen. Everything else of it comes with a click.
+
+  /** What the column shows in place of the whole address, or null. */
+  site: null,
+
+  /** The search engine Firefox last named in the empty field. */
+  engine: null,
+
+  shorten() {
+    const trim = gURLBar._trimValue;
+    const format = gURLBar.formatValue;
+    const field = gURLBar.inputField;
+    gURLBar._trimValue = value => {
+      const usual = trim.call(gURLBar, value);
+      this.site = gSennit.now?.column && !gURLBar.focused && gBrowser.userTypedValue === null ? this.siteOf(value, usual) : null;
+      return this.site ?? usual;
+    };
+    // Firefox wants to find the very host of the page in the field. Without "www." it would write the whole address back.
+    gURLBar.formatValue = () => {
+      if (!this.site || field.value != this.site) {
+        format.call(gURLBar);
+        return;
+      }
+      requestAnimationFrame(() => {
+        if (field.value == this.site) {
+          field.scrollLeft = field.scrollLeftMax; // The end of a long name says whose site it is.
+          gURLBar.updateTextOverflow();
+        }
+      });
+    };
+    // "Search with Google or enter address" does not fit there, so the column leaves the name out.
+    const hint = gURLBar._setPlaceholder;
+    gURLBar._setPlaceholder = engine => {
+      this.engine = engine;
+      hint.call(gURLBar, gSennit.now?.column ? null : engine);
+    };
+    field.addEventListener("mouseenter", () => this.site && field.setAttribute("title", gURLBar.untrimmedValue));
+  },
+
+  /** Zen's button beside the star, for the column that shows only the site. */
+  addCopy() {
+    const copy = document.createXULElement("hbox");
+    copy.id = "sennit-copy-address";
+    copy.className = "urlbar-page-action";
+    for (const [name, value] of Object.entries({ role: "button", tooltiptext: "Copy the address", "aria-label": "Copy the address" })) {
+      copy.setAttribute(name, value);
+    }
+    copy.append(Object.assign(document.createXULElement("image"), { className: "urlbar-icon" }));
+    copy.addEventListener("click", event => {
+      if (event.button == 0) {
+        const { displaySpec } = gURLBar.makeURIReadable(gBrowser.currentURI);
+        Cc["@mozilla.org/widget/clipboardhelper;1"].getService(Ci.nsIClipboardHelper).copyString(displaySpec, null, gSennit.private.isOn); // From a private window it stays out of the clipboard history.
+        gSennit.say("Copied the address");
+      }
+    });
+    document.getElementById("star-button-box").before(copy);
+  },
+
+  /** "http://" stays, as Firefox shows it, because such a page is not protected. */
+  siteOf(address, usual) {
+    const uri = URL.parse(address)?.URI;
+    if (!uri || !["http", "https"].includes(uri.scheme)) {
+      return null;
+    }
+    const scheme = `${uri.scheme}://`;
+    const name = (usual.startsWith(scheme) ? scheme : "") + uri.displayHostPort.replace(/^www\.(?=.+\.)/, "");
+    return windowUtils.getDirectionFromText(name) == windowUtils.DIRECTION_RTL ? null : name;
+  },
+
+  /** Whoever edits the address gets all of it. */
+  full() {
+    if (this.site && gURLBar.value == this.site) {
+      const { valueIsTyped } = gURLBar;
+      gURLBar._setValue(gURLBar.untrimmedValue, { allowTrim: true, valueIsTyped });
+    }
+  },
+
+  /** Shows the address again as this layout does. */
+  renew() {
+    if (!gURLBar.searchMode) {
+      gURLBar._setPlaceholder(this.engine);
+    }
+    if (gBrowser.userTypedValue === null && !gURLBar.focused) {
+      gURLBar.setURI();
+    }
+  },
+
+  /** @param {string} by "mouse" fades, "here" widens the field where it stands, and with the keyboard it is there at once. */
   open(by = "keyboard") {
     if (gSennit.now.floating && !this.isOpen) {
       this.show(by);
+      gURLBar.focus();
       gURLBar.select();
       gURLBar.view.autoOpen({ event: new CustomEvent("focus") });
     }
@@ -89,8 +185,13 @@ gSennit.address = {
 
   show(by = "keyboard") {
     if (gSennit.now.floating && !this.isOpen) {
+      if (by == "here") {
+        const { top, bottom, left, right } = gURLBar.getBoundingClientRect();
+        const sides = left < innerWidth - right ? `auto auto ${left}px` : `${innerWidth - right}px auto auto`;
+        gSennit.root.style.setProperty("--sennit-here", `${(top + bottom) / 2 - 20}px ${sides}`); // 40 pixels high around the same line
+      }
       gSennit.root.setAttribute("sennit-seek", by);
-      if (by == "mouse") {
+      if (by != "keyboard") {
         gSennit.animate(gURLBar, [{ opacity: 0 }, { opacity: 1 }], "base", "out");
       }
     }

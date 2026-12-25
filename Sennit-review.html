@@ -1373,6 +1373,18 @@ python3 checks/review.py
 <td>Decided by the owner on 25 December 2026</td>
 </tr>
 <tr>
+<td>The address in the tab column works as in Zen: only the site at rest, wider where it stands with a click, in the middle with Ctrl+L</td>
+<td>Decided by the owner on 25 December 2026</td>
+</tr>
+<tr>
+<td>The buttons in the tab column are always one row. Those without room wait behind a » that opens a small popup.</td>
+<td>Decided by the owner on 25 December 2026</td>
+</tr>
+<tr>
+<td>The pattern of a Space covers Home too</td>
+<td>Decided by the owner on 25 December 2026</td>
+</tr>
+<tr>
 <td>The owner chooses the look of Home, settings and Customize from three clickable designs each before it is built</td>
 <td>Decided by the owner on 25 December 2026</td>
 </tr>
@@ -2336,7 +2348,11 @@ python3 checks/review.py
 </tbody>
 </table></div>
 <ul>
-<li>A narrow column cuts the address. The path goes first. If the site’s name alone is too long, its start is cut and its end stays, because the end says whose site it is.</li>
+<li><strong>The address in the column (owner decision, 25 December 2026).</strong> It shows only the site, as in Zen: <code>example.org</code> in place of <code>https://www.example.org/letters/2026?page=3</code>. A click, Ctrl+L or typing brings all of it, and resting the pointer on it shows it too. <code>http://</code> stays in front of a site that is not protected. Zen shows the whole address there. An address that is no website, such as <code>about:config</code>, stays whole.</li>
+<li>If the site’s name alone is too long, its start is cut and its end stays, because the end says whose site it is.</li>
+<li>The star and a button that copies the address come with the pointer or the keyboard. The shield and the mark of a container always stay.</li>
+<li><strong>The buttons are always one row (owner decision, 25 December 2026).</strong> When the column gets too narrow, the last ones go behind a » at its end. A click on it opens a small popup with their names. Home goes first and Forward after it. Back, Reload, the menu and the extensions always stay. They come back when there is room. With the six buttons a new profile has, the » appears below 228 pixels.</li>
+<li>Everything stands on the two lines of the tabs. The shield is above the site icons, the name of the site above the titles, and the star or the mark of the container above the close buttons. The first button stands on the same line, and a full row ends on the other one at every width.</li>
 <li>The address field keeps Sennit’s own colors on every Space color.</li>
 <li>Pick up here is an icon without words here, and the menu, prompts and site information open beside the column.</li>
 <li>In a window narrower than 720 pixels the address returns to a bar on top and the tabs become the icon rail. The saved choice does not change.</li>
@@ -2346,7 +2362,11 @@ python3 checks/review.py
 <p><strong>The X is in the corner (owner decision, 25 December 2026).</strong> In every layout the window buttons end exactly where the window ends, so a pointer thrown into the corner closes the window. The menu, the buttons and the address share one flow, so none can cover another one.</p>
 <p><strong>Bookmarks bar.</strong> It is off at first and works in every layout. With the address on top it is a second line below the address, in the same color, and its first icon stands under the Back button. Bookmarks that do not fit move into a menu at its end. An empty bar says what it is for. The single short row of horizontal tabs with hidden titles has no room for it, so it is not drawn there.</p>
 <h3>The floating address bar</h3>
-<p><strong>Owner decision, 24 December 2026.</strong> In one column, clicking the address opens it large in the middle of the window, as in Zen. The column is too narrow to read or edit a long address.</p>
+<p><strong>Owner decision, 24 December 2026, made exact on 25 December 2026: it works as in Zen.</strong> The column is too narrow to read or edit a long address. Zen 1.x with its first settings does two things (<code>UrlbarInputBase.mjs</code>, <code>floating-on-type</code>), and so does Sennit:</p>
+<ul>
+<li><strong>A click</strong> on the address in the column widens it where it stands, over the page, up to 640 pixels. Its icon and its words stay on the lines of the tabs, and nothing gets dark. A page cannot copy this, because the field lies over the column.</li>
+<li><strong>Ctrl+L and a new tab</strong> open it large in the middle of the darkened window.</li>
+</ul>
 <p><strong>Proposed.</strong> Zen offers <a href="https://docs.zen-browser.app/user-manual/urlbar">three choices</a> for this. Sennit offers them under <strong>Customize → Window</strong>: in one column (already selected), always, or never. With <strong>Never</strong>, the address is edited where it stands.</p>
 <div><table>
 <thead>
@@ -2357,8 +2377,8 @@ python3 checks/review.py
 </thead>
 <tbody>
 <tr>
-<td>Click the address, press Ctrl+L, or start typing in it</td>
-<td>The bar opens with the whole address selected, or with the typed letters</td>
+<td>Click the address, or press Ctrl+L</td>
+<td>The bar opens in the place named above, with the whole address selected</td>
 </tr>
 <tr>
 <td>Nothing typed yet</td>
@@ -2383,7 +2403,7 @@ python3 checks/review.py
 </tbody>
 </table></div>
 <ul>
-<li><strong>A page cannot copy it while the tabs are visible.</strong> The whole window darkens behind it, tabs included. A web page can only darken itself. With the tabs hidden this sign is missing, which ADR 5 lists as a case to test.</li>
+<li><strong>A page cannot copy it while the tabs are visible.</strong> In the middle, the whole window darkens behind it, tabs included. A web page can only darken itself. With the tabs hidden this sign is missing, which ADR 5 lists as a case to test.</li>
 <li>The field stays in the same place while the list below it grows and shrinks.</li>
 <li>It shows the container whose logins the next page will use, by icon and name.</li>
 <li><strong>A new tab begins with its address (owner decision, 25 December 2026), as in Zen.</strong> Ctrl+T or the plus opens the empty bar over the page. Enter opens the tab, with the logins of the Space, which the bar names. Escape, a click outside or Ctrl+T once more leaves no tab behind. Where the bar does not float, a new tab shows Home.</li>
