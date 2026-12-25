@@ -263,8 +263,14 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Compact mode hides both bars unless the person chooses otherwise | Proposed |
 | No fixed limit on Spaces | Proposed |
 | The set of 15 cards and their styles | Proposed |
-| A Space’s theme colors the tab strip, the top bar, the selected tab and Home, and is weakened when text would be hard to read | Decided by the owner on 25 December 2026 |
-| Settings is one page of Sennit’s own, and nothing of Firefox’s overlaps with it | Decided by the owner on 25 December 2026 |
+| The window is one piece in the Space’s color, mixed into white or near-black, as in Zen. Tab column, top bar and Home share it, cards, menus, Customize and settings match, and only web pages stay out. | Decided by the owner on 25 December 2026 |
+| A color is weakened when text would be hard to read | Decided by the owner on 25 December 2026 |
+| The page is a rounded card with the color around it, 8 pixels wide, as in Zen | Decided by the owner on 25 December 2026 |
+| Home cards go anywhere on a grid, with gaps and without overlapping, and only in Edit Home | Decided by the owner on 25 December 2026 |
+| Customize keeps color, light or dark, the side of the tabs and the place of the address. Everything else moves to Sennit Settings. | Decided by the owner on 25 December 2026 |
+| New Space offers the same colors, blends and patterns as Customize | Decided by the owner on 25 December 2026 |
+| The owner chooses the look of Home, settings and Customize from three clickable designs each before it is built | Decided by the owner on 25 December 2026 |
+| Two settings pages with a link between them: Sennit Settings for look, tabs, Spaces and Home, and Engine Settings for privacy, passwords, downloads and search. Nothing in them overlaps. This replaces the one page decided earlier the same day. | Decided by the owner on 25 December 2026 |
 | Setup’s ten questions, their order and first answers, beside a small live picture of the browser | Proposed |
 | The window buttons end exactly in the corner of the window in every layout | Decided by the owner on 25 December 2026 |
 | In one column they stay visible in a thin strip on top, unlike in Zen | Proposed |

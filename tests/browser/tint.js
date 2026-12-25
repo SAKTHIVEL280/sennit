@@ -1,29 +1,66 @@
-// The owner's rule: the top bar matches the theme. Toolbar, selected tab and Home share one color of the Space.
+// The owner's rule of 25 December 2026: the window is one piece. Tab column, bars, Home and Sennit's screens share one ground,
+// the color mixed into white or near-black. The open tab, cards, fields and menus are lifted from it. Only web pages stay out.
 const { rgb, ratio } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs");
-const color = (e, what = "backgroundColor") => getComputedStyle(e)[what].match(/[\d.]+/g).slice(0, 3).map(Number);
-const colorful = c => Math.max(...c) - Math.min(...c);
-const menuBar = document.getElementById("toolbar-menubar"); is("the menu bar is hidden at first", menuBar.hasAttribute("autohide"), true);
+const { BLENDS } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
+const by = id => document.getElementById(id), style = e => getComputedStyle(e);
+const color = (e, what = "backgroundColor") => style(e)[what].match(/[\d.]+/g).slice(0, 3).map(Number);
+const ground = e => { const s = style(e); return [s.backgroundColor, s.backgroundImage, s.backgroundSize, s.backgroundAttachment]; };
+const theme = change => { Spaces.change(data => { Object.assign(data.spaces.find(s => s.id == S.now.id), change); }); return wait(300); };
+const probe = document.createElement("i"); document.documentElement.append(probe);
+const token = name => { probe.style.color = `var(--sennit-color-${name})`; return color(probe, "color"); };
+const menuBar = by("toolbar-menubar"); is("the menu bar is hidden at first", menuBar.hasAttribute("autohide"), true);
 const tab = await open("One"); gBrowser.selectedTab = tab;
-for (const edge of ["top", "left"]) for (const dark of [0, 1]) {
-  Services.prefs.setIntPref("ui.systemUsesDarkTheme", dark); await layout({ edge }); await wait(500);
-  for (const mark of ["blue", "violet", "leaf", "rose"]) {
-    Spaces.change(data => { data.spaces.find(s => s.id == S.now.id).color = mark; }); await wait(250);
-    const name = `${edge} ${dark ? "dark" : "light"} ${mark}`, bar = document.getElementById("nav-bar"), back = tab.querySelector(".tab-background");
-    is(`${name}: the bar has the Space's color`, colorful(color(bar)) > 6 || color(bar), true);
-    is(`${name}: the tab is one piece with it`, color(back), color(bar));
-    if (dark) is(`${name}: the open tab stands out`, ratio(color(bar), color(document.getElementById(edge == "top" ? "TabsToolbar" : "sidebar-container"))) >= 1.25, true);
-    is(`${name}: text can be read`, [ratio(color(bar, "color"), color(bar)) >= 4.5, ratio(color(tab.querySelector(".tab-label"), "color"), color(back)) >= 4.5], [true, true]);
-    menuBar.removeAttribute("inactive"); await wait(100);
-    const strip = document.getElementById(edge == "top" ? "TabsToolbar" : "sidebar-container"), look = e => { const s = getComputedStyle(e); return [s.backgroundColor, s.backgroundImage, s.color]; };
-    is(`${name}: the menu bar after Alt is a part of the strip`, look(menuBar), look(strip));
-    if (mark == "violet") await picture(`tint-menu-${edge}-${dark ? "dark" : "light"}`);
-    menuBar.setAttribute("inactive", "true"); await wait(50);
-    if (mark == "violet") await picture(`tint-${edge}-${dark ? "dark" : "light"}`);
+const inner = () => { const page = by("tabbrowser-tabpanels").getBoundingClientRect(), b = gBrowser.selectedBrowser.getBoundingClientRect(); return [b.left - page.left, b.top - page.top, page.right - b.right, page.bottom - b.bottom]; };
+const LAYOUTS = { top: { edge: "top" }, bottom: { edge: "bottom" }, left: { edge: "left" }, right: { edge: "right" }, column: { edge: "left", address: "column", bookmarks: true } };
+const THEMES = { blue: { color: "blue", theme: {} }, none: { theme: { strength: 0 } }, strong: { theme: { colors: ["#b3261e"], strength: 88 } }, blend: { theme: { colors: BLENDS.Dawn, strength: 60, pattern: "dots" } } };
+/** The same styles can still be drawn from another corner. So this looks at the pixels on both sides of every edge. */
+const seams = async (name, pairs) => {
+  const canvas = await capture.canvas(window, window.browsingContext, 0, 0, innerWidth, innerHeight), draw = canvas.getContext("2d");
+  const at = ([x, y]) => [...draw.getImageData(Math.round(x), Math.round(y), 1, 1).data].slice(0, 3);
+  for (const [what, a, b] of pairs) { const [p, q] = [at(a), at(b)]; if (p.some((v, i) => Math.abs(v - q[i]) > 3)) bad.push(`${name}: a seam at ${what}, ${p} beside ${q}`); }
+};
+for (const [edge, saved] of Object.entries(LAYOUTS)) for (const dark of [0, 1]) {
+  Services.prefs.setIntPref("ui.systemUsesDarkTheme", dark); await layout(saved, 1280, 800); await wait(400);
+  for (const [name, change] of Object.entries(THEMES)) {
+    await theme(change); const at = `${edge} ${dark ? "dark" : "light"} ${name}`;
+    menuBar.removeAttribute("inactive"); await wait(80);
+    const parts = ["toolbar-menubar", "nav-bar", "tabbrowser-tabbox", ["top", "bottom"].includes(edge) ? "TabsToolbar" : "sidebar-container", ...(saved.bookmarks ? ["PersonalToolbar"] : [])];
+    const first = ground(by("nav-bar"));
+    for (const part of parts) { is(`${at}: ${part} is a part of the one ground`, ground(by(part)), first); }
+    menuBar.setAttribute("inactive", "true");
+    is(`${at}: no line between the bar and the page`, style(by("nav-bar")).borderBlockEndWidth == "0px" || /, 0\)/.test(style(by("nav-bar")).borderBlockEndColor), true);
+    is(`${at}: the page fills its card`, inner(), [0, 0, 0, 0]);
+    const frame = token("frame"), raised = token("surface"), back = tab.querySelector(".tab-background");
+    is(`${at}: the open tab is lifted`, [color(back), ratio(raised, frame) >= 1.1], [raised, true]);
+    for (const text of ["text", "text-muted", "danger", "warning"]) for (const on of ["frame", "surface", "hover", "frame-hover"]) {
+      if (ratio(token(text), token(on)) < 4.5) bad.push(`${at}: ${text} on ${on} has ${ratio(token(text), token(on)).toFixed(2)}`);
+    }
+    for (const line of ["control-border", "focus-ring", "action"]) for (const on of ["frame", "surface"]) if (ratio(token(line), token(on)) < 3) bad.push(`${at}: ${line} on ${on} has ${ratio(token(line), token(on)).toFixed(2)}`);
+    is(`${at}: words on the main button`, ratio(token("on-action"), token("action")) >= 4.5, true);
+    if (name == "none") is(`${at}: without color it is white or near-black`, dark ? Math.max(...frame) < 40 : Math.min(...frame) == 255, true);
+    if (["blue", "blend"].includes(name)) await wait(300), await picture(`tint-${edge}-${dark ? "dark" : "light"}-${name}`);
   }
 }
-BrowserCommands.openTab(); await wait(700);
-is("Home too", color(document.getElementById("sennit-home")), color(document.getElementById("nav-bar")));
-await picture("tint-home");
+await layout({ edge: "left" }, 1280, 800); Services.prefs.setIntPref("ui.systemUsesDarkTheme", 0); await theme(THEMES.blend); BrowserCommands.home(); await wait(700);
+is("Home is the same ground", ground(by("sennit-home")), ground(by("nav-bar")));
+is("its cards are lifted", color(document.querySelector("#sennit-home .card.in-solid")), token("surface")); await picture("tint-home");
+await theme({ theme: { colors: BLENDS.Tide, strength: 88 } });
+for (const [edge, saved] of Object.entries({ left: LAYOUTS.left, right: LAYOUTS.right, column: LAYOUTS.column })) {
+  await layout(saved, 1280, 800); await wait(400);
+  const c = by("sidebar-container").getBoundingClientRect(), h = by("sennit-home").getBoundingClientRect(), x = edge == "right" ? c.left : c.right;
+  await seams(edge, [["the column, in the middle", [x - 4, 400], [x + 4, 400]], ["the column, below", [x - 4, 760], [x + 4, 760]], ["the bar", [700, h.top - 3], [700, h.top + 3]]]);
+  if (edge == "left") { gSennit.customize.open("look"); await wait(500); const p = by("sennit-customize").getBoundingClientRect(); await seams("Customize", [["its edge", [p.left - 4, 500], [p.left + 4, 500]]]); gSennit.customize.close(); }
+}
+await layout({ edge: "left" }, 1280, 800); await theme(THEMES.blend); await wait(300);
+gSennit.customize.open("look"); await wait(500); is("so is Customize", ground(by("sennit-customize")), ground(by("nav-bar"))); await picture("tint-customize"); gSennit.customize.close();
+S.openForm(); await wait(400); is("and the form of a Space", ground(by("sennit-sheet")), ground(by("nav-bar"))); await picture("tint-form"); S.closeForm();
+await PanelUI.show(); await wait(500); is("the main menu is lifted", color(by("appMenu-popup").shadowRoot.querySelector("[part=content]")), token("surface")); PanelUI.hide();
+openPreferences(); const settings = await until("settings open", () => gBrowser.currentURI.spec.startsWith("about:preferences") && gBrowser.selectedTab); const inside = settings.linkedBrowser.contentWindow;
+await until("settings have the color of the window", () => inside.getComputedStyle(inside.document.body).backgroundColor.match(/[\d.]+/g)?.slice(0, 3).join() == token("frame").join() || inside.getComputedStyle(inside.document.documentElement).backgroundColor.match(/[\d.]+/g)?.slice(0, 3).join() == token("frame").join()); await wait(1200); await picture("tint-settings");
+gBrowser.removeTab(settings); gBrowser.selectedTab = tab; await wait(300);
+const spy = gBrowser.addTrustedTab(`${url("Spy")}#${encodeURIComponent("document.title = 'sees:' + getComputedStyle(document.documentElement).getPropertyValue('--sennit-color-frame')")}`);
+await until("the page has looked", () => spy.label.startsWith("sees:")); is("a website sees nothing of it", spy.label, "sees:"); gBrowser.removeTab(spy);
+await theme(THEMES.blue); probe.remove();
 
 // A Windows contrast theme owns every color
 window.browsingContext.forcedColorsOverride = "active"; await wait(700);

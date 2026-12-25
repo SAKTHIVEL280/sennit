@@ -3,7 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /* What people see of Spaces: the row of icons, the name above the tabs, the menus, the form for a
-   new Space, the message with Undo, and the Space's color on the tab strip. */
+   new Space, the message with Undo, and the Space's color on the window. */
 
 "use strict";
 
@@ -15,11 +15,13 @@
   const { Sleep } = ChromeUtils.importESModule("resource:///modules/sennit/Sleep.sys.mjs");
   const { ICON_GROUPS } = ChromeUtils.importESModule("resource:///modules/sennit/Icons.sys.mjs");
   const { blend, pattern } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
-  const { tint, rgb, css, mix, ratio } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs");
+  const { palette, rgb, ratio } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs");
+  const { Pages } = ChromeUtils.importESModule("resource:///modules/sennit/Pages.sys.mjs");
   const { Containers } = ChromeUtils.importESModule("resource:///modules/sennit/Containers.sys.mjs");
 
   const { h, icon, tile } = gSennit;
   const byId = id => document.getElementById(id);
+  const grounds = {}; // What colors are mixed into, by light and dark
   const count = (n, one, many) => `${n} ${n == 1 ? one : many}`;
 
   const item = (label, act, { type, checked, disabled = false, key = "" } = {}) => {
@@ -88,6 +90,8 @@
         for (const way of ["(prefers-color-scheme: dark)", "(forced-colors)"]) {
           matchMedia(way).addEventListener("change", () => this.paint());
         }
+        // Settings and other pages of the browser belong to the window in front.
+        window.addEventListener("activate", () => Pages.paint(...(this.pageColors ?? [null])));
       }
     },
 
@@ -181,6 +185,7 @@
           open.set(what.space, (open.get(what.space) ?? 0) + 1);
         }
         tab.toggleAttribute("sennit-pin", what.pin);
+        tab.toggleAttribute("sennit-last-pin", false);
         tab.toggleAttribute("sennit-idle", !what.live);
         this.showSleep(tab, what.live);
         // Firefox then opens a link to another site beside the tab. Peek takes it from there.
@@ -190,6 +195,7 @@
           page.isAppTab = stays;
         }
       }
+      gBrowser.visibleTabs.findLast(tab => tab.hasAttribute("sennit-pin"))?.toggleAttribute("sennit-last-pin", true);
       this.showLogin(gBrowser.selectedTab.userContextId);
       this.drawName();
       const focused = this.dock.contains(document.activeElement) && document.activeElement.dataset.space;
@@ -258,51 +264,59 @@
       }
     },
 
-    // The Space's color on the whole window: strong on the strip, lighter on the toolbar, the selected tab and Home.
-    // Menus, prompts and warnings keep Sennit's own, so no theme can disguise them.
+    // The window is one piece: every part of it has the Space's color, and only web pages stay out (docs/customization.md).
 
     paint() {
-      const style = gSennit.root.style;
+      const { root } = gSennit;
       const { theme, color } = this.now;
       window.browsingContext.prefersColorSchemeOverride = theme.look || "none";
-      gSennit.root.setAttribute("sennit-look", theme.look ?? "");
-      const strength = (theme.strength ?? 16) / 100;
-      const colors = theme.colors?.length ? theme.colors : [gSennit.token(`mark-${color}`)];
-      const contrast = matchMedia("(forced-colors)").matches;
-      const plain = !(strength || theme.pattern) || contrast;
-      gSennit.root.toggleAttribute("sennit-tint", !plain);
-      gSennit.weaker = false;
-      gSennit.essentialColor = contrast ? null : rgb(gSennit.token("color-frame-hover")); // High contrast has names of colors.
-      if (plain) {
+      root.setAttribute("sennit-look", theme.look ?? "");
+      const contrast = matchMedia("(forced-colors)").matches; // Its colors are names, and they always win.
+      const dark = matchMedia("(prefers-color-scheme: dark)").matches;
+      const now = JSON.stringify([theme, color, contrast, dark, Spaces.all.map(space => space.color)]);
+      if (now == this.shown) {
         gSennit.layEssentials();
         return;
       }
+      this.shown = now;
+      const clean = () => this.painted?.forEach(name => root.style.removeProperty(name));
+      root.toggleAttribute("sennit-tint", !contrast);
+      gSennit.weaker = false;
+      if (contrast) {
+        clean();
+        gSennit.essentialColor = null;
+        gSennit.layEssentials();
+        Pages.paint(null);
+        return;
+      }
+      if (!grounds[dark]) {
+        clean(); // They would hide the tokens.
+        const [danger, warning] = ["danger", "warning"].map(name => rgb(gSennit.token(`color-${name}`)));
+        grounds[dark] = { base: rgb(gSennit.token(dark ? "color-frame" : "color-surface")), danger, warning };
+      }
+      const ground = grounds[dark];
+      const colors = theme.colors?.length ? theme.colors : [gSennit.token(`mark-${color}`)];
       const ink = theme.pattern ? (theme.ink ?? 9) / 100 : 0;
-      const layer = (part, base, much, drawn = 0) => {
-        const mixed = tint(base, colors.map(rgb), much, drawn);
-        for (const name of ["frame", "text", "hover", "muted", "divider", "control-border"]) {
-          style.setProperty(`--sennit-${part}-${name}`, css(mixed[name]));
-        }
-        return mixed;
+      const mixed = palette(ground.base, colors.map(rgb), (theme.strength ?? 16) / 100, ink, ground);
+      const layers = [ink && [pattern(theme.pattern, mixed.text, ink), "auto"], mixed.ends.length > 1 && [blend(mixed.ends, theme), "100vw 100vh"]].filter(Boolean);
+      const values = {
+        ...Object.fromEntries(Object.entries(mixed.tokens).map(([name, value]) => [`--sennit-color-${name}`, value])),
+        "--sennit-ground-image": layers.map(([image]) => image).join() || "none",
+        "--sennit-ground-size": layers.map(([, size]) => size).join() || "auto",
       };
-      const mixed = layer("strip", rgb(gSennit.token("color-frame")), strength, ink);
-      gSennit.weaker = mixed.strength < strength - 0.005;
+      Object.entries(values).forEach(([name, value]) => root.style.setProperty(name, value));
+      this.painted = Object.keys(values);
+      gSennit.weaker = mixed.weaker;
+      gSennit.ground = { ...ground, text: mixed.text };
+      gSennit.home?.repaint?.();
       gSennit.essentialColor = mixed.hover;
       gSennit.layEssentials();
-      const images = [ink && pattern(theme.pattern, mixed.text, ink), blend(mixed.ends, theme)].filter(Boolean);
-      style.setProperty("--sennit-strip-image", images.join() || "none");
-      const dark = matchMedia("(prefers-color-scheme: dark)").matches; // The same part of a color shows less on a dark surface.
-      const surface = rgb(gSennit.token("color-surface"));
-      let bar;
-      // A strong color brings the two dark surfaces close together. The bar gets lighter until the open tab stands out.
-      for (let lift = 0; lift <= 0.3; lift += 0.03) {
-        bar = layer("bar", mix(surface, [255, 255, 255], lift), strength * (dark ? 1 : 0.6));
-        if (!dark || ratio(bar.frame, mixed.frame) >= 1.3) {
-          break;
-        }
-      }
       const seen = Spaces.all.every(s => mixed.all.every(f => ratio(rgb(gSennit.token(`mark-${s.color}`)), f) >= 3));
-      gSennit.root.toggleAttribute("sennit-plain-marks", !seen);
+      root.toggleAttribute("sennit-plain-marks", !seen);
+      this.pageColors = [mixed.tokens, dark];
+      if (window == Services.focus.activeWindow || !Services.focus.activeWindow) {
+        Pages.paint(...this.pageColors);
+      }
     },
 
     // Menus

@@ -148,7 +148,7 @@ S.switchTo(Spaces.get(two.id)); await wait(300); home.edit(false); await S.delet
 if (home.element.hidden) { BrowserCommands.home(); await wait(300); }
 home.change(saved => Object.assign(saved.look, { mode: "picture", picture: first })); await wait(200);
 if (!home.editing) { home.edit(true); await wait(200); }
-await look("Plain");
+await look("Like the window");
 
 // It ends by itself
 spaces.create({ name: "Lab", icon: "flask", color: "leaf", container: 0 }); await wait(500);

@@ -2,17 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/* Home. It has the color of the toolbar above it, so the two are one surface. */
-
-/* Sennit's own colors, from outside the theme of a Space, for cards that have a background. */
-:root {
-  --page-text: var(--sennit-color-text);
-  --page-muted: var(--sennit-color-text-muted);
-  --page-divider: var(--sennit-color-divider);
-  --page-border: var(--sennit-color-control-border);
-  --page-hover: var(--sennit-color-hover);
-  --page-accent: var(--sennit-color-accent);
-}
+/* Home. It lies on the ground of the window (spaces.css), so the two are one piece. */
 
 #sennit-home {
   position: absolute;
@@ -20,8 +10,6 @@
   z-index: 2;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  background: var(--sennit-color-surface);
-  color: var(--sennit-color-text);
   font: var(--sennit-weight-regular) var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
 
   &[hidden],
@@ -155,30 +143,14 @@
   }
 
   .page[tint] {
-    background-color: var(--home-frame);
-    color: var(--home-text);
-    --sennit-color-surface: var(--home-frame);
-    --sennit-color-text: var(--home-text);
-    --sennit-color-text-muted: var(--home-muted);
-    --sennit-color-divider: var(--home-divider);
-    --sennit-color-control-border: var(--home-control-border);
-    --sennit-color-hover: var(--home-hover);
-    --sennit-color-accent: var(--home-text);
-    --sennit-color-focus-ring: var(--home-text);
+    background-color: var(--sennit-color-frame);
+    color: var(--sennit-color-text);
+    --sennit-lifted-hover: var(--sennit-color-hover);
   }
 
-  .page[tint] .card:is(.in-color, .in-solid),
-  :root[sennit-tint] & .card:is(.in-color, .in-solid),
+  .card:is(.in-color, .in-solid),
   .page[picture] :is(.card, .foot > button) {
-    --sennit-color-surface: var(--sennit-own-surface);
-    --sennit-color-text: var(--page-text);
-    --sennit-color-text-muted: var(--page-muted);
-    --sennit-color-divider: var(--page-divider);
-    --sennit-color-control-border: var(--page-border);
-    --sennit-color-hover: var(--page-hover);
-    --sennit-color-accent: var(--page-accent);
-    --sennit-color-focus-ring: var(--page-accent);
-    color: var(--page-text);
+    --sennit-color-hover: var(--sennit-lifted-hover);
   }
 
   .page[picture] {
@@ -900,7 +872,6 @@
   min-height: 0;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr);
-  border-inline-start: var(--sennit-border-width) solid var(--sennit-color-divider);
 
   > header {
     display: flex;
@@ -986,6 +957,8 @@
   max-height: calc(100% - 16px);
   margin: 0;
   padding: var(--sennit-space-4);
+  background: var(--sennit-color-surface);
+  --sennit-color-hover: var(--sennit-lifted-hover);
   overflow: auto;
   scrollbar-width: thin;
   border: var(--sennit-border-width) solid var(--sennit-color-divider);

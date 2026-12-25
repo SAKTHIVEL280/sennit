@@ -7,8 +7,8 @@ How Sennit looks and behaves, for anyone who writes or reviews interface code. R
 **Approved with the clickable designs, 24 December 2026.** Rows still marked Proposed in the [beta scope](../beta.md) stay open.
 
 - The active Space is a filled icon in the bottom row, with its name in bold above its tabs. The Home button is pressed while Home shows.
-- An open Essential in the full column takes the tab color but does not touch the page, because it sits in a row of icons.
-- A Space’s color tints the tab strip, and more lightly the top bar, the selected tab and Home. These three always share one color, so rule 1 holds in every theme. Menus, prompts and warnings are never tinted.
+- An open Essential in the full column takes the color of the open tab.
+- A Space’s color is the ground of the whole window. This was changed by the owner on 25 December 2026, see rule 1. The clickable designs still show the earlier three shades.
 - Cards on Home have no box unless the person chooses one. They keep the size they were given, and numbers grow with them.
 - A corner mark on a card appears on pointing, on keyboard focus and while editing. It is the handle for resizing.
 - Three things may lie over a website: Peek, the floating address bar, and a hidden bar while it is open. Peek darkens the page. The floating address bar darkens the whole window, tabs included, which no page can do.
@@ -24,8 +24,8 @@ Sennit should feel like a well-made tool: calm at rest, exact in use and recogni
 
 ### Nine rules that make it Sennit
 
-1. **The tab and its page are one piece.** The selected tab has the same color as the toolbar, and as Home until a person colors it, and touches them with no gap or line between. This holds on all four edges. Its title is also bold, so the state never depends on color.
-2. **The page reaches the window edge.** No margin around it, no rounded page corners and no shadow under it. The space goes to the website.
+1. **The window is one piece.** Tab column, bars and Home share one ground in the Space’s color, with no line or seam between them. The open tab, cards, fields and menus are lifted from it by one step of the same color. The title of the open tab is also bold, so the state never depends on color. Owner decision, 25 December 2026.
+2. **The page is a rounded card.** The ground shows around it, 8 pixels wide at the edges of the window. Beside the tab column and under a bar their own room is there already. In full screen the page has the whole screen. No shadow. Owner decision, 25 December 2026. It replaces the rule that the page reaches the window edge.
 3. **Everything nested moves by half a step.** The logo’s right side sits half a step lower than its left. Grouped tabs are indented by `half-step`, which is half a tab’s height. The gap between groups of rows is the same half step.
 4. **Their words are the largest text.** On Home, the next step the person wrote uses `text-statement`. The clock, date and headings start smaller while a next step is showing. A person can enlarge any card.
 5. **Green means “you are here” or “do this next”.** At most one filled button per view, plus the keyboard focus ring and the Pick up here line. Every other color on screen belongs to the person or to a website.
@@ -46,7 +46,6 @@ Reject any screen that shows one of these. `checks/repo.py` blocks the ones mark
 | Capital-letter labels above headings ★ | A clear heading, or none |
 | `transition: all`, or a removed focus outline ★ | Named properties and a visible focus ring |
 | Every item in an identical rounded, shadowed card | Plain rows. A card only for something a person can move. |
-| Rounded page floating on a tinted window, with pill-shaped tabs | Rules 1 and 2. Many current browsers already look like that. |
 | Cream paper with serif headlines, or black with one neon color | The neutral surfaces in `tokens.css` |
 | A colored stripe down one side of a box | Position, weight or an icon |
 | “Good morning”, slogans and cheerful filler | The person’s own words, or facts |
@@ -109,13 +108,14 @@ A sennit is braided cord. The mark is four strands, plaited, with the right side
 
 | Need | Use | Rule |
 | --- | --- | --- |
-| Window background | `color-frame` | Behind tabs and toolbars |
-| Menus, cards, fields | `color-surface` | One level above the frame |
+| The ground of the window | `color-frame` | Behind tabs, bars, Home, Customize and forms. `space-bar.js` mixes the Space’s color into it. |
+| Menus, cards, fields | `color-surface` | One step above the ground |
+| The drawing on the color of a Space or container | `color-on-mark` | The same in every theme |
 | Text | `color-text`, `color-text-muted` | Muted is for secondary facts. Never for errors or the only label. |
 | Interactive outline | `color-control-border` | Fields, checkboxes and anything a person must locate |
 | Decorative line | `color-divider` | Never the only sign that something is a control |
-| Under the pointer, the chosen row of a list | `color-hover`, on the tab strip `color-frame-hover` | It differs from what it lies on in both themes. In dark mode one value cannot do both. |
-| Selected tab | `color-selected` with `weight-strong` | Always equal to `color-surface`, so the tab joins the page |
+| Under the pointer, the chosen row of a list | `color-hover`, on the ground `color-frame-hover` | It differs from what it lies on in both themes. In dark mode one value cannot do both. |
+| Selected tab | `color-selected` with `weight-strong` | Always equal to `color-surface` |
 | Main action | `color-action` with `color-on-action` | One filled button per view. Darker than the accent in dark mode, so it does not shout. |
 | Pick up here line, checked marks | `color-accent` with `color-on-accent` | Small marks only, never a background |
 | Text size | `text-small`, `text-body`, `text-title`, `text-statement` with the matching `line` token | The first three follow the [Windows type sizes](https://learn.microsoft.com/en-us/windows/apps/design/signature-experiences/typography). No sizes in between. |

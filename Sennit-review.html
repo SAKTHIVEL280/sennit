@@ -1349,11 +1349,35 @@ python3 checks/review.py
 <td>Proposed</td>
 </tr>
 <tr>
-<td>A Space’s theme colors the tab strip, the top bar, the selected tab and Home, and is weakened when text would be hard to read</td>
+<td>The window is one piece in the Space’s color, mixed into white or near-black, as in Zen. Tab column, top bar and Home share it, cards, menus, Customize and settings match, and only web pages stay out.</td>
 <td>Decided by the owner on 25 December 2026</td>
 </tr>
 <tr>
-<td>Settings is one page of Sennit’s own, and nothing of Firefox’s overlaps with it</td>
+<td>A color is weakened when text would be hard to read</td>
+<td>Decided by the owner on 25 December 2026</td>
+</tr>
+<tr>
+<td>The page is a rounded card with the color around it, 8 pixels wide, as in Zen</td>
+<td>Decided by the owner on 25 December 2026</td>
+</tr>
+<tr>
+<td>Home cards go anywhere on a grid, with gaps and without overlapping, and only in Edit Home</td>
+<td>Decided by the owner on 25 December 2026</td>
+</tr>
+<tr>
+<td>Customize keeps color, light or dark, the side of the tabs and the place of the address. Everything else moves to Sennit Settings.</td>
+<td>Decided by the owner on 25 December 2026</td>
+</tr>
+<tr>
+<td>New Space offers the same colors, blends and patterns as Customize</td>
+<td>Decided by the owner on 25 December 2026</td>
+</tr>
+<tr>
+<td>The owner chooses the look of Home, settings and Customize from three clickable designs each before it is built</td>
+<td>Decided by the owner on 25 December 2026</td>
+</tr>
+<tr>
+<td>Two settings pages with a link between them: Sennit Settings for look, tabs, Spaces and Home, and Engine Settings for privacy, passwords, downloads and search. Nothing in them overlaps. This replaces the one page decided earlier the same day.</td>
 <td>Decided by the owner on 25 December 2026</td>
 </tr>
 <tr>
@@ -2668,6 +2692,7 @@ python3 checks/review.py
 <li>Right-click a tab and choose <strong>Pin to</strong> followed by the Space’s name, or drag the tab onto the pins. <strong>Unpin</strong> is in the same menu.</li>
 <li>While a tab is dragged, both areas are outlined and a label beside the pointer says what letting go will do: “Add to Essentials”, “Pin to Thesis” or “Unpin”. Escape, or letting go over the page, cancels.</li>
 <li>If a Space has no pins or Essentials yet, a labeled empty area appears during the drag.</li>
+<li>A thin line in half a step of room ends the pins, so everyone sees which tabs are pinned.</li>
 </ul>
 <h3>Spaces at the bottom</h3>
 <p><strong>Owner decision, 24 December 2026.</strong> With tabs on the left or right, Spaces are one row of icons at the bottom of the column, as in <a href="https://docs.zen-browser.app/user-manual/workspaces">Zen</a>. Pointing at an icon shows the Space’s name. The current Space is filled, and its name stands above its tabs. With tabs on top, and in the icon rail, one Space button opens the list instead.</p>
@@ -2902,7 +2927,7 @@ python3 checks/review.py
 </tr>
 </tbody>
 </table></div>
-<p><strong>One settings page (owner decision, 25 December 2026).</strong> Settings is Sennit’s own page. Its first sections are Look, Window, Links, Spaces and Home, and Your data, and they use the same controls as the panel. Below them stand Firefox’s sections for search, privacy, passwords, downloads, languages and permissions in Sennit’s colors. Firefox’s own choices for things that Sennit already offers are taken out, see One of each.</p>
+<p><strong>Settings.</strong> On 25 December 2026 the owner decided on two pages with a link between them, Sennit Settings and Engine Settings, and on a smaller Customize panel. Both are not built yet, so this describes one page: Settings is Sennit’s own page. Its first sections are Look, Window, Links, Spaces and Home, and Your data, and they use the same controls as the panel. Below them stand Firefox’s sections for search, privacy, passwords, downloads, languages and permissions in Sennit’s colors. Firefox’s own choices for things that Sennit already offers are taken out, see One of each.</p>
 <p>In a window at least 1500 pixels wide, Look and Window stand in two columns. Undo is beside the heading.</p>
 <p><strong>Built so far.</strong> Everything in the table but the Pick up here button, which comes with its feature. In the panel and in Settings the first tab is called Look. The name, icon and logins of a Space open in the form for that Space, and the Home tab opens Edit Home. Other toolbar buttons are moved on Firefox’s own screen for that, without its choices for things Sennit has itself.</p>
 <ul>
@@ -2912,7 +2937,8 @@ python3 checks/review.py
 <p>The fuller toolbar editor, shortcuts, side panels and shared layouts come later in M8.</p>
 <h3>A theme for each Space</h3>
 <ul>
-<li><strong>Color.</strong> One of 24, or any color the person picks. The first seven also color the Space’s icon and its container. The theme colors the whole window: strongly on the tab strip and more lightly on the top bar, the selected tab, Home and Sennit’s forms, which share one surface (owner decision, 25 December 2026: the top bar matches the theme). Menus, permission prompts and warnings keep Sennit’s own colors, so no theme can disguise them.</li>
+<li><strong>One piece (owner decision, 25 December 2026).</strong> The color is mixed into white in light mode and into near-black in dark mode. Tab column, bars, Home, Customize and Sennit’s forms draw this one ground without a line or a seam between them. The open tab, cards, fields and menus lie one step above it. Only web pages stay out. Permission prompts and warnings follow the same colors. What protects them is that their words always keep their contrast, and that a theme can change nothing about them but the color.</li>
+<li><strong>Color.</strong> One of 24, or any color the person picks. The first seven also color the Space’s icon and its container.</li>
 <li><strong>Blends.</strong> Up to three colors can be mixed into each other, straight in any direction or outward from a corner. Twelve blends are ready-made. A blend is always the person’s choice. Sennit’s own controls stay flat.</li>
 <li><strong>Strength.</strong> 0 to 100%, starting at a soft 16% for one color and 60% for a blend.</li>
 <li><strong>Always readable.</strong> If a color would make text hard to read, Sennit draws it weaker and says so. Text keeps a contrast of at least 4.5 to 1 and outlines at least 3 to 1, whatever is chosen. On a blend this holds at every point, with the pattern and a pointed-at row on top.</li>
@@ -3238,7 +3264,7 @@ python3 checks/review.py
 <tbody>
 <tr>
 <td>Background</td>
-<td>Plain, like the Space, its own <a href="#customization">colors or blend</a>, or a picture from this computer</td>
+<td>Like the window, its own <a href="#customization">colors or blend</a>, or a picture from this computer. Like the window means its pattern too. With its own background Home is a rounded card, as a page is.</td>
 </tr>
 <tr>
 <td>Pattern</td>

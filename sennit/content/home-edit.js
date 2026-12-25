@@ -482,11 +482,11 @@
         this.alter(saved => (saved.look = HomeRules.cleanLook()), "Home looks as it did at first. Your cards are the same");
       return [
         h("p", { class: "muted" }, spaces.now.home ? `Changes stay in ${spaces.now.name}.` : "Spaces that share this Home change together."),
-        one("mode", "Background", [["plain", "Plain"], ["space", "Like the Space"], ["own", "Its own colors"], ["picture", "A picture"]]),
+        one("mode", "Background", [["plain", "Like the window"], ["own", "Its own colors"], ["picture", "A picture"]]),
         ...(look.mode == "own" ? colorControls(look, { set, preview: change => this.preview(draft => Object.assign(draft.look, change)), keep: () => this.keep() }) : []),
         ...(look.mode == "picture" ? this.pictureControls(set) : []),
-        ...(look.mode == "own" || look.mode == "plain" ? [one("pattern", "Pattern", pairs(PATTERNS))] : []),
-        ...(look.pattern && (look.mode == "own" || look.mode == "plain") ? [one("ink", "Pattern shows", [[5, "Faint"], [9, "Clear"], [16, "Strong"]])] : []),
+        ...(look.mode == "own" ? [one("pattern", "Pattern", pairs(PATTERNS))] : []),
+        ...(look.mode == "own" && look.pattern ? [one("ink", "Pattern shows", [[5, "Faint"], [9, "Clear"], [16, "Strong"]])] : []),
         one("face", "Lettering of large text", [["", "Hanken Grotesk"], ["ui", "Segoe UI"], ["serif", "Serif"], ["mono", "Typewriter"]]),
         one("scale", "Size of large text", [[1, "Normal"], [1.25, "Large"], [1.5, "Extra large"]]),
         one("gap", "Space between cards", [["little", "Little"], ["", "Normal"], ["much", "Much"]]),

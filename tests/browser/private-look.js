@@ -4,7 +4,7 @@ const d = secret.document, css = (e, name) => secret.getComputedStyle(e)[name];
 const probe = d.createElement("div"); d.body.append(probe); const token = name => { probe.style.color = `var(--sennit-color-${name})`; return css(probe, "color"); };
 secret.gURLBar.focus(); await wait(400); const field = d.querySelector("#urlbar > .urlbar-background");
 is("the address with focus", css(field, "backgroundColor"), token("surface"));
-const names = { "--toolbar-background-color": "surface", "--panel-background-color": "surface", "--panel-text-color": "text", "--toolbar-field-text-color": "text", "--link-color": "accent", "--sidebar-background-color": "surface" };
+const names = { "--toolbar-background-color": "frame", "--panel-background-color": "surface", "--panel-text-color": "text", "--toolbar-field-text-color": "text", "--link-color": "accent", "--sidebar-background-color": "frame" };
 for (const [name, wanted] of Object.entries(names)) { probe.style.color = `var(${name})`; is(name, css(probe, "color"), token(wanted)); }
 await secret.PanelUI.show(); await wait(500); const menu = d.getElementById("appMenu-popup"), box = menu.shadowRoot.querySelector("[part=content]"); is("the main menu", css(box, "backgroundColor"), token("surface")); secret.PanelUI.hide();
 const mask = d.querySelector("#TabsToolbar .private-browsing-indicator-icon"); is("the mask has no color of its own", [css(mask, "listStyleImage").includes("indicator-private-browsing"), css(mask, "fill")], [false, token("text")]);

@@ -13,7 +13,7 @@
   const { HomePage } = ChromeUtils.importESModule("resource:///modules/HomePage.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { SpaceRules } = ChromeUtils.importESModule("resource:///modules/sennit/SpaceRules.sys.mjs");
-  const { tint, rgb, css } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs");
+  const { palette, rgb } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs");
   const { blend, pattern } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
   const { h, spaces } = gSennit;
 
@@ -321,34 +321,36 @@
     /** Its colors, pattern, lettering and spacing. Text stays readable, see Color.sys.mjs. */
     paint(look) {
       const { page } = this;
-      const { theme, color } = spaces.now;
-      const mode = matchMedia("(forced-colors)").matches ? "plain" : look.mode;
-      const like = mode == "space" ? theme : look;
-      const ink = like.pattern ? (like.ink ?? 9) / 100 : 0;
-      const [colors, strength] = {
-        plain: [[gSennit.token("color-surface")], 0],
-        picture: [[gSennit.token("color-surface")], 0],
-        own: [look.colors, look.strength / 100],
-        space: [theme.colors?.length ? theme.colors : [gSennit.token(`mark-${color}`)], (theme.strength ?? 16) / 100],
-      }[mode];
-      const mixed = tint(rgb(gSennit.token("color-surface")), colors.map(rgb), strength, ink);
-      for (const name of ["frame", "text", "hover", "muted", "divider", "control-border"]) {
-        page.style.setProperty(`--home-${name}`, css(mixed[name]));
+      const contrast = matchMedia("(forced-colors)").matches;
+      const mode = contrast ? "plain" : look.mode;
+      const ink = mode == "own" && look.pattern ? (look.ink ?? 9) / 100 : 0; // Else it has the pattern of the window.
+      const own = mode == "own" && !!gSennit.ground && palette(gSennit.ground.base, look.colors.map(rgb), look.strength / 100, ink, gSennit.ground);
+      for (const name of this.painted ?? []) {
+        page.style.removeProperty(name);
       }
-      const images = [ink && pattern(like.pattern, mixed.text, ink), blend(mixed.ends, like)].filter(Boolean);
-      page.style.backgroundImage = mode == "picture" ? "none" : images.join() || "none";
+      this.painted = Object.keys(own.tokens ?? {}).map(name => `--sennit-color-${name}`);
+      this.painted.forEach((name, i) => page.style.setProperty(name, Object.values(own.tokens)[i]));
+            const images = own ? [ink && pattern(look.pattern, own.text, ink), blend(own.ends, look)].filter(Boolean) : [];
+      page.style.backgroundImage = images.join() || "none";
       page.style.setProperty("--scale", look.scale);
-      page.toggleAttribute("tint", mode == "space" || mode == "own");
+      page.toggleAttribute("tint", !!own);
       page.toggleAttribute("picture", mode == "picture" && !!look.picture);
+      this.element.toggleAttribute("apart", !!own || (mode == "picture" && !!look.picture)); // A card of its own, as a page is
       page.toggleAttribute("narrow", look.width == "narrow");
       page.toggleAttribute("bare", !look.names);
       page.setAttribute("face", look.face);
-      this.weaker = mixed.weaker;
+      this.weaker = !!own && own.weaker;
       const picture = mode == "picture" && look.picture ? PathUtils.toFileURI(HomePictures.path(look.picture)) : "";
       if (this.wall?.src != picture) {
         this.wall?.remove();
         this.wall = picture ? h("img", { class: "wall", src: picture, alt: "" }) : null;
         page.prepend(...(this.wall ? [this.wall] : []));
+      }
+    },
+
+    repaint() {
+      if (this.page && this.saved) {
+        this.paint(this.saved.look);
       }
     },
 

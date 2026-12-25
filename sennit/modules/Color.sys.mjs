@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/** Mixes a Space's colors into the strip so that text stays readable. From the approved clickable design. */
+/** Mixes a Space's colors into the window so that text stays readable. */
 
 const DARK = [25, 33, 31];
 const WHITE = [255, 255, 255];
@@ -59,4 +59,65 @@ export function tint(base, colors, strength, ink = 0) {
       "control-border": fade(3.1),
     };
   }
+}
+
+/** Lifted from the ground, for the open tab, cards, fields and menus: towards white, as light falls from above. */
+function raise(frame, text) {
+  if (text == DARK) {
+    const up = mix(frame, WHITE, 0.7);
+    return ratio(up, frame) >= 1.1 ? up : mix(frame, DARK, 0.07); // Nothing is lighter than white.
+  }
+  for (let part = 0.05; part < 0.4; part += 0.01) {
+    const up = mix(frame, WHITE, part);
+    if (ratio(up, frame) >= 1.25) {
+      if (ratio(WHITE, mix(up, WHITE, 0.09)) >= 5) {
+        return up;
+      }
+      break;
+    }
+  }
+  return mix(frame, [0, 0, 0], 0.25); // A strong color has no lighter step on which white can be read.
+}
+
+/**
+ * All colors of a window from the ones a person chose. One ground, and one step up from it.
+ *
+ * @param {number[]} base white, or near-black in the dark
+ * @param {number[][]} colors
+ * @param {number} strength 0 to 1
+ * @param {number} ink how much a pattern shows, 0 to 1
+ * @param {object} signs Sennit's colors for danger and warning
+ * @returns {object} with the values of the color tokens in `tokens`
+ */
+export function palette(base, colors, strength, ink, signs) {
+  const mixed = tint(base, colors, strength, ink);
+  const { frame, text, all } = mixed;
+  const surface = raise(frame, text);
+  const hover = mix(surface, text, 0.09);
+  const behind = [...all, ...all.map(f => mix(f, text, 0.09 + ink)), surface, hover];
+  const clear = (color, least) => {
+    let part = 0;
+    while (part < 1 && Math.min(...behind.map(f => ratio(mix(color, text, part), f))) < least) {
+      part += 0.03;
+    }
+    return mix(color, text, Math.min(1, part));
+  };
+  const tokens = {
+    frame,
+    surface,
+    selected: surface,
+    hover,
+    "frame-hover": mixed.hover,
+    text,
+    "text-muted": clear(mix(text, frame, 0.45), 4.6),
+    divider: mixed.divider,
+    "control-border": clear(mix(text, frame, 0.6), 3.1),
+    accent: text,
+    action: text,
+    "on-action": frame,
+    "focus-ring": text,
+    danger: clear(signs.danger, 4.6),
+    warning: clear(signs.warning, 4.6),
+  };
+  return { ...mixed, tokens: Object.fromEntries(Object.entries(tokens).map(([name, color]) => [name, css(color)])), surface, weaker: mixed.strength < strength - 0.005 };
 }

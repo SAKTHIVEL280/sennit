@@ -4,60 +4,54 @@
 
 /* Spaces: the row of icons, the name above the tabs, the form, the message and the Space's color. */
 
+/* The window is one piece. All these parts draw the same ground, as large as the window, so no seam shows between them.
+   space-bar.js mixes it. The open tab, cards, fields and menus lie one step above it, in --sennit-color-surface. */
 :root {
-  --sennit-own-surface: var(--sennit-color-surface); /* The same under every theme. */
+  --sennit-lifted-hover: var(--sennit-color-hover);
+}
+
+:root[sennit] :is(
+  #sidebar-container,
+  #sidebar-box,
+  #toolbar-menubar,
+  #TabsToolbar,
+  #nav-bar,
+  #PersonalToolbar,
+  #tabbrowser-tabbox,
+  #sennit-home,
+  #sennit-customize,
+  #sennit-sheet
+) {
+  background-color: var(--sennit-color-frame);
+  background-image: var(--sennit-ground-image, none);
+  background-size: var(--sennit-ground-size, auto);
+  background-attachment: fixed;
+  color: var(--sennit-color-text);
+}
+
+/* Firefox prepares these for the animation of its sidebar. Nothing inside a moved element can draw a fixed ground. */
+:is(#sidebar-container, #sidebar-box, #tabbrowser-tabbox) {
+  translate: none;
+}
+
+/* While a hidden bar slides, its ground moves with it. It starts from the edge the bar comes from. */
+:root[sennit-edge="right"] #sidebar-container {
+  background-position: right top;
+}
+
+:root[sennit-edge="bottom"] #TabsToolbar {
+  background-position: left bottom;
 }
 
 #sidebar-container,
-#TabsToolbar,
 #toolbar-menubar,
-:root[sennit-column] :is(#nav-bar, #PersonalToolbar) {
+#TabsToolbar,
+#nav-bar,
+#PersonalToolbar,
+#sennit-home,
+#sennit-customize,
+#sennit-sheet {
   --sennit-color-hover: var(--sennit-color-frame-hover);
-}
-
-:root[sennit][sennit-tint] {
-  #nav-bar,
-  &:not([sennit-column]) #PersonalToolbar,
-  #sennit-home,
-  #sennit-customize,
-  #sennit-sheet {
-    --sennit-color-surface: var(--sennit-bar-frame);
-    --sennit-color-text: var(--sennit-bar-text);
-    --sennit-color-hover: var(--sennit-bar-hover);
-    --sennit-color-text-muted: var(--sennit-bar-muted);
-    --sennit-color-divider: var(--sennit-bar-divider);
-    --sennit-color-control-border: var(--sennit-bar-control-border);
-  }
-
-  .tabbrowser-tab {
-    --sennit-color-selected: var(--sennit-bar-frame);
-    --tab-background-color-selected: var(--sennit-bar-frame);
-    --tab-selected-textcolor: var(--sennit-bar-text);
-
-    &:is([selected], [multiselected]) {
-      --sennit-color-text: var(--sennit-bar-text);
-      color: var(--sennit-bar-text);
-    }
-  }
-
-  #sidebar-container,
-  #TabsToolbar,
-  #toolbar-menubar,
-  &[sennit-column] :is(#nav-bar, #PersonalToolbar) {
-    --sennit-color-frame: var(--sennit-strip-frame);
-    --sennit-color-text: var(--sennit-strip-text);
-    --sennit-color-hover: var(--sennit-strip-hover);
-    --sennit-color-text-muted: var(--sennit-strip-muted);
-    --sennit-color-divider: var(--sennit-strip-divider);
-    --sennit-color-control-border: var(--sennit-strip-control-border);
-    --sennit-color-focus-ring: var(--sennit-strip-text);
-    background-image: var(--sennit-strip-image);
-  }
-
-  /* In one column all of it shares one drawing. */
-  &[sennit-column] :is(#sidebar-container, #nav-bar, #TabsToolbar, #PersonalToolbar) {
-    background-attachment: fixed;
-  }
 }
 
 /* A Space that is always light or dark. Firefox would show its pages the way Windows is. */
@@ -89,7 +83,7 @@
 
   &.full {
     background: var(--mark);
-    color: var(--sennit-own-surface);
+    color: var(--sennit-color-on-mark);
   }
 
   /* A strong theme can come close to an icon's color. Then the icons use the color of the text. */
@@ -231,7 +225,7 @@
     width: 24px;
     height: 24px;
     background: var(--mark);
-    color: var(--sennit-own-surface);
+    color: var(--sennit-color-on-mark);
   }
 
   &.over {
@@ -285,6 +279,37 @@
 /* A group whose Space is not on show. */
 #tabbrowser-tabs tab-group[hidden] {
   display: none;
+}
+
+/* A line in half a step of room ends the pins. */
+.tabbrowser-tab[sennit-last-pin] {
+  position: relative;
+  overflow-clip-margin: var(--sennit-half-step); /* The line lies outside the tab, which cuts off what leaves it. */
+
+  &::after {
+    content: "";
+    position: absolute;
+    background: var(--sennit-color-divider);
+  }
+
+  #tabbrowser-tabs[orient="vertical"] & {
+    margin-block-end: var(--sennit-half-step);
+
+    &::after {
+      inset: calc(100% + var(--sennit-half-step) / 2) var(--sennit-space-4) auto;
+      height: var(--sennit-border-width);
+    }
+  }
+
+  #tabbrowser-tabs[orient="horizontal"] & {
+    margin-inline-end: var(--sennit-half-step);
+
+    &::after {
+      inset-block: var(--sennit-space-2);
+      inset-inline: calc(100% + var(--sennit-half-step) / 2) auto;
+      width: var(--sennit-border-width);
+    }
+  }
 }
 
 /* A pin or an Essential without an open page steps back. */
@@ -384,8 +409,6 @@
   display: grid;
   align-content: start;
   gap: var(--sennit-space-6);
-  background: var(--sennit-color-surface);
-  color: var(--sennit-color-text);
   font: var(--sennit-weight-regular) var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
 
   h1 {
@@ -508,9 +531,9 @@
     width: 24px;
     height: 24px;
     margin: 0;
-    border: 4px solid var(--sennit-color-surface);
+    border: 4px solid transparent;
     border-radius: 50%;
-    background: var(--mark);
+    background: var(--mark) padding-box;
 
     &:checked {
       border-width: 3px;
@@ -741,6 +764,11 @@ textarea.sennit-field {
    in the color of a line would hide what stands on it. */
 @media (forced-colors) {
   :root[sennit] {
+    /* One color stands behind everything, so a line has to show where the page begins. */
+    #tabbrowser-tabpanels {
+      outline: 1px solid CanvasText;
+    }
+
     .tabbrowser-tab:is([selected], [multiselected]) {
       --sennit-color-text: HighlightText;
       --tab-selected-textcolor: HighlightText;

@@ -21,7 +21,7 @@ Use the [layout specification](layouts.md) for the required combinations. Compac
 | Home | [Background, pattern, lettering, spacing and width](home.md), and every card with its style, size and color |
 | Links | Whether links open in [Peek](product.md), and where Peek appears |
 
-**One settings page (owner decision, 25 December 2026).** Settings is Sennit’s own page. Its first sections are Look, Window, Links, Spaces and Home, and Your data, and they use the same controls as the panel. Below them stand Firefox’s sections for search, privacy, passwords, downloads, languages and permissions in Sennit’s colors. Firefox’s own choices for things that Sennit already offers are taken out, see [One of each](engineering/architecture.md).
+**Settings.** On 25 December 2026 the owner decided on two pages with a link between them, Sennit Settings and Engine Settings, and on a smaller Customize panel. Both are not built yet, so this describes one page: Settings is Sennit’s own page. Its first sections are Look, Window, Links, Spaces and Home, and Your data, and they use the same controls as the panel. Below them stand Firefox’s sections for search, privacy, passwords, downloads, languages and permissions in Sennit’s colors. Firefox’s own choices for things that Sennit already offers are taken out, see [One of each](engineering/architecture.md).
 
 In a window at least 1500 pixels wide, Look and Window stand in two columns. Undo is beside the heading.
 
@@ -34,7 +34,8 @@ The fuller toolbar editor, shortcuts, side panels and shared layouts come later 
 
 ### A theme for each Space
 
-- **Color.** One of 24, or any color the person picks. The first seven also color the Space’s icon and its container. The theme colors the whole window: strongly on the tab strip and more lightly on the top bar, the selected tab, Home and Sennit’s forms, which share one surface (owner decision, 25 December 2026: the top bar matches the theme). Menus, permission prompts and warnings keep Sennit’s own colors, so no theme can disguise them.
+- **One piece (owner decision, 25 December 2026).** The color is mixed into white in light mode and into near-black in dark mode. Tab column, bars, Home, Customize and Sennit’s forms draw this one ground without a line or a seam between them. The open tab, cards, fields and menus lie one step above it. Only web pages stay out. Permission prompts and warnings follow the same colors. What protects them is that their words always keep their contrast, and that a theme can change nothing about them but the color.
+- **Color.** One of 24, or any color the person picks. The first seven also color the Space’s icon and its container.
 - **Blends.** Up to three colors can be mixed into each other, straight in any direction or outward from a corner. Twelve blends are ready-made. A blend is always the person’s choice. Sennit’s own controls stay flat.
 - **Strength.** 0 to 100%, starting at a soft 16% for one color and 60% for a blend.
 - **Always readable.** If a color would make text hard to read, Sennit draws it weaker and says so. Text keeps a contrast of at least 4.5 to 1 and outlines at least 3 to 1, whatever is chosen. On a blend this holds at every point, with the pattern and a pointed-at row on top.

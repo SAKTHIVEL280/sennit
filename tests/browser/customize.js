@@ -2,7 +2,7 @@
 const mouse = (el, view = window) => { el.scrollIntoView({ block: "center" }); const r = el.getBoundingClientRect(); for (const type of ["mousemove", "mousedown", "mouseup"]) view.synthesizeMouseEvent(type, r.x + r.width / 2, r.y + r.height / 2, { button: 0, clickCount: 1, inputSource: MouseEvent.MOZ_SOURCE_MOUSE }, { isDOMEventSynthesized: false }); };
 const panel = () => document.getElementById("sennit-customize"), key = (name, at = panel()) => at.querySelector(`[data-key="${name}"]`);
 const label = (name, at) => { const input = key(name, at); return input.closest("label") ?? input; };
-const strip = () => getComputedStyle(gSennit.root).getPropertyValue("--sennit-strip-frame"), bar = () => getComputedStyle(document.getElementById("nav-bar")).backgroundColor;
+const drawn = id => { const s = getComputedStyle(document.getElementById(id)); return s.backgroundColor + s.backgroundImage; }, strip = () => drawn("TabsToolbar"), bar = () => drawn("nav-bar");
 const theme = () => S.now.theme, L = gSennit.Layout;
 await layout({ edge: "top" }, 1280, 800);
 await open("Sample sizes");
@@ -23,13 +23,13 @@ mouse(label("corners-round")); await wait(400); is("round corners", gSennit.toke
 mouse(key("reset-layout")); await wait(700); is("Reset the window works", [L.get().edge, L.get().corners], [L.DEFAULTS.edge, "soft"]); mouse(key("undo")); await wait(700); is("and can be undone", [L.get().edge, L.get().corners], ["left", "round"]);
 // Home is a section like the others. Its cards are beside it, and the way back stays.
 const parts = () => [...document.querySelectorAll(":is(#sennit-customize, #sennit-home > aside) [role=tab]")], said = () => [parts().map(b => b.textContent).join(), parts().find(b => b.getAttribute("aria-selected") == "true")?.textContent, document.activeElement?.textContent];
-const places = () => parts().map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y)]; }).slice(0, 1); const stood = places(), ground = getComputedStyle(panel()).backgroundColor;
+const places = () => parts().map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y)]; }).slice(0, 1); const stood = places(), ground = drawn("sennit-customize");
 mouse(parts()[2]); await wait(600);
-is("the panel has the color of Home beside it", ground, getComputedStyle(parts()[2].closest("aside")).backgroundColor);
+is("the panel has the color of Home beside it", ground, drawn("sennit-home"));
 is("Home keeps the sections", said(), ["Look,Window,Home,Links", "Home", "Home"]); is("on the same place", places(), stood); await picture("home-section");
 mouse(parts()[3]); await wait(500); is("and leads on to Links", [...said(), !!gSennit.home.editing], ["Look,Window,Home,Links", "Links", "Links", false]);
 gSennit.home.goBack(); await wait(400);
-mouse(panel().querySelector(".close")); await wait(300); is("closed, the page has the room again", [panel(), Math.round(document.getElementById("tabbrowser-tabpanels").getBoundingClientRect().right)], [null, window.innerWidth]);
+mouse(panel().querySelector(".close")); await wait(300); is("closed, the page has the room again", [panel(), Math.round(document.getElementById("tabbrowser-tabpanels").getBoundingClientRect().right)], [null, window.innerWidth - 8]);
 await layout({ edge: "top" }, 1280, 800);
 
 // The settings page

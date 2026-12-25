@@ -26,6 +26,10 @@ _Avoid_: New tab page, dashboard, start page
 One item on Home, such as the clock or notes. It shows records and never owns them.
 _Avoid_: Widget (in the interface), tile
 
+**Ground**:
+The one color, blend and pattern behind every part of the window, except web pages.
+_Avoid_: Frame, background, tint
+
 **Bookmarks bar**:
 A row of saved pages above the page, off until the person turns it on.
 _Avoid_: Favorites bar, links toolbar

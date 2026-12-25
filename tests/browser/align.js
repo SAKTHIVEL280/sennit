@@ -30,6 +30,11 @@ for (const chosen of [tabs[0], gBrowser.selectedTab]) {
   near("close", column.right - box(chosen, ".tab-close-button").x, 24);
   near("close and row", box(chosen, ".tab-close-button").y, box(chosen, ".tab-background").y);
 }
+const rect = tab => tab.getBoundingClientRect();
+near("room between the pins and the tabs", rect(tabs.find(t => t != all[3])).top - rect(all[3]).bottom, 18);
+const shot = (await capture.canvas(window, window.browsingContext, 0, 0, innerWidth, innerHeight)).getContext("2d"), dot = (x, y) => shot.getImageData(x, y, 1, 1).data.join();
+is("a line stands in it", new Set(Array.from({ length: 18 }, (_, i) => dot(120, Math.round(rect(all[3]).bottom) + i))).size, 2);
+is("only the last pin ends them", gBrowser.visibleTabs.filter(t => t.hasAttribute("sennit-last-pin")).length, 1);
 const plus = "#tabs-newtab-button", find = [...document.querySelectorAll(".sennit-find")].find(b => b.getBoundingClientRect().width);
 near("plus", box(plus, ".toolbarbutton-icon").x - column.left, 24);
 const words = document.querySelector(plus + " .toolbarbutton-text"); // It draws its value itself, so there is no text to measure.

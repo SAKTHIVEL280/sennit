@@ -4,11 +4,24 @@
 
 /** Gives the browser's own pages, such as settings and downloads, Sennit's colors. Websites never see this style. */
 
+import { clearTimeout, setTimeout } from "resource://gre/modules/Timer.sys.mjs";
+
 const FILES = ["tokens.css", "pages.css"].map(name => `chrome://browser/content/sennit/${name}`);
 const PAGES = ["preferences", "addons", "downloads", "logins", "protections", "sessionrestore", "neterror", "certerror", "support", "privatebrowsing"].map(name => `about:${name}`);
 const PANELS = "chrome://browser/content/sidebar/"; // history beside the page
 
 let started = false;
+let painted = null;
+let wanted = "";
+let timer = 0;
+
+const service = Cc["@mozilla.org/content/style-sheet-service;1"].getService(Ci.nsIStyleSheetService);
+const only = text => `@-moz-document ${[...PAGES, PANELS].map(start => `url-prefix("${start}")`).join()} {${text}}`;
+const load = text => {
+  const uri = Services.io.newURI(`data:text/css;charset=utf-8,${encodeURIComponent(only(text))}`);
+  service.loadAndRegisterSheet(uri, service.USER_SHEET);
+  return uri;
+};
 
 export const Pages = {
   async start() {
@@ -18,8 +31,29 @@ export const Pages = {
     started = true;
     const texts = await Promise.all(FILES.map(async file => (await fetch(file)).text()));
     // The tokens stand on :root, so the whole sheet is held to these pages.
-    const sheet = `@-moz-document ${[...PAGES, PANELS].map(start => `url-prefix("${start}")`).join()} {${texts.join("\n")}}`;
-    const service = Cc["@mozilla.org/content/style-sheet-service;1"].getService(Ci.nsIStyleSheetService);
-    service.loadAndRegisterSheet(Services.io.newURI(`data:text/css;charset=utf-8,${encodeURIComponent(sheet)}`), service.USER_SHEET);
+    load(texts.join("\n"));
+  },
+
+  /**
+   * Gives those pages the colors of a window. Many calls in a row, as while a slider moves, count once.
+   *
+   * @param {?object} tokens the color tokens and their values, or null for Sennit's own
+   * @param {boolean} [dark] pages that are light while the window is dark keep Sennit's own colors
+   */
+  paint(tokens, dark) {
+    const values = Object.entries(tokens ?? {}).map(([name, value]) => `--sennit-color-${name}: ${value} !important;`);
+    const text = values.length ? `@media (prefers-color-scheme: ${dark ? "dark" : "light"}) and (not (forced-colors)) { :root { ${values.join(" ")} } }` : "";
+    if (text == wanted) {
+      return;
+    }
+    wanted = text;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const before = painted;
+      painted = wanted ? load(wanted) : null;
+      if (before) {
+        service.unregisterSheet(before, service.USER_SHEET);
+      }
+    }, 60);
   },
 };

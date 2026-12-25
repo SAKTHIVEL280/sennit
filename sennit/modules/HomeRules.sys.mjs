@@ -40,7 +40,7 @@ const FRAMES = { plain: "None", line: "Outline", fill: "Gray", color: "Color", s
 
 /** The look of Home. The first value of each choice is the plain one. */
 const LOOKS = {
-  mode: ["plain", "space", "own", "picture"],
+  mode: ["plain", "own", "picture"], // "space" until 25 December 2026. It is the plain one now.
   shape: ["line", "round"],
   pattern: Object.keys(PATTERNS),
   ink: [9, 5, 16],

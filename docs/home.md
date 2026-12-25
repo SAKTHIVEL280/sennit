@@ -65,7 +65,7 @@ The interface says “card” for a widget.
 
 | Part | Choices |
 | --- | --- |
-| Background | Plain, like the Space, its own [colors or blend](customization.md), or a picture from this computer |
+| Background | Like the window, its own [colors or blend](customization.md), or a picture from this computer. Like the window means its pattern too. With its own background Home is a rounded card, as a page is. |
 | Pattern | None or one of seven, in three strengths |
 | Lettering of large text | Hanken Grotesk, Segoe UI, a serif or a typewriter face |
 | Size of large text | Normal, large, extra large |

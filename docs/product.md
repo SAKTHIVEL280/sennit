@@ -75,6 +75,7 @@ Switch from Personal to Study. The chosen container opens the university site. C
 - Right-click a tab and choose **Pin to** followed by the Space’s name, or drag the tab onto the pins. **Unpin** is in the same menu.
 - While a tab is dragged, both areas are outlined and a label beside the pointer says what letting go will do: “Add to Essentials”, “Pin to Thesis” or “Unpin”. Escape, or letting go over the page, cancels.
 - If a Space has no pins or Essentials yet, a labeled empty area appears during the drag.
+- A thin line in half a step of room ends the pins, so everyone sees which tabs are pinned.
 
 ### Spaces at the bottom
 

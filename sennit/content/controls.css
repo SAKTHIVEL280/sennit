@@ -4,7 +4,6 @@
 
 /* Edit Home, the menu of a card, Customize and Sennit's part of the settings page */
 :is(#sennit-home :is(aside, .menu), #sennit-customize, .sennit-settings) {
-  background: var(--sennit-color-surface);
   color: var(--sennit-color-text);
 
   h2 {
@@ -62,7 +61,7 @@
     input:checked + span {
       border-color: var(--sennit-color-text);
       background: var(--sennit-color-text);
-      color: var(--sennit-color-surface);
+      color: var(--sennit-color-frame);
     }
 
     input:focus-visible + span {
@@ -143,13 +142,13 @@
       width: 28px;
       height: 28px;
       margin: 0;
-      border: 4px solid var(--sennit-color-surface);
+      border: 4px solid transparent;
       border-radius: 50%;
-      background: var(--mark);
+      background: var(--mark) padding-box;
 
       &:checked {
         border-width: 3px;
-        box-shadow: inset 0 0 0 2px var(--sennit-color-surface), 0 0 0 2px var(--sennit-color-text);
+        box-shadow: 0 0 0 2px var(--sennit-color-text);
       }
     }
   }
@@ -195,7 +194,7 @@
       background: var(--mark);
 
       &[aria-pressed="true"] {
-        box-shadow: inset 0 0 0 2px var(--sennit-color-text), inset 0 0 0 5px var(--sennit-color-surface);
+        box-shadow: inset 0 0 0 2px var(--sennit-color-text), inset 0 0 0 5px var(--sennit-color-frame);
       }
     }
   }
@@ -268,7 +267,6 @@
   max-width: 100%;
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr);
-  border-inline-start: var(--sennit-border-width) solid var(--sennit-color-divider);
   font: var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
 
   > header {

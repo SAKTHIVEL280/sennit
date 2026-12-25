@@ -14,9 +14,9 @@
   --button-text-color-primary: var(--sennit-color-on-action) !important;
   --button-text-color-primary-hover: var(--sennit-color-on-action) !important;
   --button-text-color-primary-active: var(--sennit-color-on-action) !important;
-  --background-color-canvas: var(--sennit-color-surface) !important;
+  --background-color-canvas: var(--sennit-color-frame) !important;
   --background-color-box: var(--sennit-color-surface) !important;
-  --background-color-box-info: var(--sennit-color-frame) !important;
+  --background-color-box-info: var(--sennit-color-surface) !important;
   --background-color-list-item-hover: var(--sennit-color-hover) !important;
   --text-color: var(--sennit-color-text) !important;
   --text-color-deemphasized: var(--sennit-color-text-muted) !important;
@@ -54,7 +54,7 @@ body {
 moz-page-nav-button {
   --page-nav-button-indicator-width: 0 !important;
   --page-nav-button-indicator-color: var(--sennit-color-text) !important;
-  --page-nav-button-background-color-selected: var(--sennit-color-hover) !important;
+  --page-nav-button-background-color-selected: var(--sennit-color-surface) !important;
 }
 
 /* Firefox's drawings, and the help pages about Firefox at Mozilla */
@@ -148,7 +148,7 @@ img[src*="illustrations/shield-"],
 
 #contentAreaDownloadsView {
   padding: var(--sennit-space-8) max(var(--sennit-space-4), (100% - 720px) / 2) !important;
-  background-color: var(--sennit-color-surface) !important;
+  background-color: var(--sennit-color-frame) !important;
   color: var(--sennit-color-text) !important;
 
   &::before {
@@ -173,7 +173,7 @@ img[src*="illustrations/shield-"],
     border-radius: var(--sennit-radius-control) !important;
 
     &:hover {
-      background-color: var(--sennit-color-frame) !important;
+      background-color: var(--sennit-color-surface) !important;
     }
 
     &[selected] {

@@ -72,8 +72,10 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
-- Cards on Home can be moved, resized and removed only in Edit Home, and the way into it stays in view when Home is longer than the window. Seen in Firefox for Linux, not yet in Windows (HOM-02, HOM-14).
-- The window buttons end in the corner of the window in every layout, where a gap of 6 pixels was. In one column the menu no longer covers Back, Forward, Reload or Home, and all icons there stand under each other. Seen in Firefox for Linux, not yet in Windows (LAY-10).
+- A line ends the pins, so everyone sees which tabs are pinned. Nothing showed it before. Seen in Firefox for Linux, not yet in Windows (SPC-05).
+- Edit Home says when a color was drawn weaker so that text stays readable. The message was never shown (HOM-15).
+- Cards on Home can be moved, resized and removed only in Edit Home, and the way into it stays in view when Home is longer than the window. Used by hand in Windows on 25 December 2026 (HOM-02, HOM-14).
+- The window buttons end in the corner of the window in every layout, where a gap of 6 pixels was. In one column the menu no longer covers Back, Forward, Reload or Home, and all icons there stand under each other. Used by hand in Windows on 25 December 2026 (LAY-10).
 - The menu of a tab restored after a start shows the names of all its commands. Two were empty, because Firefox knows only the address of a tab that was not opened yet. Seen in Windows on 25 December 2026 (SPC-09).
 - Email fields no longer offer Firefox Relay, a service of Mozilla. Checked in Firefox for Linux, not tried on a sign-up form in Windows (ENG-02).
 - The app icon is sharp at 32 pixels, and a changed icon now reaches the program. Seen in the built program on 25 December 2026 (ENG-08).
@@ -114,7 +116,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Changed
 
-- With the floating address bar, Ctrl+T and the plus open the bar at once, and the tab comes with Enter. Escape leaves no empty tab behind. Seen in Firefox for Linux, not yet in Windows (LAY-12).
+- The window is one piece in the color of the Space: tab column, bars and Home share one ground, mixed into white or near-black, without lines between them. The open tab, cards, fields, menus, Customize and settings match it, and only web pages stay out. The page is a rounded card with the color around it. Seen in Firefox for Linux, not yet in Windows (CUS-09, DSN-01).
+- With the floating address bar, Ctrl+T and the plus open the bar at once, and the tab comes with Enter. Escape leaves no empty tab behind. Used by hand in Windows on 25 December 2026 (LAY-12).
 - The clickable designs are aligned. With tabs on top, everything in the bar shares one line and the selected tab touches its page again. Close, pin and search share one column, colors start under their heading, and New Space has the same margins as Home.
 - Settled documents and designs go to `main` at once. Code still waits for the milestone.
 - Building may begin. The owner approved the designs and gave the go-ahead on 24 December 2026.
