@@ -20,6 +20,8 @@ for (const [name, mode] of Object.entries(modes)) {
   for (const id of ["context_openANewTab", "context_duplicateTab", "context_toggleMuteTab", "context_pinTab", "sennit-pin-tab", "context_moveTabToNewGroup", "context_moveTabOptions", "context_selectAllTabs", "context_closeTab", "context_undoCloseTab"]) { is(`${name}: ${id}`, found.includes(id), true); }
 }
 await layout({ edge: "left" }, 1280, 800);
+await show(c); const letters = entries(menu).filter(e => e.accessKey).map(e => [e.accessKey.toLowerCase(), e.label]); await hide();
+is("each letter belongs to one command", letters.filter(([key], i) => letters.findIndex(l => l[0] == key) != i), [["m", "Close Multiple Tabs"]]); // Firefox's own, beside "Mute Tab"
 is("before", [await say(c, "Move before"), order()], [true, "ACBD"]); is("after", [await say(c, "Move after"), order()], [true, "ABCD"]);
 is("the last has nothing after it", [await say(d, "Move after"), order()], [false, "ABCD"]);
 is("a tab that is not selected keeps the selection", gBrowser.selectedTab == c, false);

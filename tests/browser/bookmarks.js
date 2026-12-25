@@ -29,7 +29,20 @@ const kept = (await B.list())[0];
 is("it is kept", [kept.reason, kept.tags, (await L.list("collection")).map(c => c.title), kept.collections.length, !!sheet()], ["Compare the sample sizes", ["drift", "trials"], ["Thesis"], 1, false]);
 await command("Browser:AddBookmarkAs");
 is("a second Ctrl+D opens the one there is", [heading(), field("reason").value, (await B.list()).length], ["Bookmark", "Compare the sample sizes", 1]);
-await press("Cancel");
+// Another command closes the form. What was typed can be brought back. Cancel means it.
+document.getElementById("sennit-message")?.remove(); field("reason").focus(); field("reason").select(); field("reason").setUserInput("Ask Mira about the plots");
+await M.open(); await wait(400);
+is("what was typed is not lost", [heading(), said()], ["Bookmarks", "Your changes were not saved"]); await picture("typed");
+await say("Open them again");
+is("it stands there as before", [heading(), field("reason").value, document.activeElement.id], ["Bookmark", "Ask Mira about the plots", "sennit-bookmark-reason"]);
+await press("Cancel"); is("Cancel asks nothing", [sheet(), document.getElementById("sennit-message")], [null, null]);
+// Enter saves a reason, as in every other field. Shift+Enter starts a new line.
+const enter = async shift => { const key = new KeyboardEvent("", { key: "Enter", code: "Enter", keyCode: 13, shiftKey: shift }), tip = Cc["@mozilla.org/text-input-processor;1"].createInstance(Ci.nsITextInputProcessor); tip.beginInputTransactionForTests(window); const held = new KeyboardEvent("", { key: "Shift", code: "ShiftLeft" }); if (shift) tip.keydown(held); tip.keydown(key); tip.keyup(key); if (shift) tip.keyup(held); await wait(600); };
+await command("Browser:AddBookmarkAs"); field("reason").focus(); field("reason").setSelectionRange(99, 99);
+await enter(true); is("Shift+Enter starts a line", [field("reason")?.value, !!sheet()], ["Compare the sample sizes\n", true]);
+field("reason").setUserInput("Compare the sizes"); await enter(false);
+is("Enter saves it", [sheet(), (await B.list())[0].reason, said()], [null, "Compare the sizes", "Changed the bookmark"]);
+await say("Undo"); is("and Undo works", (await B.list())[0].reason, "Compare the sample sizes");
 
 // Not a web page, a link, all tabs
 const strange = gBrowser.addTrustedTab("about:license"); gBrowser.selectedTab = strange; await wait(700); await command("Browser:AddBookmarkAs");

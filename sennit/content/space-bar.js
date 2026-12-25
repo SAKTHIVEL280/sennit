@@ -385,6 +385,9 @@
       send.setAttribute("label", "Move to another Space");
       const popup = document.createXULElement("menupopup");
       send.append(popup);
+      for (const [entry, letter] of [[pin, "p"], [send, "n"], [awake, "K"], [always, "A"]]) {
+        entry.setAttribute("accesskey", letter);
+      }
       loose.after(pin, send, awake, always);
       popup.addEventListener("popupshowing", event => {
         event.stopPropagation();
@@ -399,7 +402,7 @@
         for (const [element, text] of [[essential, "Add to Essentials"], [loose, "Remove from Essentials"]]) {
           element.removeAttribute("data-l10n-id");
           element.setAttribute("label", text);
-          element.setAttribute("accesskey", "E"); // Firefox's letter belongs to its word, "pin".
+          element.setAttribute("accesskey", "l"); // Firefox's letter belongs to its word, "pin".
         }
         const tab = TabContextMenu.contextTab;
         const what = this.describe(tab);
@@ -494,11 +497,28 @@
 
     closeForm() {
       const inside = this.sheet?.contains(document.activeElement);
-      this.sheet?.remove();
-      this.sheet = null;
+      this.takeSheet();
       if (inside) {
         this.formClosed();
       }
+    },
+
+    /** Takes the sheet away. Text that was typed into it and neither saved nor cancelled can be brought back. */
+    takeSheet() {
+      const { sheet } = this;
+      this.sheet = null;
+      sheet?.remove();
+      if (sheet?.typedIn) {
+        gSennit.say("Your changes were not saved", null, [["Open them again", () => this.showSheet(sheet, sheet.typedIn)]]);
+      }
+    },
+
+    showSheet(sheet, focus) {
+      this.takeSheet();
+      this.sheet = sheet;
+      byId("tabbrowser-tabbox").append(sheet);
+      gSennit.fade(sheet);
+      focus.focus({ preventScroll: true }); // Every screen starts at its heading.
     },
 
     /** The name of a Space or a container. `read` writes it into the form, or says that it is missing. */
@@ -614,16 +634,19 @@
     /** One sheet at a time stands where the page is. Escape closes it and the focus goes back to where it was. */
     openSheet(parts, focus, onsubmit) {
       const before = this.sheet ? this.formClosed : (at => () => at?.isConnected && at.focus())(document.activeElement);
-      this.sheet?.remove();
-      this.formClosed = before;
-      this.sheet = h(
+      const sheet = h(
         onsubmit ? "form" : "div",
         { id: "sennit-sheet", novalidate: !!onsubmit, onsubmit, onkeydown: e => e.key == "Escape" && this.closeForm() },
         ...parts
       );
-      byId("tabbrowser-tabbox").append(this.sheet);
-      gSennit.fade(this.sheet);
-      focus.focus({ preventScroll: true }); // Every screen starts at its heading.
+      if (onsubmit) {
+        const decided = () => (sheet.typedIn = null);
+        sheet.addEventListener("input", e => (sheet.typedIn = e.target));
+        sheet.addEventListener("submit", decided, true);
+        sheet.lastElementChild.addEventListener("click", decided, true); // Save, Cancel and Delete
+      }
+      this.showSheet(sheet, focus);
+      this.formClosed = before;
     },
 
     openForm(space = null) {

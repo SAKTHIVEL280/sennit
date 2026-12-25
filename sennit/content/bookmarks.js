@@ -239,6 +239,12 @@
       const wrong = h("p", { class: "sennit-wrong", role: "alert", hidden: true }, "A web address starts with http:// or https:// and holds no password.");
       const reason = h("textarea", { class: "sennit-field", id: "sennit-bookmark-reason", rows: 3, maxlength: 2000, dir: "auto" });
       reason.value = bookmark.reason;
+      reason.addEventListener("keydown", event => {
+        if (event.key == "Enter" && !event.shiftKey && !event.isComposing) {
+          event.preventDefault();
+          reason.form.requestSubmit();
+        }
+      });
       const tags = field("tags", bookmark.tags.join(", "));
       const fresh = field("collection", "", { maxlength: 500 });
       const boxes = all.map(c => tick(c.id, bookmark.collections.includes(c.id), c.title));
