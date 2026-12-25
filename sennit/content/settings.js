@@ -40,7 +40,16 @@
   const INFO = "chrome://global/skin/icons/info.svg";
   CONFIG_PANES.about.iconSrc = INFO; // Instead of a drawing of the fox.
 
-  const without = items => items.filter(item => !DROP.has(item.id)).map(item => (item.items ? { ...item, items: without(item.items) } : item));
+  // shortcut: Sennit has no updater before M9, and Firefox would say that Windows takes care of it.
+  const updates = item =>
+    item.l10nId == "update-application-updates-managed-by-os"
+      ? { ...item, l10nId: undefined, controlAttrs: { ...item.controlAttrs, message: "Sennit does not update itself yet. Each new version comes as an installer." } }
+      : item;
+  const without = items =>
+    items
+      .filter(item => !DROP.has(item.id))
+      .map(updates)
+      .map(item => (item.items ? { ...item, items: without(item.items) } : item));
   const { registerGroups } = SettingGroupManager;
   SettingGroupManager.registerGroups = function (groups) {
     if (groups.browsingProtection) {
@@ -54,6 +63,25 @@
     const ours = Object.entries(groups).map(([id, group]) => [id, group.items ? { ...group, items: without(group.items) } : group]);
     return registerGroups.call(this, Object.fromEntries(ours));
   };
+
+  // Found words in the colors of their bubble. Firefox marks them yellow.
+  addEventListener("load", () => {
+    const { getFindSelection } = gSearchResultsPane;
+    gSearchResultsPane.getFindSelection = function (win) {
+      const found = getFindSelection.call(this, win);
+      const probe = Object.assign(document.createElement("i"), { style: "color: var(--sennit-color-surface); background-color: var(--sennit-color-text)" });
+      document.body.append(probe);
+      const { color, backgroundColor } = getComputedStyle(probe);
+      // setColors reads nothing but #rrggbb.
+      const [ink, ground] = [color, backgroundColor].map(one => {
+        const { r, g, b } = InspectorUtils.colorToRGBA(one);
+        return `#${[r, g, b].map(part => Math.round(part).toString(16).padStart(2, "0")).join("")}`;
+      });
+      probe.remove();
+      found.setColors(ink, ground, ink, ground);
+      return found;
+    };
+  }, { once: true });
 
   /** Opens one of Sennit's screens, which stand over the page. */
   const go = (text, open) => button(text, () => open(win().gSennit));

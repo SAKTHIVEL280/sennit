@@ -656,6 +656,13 @@
         );
       };
       find.addEventListener("input", drawIcons);
+      icons.addEventListener("keydown", event => {
+        if (event.key == "Escape") {
+          event.stopPropagation(); // It closes the icons, not the whole form.
+          icons.hidden = true;
+          change.focus();
+        }
+      });
       const change = h(
         "button",
         {
@@ -782,6 +789,7 @@
         h("h1", {}, space ? "Edit Space" : "New Space"),
         name.part,
         this.lookField(form),
+        space && h("p", { class: "note" }, "This color belongs to its icon. The colors of its window are in Customize."),
         !space && this.themeField(form),
         h(
           "fieldset",

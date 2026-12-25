@@ -563,7 +563,10 @@
       const frames = new Set(cards.map(c => c.frame));
       const all = Object.keys(CARDS).filter(kind => gSennit.cards[kind]);
       const reset = () =>
-        this.alter(saved => (saved.look = HomeRules.cleanLook()), "Home looks as it did at first. Your cards are the same");
+        this.alter(saved => {
+          saved.look = HomeRules.cleanLook();
+          saved.cards.forEach(card => (card.frame = "auto"));
+        }, "Home looks as it did at first. Your cards are the same");
       return [
         h("p", { class: "muted" }, spaces.now.home ? `Changes stay in ${spaces.now.name}.` : "Spaces that share this Home change together."),
         homeDesign(look.design, design => set({ design })),
@@ -577,7 +580,7 @@
         ...(look.design == "joined" ? [] : [one("gap", "Space between cards", [["little", "Little"], ["", "Normal"], ["much", "Much"]])]),
         one("width", "Width", [["", "Whole page"], ["narrow", "Centered column"]]),
         one("fill", "Empty places", [["", "Cards keep their size"], ["grow", "Cards grow to fill them"]]),
-        choice("frames", "Background of every card", pairs(FRAMES), frames.size == 1 ? [...frames][0] : null, frame =>
+        choice("frames", frames.size == 1 ? "Background of every card" : "Background of every card, now mixed", pairs(FRAMES), frames.size == 1 ? [...frames][0] : null, frame =>
           this.alter(saved => saved.cards.forEach(card => (card.frame = frame)))
         ),
         tick("names", "Show the names of cards", look.names, names => set({ names })),
@@ -602,6 +605,14 @@
     },
 
     pictureControls(set) {
+      // Firefox would name the window “File Upload”.
+      const ask = async event => {
+        event.preventDefault();
+        const { target } = event;
+        const path = await gSennit.library.pickFile("Choose a picture", "Pictures", "*.png; *.jpg; *.jpeg; *.webp; *.avif; *.gif");
+        path && choosePicture({ target: { files: [await File.createFromFileName(path)] } });
+        target.focus();
+      };
       const choosePicture = async event => {
         const [file] = event.target.files;
         const name = file && (await this.savePicture(file));
@@ -619,7 +630,7 @@
             "label",
             { class: "sennit-button file" },
             "Choose a picture",
-            h("input", { type: "file", accept: "image/png,image/jpeg,image/webp,image/avif,image/gif", "data-key": "picture", onchange: choosePicture })
+            h("input", { type: "file", accept: "image/png,image/jpeg,image/webp,image/avif,image/gif", "data-key": "picture", onchange: choosePicture, onclick: ask })
           ),
           h("p", { class: "small muted" }, "It stays on this computer. Cards get a solid background, so they stay readable.")
         ),

@@ -57,6 +57,23 @@ var gSennit = {
     this.peek.init();
     this.bookmarks.init();
     this.addCustomize();
+    // The lower edge of a split page calls 127.0.0.1 "Not Secure", while the shield calls it secure.
+    gBrowser.addTabsProgressListener({
+      onSecurityChange: browser => browser.closest(".browserContainer")?.toggleAttribute("sennit-local", browser.securityUI?.isSecureContext ?? false),
+    });
+    window.addEventListener("popupshowing", ({ target }) => target.localName == "menupopup" && this.tidyMenu(target));
+    window.addEventListener("popupshowing", ({ target }) => {
+      if (target.id == "tab-preview-panel" && !target.sennit) {
+        target.sennit = true;
+        const address = target.querySelector(".tab-preview-uri");
+        const clear = () => /^about:(newtab|blank|home)$/.test(address.textContent) && (address.textContent = "");
+        new MutationObserver(clear).observe(address, { childList: true, characterData: true, subtree: true });
+        clear();
+      }
+    });
+    window.addEventListener("ViewShown", ({ target }) => this.tidyWords(target));
+    window.addEventListener("customizationready", () => this.tidyWords(document.getElementById("customization-container")));
+
     // Ctrl+Shift+B opens the shelf. There is no bookmarks bar (owner decision, 25 December 2026).
     BookmarkingUI.toggleBookmarksToolbar = () => this.bookmarks.toggleShelf();
     Services.prefs.setStringPref("browser.toolbars.bookmarks.visibility", "never");
@@ -117,6 +134,57 @@ var gSennit = {
     if (changed && !hideTabs && !hideBar && (now.hideTabs || now.hideBar) && BrowserWindowTracker.getTopWindow() == window) {
       const edges = new Set([now.hideTabs && this.tabsEdge, now.hideBar && "top"].filter(Boolean));
       this.say(`Move to the ${[...edges].join(" or ")} edge to see the hidden bars`, () => this.Layout.set({ compact: false }));
+    }
+  },
+
+  /** Firefox's menus with one line between two parts, and with Sennit's way of writing. */
+  tidyMenu(menu) {
+    let line = null, seen = false;
+    for (const entry of menu.children) {
+      const isLine = entry.localName == "menuseparator";
+      isLine && entry.removeAttribute("sennit-double");
+      if (entry.hidden || entry.collapsed || (!isLine && getComputedStyle(entry).display == "none")) {
+        continue;
+      }
+      if (!isLine) {
+        line = null;
+        seen = true;
+      } else if (line || !seen) {
+        entry.setAttribute("sennit-double", "");
+      } else {
+        line = entry;
+      }
+    }
+    line?.setAttribute("sennit-double", "");
+    this.tidyWords(menu);
+    if (!this.tidied.has(menu)) {
+      this.tidied.add(menu);
+      new MutationObserver(() => this.tidyWords(menu)).observe(menu, { attributeFilter: ["label"], subtree: true }); // Some words come late.
+    }
+  },
+
+  tidied: new WeakSet(),
+
+  /** “Open Link in New Tab” becomes “Open link in new tab”. Names keep their capitals, also those Firefox fills in. */
+  tidyWords(part) {
+    if (!Services.locale.appLocaleAsBCP47.startsWith("en")) {
+      return;
+    }
+    const names = /^(Sennit|Firefox|Mozilla|Google|Windows|Chrome|Bing|Wikipedia|Essentials|Spaces?|Home|Settings|I)$/;
+    for (const entry of part.querySelectorAll("[data-l10n-id], #tabContextMenu > [id^=context_], #toolbar-context-menu > *")) {
+      const filled = entry.getAttribute("data-l10n-args") ?? "";
+      const tidy = text =>
+        text
+          .replace(/Overflow Menu/i, "» menu")
+          .replace(/(?<=\S\s+)\p{Lu}\p{Ll}+/gu, word => (names.test(word) || filled.includes(word) ? word : word.toLowerCase()));
+      const label = entry.getAttribute("label");
+      if (label) {
+        tidy(label) != label && entry.setAttribute("label", tidy(label));
+        const letter = entry.getAttribute("accesskey");
+        letter && !label.toLowerCase().includes(letter.toLowerCase()) && entry.removeAttribute("accesskey"); // Windows would write “(Q)” behind it.
+      } else if (part.id == "customization-container" && entry.localName != "button" && entry.childElementCount == 0 && /overflow menu/i.test(entry.textContent)) {
+        entry.textContent = entry.textContent.replace(/overflow menu/i, "» menu");
+      }
     }
   },
 

@@ -1,0 +1,30 @@
+// Menus, narrow windows, Home and forms: what a careful look found on 25 December 2026.
+const $ = q => document.querySelector(q), wide = (l = {}, w = 1280) => layout({ edge: "left", ...l }, w, 800);
+const press = async (name, code) => { const key = new KeyboardEvent("", { key: name, code: name, keyCode: code }), tip = Cc["@mozilla.org/text-input-processor;1"].createInstance(Ci.nsITextInputProcessor); tip.beginInputTransactionForTests(window); tip.keydown(key); tip.keyup(key); await wait(300); };
+const page = await open("Reading"), other = await open("Desk"); gBrowser.selectedTab = page; await wide();
+const look = menu => { const shown = [...menu.children].filter(e => !e.hidden && getComputedStyle(e).display != "none"), lines = shown.map(e => e.localName == "menuseparator"); return { double: lines.some((l, i) => l && (i == 0 || i == lines.length - 1 || lines[i + 1])), wrong: shown.filter(e => e.accessKey && !e.getAttribute("label")?.toLowerCase().includes(e.accessKey.toLowerCase())).map(e => e.getAttribute("label")), capitals: shown.map(e => e.getAttribute("label") ?? "").filter(l => /\S \p{Lu}\p{Ll}/u.test(l) && !/Sennit|Google|Space|Essentials|Personal|on Home$/.test(l)) }; };
+const good = { double: false, wrong: [], capitals: [] };
+const contextMenu = document.getElementById("contentAreaContextMenu");
+for (const [name, act, menu] of [["page", () => { const b = gBrowser.selectedBrowser; const r = b.getBoundingClientRect(); for (const type of ["mousedown", "mouseup", "contextmenu"]) window.synthesizeMouseEvent(type, r.x + 400, r.y + 400, { button: 2, clickCount: 1, inputSource: MouseEvent.MOZ_SOURCE_MOUSE }, { isDOMEventSynthesized: false }); }, contextMenu], ["tab", () => $("#tabContextMenu").openPopup(page, "after_start", 0, 0, true, false, new MouseEvent("contextmenu")), $("#tabContextMenu")], ["bar", () => $("#toolbar-context-menu").openPopup($("#home-button"), "after_start", 0, 0, true, false), $("#toolbar-context-menu")]]) {
+  if (name == "tab") TabContextMenu.contextTab = page;
+  act(); await until(`${name}: its menu`, () => menu.state == "open"); await wait(500); is(`${name}: one line between parts, letters in their words, one way of writing`, look(menu), good); menu.hidePopup(); await wait(300);
+}
+$("#PanelUI-menu-button").click(); const main = await until("the main menu", () => { const p = $("#appMenu-popup"); return p?.state == "open" && p; }); await wait(500);
+is("the main menu writes as large as the others", getComputedStyle(main.querySelector("#appMenu-new-tab-button2, .subviewbutton")).fontSize, "14px"); is("and in the same way", [...main.querySelectorAll("#appMenu-mainView [data-l10n-id][label]")].map(e => e.getAttribute("label")).filter(l => /\S \p{Lu}\p{Ll}/u.test(l) && !/Sennit/.test(l)), []); main.hidePopup(); await wait(400);
+
+// A window that is too narrow for the list below a small field
+await wide({}, 660); await wait(300); is("narrow: the address opens in the middle", gSennit.now.floating, true); gSennit.address.open(); await wait(300); is("with room for its list", gURLBar.getBoundingClientRect().width > 480, true); await picture("tidy-narrow"); gSennit.address.leave(new Event("x")); await wide({ floating: "never" }, 660); is("unless the person does not want it", gSennit.now.floating, false); await wide();
+await wide({ address: "column", width: 400 }); await wait(400); const edge = q => $(q).getBoundingClientRect(); is("a wide column: the last button ends where the first begins", Math.abs((edge("#PanelUI-menu-button").left - 0) - ($("#sidebar-container").getBoundingClientRect().width - edge("#home-button").right)) <= 1, true); await picture("tidy-wide"); 
+gSennit.address.ask(); await wait(400); is("column: a new tab has no shield and no star", ["#trust-icon-container", "#star-button-box"].map(q => $(q).checkVisibility()), [false, false]); await picture("tidy-new-tab"); gSennit.address.finish(); await wait(300);
+
+// Home
+await wide(); gSennit.home.customize(); await wait(700); const H = gSennit.home; H.alter(saved => saved.cards.forEach((c, i) => (c.frame = i % 2 ? "line" : "fill"))); await wait(500); $('#sennit-home [data-key="reset"]').click(); await wait(600); is("a reset takes the backgrounds of cards too", [...new Set(H.saved.cards.map(c => c.frame))], ["auto"]); H.edit(false); await wait(300);
+const pad = () => $("#sennit-home textarea[data-key=note]"); if (pad()) { pad().focus(); pad().value = "List for Saturday"; pad().dispatchEvent(new Event("input", { bubbles: true })); await wait(1200); $('#sennit-home [data-key="new"]').click(); await wait(300); is("an empty page", pad().value, ""); pad().blur(); await wait(600); is("left empty, the note comes back", pad().value, "List for Saturday"); }
+await picture("tidy-home");
+
+// Forms
+S.openForm(); await wait(500); $("#sennit-sheet fieldset .sennit-button").click(); await wait(400); const find = document.activeElement; await press("Escape", 27); is("Escape in the icons closes only them", [!!$("#sennit-sheet"), find.isConnected && find.checkVisibility()], [true, false]); await picture("tidy-new-space"); { const own = $("#sennit-sheet [data-key=own]"); own.value = "nonsense"; own.dispatchEvent(new Event("change", { bubbles: true })); await wait(200); is("a color is a code, and nothing else", /^#[0-9a-f]{6}$/.test($("#sennit-sheet [data-key=own]").value), true); } await press("Escape", 27); is("and then the form", $("#sennit-sheet"), null);
+
+// A strong color: the drawing on the Space in front stays white
+S.edit(S.now, { theme: { colors: ["#b05070", "#5060a0"], strength: 90 } }); await wait(700); is("the drawing on the tile keeps its color", getComputedStyle($("#sennit-spaces .on .sennit-tile")).color, "rgb(255, 255, 255)"); await picture("tidy-strong"); S.edit(S.now, { theme: {} }); await wait(300);
+is("no violet of Firefox behind the page", getComputedStyle(document.documentElement).getPropertyValue("--tabpanel-background-color").trim(), getComputedStyle(document.documentElement).getPropertyValue("--sennit-color-frame").trim());

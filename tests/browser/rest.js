@@ -1,0 +1,29 @@
+// The last faults of 25 December 2026: icons of pages, the icon rail, the hint of the address, the site panel, split pages.
+const $ = q => document.querySelector(q), r = e => e.getBoundingClientRect(), middle = e => r(e).x + r(e).width / 2;
+const plain = gBrowser.addTrustedTab("about:license"); await wait(600);
+const pin = await open("Pinned"), page = await open("Reading"); S.pin(pin); await wait(300); gBrowser.selectedTab = page;
+
+await layout({ edge: "top" }, 1280, 800); await wait(300);
+const icon = plain.querySelector(".tab-icon-image"); is("tabs on top: a page without an icon gets the usual one", [icon.checkVisibility(), Math.round(r(icon).width)], [true, 16]);
+
+// The icon rail
+await layout({ edge: "left", address: "bar", compact: true, hide: "titles" }, 1280, 800); await wait(500);
+const last = $("[sennit-last-pin]"), line = getComputedStyle(last, "::after"); is("the line of the pins stands under the icon, inside the rail", [r(last).x + parseFloat(line.left), parseFloat(line.width)], [16, 20]);
+const group = gBrowser.addTabGroup([page], { label: "Trips", color: "blue" }); await wait(400);
+is("the arrow of a group stands over the icons of its tabs", middle(group.querySelector(".tab-group-label")), middle(page.querySelector(".tab-background"))); await picture("rest-rail");
+
+// The hint
+const hint = () => document.l10n.getAttributes(gURLBar.inputField).id;
+await layout({ edge: "left", address: "column", compact: false }, 1280, 800); await wait(400); is("column: the short hint", hint(), "urlbar-placeholder");
+await layout({ address: "bar" }, 1280, 800); await wait(300); is("the bar on top names the engine again", hint(), "urlbar-placeholder-with-name");
+
+// The site panel
+$("#trust-icon-container").click(); const shield = await until("the site panel", () => { const p = $("#trustpanel-popup"); return p?.state == "open" && p; }); await wait(600);
+is("the site panel begins on one line", ["popup-icon", "etp-label", "etp-description"].map(id => Math.round(r($(`#trustpanel-${id}`)).x - r(shield).x)), [17, 17, 17]); shield.hidePopup(); await wait(300);
+
+// Compact with only the titles is not possible in one column
+await layout({ edge: "left", address: "column", compact: true, hide: "titles" }, 1280, 800); is("titles in one column count as both", [gSennit.now.hideTabs, gSennit.now.hideBar], [true, true]); await layout({ compact: false, hide: "both" }, 1280, 800);
+
+// Two pages of this computer beside each other
+gBrowser.ungroupTab(page); const other = await open("Desk"), next = await open("Notes"); await wait(200); gBrowser.addTabSplitView([other, next]); gBrowser.selectedTab = other; await wait(900);
+is("both halves are there", !!other.splitview && other.splitview == next.splitview, true); is("no half warns about a page of this computer", [document.querySelectorAll("split-view-footer .split-view-security-warning:not([hidden])").length > 0, ...[...document.querySelectorAll("split-view-footer .split-view-security-warning")].filter(e => e.checkVisibility())], [true]); await picture("rest-split");

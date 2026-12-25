@@ -132,6 +132,8 @@ gSennit.address = {
       this.engine = engine;
       hint.call(gURLBar, gSennit.now?.column ? null : engine);
     };
+    // Firefox set the name before this window had its layout.
+    this.engine = Services.prefs.getStringPref(`browser.urlbar.placeholderName${gSennit.private.isOn ? ".private" : ""}`, "") || null;
     field.addEventListener("mouseenter", () => this.site && field.setAttribute("title", gURLBar.untrimmedValue));
   },
 
@@ -209,11 +211,13 @@ gSennit.address = {
     this.close();
     this.show(event?.detail ? "mouse" : "keyboard");
     if (!gSennit.spaces.isEmptyPage(selectedTab)) {
+      gSennit.root.toggleAttribute("sennit-asks", true);
       this.askedOn = selectedTab; // Behind Home is an empty page that takes the address itself.
       gSennit.spaces.showLogin(gSennit.spaces.container);
     }
     gURLBar.searchMode = null;
     gURLBar.value = "";
+    gURLBar.setPageProxyState("invalid"); // Then the sign of the search engine stands before the empty field.
     gURLBar.focus();
     gURLBar.view.autoOpen({ event: new CustomEvent("focus") });
   },
@@ -229,6 +233,7 @@ gSennit.address = {
 
   close() {
     gSennit.root.removeAttribute("sennit-seek");
+    gSennit.root.removeAttribute("sennit-asks");
     const tab = this.askedOn;
     this.askedOn = null;
     if (tab && !tab.closing) {

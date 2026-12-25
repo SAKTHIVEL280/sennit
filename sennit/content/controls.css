@@ -317,15 +317,12 @@
     gap: var(--sennit-space-2);
     margin-block-start: var(--sennit-space-2);
 
+    justify-content: space-between;
+
     > input {
-      appearance: none;
-      width: 40px;
-      height: 28px;
-      margin: 0;
-      padding: 0;
-      border: 0;
-      border-radius: var(--sennit-radius-control);
-      overflow: hidden;
+      flex: none;
+      width: 96px;
+      font-variant-numeric: tabular-nums;
     }
   }
 
@@ -525,6 +522,10 @@
 /* The 24 colors and 12 blends always fill their rows. */
 #sennit-home aside {
   --colors: repeat(8, 28px);
+}
+
+#sennit-sheet {
+  --colors: repeat(12, 28px);
 }
 
 .sennit-settings {

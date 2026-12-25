@@ -161,7 +161,7 @@ if (gSennit.library.store) {
     const at = shown.indexOf(task);
     const move = before => tried(store.move(task, before));
     ask(opener, {
-      label: `Change ${task.title}`,
+      label: "Change task",
       record: task,
       date: "Due",
       save: ({ title, date }) => library.did("Changed the task", store.change(task, { title, due: date })),
@@ -206,7 +206,7 @@ if (gSennit.library.store) {
 
     constructor(box) {
       this.#box = box;
-      this.field = h("textarea", { "data-key": "note", "aria-label": "Note", placeholder: "Write a note", dir: "auto", oninput: () => this.#type() });
+      this.field = h("textarea", { "data-key": "note", "aria-label": "Note", placeholder: "Write a note", dir: "auto", oninput: () => this.#type(), onblur: () => this.#leave() });
       this.status = h("span", { class: "small muted", role: "status" });
       this.parts = [
         this.field,
@@ -251,6 +251,15 @@ if (gSennit.library.store) {
       this.#fresh = true;
       this.status.textContent = text;
       this.field.focus();
+    }
+
+    /** An empty page that stayed empty gives its place back to the note before. */
+    #leave() {
+      if (this.#fresh && !this.#adding && !this.field.value) {
+        this.#fresh = false;
+        this.status.textContent = "";
+        this.show(gSennit.cards.notes.read(this.#box.card).id);
+      }
     }
 
     choose(id) {
@@ -381,7 +390,7 @@ if (gSennit.library.store) {
 
   const changeDate = (date, opener) =>
     ask(opener, {
-      label: `Change ${date.title}`,
+      label: "Change countdown",
       record: date,
       date: "Day",
       needsDate: true,
@@ -398,7 +407,7 @@ if (gSennit.library.store) {
 
   const changeHabit = (habit, opener) =>
     ask(opener, {
-      label: `Change ${habit.title}`,
+      label: "Change habit",
       record: habit,
       save: ({ title }) => library.did("Changed the habit", store.change(habit, { title })),
       more: leave => [button("delete", "Delete", leave(() => remove(habit, "the habit")))],
@@ -696,7 +705,7 @@ if (gSennit.library.store) {
     const menu = document.getElementById("tabContextMenu");
     const entry = document.createXULElement("menuitem");
     entry.id = "sennit-add-shortcut";
-    entry.setAttribute("label", "Add to Shortcuts on Home");
+    entry.setAttribute("label", "Add to shortcuts on Home");
     entry.addEventListener("command", () => home.addShortcut(TabContextMenu.contextTab));
     document.getElementById("context_unpinTab").after(entry);
     menu.addEventListener("popupshowing", event => {

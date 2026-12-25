@@ -57,6 +57,7 @@
   --tab-box-shadow: none;
   --tab-loading-fill: var(--sennit-color-accent);
   --content-area-shadow: none;
+  --tabpanel-background-color: var(--sennit-color-frame); /* Firefox's dark violet would show in the round corners. */
 }
 
 /* The rows under the address. High contrast keeps Firefox's, which mark the chosen one with the system's color. */
@@ -400,6 +401,12 @@ body {
       max-width: max-content; /* Firefox makes it as wide as the tab, */
       contain: none; /* and does not let its text give it a width. */
       min-width: 0;
+      mask-image: none !important; /* Firefox fades every name it once measured as too long. */
+    }
+
+    .tab-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
   }
 }
@@ -561,7 +568,9 @@ body {
 :is(#feedbackPage, #appMenu_feedbackPage),
 :is(#helpSwitchDevice, #appMenu_helpSwitchDevice),
 #unified-extensions-empty-state > img,
-#nav-bar #alltabs-button {
+#nav-bar #alltabs-button,
+:is(#allTabsMenu-hiddenTabsButton, #allTabsMenu-hiddenTabsSeparator),
+menuseparator[sennit-double] {
   display: none;
 }
 
@@ -574,6 +583,15 @@ body {
   :root[sennit] :is(menupopup, panel) {
     --panel-box-shadow: var(--sennit-shadow-raised);
     --panel-box-shadow-margin: 20px;
+  }
+}
+
+/* Every menu has one size of text. Firefox gives its main menu the one of Windows, 12 px. */
+:root[sennit] panel {
+  font: var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
+
+  .subviewbutton-nav::after {
+    margin-inline-end: -5px; /* The arrow has 5 px of air in its picture. Now it ends where the shortcuts do. */
   }
 }
 
@@ -597,6 +615,10 @@ body {
   #trustpanel-popup[tracking-protection="disabled"] & {
     background-image: url("chrome://browser/skin/trust-icon-disabled.svg");
   }
+}
+
+#trustpanel-popup-icon#trustpanel-popup-icon {
+  margin-inline-start: 2px; /* on the line of the words below it */
 }
 
 #trustpanel-clear-cookies-button > .toolbarbutton-text {
@@ -869,7 +891,7 @@ body {
     grid-area: 1 / 1 / 3 / 2;
     contain: inline-size;
     display: grid;
-    justify-content: start;
+    justify-content: space-between; /* In a wide column the last button still stands over the close buttons. */
     align-items: center;
     align-content: start;
     row-gap: var(--sennit-space-1);
@@ -990,6 +1012,65 @@ body {
   }
 }
 
+/* A page without an icon gets the usual one. Firefox leaves a gap there when the tabs lie beside each other. */
+#tabbrowser-tabs[orient="horizontal"] .tab-icon-image:not([src], [busy], [pinned], [crashed], [sharing], [pictureinpicture]) {
+  display: inline;
+}
+
+/* A page of this computer is no risk. The shield says so too. */
+.browserContainer[sennit-local] .split-view-security-warning {
+  display: none;
+}
+
+/* What stands behind the » is a list: one icon, one word, one height. What is open colors its whole row and not a
+   square behind its icon, as it does in the bar. */
+.widget-overflow-list.widget-overflow-list,
+#widget-overflow-mainView {
+  :is(.toolbarbutton-1, .subviewbutton) {
+    box-sizing: border-box;
+    width: auto;
+    min-height: var(--sennit-control-height);
+    margin: 0 var(--sennit-space-2);
+    padding: 0 var(--sennit-space-3);
+    border-radius: var(--sennit-radius-control);
+    justify-content: flex-start;
+    align-items: center;
+    gap: var(--sennit-space-3);
+
+    &:hover:not([disabled]),
+    &:is([aria-pressed="true"], [open], [checked]) {
+      background-color: var(--sennit-color-hover);
+    }
+
+    &[aria-pressed="true"] > .toolbarbutton-text {
+      font-weight: var(--sennit-weight-strong);
+    }
+
+    > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack),
+    > .toolbarbutton-badge-stack > .toolbarbutton-icon {
+      flex: none;
+      width: 16px;
+      height: 16px;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      background: none !important;
+      box-shadow: none;
+    }
+
+    > .toolbarbutton-text {
+      flex: 1;
+      margin: 0;
+      padding: 0;
+      text-align: start;
+    }
+  }
+
+  #overflowMenu-customize-button {
+    list-style-image: url("chrome://browser/skin/customize.svg");
+  }
+}
+
 /* Beside the tabs stands Sennit's own search of all tabs. */
 #widget-overflow-list > #alltabs-button {
   display: none;
@@ -997,11 +1078,15 @@ body {
 
 /* The icon rail. */
 #tabbrowser-tabs[orient="vertical"]:not([expanded]) {
-  .tab-group-label-container {
-    padding-inline: var(--sennit-space-2);
+  .tab-group-label-container.tab-group-label-container {
+    width: var(--sennit-tab-height); /* as wide as a tab looks there, so the arrow stands over the icons */
+    margin-inline: 0;
+    padding-inline: 0;
   }
 
   .tab-group-label.tab-group-label {
+    flex: none;
+    box-sizing: border-box;
     width: var(--sennit-tab-height);
     padding: 0;
     background-position: center;
@@ -1313,6 +1398,22 @@ body {
 
   #urlbar::backdrop {
     opacity: 1;
+  }
+
+  /* The letters start on the line of the words below them, so the arrow of the search button is left out. */
+  .searchmode-switcher-dropmarker {
+    display: none;
+  }
+
+  /* An address for a new tab: what belongs to the page in front says nothing here. */
+  &[sennit-asks] :is(#trust-icon-container, #identity-box, #page-action-buttons > :not(#userContext-icons)) {
+    display: none;
+  }
+
+  /* The place it left */
+  &[sennit-column] #urlbar-container {
+    border-radius: var(--sennit-radius-card);
+    background: var(--sennit-color-hover);
   }
 
   #urlbar[breakout] {

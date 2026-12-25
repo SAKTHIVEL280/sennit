@@ -40,7 +40,7 @@ export const Layout = {
     ["edge", "Tabs", { top: "On top", bottom: "At the bottom", left: "On the left", right: "On the right" }],
     ["address", "Address", { bar: "In a bar on top", column: "In the tab column" }],
     ["hide", "Compact mode hides", { both: "Tabs and top bar", tabs: "Tabs", bar: "Top bar", titles: "Tab titles" }],
-    ["floating", "Floating address bar", { column: "In one column", always: "Always", never: "Never" }],
+    ["floating", "Floating address bar", { column: "When room is short", always: "Always", never: "Never" }],
     ["corners", "Corners", { soft: "Soft", square: "Square", round: "Round" }],
     ["spacing", "Spacing", { comfortable: "Comfortable", dense: "Dense", touch: "Touch" }],
     ["essentials", "Essentials", { plain: "Gray", site: "Site color", none: "No fill" }],
@@ -133,14 +133,13 @@ export const Layout = {
       hideTabs,
       hideBar: hide == "both" || hide == "bar",
       width: layout.width,
-      bookmarks: layout.bookmarks && !(!side && !narrow && hide == "titles"),
       spacing: layout.spacing,
       corners: layout.corners,
       essentials: layout.essentials,
       names: layout.names,
       close: layout.close,
       floating:
-        layout.floating == "always" || (layout.floating == "column" && column),
+        layout.floating == "always" || (layout.floating == "column" && (column || narrow)), // A narrow bar has no room for its list.
     };
   },
 

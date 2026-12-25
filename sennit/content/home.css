@@ -166,6 +166,10 @@
       background-color: var(--sennit-color-surface);
     }
 
+    &:not([more]) > .foot > .plain {
+      margin-inline-start: 0; /* With a background its box stands on the line of the cards, not its words. */
+    }
+
     .card {
       padding: var(--sennit-space-3) var(--sennit-space-4);
     }
@@ -220,6 +224,10 @@
 @container home (width < 680px) {
   #sennit-home .page {
     padding: var(--sennit-space-6) var(--sennit-space-4);
+
+    &[more] {
+      padding-block-end: 72px; /* The last card can be moved out from under the button. */
+    }
 
     /* The margin is too small for it here, so it lies over the cards. */
     &[more] > .foot > .plain {
@@ -300,12 +308,19 @@
     > .site {
       flex: none;
       border-radius: 3px;
+      -moz-context-properties: fill; /* The globe of a site without an icon */
+      fill: currentColor;
     }
   }
 
   /* The icons of a list stand under the name of the card. The part that can be pressed reaches past them. */
   .scroll:has(> .row, > .line > .row) {
     margin-inline: calc(-1 * var(--sennit-space-2));
+  }
+
+  /* A list ends after a whole row. */
+  .scroll:only-child:has(> .row) {
+    max-height: round(down, 100cqh, var(--sennit-control-height));
   }
 
   .row > .sennit-tile {

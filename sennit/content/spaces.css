@@ -94,7 +94,7 @@
   }
 
   /* A strong theme can come close to an icon's color. Then the icons use the color of the text. */
-  :root[sennit-plain-marks] #sennit-spaces &:not(.full) {
+  :root[sennit-plain-marks] #sennit-spaces :not(.on) > &:not(.full) {
     color: var(--sennit-color-text);
   }
 
@@ -482,6 +482,12 @@
     }
   }
 
+  /* In the icon rail a tab is wider than what is seen of it. */
+  #tabbrowser-tabs[orient="vertical"]:not([expanded]) &::after {
+    inset-inline-end: auto;
+    width: calc(var(--sennit-tab-height) - 2 * var(--sennit-space-2));
+  }
+
   #tabbrowser-tabs[orient="horizontal"] & {
     margin-inline-end: var(--sennit-half-step);
 
@@ -494,8 +500,14 @@
 }
 
 /* A pin or an Essential without an open page steps back. */
-.tabbrowser-tab[sennit-idle] .tab-stack {
-  opacity: 0.6;
+.tabbrowser-tab[sennit-idle] {
+  .tab-icon-stack {
+    opacity: 0.6;
+  }
+
+  .tab-label {
+    color: var(--sennit-color-text-muted);
+  }
 }
 
 /* A sleeping tab keeps its place, steps back a little and carries a mark, so it does not depend on color. */

@@ -198,7 +198,20 @@ var gSennit = window.gSennit ?? {};
         },
       })
     );
-    const own = h("input", { type: "color", "data-key": "own", value: colors[at], onchange: event => set({ colors: colors.with(slot, event.target.value) }) });
+    // Any other color by its code, because the color window of Windows is from another time.
+    const own = h("input", {
+      class: "sennit-field",
+      "data-key": "own",
+      value: colors[at],
+      maxlength: 7,
+      spellcheck: "false",
+      autocomplete: "off",
+      onchange: event => {
+        const [, code] = /^#?([0-9a-f]{6})$/i.exec(event.target.value.trim()) ?? [];
+        code ? set({ colors: colors.with(slot, `#${code.toLowerCase()}`) }) : (event.target.value = colors[slot] ?? colors[at]);
+      },
+      onkeydown: event => event.key == "Enter" && (event.preventDefault(), event.target.blur()), // It would send the form of a new Space.
+    });
     drawPaints(at);
     return [
       h(
@@ -213,7 +226,7 @@ var gSennit = window.gSennit ?? {};
           colors.length > 1 && button("less", "Remove", () => set({ colors: colors.toSpliced(slot, 1) }))
         ),
         paints,
-        h("label", { class: "own" }, own, h("span", {}, "Any other color"))
+        h("label", { class: "own" }, h("span", {}, "Any other color, by its code"), own)
       ),
       h(
         "fieldset",

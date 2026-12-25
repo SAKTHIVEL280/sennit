@@ -84,6 +84,9 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- Faults that a careful test by hand in Windows found on 25 December 2026. Tested in Firefox for Linux, not yet seen again in Windows. Among them: the address in the column never stays open, gray or cut. Split view no longer opens an empty half. The screen for toolbar buttons stands in the place of the page. Firefox's fox is gone from the shield, the passwords page and error pages. Menus have one size, one way of writing and an uncut shadow. (LAY-09, LAY-12, HOM-15, CUS-10)
+- Settings no longer scroll sideways, and found words are marked in the colors of the page, not in yellow. Tested in Firefox for Linux.
+- Buttons without room stand behind the » as equal rows, and an open Home no longer has a square behind its icon. (LAY-12)
 - A slider in Customize or Settings no longer stops the panel from showing later changes. (CUS-10)
 - Undo after “Reset the window” brings everything back in one step and never the reset itself. (CUS-10)
 - The button that changes a task shows three dots instead of a person.

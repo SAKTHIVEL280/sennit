@@ -68,7 +68,7 @@ A thin strip on top of the page, as high as a button, holds the window buttons a
 
 **Confirmed by the owner on 25 December 2026.** For an hour a click widened the address where it stands, as Zen 1.26 does with its first settings (`UrlbarInputBase.mjs`, `floating-on-type`). The owner tried it and wants the bar in the middle, for a click as well as for Ctrl+L.
 
-**Proposed.** Zen offers [three choices](https://docs.zen-browser.app/user-manual/urlbar) for this. Sennit offers them under **Sennit Settings → Address**: in one column (already selected), always, or never. With **Never**, the address is edited where it stands.
+**Proposed.** Zen offers [three choices](https://docs.zen-browser.app/user-manual/urlbar) for this. Sennit offers them under **Sennit Settings → Address**: when room is short (already selected), always, or never. Room is short in one column and in a window narrower than 720 pixels, where the list below the address would be too narrow to read. With **Never**, the address is edited where it stands.
 
 | Action | Result |
 | --- | --- |

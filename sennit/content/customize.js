@@ -176,10 +176,10 @@
     );
   };
   /** One choice of the layout. */
-  const one = (name, note, leave = () => false, drawings = {}) => {
+  const one = (name, note, leave = () => false, drawings = {}, now = Layout.get()[name]) => {
     const [, legend, values] = Layout.MENU.find(entry => entry[0] == name);
     const options = pairs(values).filter(([value]) => !leave(value));
-    return choice(name, legend, options.map(([value, text]) => [value, text, drawings[value]]), Layout.get()[name], value => setLayout({ [name]: value }), note);
+    return choice(name, legend, options.map(([value, text]) => [value, text, drawings[value]]), now, value => setLayout({ [name]: value }), note);
   };
   const group = (...rows) => h("div", { class: "group" }, ...rows);
   const atSide = () => ["left", "right"].includes(Layout.get().edge);
@@ -240,8 +240,8 @@
           side && tick("names", "Names of Essentials", layout.names, on => setLayout({ names: on }), "While there are only one or two")
         ),
         group(
-          tick("compact", "Compact mode", layout.compact, on => setLayout({ compact: on }), layout.hide == "titles" && !column ? "Tabs show only their icons" : "Move to the window edge to bring back what is hidden"),
-          one("hide", undefined, value => value == "titles" && column)
+          tick("compact", "Compact mode", layout.compact, on => setLayout({ compact: on }), layout.hide == "titles" && !column ? "Tabs show only their icons, and nothing else is hidden" : "Move to the window edge to bring back what is hidden"),
+          one("hide", undefined, value => value == "titles" && column, {}, column && layout.hide == "titles" ? "both" : layout.hide) // as Layout.resolve does
         ),
         h("div", { class: "sennit-row" }, button("reset-layout", "Reset the window", () => act(win().gSennit.resetLayout()))),
       ];
@@ -252,7 +252,7 @@
       return [
         group(
           side && one("address"),
-          one("floating", "Click the address and it opens large in the middle of the window.", value => value == "column" && !side),
+          one("floating", "Click the address and it opens large in the middle of the window."),
           tick("home", "Home button", !!CustomizableUI.getPlacementOfWidget(HOME), setHomeButton)
         ),
         h("div", { class: "sennit-row" }, button("toolbar", "Other toolbar buttons", () => win().gCustomizeMode.enter())),
@@ -324,6 +324,7 @@
     button("undo", "Undo", () => {
       undos.pop()?.();
       showUndo();
+      document.getElementById("sennit-message")?.remove(); // Its own Undo would take back something else now.
     });
 
   // The panel in the browser window

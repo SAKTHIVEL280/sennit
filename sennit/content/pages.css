@@ -406,7 +406,7 @@ img[src*="illustrations/shield-"],
 }
 
 .pane-container {
-  width: min(100%, 720px) !important;
+  width: min(100% - 1px, 720px) !important; /* Firefox gives it a margin of 1 px, which made the page scroll sideways. */
 }
 
 /* The field keeps its size where a section has two columns. */
@@ -551,6 +551,35 @@ moz-card.date-card {
   --card-heading-padding-inline: var(--sennit-space-2) !important;
   border: none !important;
   background: none !important;
+}
+
+/* A notice is calm unless it warns. */
+moz-message-bar:not([type="warning"], [type="error"], [type="critical"], [type="success"]) {
+  --message-bar-background-color: var(--sennit-color-hover) !important;
+  --message-bar-icon-background-color: transparent !important;
+}
+
+@-moz-document url-prefix("about:preferences") {
+  /* What a search found in Sennit's colors, not in yellow */
+  .search-tooltip {
+    padding: 2px var(--sennit-space-2) !important;
+    border: 0 !important;
+    border-radius: var(--sennit-radius-control) !important;
+    background: var(--sennit-color-text) !important;
+    color: var(--sennit-color-surface) !important;
+    font-size: var(--sennit-text-small) !important;
+    opacity: 1 !important;
+
+    &::before,
+    &::after {
+      border-top-color: var(--sennit-color-text) !important;
+    }
+  }
+
+  /* These lead to Mozilla's help about Firefox. */
+  a:is([is="moz-support-link"], [data-l10n-name="learn-more"], [slot="support-link"]) {
+    display: none !important;
+  }
 }
 
 /* The passwords page without its fox, and without steps that lead to an account Sennit does not have */
