@@ -49,6 +49,11 @@
   --color-accent-primary-hover: var(--sennit-color-action);
   --color-accent-primary-active: var(--sennit-color-action);
   --button-text-color-primary: var(--sennit-color-on-action);
+  --button-text-color: var(--sennit-color-text);
+  --button-background-color: var(--sennit-color-sink); /* As in the settings (pages.css) */
+  --button-background-color-hover: var(--sennit-color-sink-hover);
+  --button-background-color-active: var(--sennit-color-sink-hover);
+  --border-radius-small: var(--sennit-radius-control);
   --focus-outline-color: var(--sennit-color-focus-ring);
   --link-color: var(--sennit-color-accent);
   --tab-background-color-hover: var(--sennit-color-hover);
@@ -611,15 +616,16 @@ menuseparator[sennit-double] {
     height: var(--sennit-control-height);
     padding-block: 0;
   }
+
+  /* The signs beside it stand in circles. A square under this one would look like a mistake. */
+  #appMenu-fullscreen-button2:not(:hover) > .toolbarbutton-icon {
+    background: none;
+  }
 }
 
 /* The list of downloads looks like the Downloads page (pages.css). */
 #downloadsPanel#downloadsPanel {
   --download-progress-fill-color: var(--sennit-color-action);
-
-  :is(#downloadsListBox > richlistitem, .downloadMainArea, .downloadButton, .downloadsPanelFooterButton) {
-    border-radius: var(--sennit-radius-control);
-  }
 
   .downloadDetails {
     opacity: 1;

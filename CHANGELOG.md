@@ -99,6 +99,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- The second button of a question, the signs for the size of the page and the find bar have Sennit’s grays and corners, as the settings have. Before, they kept Firefox’s. Seen in Firefox for Linux, not yet in Windows. (DSN-01, DSN-02)
 - The list of downloads and its button have the colors, corners and text of the Downloads page. The bar of a file on its way has the color of the Space, there and on the page, and stands still when Windows asks for less motion. Seen in Firefox for Linux, not yet in Windows. (DSN-01, DSN-04)
 - The list of downloads opens when the address is in the tab column. Before, neither a new download nor a click opened it. In compact mode the hidden bar now comes with it. Seen in Firefox for Linux, not yet in Windows. (LAY-09)
 - When the timer ends while you are in another program, Sennit no longer takes back the alert that Windows may be about to show. Tested with an invented clock only. (TIM-01)

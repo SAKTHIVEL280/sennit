@@ -32,8 +32,8 @@ await mouse(1100, 600); is("a click beside it closes it", form(), null);
 await click(opener()); is("and what was typed is still there", words().value, "Check the last train after sunset");
 await click(opener()); is("the button closes it too", form(), null); await click(opener());
 { const add = L.add; L.add = async (kind, ...rest) => { if (kind == "step") throw new L.NotSaved(); return add.call(L, kind, ...rest); };
-  await enter(); is("a save that fails keeps the words and says so", [words().value, form().querySelector("[role=alert]").textContent, gBrowser.selectedTab == table], ["Check the last train after sunset", "Not saved. The library could not be written", true]); await picture("pick-up-failed"); L.add = add; }
-await enter();
+  await enter(); await until("the answer comes", () => form().querySelector("[role=alert]").textContent); is("a save that fails keeps the words and says so", [words().value, form().querySelector("[role=alert]").textContent, gBrowser.selectedTab == table], ["Check the last train after sunset", "Not saved. The library could not be written", true]); await picture("pick-up-failed"); L.add = add; }
+await enter(); await until("the form closes", () => !form());
 const [step] = await L.list("step"), [mark] = await B.list();
 is("Enter saves the page and the words", [form(), step?.text, mark?.title, mark?.url == url("Timetable"), JSON.stringify(step?.bookmarks) == JSON.stringify([mark?.id]), step?.space], [null, "Check the last train after sunset", "Timetable", true, true, S.now.id]);
 is("the tab stays open", [table.closing, gBrowser.selectedTab == table], [false, true]);
