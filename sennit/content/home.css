@@ -528,19 +528,13 @@
   }
 }
 
-/* A city keeps its whole name, so the time goes below it. */
+/* A city keeps its whole name. Where the time has no room beside it, the time goes below. */
 @container card (width < 200px) {
   #sennit-home .card .cities > .line {
-    padding-block: 4px;
-
-    > .city {
-      grid-column: 1 / -1;
-    }
-
-    > .num {
-      grid-column: 1 / -1;
-      text-align: start;
-    }
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    column-gap: var(--sennit-space-2);
   }
 }
 

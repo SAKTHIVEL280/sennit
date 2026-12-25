@@ -27,7 +27,7 @@ const CARDS = {
   today: { name: "Today", about: "Your plan for the day", styles: { list: "List", blocks: "Blocks", next: "Only what is next" }, h: 3 },
   month: { name: "Calendar", about: "This month or this week", styles: { month: "Month", week: "Week" }, h: 3 },
   until: { name: "Countdown", about: "Days until something that matters", styles: { number: "Number", bar: "Bar" } },
-  zones: { name: "World clock", about: "The time where other people are", styles: { digits: "Digits", day: "Day and night" } },
+  zones: { name: "World clock", about: "The time where other people are", styles: { digits: "Digits", day: "Day and night" }, h: 3 },
   sites: { name: "Shortcuts", about: "Sites you choose", styles: { icons: "Icons", names: "Names" } },
   reading: { name: "Reading list", about: "Pages you saved to read", styles: { list: "List", one: "One at a time" } },
   calc: { name: "Calculator", about: "Works while you type", styles: { line: "One line", keys: "With keys" }, h: 3 },

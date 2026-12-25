@@ -108,3 +108,11 @@ is("an old Undo never takes a newer change with it", [kinds(), home.saved.cards[
 await set();
 is("a Home without cards is blank", [kinds(), look()], [[], true]);
 function look() { return !home.element.hidden; }
+
+// In a narrow card the time stands beside the city if both fit, and below it if not. Nothing is cut.
+{ await layout({ edge: "left" }, 1280, 900); await set(["zones", { w: 2, h: 3, zones: ["Europe/London", "America/Argentina/Buenos_Aires", "America/New_York"] }]);
+const lines = [...card("zones").querySelectorAll(".line")].map(line => [line.querySelector(".city > span"), line.querySelector(".num")].map(e => e.getBoundingClientRect())), frame = card("zones").getBoundingClientRect();
+is("the card is narrow", frame.width < 230, true); is("London and its time share a line", lines[0][0].bottom > lines[0][1].top, true); is("all times end inside the card", lines.every(([a, b]) => b.right <= frame.right && a.right <= frame.right), true); is("times beside a city stand at one edge", new Set(lines.filter(([a, b]) => a.bottom > b.top).map(([, b]) => Math.round(b.right))).size, 1); await picture("zones-narrow"); }
+
+// A new World clock shows its three cities whole
+{ home.change(saved => (saved.cards = [HomeRules.makeCard("zones", { id: "fresh" })])); await wait(400); const list = card("zones").querySelector(".cities"); is("nothing to scroll in a new one", [list.querySelectorAll(".line").length, list.scrollHeight <= list.clientHeight + 1], [3, true]); }
