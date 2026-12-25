@@ -15,6 +15,7 @@
   const { CARDS } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs").HomeRules;
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { Layout } = ChromeUtils.importESModule("resource:///modules/sennit/Layout.sys.mjs");
+  const { FindControl } = ChromeUtils.importESModule("resource:///modules/sennit/FindControl.sys.mjs");
   const win = () => window.browsingContext.topChromeWindow;
 
   /** What stays of each of Firefox's sections. An empty list takes the section away. */
@@ -191,6 +192,7 @@
     const nav = document.getElementById("categories");
     const panes = document.getElementById("mainPrefPane");
     const first = nav.firstElementChild;
+    const field = document.getElementById("searchInput");
     document.getElementById("category-about-firefox").setAttribute("iconsrc", INFO);
     for (const [id, [drawing, name, draw, undoes]] of Object.entries(SECTIONS)) {
       // Firefox opens only sections that its list knows. On Sennit's page the picture stands in place of the list.
@@ -204,6 +206,30 @@
     nav.append(leads("sennit", () => paneOf("look")));
     nav.removeAttribute("data-l10n-id");
     document.querySelector("title").removeAttribute("data-l10n-id");
+    let searching = false;
+    // A question such as "where are downloads?" also finds the buttons of the window, above the settings.
+    const found = h("div", { class: "sennit-settings sennit-found", "data-hidden-from-search": "true", hidden: true });
+    document.getElementById("header-searchResults").after(found);
+    const drawFound = () => {
+      const window_ = win();
+      const controls = FindControl.matching(field.value);
+      const act = (control, there) => async () => {
+        await FindControl[there ? "show" : "add"](window_, control);
+        drawFound();
+      };
+      found.hidden = !controls.length;
+      found.replaceChildren(
+        h(
+          "div",
+          { class: "group" },
+          ...controls.map(control => {
+            const there = !!FindControl.element(window_, control);
+            return h("div", { class: "line" }, h("span", {}, h("b", {}, control.name), h("span", { class: "small muted" }, FindControl.where(window_, control))), button(there ? "Show" : "Add", act(control, there), { "aria-label": `${there ? "Show" : "Add"} ${control.name}` }));
+          })
+        )
+      );
+    };
+    field.addEventListener("input", () => searching && drawFound()); // The section opens only for the first letter.
     const map = h("div", { class: "body" });
     panes.before(h("div", { class: "sennit-map" }, map, leads("engine", engine)));
     let draw = null;
@@ -217,17 +243,18 @@
       }
     };
     show("sennit");
-    let searching = false;
     document.addEventListener("paneshown", ({ detail: { category } }) => {
       searching = category == "paneSearchResults";
-      if (!searching) {
+      if (searching) {
+        drawFound();
+      } else {
+        found.hidden = true;
         shown = category;
         show(isOurs(category) ? "sennit" : "engine");
       }
     });
     // A search that is cleared leads back to the section it began in. Firefox opens its first one.
     const { gotoPref } = window;
-    const field = document.getElementById("searchInput");
     window.gotoPref = (category, reason) => {
       const cleared = searching && category == "paneSync" && !field.value;
       return gotoPref(cleared ? shown : category, reason ?? (category ? "Click" : "Initial"));

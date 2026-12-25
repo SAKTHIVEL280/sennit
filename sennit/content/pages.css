@@ -129,6 +129,19 @@ moz-page-nav-button {
   }
 }
 
+/* Buttons of the window that a search found. Then the sentence that nothing was found would be wrong. */
+.sennit-found {
+  margin-block: var(--sennit-space-3) var(--sennit-space-6);
+
+  &:not([hidden]) ~ #no-results-message {
+    display: none !important;
+  }
+
+  .muted {
+    display: block;
+  }
+}
+
 .sennit-map {
   position: sticky;
   top: 72px; /* where the search ends */

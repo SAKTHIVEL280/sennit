@@ -6,6 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- The search of the settings also finds the buttons of the window. It says where one is, shows it, and puts back one that was taken out. Seen in Firefox for Linux, not yet in Windows. (CUS-02)
 - Three clickable designs each for setting a reminder, for the day and the week, and for missed reminders, in `design/reminders.html`. None of these screens is built yet. (TIM-02, TIM-03, TIM-04, TIM-05)
 - The rules for when a reminder is due, over clock changes, journeys and a long sleep. There is no screen for them yet. (TIM-03)
 - A timer on Home, as digits, a ring or a bar. It is the same one in every window, goes on during sleep and after a restart, and tells once when it is over. Seen in Firefox for Linux, not yet in Windows, where an alert should come too. (TIM-01)

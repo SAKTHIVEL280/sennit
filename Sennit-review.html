@@ -995,9 +995,9 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>CUS-02</td>
-<td>Find a missing control</td>
+<td><a href="#layouts">Find a missing control</a></td>
 <td>Searching settings reveals where any control lives</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 <tr>
 <td>CUS-03</td>
@@ -2523,7 +2523,8 @@ python3 checks/review.py
 <h2>Make customization discoverable</h2>
 <ol>
 <li><strong>Change this.</strong> Through a context menu or a keyboard-accessible Edit Layout command, select a toolbar, tab, panel or card. Show only relevant choices and an Advanced link. Use ordinary words like “show names” and “move to the right”.</li>
-<li><strong>Find a missing control.</strong> Searching settings for “where are downloads?” finds the command, explains its current location and offers to reveal or pin it. Use local aliases. Include controls hidden by compact mode.</li>
+<li><strong>Find a missing control.</strong> Searching settings for “where are downloads?” finds the command, explains its current location and offers to reveal or pin it. Use local aliases. Include controls hidden by compact mode.
+<strong>Built so far.</strong> The search field of both settings pages also knows 29 controls of the window, each with the words people use for it. A row says where the control is, also when compact mode hides it or it waits behind the ». <strong>Show</strong> gives it the keyboard focus, which brings a hidden bar. <strong>Add</strong> puts back a button that was taken out, and Undo takes it out again. The words are English only so far. Seen in Firefox for Linux, not yet in Windows.</li>
 <li><strong>Borrow one thing.</strong> Someone likes a shared layout’s tab strip but wants to keep their colors, shortcuts and Home. Import only the strip. Preview the exact fields being replaced, flag unavailable buttons and offer undo. Start with local files.</li>
 <li><strong>Compare with my setup.</strong> Toggle between saved and proposed arrangements with the same sample tabs. Show a plain-language change list with scope. Apply, cancel or save a copy. A timeout must never erase an edit for someone reading slowly.</li>
 <li><strong>Get back home.</strong> Keep a stable menu entry for layout reset. Offer undo last change, reset one area, temporarily open with defaults, and restore a saved revision. Distinguish settings inherited from the profile from deliberate Space overrides.</li>

@@ -13,6 +13,7 @@ EXTRA_JS_MODULES.sennit += [
     "modules/Bookmarks.sys.mjs",
     "modules/Color.sys.mjs",
     "modules/Containers.sys.mjs",
+    "modules/FindControl.sys.mjs",
     "modules/HomePictures.sys.mjs",
     "modules/HomeRules.sys.mjs",
     "modules/HomeTimer.sys.mjs",
