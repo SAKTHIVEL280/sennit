@@ -27,3 +27,9 @@ await layout({ edge: "left", address: "column", compact: true, hide: "titles" },
 // Two pages of this computer beside each other
 gBrowser.ungroupTab(page); const other = await open("Desk"), next = await open("Notes"); await wait(200); gBrowser.addTabSplitView([other, next]); gBrowser.selectedTab = other; await wait(900);
 is("both halves are there", !!other.splitview && other.splitview == next.splitview, true); is("no half warns about a page of this computer", [document.querySelectorAll("split-view-footer .split-view-security-warning:not([hidden])").length > 0, ...[...document.querySelectorAll("split-view-footer .split-view-security-warning")].filter(e => e.checkVisibility())], [true]); await picture("rest-split");
+// The same two in the icon rail: over the other icons, on one ground, without a line
+await layout({ edge: "left", compact: true, hide: "titles" }, 1280, 800); gBrowser.selectedTab = page; await wait(500);
+const icons = [page, other, next, plain].map(t => Math.round(middle(t.querySelector(".tab-icon-image")) * 2) / 2); is("all icons stand over each other", new Set(icons).size == 1 ? 1 : icons, 1);
+is("no line between the halves, and no fill that runs into the page", [getComputedStyle(other).borderBottomWidth, r(other.splitview).x, r(other.splitview).width], ["0px", 8, 36]); await picture("rest-rail-split");
+gBrowser.selectedTab = other; await wait(400); await picture("rest-rail-split-on");
+await layout({ edge: "top" }, 660, 800); gSennit.home.command(); await wait(500); is("a narrow window has the short hint", gURLBar.inputField.placeholder, "Search or address");

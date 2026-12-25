@@ -128,6 +128,7 @@ export const Layout = {
       edge: layout.edge,
       side,
       column,
+      narrow,
       rail: side && !hideTabs && (narrow || hide == "titles"),
       short: !side && !narrow && hide == "titles",
       hideTabs,

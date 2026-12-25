@@ -126,12 +126,12 @@ gSennit.address = {
         resized = setTimeout(() => requestAnimationFrame(toEnd), 150); // Firefox moves the text 100 ms after the last one.
       }
     });
-    // Neither "Search with Google or enter address" nor Firefox's shorter hint fits in a narrow column.
+    // Neither "Search with Google or enter address" nor Firefox's shorter hint fits in a column or a narrow window.
     const hint = gURLBar._setPlaceholder;
     gURLBar._setPlaceholder = engine => {
       this.engine = engine;
       hint.call(gURLBar, engine);
-      if (gSennit.now?.column) {
+      if (gSennit.now?.column || gSennit.now?.narrow) {
         field.removeAttribute("data-l10n-id");
         field.removeAttribute("data-l10n-args");
         field.setAttribute("placeholder", "Search or address");
