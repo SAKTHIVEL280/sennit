@@ -19,6 +19,7 @@ The Windows VM is Windows 11 Pro, build 26200, with 8 GB of memory, on the Linux
 | 24 December 2026 | `6f30008` | 20261224164807 | The first build with Spaces, Peek, Home and the new look, installed in the VM, then `tests/windows/eng-01.ps1` | **Passed.** Ten of ten sites opened, and the parts carry one build ID. An earlier build of the same code stopped at a compile error in the alerts code, fixed in `918c5ff`. |
 | 24 December 2026 | `046d5dc` | 20261224175309 | A build after small changes, then `tests/windows/eng-01.ps1` | **Passed.** Ten of ten sites opened. The build took 1 minute 52 seconds, because only scripts had changed since the one before. |
 | 25 December 2026 | `ae2cd63` | 20261224212738 | A build with the fixes of the night, then `tests/windows/eng-01.ps1` | **Passed.** Ten of ten sites opened. The build took 84 seconds. |
+| 25 December 2026 | `5b6b208` | 20261225020539 | The ten sites of `tests/windows/eng-01.ps1` in the installed copy, without its installation step | **Passed.** Ten of ten sites opened. |
 
 ## ENG-02 Name, icon and own profile
 
@@ -32,6 +33,7 @@ The builds of 24 December hold the name, the icon and the settings of M0. The ne
 | 24 December 2026 | `77c491b` | 20261224142204 | Sennit removed nine times: after clean installations, after one over another, and after three | **Passed** nine times. Once before, “Sennit Private Browsing” stayed in the Start menu. The cause is unknown and it did not happen again. |
 | 24 December 2026 | `6f30008` | 20261224164807 | The two failed points again, by script and picture | **Passed.** Websites are told only “Firefox/153.0”. The About window names no global community and has no Mozilla links. The full `eng-02.ps1` is not repeated yet. |
 | 25 December 2026 | `9c13842` | 20261224223738 | The full `tests/windows/eng-02.ps1`, with pictures of the first window and of About | **Passed**, no check failed. Firefox, its profile and its Windows entries were the same before Sennit came and after it was removed. |
+| 25 December 2026 | `5b6b208` | 20261225020539 | `tests/names.py` on the installer again, and its matches sorted | **Partly passed.** 154 matches. 89 are registry paths, window classes and similar names inside programs, 4 are license notices and 28 are texts of parts that are switched off or replaced. The other 33 are texts: 9 in the developer tools, and 24 that mostly state something true about Mozilla, such as whose list of certificate issuers is used. The test allows only license notices and names nobody sees, so whether these 33 may stay is the owner’s choice. The certificate page no longer says that Sennit is backed by Mozilla, and the theme “Firefox Alpenglow” is now “Alpenglow”. |
 
 Two earlier runs of `eng-02.ps1` stopped because of the test itself: the installer updated the copy that `eng-01.ps1` had left in another folder, and the test closed Firefox through a process that had already ended. Both are fixed in the script.
 
@@ -42,6 +44,7 @@ Two earlier runs of `eng-02.ps1` stopped because of the test itself: the install
 | 24 December 2026 | `77c491b` | 20261224142204 | uBlock Origin 1.78.2 with its 143,486 network rules in Sennit and in stock Firefox 153.9.0, 14 checks each | **Passed**, 14 of 14 in both. Earlier runs failed in stock Firefox only, because of the test: Firefox’s terms window blocks changing tabs, and the test server still offered the list changed in the run before. |
 | 24 December 2026 | `6f30008` | 20261224164807 | The same 14 checks in both browsers | **Passed**, 14 of 14 in both. |
 | 25 December 2026 | `ae2cd63` | 20261224212738 | The same 14 checks in both browsers | **Passed**, 14 of 14 in both. |
+| 25 December 2026 | `5b6b208` | 20261225020539 | The same 14 checks in both browsers | **Passed**, 14 of 14 in both. |
 
 ## ENG-05 Containers
 
@@ -51,6 +54,7 @@ Two earlier runs of `eng-02.ps1` stopped because of the test itself: the install
 | 24 December 2026 | `6f30008` | 20261224164807 | The same 9 checks | **Failed**, 1 of 9, because of the test. It used container number 1. Without Firefox’s example containers that number belongs to Firefox’s own container for page pictures, which Firefox wipes when it closes (`sanitizeNewTabSegregation` in `Sanitizer.sys.mjs`). Containers that people make start at number 2. |
 | 24 December 2026 | `6f30008` | 20261224164807 | The same 9 checks in containers made the way the New Space form makes them | **Passed**, 9 of 9. |
 | 25 December 2026 | `ae2cd63` | 20261224212738 | The same 9 checks | **Passed**, 9 of 9. |
+| 25 December 2026 | `5b6b208` | 20261225020539 | The same 9 checks | **Passed**, 9 of 9. |
 
 ## ENG-06 Alerts from Windows
 
@@ -67,6 +71,13 @@ Two earlier runs of `eng-02.ps1` stopped because of the test itself: the install
 | --- | --- | --- | --- | --- |
 | 24 December 2026 | Pull requests 13 and 14, closed without merging | None | One with a broken link, one with an invented token | **Partly passed.** The check failed on both, with “broken link docs/nowhere.md” and “possible access token”. GitHub marks them as failed and would still let them be merged, because the branches are not protected. Protecting them is a GitHub setting, so it is on the owner’s list. |
 | 24 December 2026 | `15023f0` | 20261224104434 | The build command on a clean checkout, see ENG-01 | **Passed.** It ended with an installable build. |
+
+## ENG-08 App icon
+
+| Date | Commit | Build ID | What was run | Result |
+| --- | --- | --- | --- | --- |
+| 25 December 2026 | `cf6b31f` | 20261225014115 | The icon taken out of `sennit.exe` at 16, 24, 32, 48 and 256 pixels on light and dark, and the real taskbar in both, at 100% | **Failed.** The mark is recognizable at every size, but blurred at the sides at 32 pixels. The darker green `#0f6a4c` has a contrast of 2.47 to 1 on `#202020`, below 3 to 1. |
+| 25 December 2026 | `5b6b208` | 20261225020539 | The same sizes again | **Partly passed.** 32 pixels is sharp now. The two greens are as before, because they are the owner’s decision. `#127a57` for the darker one would reach 4.79 to 1 on `#f3f3f3` and 3.06 to 1 on `#202020`. Not tried: 150% and 200%, because Windows does not change the scaling in a remote session. |
 
 ## Seen in Windows beyond M0
 
@@ -145,4 +156,4 @@ Read on 25 December 2026 in the pinned source and in the finished build (`AppCon
 
 ## Not run yet
 
-ENG-03 waits for the next Firefox release. ENG-08 has no result here yet.
+ENG-03 waits for the Firefox release expected on 12 January 2027. These need a real Windows PC: an alert while the PC sleeps (ENG-06), the icon at 150% and 200% (ENG-08) and every frame rate, which belongs to M1.
