@@ -61,7 +61,7 @@ const odd = HomeRules.clean({
   look: { mode: "own", colors: ["#zzz", "#7a3e9d", 4], strength: 900, scale: 7, pattern: "url(x)", picture: "../../key4.db" },
 });
 assert.deepEqual(kinds(odd), ["clock", "notes", "notes"]);
-assert.deepEqual([odd.cards[0].w, odd.cards[0].h, odd.cards[0].style, odd.cards[0].frame, odd.cards[0].tint], [8, 1, "digits", "plain", ""]);
+assert.deepEqual([odd.cards[0].w, odd.cards[0].h, odd.cards[0].style, odd.cards[0].frame, odd.cards[0].tint], [8, 1, "digits", "auto", ""]);
 assert.equal(new Set(odd.cards.map(c => c.id)).size, 3, "every card has its own id");
 assert.equal(odd.cards[2].tint, "#a99be0");
 assert.deepEqual(odd.look.colors, ["#7a3e9d"]);
@@ -145,6 +145,11 @@ for (let round = 0; round < 400; round++) {
   assert.ok(full.reduce((n, b) => n + b.w * b.h, 0) % 8 == 0 && high > 0, "growing leaves no gap here either");
 }
 assert.deepEqual([clock({ x: 3, y: 2 }), clock({ x: 9, y: -1 }), clock({ x: 1 })].map(c => [c.x, c.y]), [[3, 2], [6, 0], [undefined, undefined]]);
+
+// Joined cards are square where they touch, and round where nothing is.
+assert.deepEqual(HomeRules.joints([box("a", 0, 0), box("b", 2, 0), box("c", 6, 5)]), [["se", "ee"], ["ss", "es"], []]);
+assert.deepEqual(HomeRules.joints([box("a", 0, 0, 4), box("b", 2, 2)]), [["ee"], ["ss", "se"]]);
+assert.deepEqual([HomeRules.cleanLook().design, HomeRules.cleanLook({ design: "open" }).design, HomeRules.cleanLook({ design: "x" }).design], ["tiles", "open", "tiles"]);
 
 // The calculator reads arithmetic only, and never answers for half of what was typed
 for (const [text, want] of [

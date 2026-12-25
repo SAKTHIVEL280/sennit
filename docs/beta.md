@@ -268,13 +268,14 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | A color is weakened when text would be hard to read | Decided by the owner on 25 December 2026 |
 | The page is a rounded card with the color around it, 8 pixels wide, as in Zen | Decided by the owner on 25 December 2026 |
 | Home cards go anywhere on a grid, with gaps and without overlapping, and only in Edit Home | Decided by the owner on 25 December 2026, built the same day (HOM-02) |
-| Customize keeps color, light or dark, the side of the tabs and the place of the address. Everything else moves to Sennit Settings. | Decided by the owner on 25 December 2026, built the same day. Its new look waits for the owner’s choice. |
+| Customize keeps color, light or dark, the side of the tabs and the place of the address. Everything else moves to Sennit Settings. | Decided by the owner on 25 December 2026, built the same day. |
 | New Space offers the same colors, blends and patterns as Customize | Decided by the owner on 25 December 2026 |
 | The address in the tab column shows only the site, as in Zen. A click or Ctrl+L opens it large in the middle of the window. | Decided by the owner on 25 December 2026 |
 | The buttons in the tab column are always one row. Those without room wait behind a » that opens a small popup. | Decided by the owner on 25 December 2026 |
 | The pattern of a Space covers Home too | Decided by the owner on 25 December 2026 |
-| The owner chooses the look of Home, settings and Customize from [three clickable designs each](../design/choices.html) before it is built. They are ready since 25 December 2026, and the choice is open. | Decided by the owner on 25 December 2026 |
-| Two settings pages with a link between them: Sennit Settings for look, tabs, Spaces and Home, and Engine Settings for privacy, passwords, downloads and search. Nothing in them overlaps. This replaces the one page decided earlier the same day. | Decided by the owner on 25 December 2026, built the same day. Its new look waits for the owner’s choice. |
+| Home has all three designs of the [clickable page](../design/choices.html), and each person chooses one. Settings follow its third design, picture first. Customize follows its third design, the color field. | Decided by the owner on 25 December 2026 |
+| There is no bookmarks bar. Bookmarks get a place of Sennit’s own that is quick to reach. | Decided by the owner on 25 December 2026 |
+| Two settings pages with a link between them: Sennit Settings for look, tabs, Spaces and Home, and Engine Settings for privacy, passwords, downloads and search. Nothing in them overlaps. This replaces the one page decided earlier the same day. | Decided by the owner on 25 December 2026, built the same day. |
 | Setup’s ten questions, their order and first answers, beside a small live picture of the browser | Proposed |
 | The window buttons end exactly in the corner of the window in every layout | Decided by the owner on 25 December 2026 |
 | In one column they stay visible in a thin strip on top, unlike in Zen | Proposed |

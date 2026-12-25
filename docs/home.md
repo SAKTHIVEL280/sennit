@@ -66,6 +66,7 @@ The interface says “card” for a widget.
 
 | Part | Choices |
 | --- | --- |
+| Design | Tiles, Open or Joined |
 | Background | Like the window, its own [colors or blend](customization.md), or a picture from this computer. Like the window means its pattern too. With its own background Home is a rounded card, as a page is. |
 | Pattern | None or one of seven, in three strengths |
 | Lettering of large text | Hanken Grotesk, Segoe UI, a serif or a typewriter face |
@@ -75,6 +76,7 @@ The interface says “card” for a widget.
 | Empty places | Cards keep their size, or grow |
 | All cards | One background for every card, names shown or hidden |
 
+- **Three designs (owner decision, 25 December 2026).** The owner found all three good, so each person chooses, by small drawings at the top of Edit Home and in Sennit Settings. **Tiles** gives every card a tile of its own. **Open** has no boxes: names and the clock are larger, and room separates the cards. **Joined** lets cards that touch grow into one sheet: they are square where they touch and round elsewhere. A background chosen for one card wins over the design. Tiles is the first choice, **Proposed**.
 - A picture is copied into the profile and never sent anywhere. Every card then gets a solid background, because no color of text is readable on every picture.
 - Cards with a color or a solid background keep the normal text colors, also on a dark blend.
 - Reset returns to the plain look, keeps the cards and can be undone.

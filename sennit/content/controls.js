@@ -67,6 +67,29 @@ var gSennit = window.gSennit ?? {};
       note && h("p", { class: "small muted" }, note)
     );
   };
+
+  /** One of a few that look different. controls.css draws each as a small picture, by its key and value. */
+  const pictures = (key, legend, options, now, act) => {
+    const name = `sennit-choice-${++radios}`;
+    return h(
+      "fieldset",
+      { class: "pictures" },
+      h("legend", {}, legend),
+      h(
+        "div",
+        {},
+        ...options.map(([value, text, about]) =>
+          h(
+            "label",
+            { title: about },
+            h("input", { type: "radio", name, "data-key": `${key}-${value}`, checked: value === now, onchange: () => act(value) }),
+            h("span", { class: "drawing", "data-picture": `${key}-${value}`, "aria-hidden": "true" }, h("i", {}), h("i", {}), h("i", {}), h("i", {})),
+            h("span", {}, text)
+          )
+        )
+      )
+    );
+  };
   const pairs = object => Object.entries(object);
 
   /** `show` runs while the thumb moves, `act` once at the end. */
@@ -257,6 +280,6 @@ var gSennit = window.gSennit ?? {};
     icon,
     tile,
     button: (text, onclick, more = {}) => h("button", { type: "button", class: "sennit-button", onclick, ...more }, text),
-    controls: { button, choice, colorControls, drops, pairs, redraw, slider, spaceLook, swatches, tick },
+    controls: { button, choice, colorControls, drops, pairs, pictures, redraw, slider, spaceLook, swatches, tick },
   });
 }

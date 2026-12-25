@@ -401,6 +401,50 @@
   }
 }
 
+/* The three designs (HomeRules.sys.mjs, DESIGNS). Tiles stand apart, joined cards are square where they touch. */
+#sennit-home .page:is([design="tiles"], [design="joined"]) .card {
+  --round: calc(var(--sennit-radius-card) * 1.5);
+  border-radius: var(--round);
+
+  &.in-solid {
+    padding: var(--sennit-space-4);
+  }
+}
+
+#sennit-home .page[design="joined"] .card {
+  &[joined~="ss"] {
+    border-start-start-radius: 3px;
+  }
+
+  &[joined~="se"] {
+    border-start-end-radius: 3px;
+  }
+
+  &[joined~="es"] {
+    border-end-start-radius: 3px;
+  }
+
+  &[joined~="ee"] {
+    border-end-end-radius: 3px;
+  }
+}
+
+/* Open: no boxes, so size says what matters. */
+#sennit-home .page[design="open"] {
+  .card > header {
+    margin-block-end: var(--sennit-space-2);
+
+    > h3 {
+      font: var(--sennit-weight-statement) var(--sennit-text-title) / var(--sennit-line-title) var(--sennit-font-display);
+    }
+  }
+
+  .card[data-kind="clock"] time:not(.words) {
+    font-size: clamp(var(--sennit-text-title), min(36cqw, 62cqh) * var(--scale, 1), min(22cqw, 74cqh));
+    line-height: 1.05;
+  }
+}
+
 /* While Home is edited every card has an outline, its name and its buttons. */
 #sennit-home[editing] .card {
   padding: var(--sennit-space-2) var(--sennit-space-3);

@@ -13,12 +13,16 @@
   const { PATTERNS } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { h, icon, spaces } = gSennit;
-  const { button, choice, colorControls, drops, pairs, redraw, slider, swatches, tick } = gSennit.controls;
-  const { CARDS, FRAMES, WIDE } = HomeRules;
+  const { button, choice, colorControls, drops, pairs, pictures, redraw, slider, swatches, tick } = gSennit.controls;
+  const { CARDS, DESIGNS, FRAMES, WIDE } = HomeRules;
 
   const clamp = (value, least, most) => Math.max(least, Math.min(most, value));
   const byMouse = event => event?.detail > 0;
   const isRtl = element => getComputedStyle(element).direction == "rtl";
+
+  /** The three designs of Home as small drawings. Edit Home and Sennit Settings show the same choice. */
+  gSennit.homeDesign = (now, act) => pictures("design", "Design", Object.entries(DESIGNS).map(([id, { name, about }]) => [id, name, about]), now, act);
+
   Object.assign(gSennit.home, {
     /** The id of the Space whose Home is being edited, or an empty text. */
     editing: "",
@@ -565,6 +569,7 @@
         this.alter(saved => (saved.look = HomeRules.cleanLook()), "Home looks as it did at first. Your cards are the same");
       return [
         h("p", { class: "muted" }, spaces.now.home ? `Changes stay in ${spaces.now.name}.` : "Spaces that share this Home change together."),
+        gSennit.homeDesign(look.design, design => set({ design })),
         one("mode", "Background", [["plain", "Like the window"], ["own", "Its own colors"], ["picture", "A picture"]]),
         ...(look.mode == "own" ? colorControls(look, { set, preview: change => this.preview(draft => Object.assign(draft.look, change)), keep: () => this.keep() }) : []),
         ...(look.mode == "picture" ? this.pictureControls(set) : []),
@@ -572,7 +577,7 @@
         ...(look.mode == "own" && look.pattern ? [one("ink", "Pattern shows", [[5, "Faint"], [9, "Clear"], [16, "Strong"]])] : []),
         one("face", "Lettering of large text", [["", "Hanken Grotesk"], ["ui", "Segoe UI"], ["serif", "Serif"], ["mono", "Typewriter"]]),
         one("scale", "Size of large text", [[1, "Normal"], [1.25, "Large"], [1.5, "Extra large"]]),
-        one("gap", "Space between cards", [["little", "Little"], ["", "Normal"], ["much", "Much"]]),
+        ...(look.design == "joined" ? [] : [one("gap", "Space between cards", [["little", "Little"], ["", "Normal"], ["much", "Much"]])]),
         one("width", "Width", [["", "Whole page"], ["narrow", "Centered column"]]),
         one("fill", "Empty places", [["", "Cards keep their size"], ["grow", "Cards grow to fill them"]]),
         choice("frames", "Background of every card", pairs(FRAMES), frames.size == 1 ? [...frames][0] : null, frame =>

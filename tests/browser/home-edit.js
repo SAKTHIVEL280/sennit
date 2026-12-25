@@ -152,6 +152,21 @@ is("which can be undone", home.saved.look.colors.length, 3);
 for (let i = 0; i < 30 && !named("Undo").disabled && named("Undo").getAttribute("aria-disabled") != "true"; i++) { named("Undo").click(); await wait(60); }
 is("Undo in the panel goes all the way back", [kinds(), home.saved.look.mode, size("clock")], [["clock", "month", "calc"], "plain", [4, 2]]);
 
+// Three designs
+{
+  const face = kind => { const c = getComputedStyle(card(kind)); return [c.backgroundColor != "rgba(0, 0, 0, 0)", parseFloat(c.borderStartEndRadius) > 5]; };
+  const gapOf = () => Math.round(card("month").getBoundingClientRect().left - card("clock").getBoundingClientRect().right);
+  is("tiles stand apart", [home.saved.look.design, face("clock"), gapOf()], ["tiles", [true, true], 16]);
+  document.querySelector('#sennit-home [data-key="design-joined"]').click(); await wait(300);
+  is("joined cards touch, and are square where they do", [face("clock"), gapOf(), card("calc").getAttribute("joined")], [[true, false], 3, "ss es"]);
+  is("their gap is not a question", [...$("aside").querySelectorAll("legend")].some(l => l.textContent == "Space between cards"), false);
+  home.edit(false); await wait(200); await picture("home-joined"); home.edit(true); await wait(200);
+  document.querySelector('#sennit-home [data-key="design-open"]').click(); await wait(300); home.edit(false); await wait(200);
+  is("open cards have no box", face("clock")[0], false); await picture("home-open");
+  home.edit(true); await wait(200); await picture("home-open-edit"); document.querySelector('#sennit-home [data-key="design-tiles"]').click(); await wait(300);
+  home.edit(false); await wait(200); await picture("home-tiles"); home.edit(true); await wait(200);
+}
+
 // A picture from this computer
 const folder = PathUtils.join(PathUtils.profileDir, "sennit");
 const pictures = async () => (await IOUtils.getChildren(folder)).map(path => PathUtils.filename(path)).filter(name => name.startsWith("home-"));

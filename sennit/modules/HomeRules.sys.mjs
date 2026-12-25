@@ -36,10 +36,18 @@ const CARDS = {
   habits: { name: "Habits", about: "Mark the days you did it", styles: { week: "This week", row: "Days in a row" }, w: 4, h: 3, min: [3, 2] },
 };
 
-const FRAMES = { plain: "None", line: "Outline", fill: "Gray", color: "Color", solid: "Solid" };
+const FRAMES = { auto: "Like the design", plain: "None", line: "Outline", fill: "Gray", color: "Color", solid: "Solid" };
+
+/** Three designs of Home. Each says what a card stands on unless the person chose something else for it. */
+const DESIGNS = {
+  tiles: { name: "Tiles", about: "Every card is a tile of its own.", frame: "solid", gap: { little: 8, "": 16, much: 32 } },
+  open: { name: "Open", about: "No boxes. Size and room show what matters.", frame: "plain", gap: { little: 16, "": 28, much: 48 } },
+  joined: { name: "Joined", about: "Cards that touch grow together into one sheet.", frame: "solid", gap: { little: 3, "": 3, much: 3 } },
+};
 
 /** The look of Home. The first value of each choice is the plain one. */
 const LOOKS = {
+  design: Object.keys(DESIGNS),
   mode: ["plain", "own", "picture"], // "space" until 25 December 2026. It is the plain one now.
   shape: ["line", "round"],
   pattern: Object.keys(PATTERNS),
@@ -68,7 +76,7 @@ const makeCard = (kind, saved = {}) => {
     style: Object.hasOwn(styles, saved.style) ? saved.style : Object.keys(styles)[0],
     w: between(saved.w, min[0], WIDE, w),
     h: between(saved.h, min[1], WIDE, h),
-    frame: Object.hasOwn(FRAMES, saved.frame) ? saved.frame : "plain",
+    frame: Object.hasOwn(FRAMES, saved.frame) ? saved.frame : "auto",
     tint: isColor(saved.tint) ? saved.tint : "",
   };
   if (Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
@@ -111,6 +119,7 @@ export const HomeRules = {
   WIDE,
   CARDS,
   FRAMES,
+  DESIGNS,
   makeCard,
   cleanLook,
 
@@ -168,8 +177,8 @@ export const HomeRules = {
           makeCard("next"),
           makeCard("clock", { w: 4, h: 2 }),
           makeCard("sites", { w: 4, h: 2 }),
-          makeCard("tasks", { h: 4, frame: "solid" }),
-          makeCard("notes", { w: 4, h: 4, frame: "solid" }),
+          makeCard("tasks", { h: 4 }),
+          makeCard("notes", { w: 4, h: 4 }),
         ];
     const ids = new Set();
     let next = 0;
@@ -304,6 +313,23 @@ export const HomeRules = {
       done.push(card);
     }
     return cards;
+  },
+
+  /**
+   * The corners of each card where another one touches it, as "start-start" and so on. Joined cards are square there.
+   *
+   * @returns {string[][]}
+   */
+  joints(places) {
+    const taken = (x, y) => places.some(p => x >= p.x && x < p.x + p.w && y >= p.y && y < p.y + p.h);
+    return places.map(({ x, y, w, h }) => {
+      const [right, low] = [x + w - 1, y + h - 1];
+      const corners = { ss: [x, y, -1, -1], se: [right, y, 1, -1], es: [x, low, -1, 1], ee: [right, low, 1, 1] };
+      return Object.keys(corners).filter(name => {
+        const [cx, cy, dx, dy] = corners[name];
+        return taken(cx + dx, cy) || taken(cx, cy + dy);
+      });
+    });
   },
 
   /** From top to bottom and from the start of the line to its end, as people read and Tab goes. */

@@ -292,8 +292,9 @@
         }
         box.card = card;
         this.boxes.set(card.id, box);
+        const stands = card.frame == "auto" ? HomeRules.DESIGNS[this.saved.look.design].frame : card.frame;
         for (const frame of Object.keys(HomeRules.FRAMES)) {
-          box.element.classList.toggle(`in-${frame}`, frame == card.frame);
+          box.element.classList.toggle(`in-${frame}`, frame == stands);
         }
         box.element.style.setProperty("--tint", card.tint || `var(--sennit-mark-${spaces.now.color})`);
         this.drawTools(box);
@@ -346,6 +347,7 @@
       page.toggleAttribute("narrow", look.width == "narrow");
       page.toggleAttribute("bare", !look.names);
       page.setAttribute("face", look.face);
+      page.setAttribute("design", look.design);
       this.weaker = !!own && own.weaker;
       const picture = mode == "picture" && look.picture ? PathUtils.toFileURI(HomePictures.path(look.picture)) : "";
       if (this.wall?.src != picture) {
@@ -414,7 +416,7 @@
       const { look } = this.saved;
       const cols = width >= 560 ? HomeRules.WIDE : width >= 400 ? 4 : 2;
       const wide = cols == HomeRules.WIDE;
-      const gap = Math.min({ little: 12, much: 40 }[look.gap] ?? 24, width < 820 ? 16 : 40);
+      const gap = Math.min(HomeRules.DESIGNS[look.design].gap[look.gap], width < 820 ? 16 : 48);
       const boxes = [...this.boxes.values()];
       const sizes = boxes.map(({ card }) => [wide ? card.w : Math.max(2, Math.round((card.w * cols) / HomeRules.WIDE)), card.h]);
       grid.style.gap = `${gap}px`;
@@ -438,6 +440,9 @@
         grid.style.gridAutoRows = `${row}px`;
         for (const [i, p] of places.entries()) {
           boxes[i].element.style.gridArea = `${p.y + 1} / ${p.x + 1} / span ${p.h} / span ${p.w}`;
+        }
+        for (const [i, corners] of HomeRules.joints(places).entries()) {
+          boxes[i].element.setAttribute("joined", corners.join(" "));
         }
         // All reading comes after all writing, so this lays the page out once a turn.
         const more = boxes.map(({ inside }) => {
