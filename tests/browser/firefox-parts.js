@@ -34,3 +34,7 @@ is("and the Home button", !!byId("home-button")?.getBoundingClientRect().width, 
 byId("unified-extensions-button").click(); await wait(800); await picture("extensions");
 const art = PanelMultiView.getViewNode(document, "unified-extensions-empty-state")?.querySelector("img"); is("no drawing of Mozilla", !!art && getComputedStyle(art).display, "none");
 await layout({}, 1280, 800);
+
+// Firefox Relay would offer its email masks in sign-up forms
+const { FirefoxRelayUtils } = ChromeUtils.importESModule("resource://gre/modules/FirefoxRelayUtils.sys.mjs");
+is("no offer of Firefox Relay in email fields", FirefoxRelayUtils.relayIsAvailableOrEnabled(), false);

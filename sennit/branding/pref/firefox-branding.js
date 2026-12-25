@@ -69,6 +69,7 @@ pref("browser.tabs.splitview.hasUsed", true); // No "New" beside it.
 pref("widget.windows.mica.popups", 0);
 pref("browser.vpn_promo.enabled", false);
 pref("browser.promo.focus.enabled", false);
+pref("signon.firefoxRelay.feature", "disabled"); // Email masks of Firefox Relay, offered in sign-up forms.
 pref("browser.promo.pin.enabled", false);
 pref("browser.contentblocking.report.lockwise.enabled", false);
 pref("browser.contentblocking.report.show_mobile_app", false);
