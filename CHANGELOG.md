@@ -99,6 +99,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- The list of downloads opens when the address is in the tab column. Before, neither a new download nor a click opened it. In compact mode the hidden bar now comes with it. Seen in Firefox for Linux, not yet in Windows. (LAY-09)
+- When the timer ends while you are in another program, Sennit no longer takes back the alert that Windows may be about to show. Tested with an invented clock only. (TIM-01)
 - The field of an empty Tasks or Habits card stands 8 pixels below the words, as everywhere else. Tested in Firefox for Linux. (HOM-12)
 - The rows of every menu are as high as the other controls and follow the spacing you choose: 28, 32 or 44 pixels. The shadow of menus is no longer cut off. Seen in Firefox for Linux, not yet in Windows. (LAY-03, DSN-01)
 - The clock in words is never cut, also at twenty-five past eleven. Tested in Firefox for Linux. (HOM-14)

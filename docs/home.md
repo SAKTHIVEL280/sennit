@@ -154,7 +154,7 @@ Store widget placement separately from content. A second Tasks card can filter t
 
 **Built so far.** Home has one timer. Every Timer card in every window shows it, as digits, a ring or a bar. It offers 5, 25 and 50 minutes, and can be paused, resumed and reset. Sennit counts with a clock that includes sleep and that nobody can set, and saves the time of the end for a restart. When it is over, the window in use says so once. If Sennit was closed, it says when that was at the next start. On Windows it also schedules an alert with the words “Time is up”, which can show while Sennit is closed. After someone sets the clock of the PC back or forward, that alert can be wrong for up to a minute.
 
-Tests cover sleep and a changed clock with an invented clock, and windows and a restart in Firefox for Linux. The alert and real sleep have not been seen in Windows. Not built, because neither has an approved design: lengths with a name of their own, and the time left in the tab column.
+Tests cover sleep and a changed clock with an invented clock, and windows and a restart in Firefox for Linux. When the timer ends while the person is in another program, the alert of Windows stays until Sennit has told it. The alert and real sleep have not been seen in Windows. Not built, because neither has an approved design: lengths with a name of their own, and the time left in the tab column.
 
 ### How reminders should work
 

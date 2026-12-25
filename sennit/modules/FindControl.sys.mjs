@@ -39,14 +39,17 @@ const PARTS = {
   "#urlbar-input": ["Address", "url search field website"],
   "#PanelUI-menu-button": ["Menu", "hamburger three lines"],
   "#tabs-newtab-button, #vertical-tabs-newtab-button": ["New tab", "add plus open"],
-  ".sennit-find": ["Search all tabs", "find open tab"],
+  ".sennit-find, #alltabs-button": ["Search all tabs", "find open tab"],
   ".sennit-ribbon": ["Bookmarks", "favorites favourites saved pages shelf"],
   "#sennit-space-name, .sennit-space-button": ["Spaces", "workspace project switch"],
-  ".sennit-add": ["New Space", "add workspace"],
+  ".sennit-add, .sennit-space-button": ["New Space", "add workspace"],
 };
 
 /** What a question has besides its subject. */
 const EMPTY = new Set("a an and are button can do does find for get how i icon in is it my of on show the to what where why".split(" "));
+
+/** How long the ring stays around a gray button, which cannot take the focus. */
+const RING = 3000;
 
 const words = text => text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
 const all = [
@@ -87,6 +90,8 @@ export const FindControl = {
     let text = above ? "Above the tabs" : "In the bar with the address";
     if (element.closest("#widget-overflow")) {
       text = above ? "Behind the » above the tabs" : "Behind the » in the bar";
+    } else if (control.name == "New Space" && element.matches(".sennit-space-button")) {
+      text = "In the menu of the Spaces, beside the tabs"; // With the tabs on top or below there is no row of Spaces.
     } else if (!inBar) {
       text = control.place.startsWith(".sennit-ribbon") ? "Beside the Spaces" : side ? "In the tab column" : "Beside the tabs";
     }
@@ -97,10 +102,11 @@ export const FindControl = {
     return hidden ? `${text}, which is hidden until you point at its edge` : text;
   },
 
-  /** Gives it the focus, with a ring. That also brings a hidden bar (window.js). */
+  /** Gives it the focus, with a ring. That also brings a hidden bar (window.js). A gray button only gets the ring. */
   async show(window, control) {
     const { document } = window;
     window.focus();
+    document.querySelector("[sennit-found]")?.removeAttribute("sennit-found");
     if (control.id == "downloads-button") {
       window.DownloadsPanel.showPanel(); // Its button may wait for the first download.
       return;
@@ -112,7 +118,16 @@ export const FindControl = {
       document.getElementById("nav-bar-overflow-button").click();
       await open;
     }
-    const target = [element, ...element.querySelectorAll("toolbarbutton, button")].find(one => one.matches("toolbarbutton, button, input") && !one.disabled && one.checkVisibility()) ?? element;
+    const target = [element, ...element.querySelectorAll("toolbarbutton, button")].find(one => one.matches("toolbarbutton, button, input") && !one.disabled && one.checkVisibility());
+    if (!target) {
+      const { gSennit } = window;
+      const side = gSennit.parts("tabs").some(part => part?.contains(element)) ? "tabs" : "bar";
+      gSennit.show(side, true);
+      gSennit.leave(side, RING);
+      element.setAttribute("sennit-found", "true");
+      window.setTimeout(() => element.removeAttribute("sennit-found"), RING);
+      return;
+    }
     // As Firefox does it (browser-toolbarKeyNav.js): a button of a toolbar takes the focus only for as long as it has it.
     if (!target.hasAttribute("tabindex") && target.localName == "toolbarbutton") {
       target.setAttribute("tabindex", "-1");

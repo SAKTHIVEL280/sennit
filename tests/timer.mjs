@@ -53,6 +53,15 @@ assert.deepEqual(heard, [[5 * MIN, false, 5 * MIN]], "the end is one event, and 
 const over = T.takeOver();
 assert.deepEqual([over.total, wall - over.at, T.takeOver()], [5 * MIN, 15 * MIN, null], "one window tells it, no second one");
 
+// Windows may show its alert a little late. It stays until a window of Sennit has told it, or nobody would hear of it.
+T = await fresh(); T.start(); const planned = wall + 25 * MIN; pc.go(26 * MIN);
+assert.deepEqual([...alerts.values()].map(a => a.at), [planned], "over while the person is in another program: the alert stays");
+T.takeOver(); assert.equal(alerts.size, 0, "told in Sennit: no second one from Windows");
+T.listen(() => T.takeOver()); T.start(); pc.go(26 * MIN); assert.equal(alerts.size, 0, "told at once: the same");
+T = await fresh(); T.start(); pc.go(24.5 * MIN); pc.setClock(-3 * 60 * MIN); pc.go(MIN);
+assert.deepEqual([...alerts.values()].map(a => a.at - wall <= 1000), [true], "a clock set back just before the end brings no alert hours later");
+T = await fresh(); T.choose(5);
+
 // Sleep counts
 T.start(); pc.sleep(2 * MIN);
 assert.deepEqual(at(T), [180, true], "two minutes of sleep are two minutes");

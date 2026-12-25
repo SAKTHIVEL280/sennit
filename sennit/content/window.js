@@ -51,6 +51,7 @@ var gSennit = {
     this.watchEdges();
     this.watchEssentials();
     this.watchTabs();
+    delayedStartupPromise.then(() => this.watchDownloads());
     this.watchAddress();
     this.address.init();
     this.home.init();
@@ -225,6 +226,35 @@ var gSennit = {
       bar.overflowable?.handleEvent({ type: "customizationstarting" });
       bar.overflowable?.handleEvent({ type: "aftercustomization" });
     }
+  },
+
+  /**
+   * The button for downloads comes with the first download, so the row has to be counted again. Firefox opens the list
+   * only from a bar whose box has a size (indicator.js, _getAnchorInternal). In the column that box is laid out with
+   * "display: contents" and has none, and then neither a download nor a click opened anything.
+   */
+  watchDownloads() {
+    const button = document.getElementById("downloads-button");
+    const watcher = new MutationObserver(() => {
+      if (!button.hidden) {
+        this.fitButtons();
+        watcher.takeRecords(); // Counting moves the button, which is no news.
+      }
+    });
+    if (button) {
+      watcher.observe(button, { attributeFilter: ["hidden"] });
+    }
+    const { getAnchor } = DownloadsButton;
+    DownloadsButton.getAnchor = function () {
+      const anchor = getAnchor.call(this);
+      gSennit.show(gSennit.addressSide, true); // A hidden bar comes, and the open list holds it (isHeld).
+      gSennit.leave(gSennit.addressSide);
+      const { indicator } = DownloadsIndicatorView;
+      if (anchor?.checkVisibility() || !indicator || this._customizing) {
+        return anchor;
+      }
+      return indicator.checkVisibility() ? DownloadsIndicatorView.indicatorAnchor : document.getElementById("nav-bar-overflow-button").icon;
+    };
   },
 
   /**

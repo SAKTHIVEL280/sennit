@@ -115,6 +115,7 @@ With everything in one column the choices are the column, the strip with the win
 
 - The address appears for 1.6 seconds whenever the page changes to another site or tab. In one column, the whole column appears.
 - A permission prompt, a certificate warning or a download that needs an answer opens the bar that holds the address and keeps it open until it is answered.
+- The list of downloads opens under its button in every layout. A hidden bar comes with it and stays until the list closes. When the button has no room, the list opens under the ». Seen in Firefox for Linux, not yet in Windows.
 - A camera, microphone or screen recording indicator stays visible while a bar is hidden.
 - The window buttons are always in a bar on top, and the top edge leads to them.
 - Setup shows hidden bars only while it asks about them. No website, theme or imported layout can turn it on.
@@ -139,7 +140,7 @@ A click or keyboard command always works. Hover has separate open and close dela
 
 1. **Change this.** Through a context menu or a keyboard-accessible Edit Layout command, select a toolbar, tab, panel or card. Show only relevant choices and an Advanced link. Use ordinary words like “show names” and “move to the right”.
 2. **Find a missing control.** Searching settings for “where are downloads?” finds the command, explains its current location and offers to reveal or pin it. Use local aliases. Include controls hidden by compact mode.
-   **Built so far.** The search field of both settings pages also knows 29 controls of the window, each with the words people use for it. A row says where the control is, also when compact mode hides it or it waits behind the ». **Show** gives it the keyboard focus, which brings a hidden bar. **Add** puts back a button that was taken out, and Undo takes it out again. The words are English only so far. Seen in Firefox for Linux, not yet in Windows.
+   **Built so far.** The search field of both settings pages also knows 29 controls of the window, each with the words people use for it. A row says where the control is, also when compact mode hides it or it waits behind the ». **Show** gives it the keyboard focus, which brings a hidden bar. A gray button cannot take the focus and gets the same ring for three seconds. **Add** puts back a button that was taken out, and Undo takes it out again. The words are English only so far. Seen in Firefox for Linux, not yet in Windows.
 3. **Borrow one thing.** Someone likes a shared layout’s tab strip but wants to keep their colors, shortcuts and Home. Import only the strip. Preview the exact fields being replaced, flag unavailable buttons and offer undo. Start with local files.
 4. **Compare with my setup.** Toggle between saved and proposed arrangements with the same sample tabs. Show a plain-language change list with scope. Apply, cancel or save a copy. A timeout must never erase an edit for someone reading slowly.
 5. **Get back home.** Keep a stable menu entry for layout reset. Offer undo last change, reset one area, temporarily open with defaults, and restore a saved revision. Distinguish settings inherited from the profile from deliberate Space overrides.

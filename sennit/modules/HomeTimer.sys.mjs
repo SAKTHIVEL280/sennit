@@ -42,11 +42,11 @@ const save = () => {
 };
 
 /** Windows shows this one also while Sennit is closed. It makes no promise, so Sennit tells it too. */
-const alert = () => {
+const alert = (time = end) => {
   try {
     const alerts = Cc["@sennit/alerts;1"].getService(Ci.nsISennitAlerts);
-    if (end) {
-      alerts.schedule(tag, "Time is up", end);
+    if (time) {
+      alerts.schedule(tag, "Time is up", time);
     } else {
       alerts.cancel(tag);
     }
@@ -74,10 +74,17 @@ const check = () => {
   }
   const rest = due - uptime();
   if (rest <= 0) {
+    const planned = end;
     over = { total, at: Math.round(Date.now() + rest) };
     left = total;
     end = 0;
-    changed();
+    save();
+    listeners.forEach(tell => tell());
+    // Not told yet, because the person is in another program. The alert of Windows may still come, so it is not taken
+    // back here. Only one that waits for a wrong time, after someone set the clock back, comes now.
+    if (over && planned - Date.now() > 2000) {
+      alert(Date.now() + 1000);
+    }
     return;
   }
   if (Math.abs(Date.now() + rest - end) > 2000) {
@@ -142,6 +149,7 @@ export const HomeTimer = {
     if (told) {
       over = null;
       save();
+      alert(); // Told here, so Windows need not.
     }
     return told;
   },
