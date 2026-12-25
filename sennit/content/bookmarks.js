@@ -157,7 +157,7 @@
             "button",
             { type: "button", class: "text", title: url, onclick: act, onauxclick: e => e.button == 1 && act(e) },
             h("span", { class: "cut", dir: "auto" }, title || url),
-            h("span", { class: "note cut", dir: "auto" }, more.join(" · "))
+            h("span", { class: "note facts" }, ...more.map(fact => h("span", { class: "cut", dir: "auto" }, fact)))
           ),
           button("Edit", () => this.edit(bookmark, { from: here() }), { "aria-label": `Edit ${title || url}` })
         );

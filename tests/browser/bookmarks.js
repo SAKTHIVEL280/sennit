@@ -56,7 +56,7 @@ await press("Cancel");
 
 // The list
 await M.open();
-is("newest first, with the reason", [rows().length, rows().at(-1)], [4, ["Sample sizes", "127.0.0.1:8765 · Thesis · Compare the sample sizes"]]);
+is("newest first, with the reason", [rows().length, rows().at(-1)], [4, ["Sample sizes", "127.0.0.1:8765", "Thesis", "Compare the sample sizes"]]);
 is("nothing stands above the search", sheet().innerText.split("\n").filter(Boolean)[1], "Third");
 const drop = () => [...sheet().querySelectorAll("button")].find(b => b.textContent == "Delete this collection").checkVisibility();
 is("no collection is chosen, so none can be deleted", drop(), false);

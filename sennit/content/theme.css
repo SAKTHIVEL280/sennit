@@ -497,6 +497,23 @@ body {
   }
 }
 
+/* The side panel, for example History, ends where the page begins. Its splitter lies over that edge. */
+#sidebar-box {
+  padding-block-end: 0;
+}
+
+#sidebar {
+  border-radius: 0;
+  box-shadow: none;
+  outline-color: transparent;
+}
+
+#sidebar-splitter {
+  width: 8px;
+  margin: 0 -4px;
+  border-inline-width: 2px;
+}
+
 /* Firefox's own ways to change what View → Layout and Customize change, its list of open pages, its buttons for the
    sidebar and bookmarks that Sennit has itself, and the help, forms and offers on Mozilla's websites. */
 #toolbar-context-toggle-vertical-tabs,

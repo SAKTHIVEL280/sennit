@@ -562,6 +562,16 @@
     overflow-wrap: anywhere;
   }
 
+  .facts {
+    display: flex;
+    gap: var(--sennit-space-4);
+    min-width: 0;
+
+    > * {
+      min-width: 0;
+    }
+  }
+
   .sennit-button {
     flex: none;
   }

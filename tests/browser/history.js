@@ -12,3 +12,14 @@ is("right edges", [...new Set(edges.slice(1).map(e => x(e, "right")))], [x(close
 is("arrows above the icons", [...new Set([...find(".chevron-icon"), ...find("span.fxview-tab-row-favicon")].map(e => x(e)))].length, 1);
 is("days above the titles", [...new Set([...find("moz-card.date-card").flatMap(c => [...c.shadowRoot.querySelectorAll("#heading")]), ...find("span.fxview-tab-row-title")].map(e => x(e)))].length, 1);
 SidebarController.hide();
+// The panel is a part of the window, not a card floating on it.
+for (const saved of [{ edge: "left" }, { edge: "right" }, { edge: "top" }, { edge: "left", address: "column" }]) {
+  const name = Object.values(saved).join(" ");
+  await layout(saved, 1280, 800); await SidebarController.show("viewHistorySidebar"); await wait(700);
+  const panel = document.getElementById("sidebar"), box = e => e.getBoundingClientRect(), page = box(document.getElementById("tabbrowser-tabbox")), its = box(panel);
+  const between = its.left < page.left ? [its.right, page.left] : [page.right, its.left];
+  is(`${name}: no strip beside it, above or below`, [between[1] - between[0], its.top - page.top, its.bottom - page.bottom].map(n => Math.abs(n) <= 1), [true, true, true]);
+  is(`${name}: square corners`, getComputedStyle(panel).borderRadius, "0px");
+  is(`${name}: its edge can be dragged`, document.elementFromPoint((between[0] + between[1]) / 2 + 1, its.top + 200).id, "sidebar-splitter");
+  await picture(`flat-${name}`); SidebarController.hide(); await wait(200);
+}
