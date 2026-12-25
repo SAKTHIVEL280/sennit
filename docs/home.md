@@ -150,6 +150,12 @@ Every Space uses the shared Home unless the person chose **Its own Home** when c
 
 Store widget placement separately from content. A second Tasks card can filter the same records by Space. Removing one card does not delete tasks or cancel reminders. A separate data manager lists hidden records, scheduled alerts and export options. A presentation switch hides sensitive content, including notification previews.
 
+### The timer
+
+**Built so far.** Home has one timer. Every Timer card in every window shows it, as digits, a ring or a bar. It offers 5, 25 and 50 minutes, and can be paused, resumed and reset. Sennit counts with a clock that includes sleep and that nobody can set, and saves the time of the end for a restart. When it is over, the window in use says so once. If Sennit was closed, it says when that was at the next start. On Windows it also schedules an alert with the words “Time is up”, which can show while Sennit is closed. After someone sets the clock of the PC back or forward, that alert can be wrong for up to a minute.
+
+Tests cover sleep and a changed clock with an invented clock, and windows and a restart in Firefox for Linux. The alert and real sleep have not been seen in Windows. Not built, because neither has an approved design: lengths with a name of their own, and the time left in the tab column.
+
 ### How reminders should work
 
 [Microsoft’s scheduling documentation](https://learn.microsoft.com/en-us/windows/apps/develop/notifications/app-notifications/app-notifications-scheduled) describes a five-minute delivery window for scheduled app notifications. A computer asleep beyond that can miss an alert. Do not promise guaranteed alarms. Make the difference between “saved”, “scheduled with Windows” and “visible in the app only” clear.

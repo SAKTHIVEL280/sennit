@@ -26,6 +26,10 @@ _Avoid_: New tab page, dashboard, start page
 One item on Home, such as the clock or notes. It shows records and never owns them.
 _Avoid_: Widget (in the interface), tile
 
+**Timer**:
+The one count of minutes that all Timer cards show. A countdown is something else: the days until a date.
+_Avoid_: Countdown, stopwatch
+
 **Ground**:
 The one color, blend and pattern behind every part of the window, except web pages.
 _Avoid_: Frame, background, tint

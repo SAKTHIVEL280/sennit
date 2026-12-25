@@ -83,6 +83,7 @@
       [this.scroller, this.page].forEach(element => sizes.observe(element));
       const refresh = () => this.refresh();
       window.addEventListener("activate", refresh);
+      gSennit.tellTimer(); // It may have run out while Sennit was closed.
       matchMedia(DARK).addEventListener("change", () => this.drawCards());
       for (const topic of NEWS) {
         Services.obs.addObserver(refresh, topic);
@@ -395,7 +396,7 @@
         return;
       }
       let grew = false;
-      let step = 0;
+      let step = Infinity;
       for (const box of this.boxes.values()) {
         const { card, inside } = box;
         const { id, x, y, w, h: height, frame, tint, ...own } = card; // Only what is left changes the inside.
@@ -403,7 +404,8 @@
         const data = kind.read(card);
         const now = JSON.stringify([own, data]);
         const every = kind.every?.(card);
-        step = every == "second" ? 1000 : step || (every ? 60000 : 0);
+        const whole = { second: 1000, minute: 60000 }[every];
+        step = Math.min(step, whole ? whole - (Date.now() % whole) : every || Infinity);
         if (box.showed != now) {
           const key = inside.contains(document.activeElement) && document.activeElement.dataset.key;
           fill(inside, kind.draw(card, data, box).filter(Boolean));
@@ -414,8 +416,8 @@
           grew = true;
         }
       }
-      if (step) {
-        this.timer = setTimeout(() => this.refresh(), step - (Date.now() % step));
+      if (step < Infinity) {
+        this.timer = setTimeout(() => this.refresh(), step);
       }
       if (grew) {
         this.place();

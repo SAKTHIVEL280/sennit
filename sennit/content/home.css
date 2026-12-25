@@ -941,6 +941,85 @@
     }
   }
 
+  .timer {
+    .big {
+      display: block;
+      font-size: clamp(var(--sennit-text-title), min(26cqw, 38cqh) * var(--scale, 1), min(34cqw, 60cqh));
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .steps {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sennit-space-1);
+      margin-block-start: var(--sennit-space-2);
+    }
+
+    .lengths {
+      display: flex;
+      gap: var(--sennit-space-1); /* They stay together when they need a line of their own. */
+    }
+
+    .length {
+      min-width: var(--sennit-control-height);
+      height: var(--sennit-control-height);
+      text-align: center;
+
+      &[aria-pressed="true"] {
+        background-color: var(--sennit-color-action-soft);
+        font-weight: var(--sennit-weight-strong);
+      }
+    }
+
+    &.ring {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--sennit-space-2) var(--sennit-space-4);
+
+      > .steps {
+        flex: 1 1 72px;
+        margin: 0;
+      }
+
+      > .ring {
+        flex: none;
+        width: clamp(88px, min(60cqw, 100cqh), 360px);
+        aspect-ratio: 1;
+        display: grid;
+        place-items: center;
+
+        > * {
+          grid-area: 1 / 1;
+        }
+      }
+
+      svg {
+        width: 100%;
+        rotate: -90deg;
+        fill: none;
+        stroke: var(--sennit-color-divider);
+        stroke-width: 4;
+      }
+
+      .rest {
+        stroke: var(--sennit-color-action);
+      }
+
+      @media (forced-colors) {
+        circle:not(.rest) {
+          stroke-width: 1; /* Both have the color of text there. */
+        }
+      }
+
+      .big {
+        font-size: clamp(var(--sennit-text-title), min(14cqw, 22cqh), 88px);
+      }
+    }
+  }
+
   &[data-kind="until"] {
     .big {
       font-size: clamp(var(--sennit-text-title), min(18cqw, 34cqh) * var(--scale, 1), min(20cqw, 60cqh));

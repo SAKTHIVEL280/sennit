@@ -11,7 +11,7 @@
  *                that someone types in is made once and kept in the box
  *   isEmpty()    whether the card stays away for now, because it has nothing to say. null: not known yet, and Home
  *                waits for it, or every card below would jump
- *   every(card)  "second" or "minute" for a card that shows the time
+ *   every(card)  "second" or "minute" for a card that shows the time, or how many milliseconds it stays right
  */
 
 "use strict";
@@ -19,7 +19,9 @@
 {
   const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
+  const { HomeTimer } = ChromeUtils.importESModule("resource:///modules/sennit/HomeTimer.sys.mjs");
   const { h, spaces, tile } = gSennit;
+  const { button } = gSennit.controls;
 
   const count = (n, one, many) => `${n.toLocaleString(Services.locale.regionalPrefsLocales)} ${n == 1 ? one : many}`;
   const empty = text => h("p", { class: "muted" }, text);
@@ -108,6 +110,55 @@
           )
         );
         return [face];
+      },
+    },
+
+    timer: {
+      icon: "hourglass",
+      every: () => HomeTimer.running && (HomeTimer.left % 1000) + 5, // A little late, or it could show the old second again.
+      read() {
+        const { total, left, running } = HomeTimer;
+        const seconds = Math.ceil(left / 1000);
+        return { total, seconds, running, begun: running || left < total };
+      },
+      draw({ style }, { total, seconds, running, begun }, box) {
+        // Made once for each style: a button that is replaced every second would lose its press and the focus.
+        if (box.timer?.style != style) {
+          const time = h("time", { class: "num big", role: "timer" });
+          const go = button("timer-go", "", () => (HomeTimer.running ? HomeTimer.pause() : HomeTimer.start()), { class: "sennit-button main" });
+          const reset = button("timer-reset", "Reset", () => {
+            HomeTimer.reset();
+            go.focus(); // This button goes away.
+          });
+          const lengths = [5, 25, 50].map(minutes =>
+            h("button", { class: "plain num length", "data-key": `timer-${minutes}`, "aria-label": `${minutes} minutes`, onclick: () => HomeTimer.choose(minutes) }, String(minutes))
+          );
+          const track = { cx: 50, cy: 50, r: 45, pathLength: 1 };
+          const rest = style == "ring" ? draw("circle", { ...track, class: "rest" }) : h("span");
+          const face =
+            style == "ring"
+              ? h("div", { class: "ring" }, draw("svg", { viewBox: "3 3 94 94", "aria-hidden": "true" }, draw("circle", track), rest), time)
+              : style == "bar"
+                ? h("div", {}, time, h("div", { class: "gauge" }, rest))
+                : time;
+          const parts = [h("div", { class: `timer ${style}` }, face, h("div", { class: "steps" }, go, reset, h("div", { class: "lengths" }, ...lengths)))];
+          box.timer = { style, time, go, reset, lengths, rest, parts };
+        }
+        const { time, go, reset, lengths, rest, parts } = box.timer;
+        const part = Math.min(1, (seconds * 1000) / total);
+        time.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+        go.textContent = running ? "Pause" : begun ? "Resume" : "Start";
+        reset.hidden = !begun;
+        for (const length of lengths) {
+          length.hidden = begun;
+          length.setAttribute("aria-pressed", total == length.textContent * 60000);
+        }
+        if (style == "ring") {
+          rest.setAttribute("stroke-dasharray", `${part} 1`);
+        } else {
+          rest.style.width = `${part * 100}%`;
+        }
+        return parts;
       },
     },
 
@@ -253,6 +304,28 @@
           : [empty("Nothing closed yet.")],
     },
   };
+
+  /** Says that the timer is over in the window the person looks at, or in the first one they come back to. */
+  gSennit.tellTimer = () => {
+    if (!HomeTimer.over || Services.focus.activeWindow != window || PrivateBrowsingUtils.isWindowPrivate(window)) {
+      return;
+    }
+    const { total, at } = HomeTimer.takeOver();
+    const minutes = Math.round(total / 60000);
+    const what = minutes ? `Your ${minutes} minutes` : "Your timer";
+    const then = new Date(at);
+    const today = then.toDateString() == new Date().toDateString();
+    const late = Date.now() - at > 60000 && (today ? `at ${timeText(then)}` : `on ${format(then, { dateStyle: "medium", timeStyle: "short" })}`);
+    gSennit.say(late ? `${what} ended ${late}` : minutes ? `${what} are over` : `${what} is over`);
+  };
+  const stop = HomeTimer.listen(() => {
+    if (gSennit.home.page) {
+      gSennit.home.refresh();
+    }
+    gSennit.tellTimer();
+  });
+  window.addEventListener("activate", gSennit.tellTimer);
+  window.addEventListener("unload", stop, { once: true });
 
   /** “America/New_York” is “New York”. */
   gSennit.cityOf = zone => zone.split("/").at(-1).replaceAll("_", " ");

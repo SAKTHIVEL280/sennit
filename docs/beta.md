@@ -158,7 +158,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
-| TIM-01 | [Timers](home.md) | One timer stays one timer across windows, sleep and restart | Not started |
+| TIM-01 | [Timers](home.md) | One timer stays one timer across windows, sleep and restart | In progress |
 | TIM-02 | Reminders on tasks and bookmarks | Stale alerts never open the wrong item | Not started |
 | TIM-03 | Repeating reminders and time zones | Clock changes produce one clearly labeled occurrence | Not started |
 | TIM-04 | Scheduler with today and week views | Conflicts are visible and editing works by keyboard | Not started |
