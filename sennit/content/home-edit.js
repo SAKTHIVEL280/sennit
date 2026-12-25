@@ -111,10 +111,16 @@
       }, text);
     },
 
-    /** Shows a change that is not saved yet, while something is being dragged. */
-    preview(change) {
-      this.draft ??= structuredClone(this.saved);
-      change(this.draft);
+    /**
+     * Shows a change that is not saved yet, while something is being dragged.
+     *
+     * @param {Function} change
+     * @param {boolean} [onward] adds to the change before, instead of starting from what is saved
+     */
+    preview(change, onward) {
+      const draft = this.settled(onward ? this.saved : undefined);
+      change(draft);
+      this.draft = draft;
       this.drawCards();
     },
 
@@ -122,37 +128,37 @@
     keep(text) {
       const { draft } = this;
       this.draft = null;
-      if (draft && JSON.stringify(draft) != JSON.stringify(this.saved)) {
+      if (draft && JSON.stringify(draft) != JSON.stringify(this.settled())) {
         this.alter(saved => Object.assign(saved, draft), text);
       }
     },
 
+    /** Every card that has a place, of this Home or one that is not saved yet. */
+    placed: home => home.cards.filter(card => gSennit.cards[card.kind]),
+
     resizeTo(id, w, height) {
-      this.preview(({ cards }) => {
-        const card = cards.find(c => c.id == id);
-        const [least, low] = HomeRules.least(card.kind);
-        card.w = clamp(w, least, WIDE);
-        card.h = clamp(height, low, WIDE);
+      this.preview(home => {
+        const { kind, x } = home.cards.find(c => c.id == id);
+        const [least, low] = HomeRules.least(kind);
+        HomeRules.put(this.placed(home), id, { w: clamp(w, least, WIDE - x), h: clamp(height, low, WIDE) });
       });
     },
 
-    move(id, by) {
-      const { name } = this.boxes.get(id);
-      this.alterCard(
-        id,
-        (card, cards) => {
-          // Cards that are not on the page right now, such as one without anything to show, are stepped over.
-          const at = cards.indexOf(card);
-          let to = at + by;
-          while (cards[to] && !this.boxes.has(cards[to].id)) {
-            to += by;
-          }
-          if (cards[to]) {
-            cards.splice(to, 0, ...cards.splice(at, 1));
-          }
-        },
-        `Moved ${name}`
-      );
+    /** One step. With fewer than eight columns a card changes places with the one before or after it. */
+    step(id, right, down) {
+      const cards = [...this.boxes.values()].map(box => box.card);
+      const at = cards.findIndex(card => card.id == id);
+      const { x, y } = cards[at];
+      if (this.wide) {
+        this.preview(home => HomeRules.put(this.placed(home), id, { x: x + right, y: y + down }));
+        return;
+      }
+      const by = right + down;
+      const other = cards[at + by];
+      if (other) {
+        const [moved, to] = by < 0 ? [id, other] : [other.id, cards[at]];
+        this.preview(home => HomeRules.put(this.placed(home), moved, { x: to.x, y: to.y }), true);
+      }
     },
 
     remove(id) {
@@ -164,13 +170,15 @@
 
     duplicate(id) {
       const { name } = this.boxes.get(id);
-      this.alterCard(id, (card, cards) => cards.splice(cards.indexOf(card) + 1, 0, { ...card, id: "" }), `Duplicated ${name}`);
+      this.alterCard(id, (card, cards) => cards.splice(cards.indexOf(card) + 1, 0, { ...card, id: "", x: undefined }), `Duplicated ${name}`);
     },
 
     add(kind) {
       const { name } = CARDS[kind];
+      const before = new Set(this.boxes.keys());
       this.alter(saved => saved.cards.push(HomeRules.makeCard(kind)), `Added ${name}`);
-      this.grid.lastElementChild?.scrollIntoView({ block: "nearest" });
+      const added = [...this.boxes].find(([id]) => !before.has(id))?.[1];
+      added?.element.scrollIntoView({ block: "nearest" }); // It may stand in a gap further up.
     },
 
     // The buttons on a card
@@ -180,13 +188,12 @@
       const { id } = card;
       const tool = (key, look, label, act) =>
         h("button", { class: `plain tool ${look}`, "data-key": `${key}-${id}`, title: label, "aria-label": label, onclick: act });
-      const step = by => event => event.currentTarget.ariaDisabled != "true" && this.move(id, by);
-      box.earlier = tool("earlier", "back", `Move ${name} earlier`, step(-1));
-      box.later = tool("later", "on", `Move ${name} later`, step(1));
+      box.mover = tool("move", "move", "Drag to move", null);
+      box.mover.append(icon("grip-vertical"));
       const options = tool("change", "", `Change ${name}`, event => this.openMenu(id, event.currentTarget));
       options.setAttribute("aria-haspopup", "dialog");
       options.append(icon("adjustments"));
-      element.querySelector("header").append(box.earlier, box.later, options, tool("remove", "close", `Remove ${name}`, () => this.remove(id)));
+      element.querySelector("header").append(box.mover, options, tool("remove", "close", `Remove ${name}`, () => this.remove(id)));
       box.sizer = h("button", { class: "plain size", "data-key": `size-${id}`, title: "Drag to resize" });
       element.append(box.sizer);
       inside.inert = !!this.editing;
@@ -199,9 +206,8 @@
       return box;
     },
 
-    drawTools({ card, name, earlier, later, sizer }, at, count) {
-      earlier.ariaDisabled = String(at == 0);
-      later.ariaDisabled = String(at == count - 1);
+    drawTools({ card, name, mover, sizer }) {
+      mover.setAttribute("aria-label", `Move ${name}, now in column ${card.x + 1} and row ${card.y + 1}. Use the arrow keys.`);
       sizer.setAttribute("aria-label", `Resize ${name}, now ${card.w} wide and ${card.h} high. Use the arrow keys.`);
     },
 
@@ -212,33 +218,42 @@
       const boxOf = element => [...this.boxes.values()].find(box => box.element == element.closest(".card"));
       grid.addEventListener("pointerdown", event => {
         const corner = event.target.closest(".size"); // Only there while Home is edited.
-        const heading = this.editing && !event.target.closest("button") && event.target.closest(".card > header");
+        const handle = event.target.closest(".move");
+        const heading = this.editing && (handle || !event.target.closest("button")) && event.target.closest(".card > header");
         if (event.button || this.dragging || (!corner && !heading)) {
           return;
         }
         event.preventDefault();
-        corner?.focus({ preventScroll: true });
-        this.drag(event, boxOf(event.target), corner ? this.resizer(event, boxOf(corner)) : this.mover(boxOf(heading)));
+        (corner ?? handle)?.focus({ preventScroll: true });
+        this.drag(event, boxOf(event.target), corner ? this.resizer(event, boxOf(corner)) : this.mover(event, boxOf(heading)));
       });
-      // Arrow keys on the corner. A held key is one step to undo.
+      // Arrow keys on the corner and on the handle. A held key is one step to undo.
       const steps = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] };
       grid.addEventListener("keydown", event => {
-        const step = event.target.matches(".size") && steps[event.key];
+        const step = event.target.matches(".size, .move") && steps[event.key];
         if (!step) {
           return;
         }
         event.preventDefault();
-        const { id } = boxOf(event.target).card;
-        const card = this.saved.cards.find(c => c.id == id);
-        this.resizeTo(id, card.w + step[0] * (isRtl(grid) ? -1 : 1), card.h + step[1]);
+        const { card } = boxOf(event.target);
+        const [right, down] = [step[0] * (isRtl(grid) ? -1 : 1), step[1]];
+        if (event.target.matches(".move")) {
+          this.step(card.id, right, down);
+        } else {
+          this.resizeTo(card.id, card.w + right, card.h + down);
+        }
       });
-      const done = event => event.target.matches(".size") && !this.dragging && this.keep(`Resized ${boxOf(event.target).name}`);
+      const done = ({ target }) => {
+        if (target.matches(".size, .move") && !this.dragging) {
+          this.keep(`${target.matches(".move") ? "Moved" : "Resized"} ${boxOf(target).name}`);
+        }
+      };
       grid.addEventListener("keyup", done);
       grid.addEventListener("focusout", done);
     },
 
     /** Follows the pointer until it lets go. The grid keeps the pointer, because a card may move meanwhile. */
-    drag({ pointerId, clientX, clientY }, box, { follow, text }) {
+    drag({ pointerId, clientX, clientY }, box, { follow, text, drop }) {
       const { grid } = this;
       let started = false;
       const move = event => {
@@ -251,6 +266,7 @@
       };
       const stop = keep => {
         this.dragging = null;
+        const from = box.element.getBoundingClientRect();
         box.element.classList.remove("held");
         grid.releasePointerCapture(pointerId);
         for (const [type, act] of acts) {
@@ -262,13 +278,17 @@
           this.draft = null;
           this.drawCards();
         }
+        this.place();
+        if (started) {
+          drop?.(from);
+        }
       };
       const acts = [
         ["pointermove", move],
         ["pointerup", event => event.pointerId == pointerId && stop(true)],
         ["pointercancel", event => event.pointerId == pointerId && stop(false)],
       ];
-      this.dragging = { stop };
+      this.dragging = { stop, row: this.row };
       grid.setPointerCapture(pointerId);
       for (const [type, act] of acts) {
         grid.addEventListener(type, act);
@@ -290,33 +310,65 @@
       };
     },
 
-    mover({ card, name, element }) {
-      let last = element;
+    /** The card follows the pointer, and an outline shows the cells it will take. */
+    mover({ clientX, clientY }, { card, name, element }) {
+      const { grid, scroller } = this;
+      const start = element.getBoundingClientRect();
+      const gap = parseFloat(grid.style.gap);
+      const spot = h("div", { class: "spot" });
+      let last = `${card.x} ${card.y}`;
+      const cellAt = (left, top) => {
+        const all = grid.getBoundingClientRect();
+        const inwards = isRtl(grid) ? all.right - left - start.width : left - all.left;
+        const x = Math.round(inwards / ((all.width + gap) / WIDE));
+        return { x: clamp(x, 0, WIDE - card.w), y: Math.max(0, Math.round((top - all.top) / (this.row + gap))) };
+      };
+      const order = () => [...this.boxes.values()].map(box => box.element);
       return {
         text: `Moved ${name}`,
         follow: event => {
-          const over = document.elementFromPoint(event.clientX, event.clientY)?.closest("#sennit-home .card") ?? element;
-          // Once is enough: the card that made room may still be under the pointer.
-          if (over == last || over == element) {
+          element.classList.add("carried");
+          const view = scroller.getBoundingClientRect();
+          scroller.scrollBy(0, event.clientY > view.bottom - 32 ? 16 : event.clientY < view.top + 32 ? -16 : 0);
+          const [left, top] = [start.left + event.clientX - clientX, start.top + event.clientY - clientY];
+          if (this.wide) {
+            const to = cellAt(left, top);
+            if (last != `${to.x} ${to.y}`) {
+              last = `${to.x} ${to.y}`;
+              this.slide(element, () => this.preview(home => HomeRules.put(this.placed(home), card.id, to)));
+            }
+          } else {
+            const over = document.elementFromPoint(event.clientX, event.clientY)?.closest("#sennit-home .card");
+            // Once is enough: the card that made room may still be under the pointer.
+            if (over && over != last) {
+              this.slide(element, () => {
+                const by = Math.sign(order().indexOf(over) - order().indexOf(element));
+                for (let n = order().length; n && (order().indexOf(over) - order().indexOf(element)) * by > 0; n--) {
+                  this.step(card.id, 0, by);
+                }
+              });
+            }
             last = over;
-            return;
           }
-          last = over;
-          const target = [...this.boxes.values()].find(box => box.element == over).card.id;
-          this.slide(null, () =>
-            this.preview(({ cards }) => {
-              const [from, to] = [card.id, target].map(id => cards.findIndex(c => c.id == id));
-              cards.splice(to, 0, ...cards.splice(from, 1));
-            })
-          );
+          spot.style.gridArea = element.style.gridArea;
+          grid.append(spot);
+          element.style.translate = "";
+          const now = element.getBoundingClientRect();
+          element.style.translate = `${left - now.left}px ${top - now.top}px`;
+        },
+        drop: from => {
+          spot.remove();
+          element.classList.remove("carried");
+          element.style.translate = "";
+          this.slide(null, () => {}, new Map([[element, from]]));
         },
       };
     },
 
     /** The other cards slide to their new places, from wherever they are at this moment. */
-    slide(held, act) {
+    slide(held, act, known = new Map()) {
       const all = [...this.boxes.values()].map(({ element }) => element).filter(element => element != held);
-      const from = all.map(element => element.getBoundingClientRect());
+      const from = all.map(element => known.get(element) ?? element.getBoundingClientRect());
       act();
       for (const element of all) {
         element.getAnimations().forEach(animation => animation.cancel());
@@ -387,7 +439,6 @@
         redraw(menu, () => this.drawMenu(menu, id));
       };
       const [least, low] = HomeRules.least(card.kind);
-      const ordered = [...this.boxes.keys()];
       const now = () => this.saved.cards.find(c => c.id == id);
       const leave = act => () => {
         menu.hidePopover();
@@ -401,18 +452,51 @@
           ...(this.extras[card.kind]?.call(this, card, set) ?? []),
           slider("width", "Width", { min: least, max: WIDE }, card.w, w => this.resizeTo(id, w, now().h), () => this.keep()),
           slider("height", "Height", { min: low, max: WIDE }, card.h, high => this.resizeTo(id, now().w, high), () => this.keep()),
-          h("p", { class: "small muted" }, "You can also drag the corner of the card."),
+          this.placeField(menu, id),
+          h("p", { class: "small muted" }, "You can also drag a card by its name, and its size by the corner."),
           choice("frame", "Background", pairs(FRAMES), card.frame, value => set("frame", value)),
           card.frame == "color" && swatches("tint", "Color of this card", card.tint, value => set("tint", value), ["", "Color of the Space"]),
           h(
             "div",
             { class: "sennit-row" },
-            button("earlier", "Move earlier", leave(() => this.move(id, -1)), { disabled: ordered[0] == id }),
-            button("later", "Move later", leave(() => this.move(id, 1)), { disabled: ordered.at(-1) == id }),
             button("duplicate", "Duplicate", leave(() => this.duplicate(id))),
             button("remove", "Remove", leave(() => this.remove(id)))
           ),
         ].filter(Boolean)
+      );
+    },
+
+    /** Four buttons that move the card one step, for people who do not drag. */
+    placeField(menu, id) {
+      const { x, y, w } = this.boxes.get(id).card;
+      const cards = [...this.boxes.keys()];
+      const rtl = isRtl(this.grid) ? -1 : 1;
+      const way = (key, look, label, right, down, end) =>
+        h("button", {
+          class: `plain tool ${look}`,
+          "data-key": key,
+          title: label,
+          "aria-label": label,
+          "aria-disabled": String(end),
+          onclick: () => {
+            if (!end) {
+              this.step(id, right, down);
+              this.keep();
+              redraw(menu, () => this.drawMenu(menu, id));
+            }
+          },
+        });
+      const sides = [
+        way("left", "left", "Move left", -rtl, 0, rtl > 0 ? x == 0 : x + w == WIDE),
+        way("right", "right", "Move right", rtl, 0, rtl > 0 ? x + w == WIDE : x == 0),
+      ];
+      return h(
+        "div",
+        { class: "places", role: "group", "aria-label": "Place" },
+        h("span", {}, "Place"),
+        ...(this.wide ? sides : []),
+        way("up", "up", "Move up", 0, -1, this.wide ? y == 0 : cards[0] == id),
+        way("down", "down", "Move down", 0, 1, !this.wide && cards.at(-1) == id)
       );
     },
 

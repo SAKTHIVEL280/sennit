@@ -6,6 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- Cards on Home go anywhere: drag one by its name or its handle, use the arrow keys on the handle, or the buttons in its menu. Gaps stay, cards never overlap, and a dashed outline shows where a card will land. Seen in Firefox for Linux, not yet in Windows. (HOM-02)
 - The top bar is a touch lighter than the tab column and Home a little lighter still, in a rounded card as a web page has. In the dark they are a little darker. The color, blend and pattern run through all of them. Seen in Firefox for Linux, not yet in Windows.
 - A page with three clickable designs each for Home, settings and Customize, for the owner to choose from: `design/choices.html`. Nothing of it is built yet.
 - New Space offers every color, blend and pattern that Customize has, and the whole window shows the choice before the Space is made. Used by hand in Windows on 25 December 2026.

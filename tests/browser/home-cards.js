@@ -4,6 +4,7 @@ const { home, spaces } = gSennit;
 const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs");
 const card = kind => document.querySelector(`#sennit-home .card[data-kind="${kind}"]`);
 const kinds = () => [...document.querySelectorAll("#sennit-home .card")].map(c => c.dataset.kind);
+const turned = saved => (saved.cards.reverse(), saved.cards.forEach(c => delete c.x)); // Without places they follow each other again.
 const set = async (...cards) => (home.change(saved => (saved.cards = cards.map(([kind, more], i) => HomeRules.makeCard(kind, { id: `${kind}${i}`, ...more })))), await wait(150));
 
 // The grid
@@ -68,7 +69,7 @@ gBrowser.addTrustedTab(url("Second")); await wait(900);
 gSennit.Layout.set({ edge: "top" }); await wait(900);
 is("a new tab and tabs on top keep the cursor and the words", [document.activeElement == field, field.isConnected, field.value], [true, true, "366 - 263"]);
 gSennit.Layout.set({ edge: "left" }); await wait(500);
-home.change(saved => saved.cards.reverse()); await wait(200);
+home.change(turned); await wait(200);
 is("so does moving the card", [document.activeElement == field, kinds(), field.value], [true, ["clock", "spaces", "calc"], "366 - 263"]);
 
 // Other cards
@@ -99,7 +100,7 @@ const count = Spaces.all.length;
 spaces.create({ name: "Later", icon: "book", color: "leaf", container: 0 }); await wait(300);
 back(); await wait(200);
 is("undoing a removed card keeps the Space made since", [kinds(), Spaces.all.length], [["zones", "month"], count + 1]);
-const old = home.change(saved => saved.cards.reverse());
+const old = home.change(turned);
 home.change(saved => (saved.cards[0].w = 5)); old(); await wait(150);
 is("an old Undo never takes a newer change with it", [kinds(), home.saved.cards[0].w], [["month", "zones"], 5]);
 

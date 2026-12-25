@@ -123,6 +123,29 @@ for (let round = 0; round < 400; round++) {
   }
 }
 
+// Free places: gaps stay, nothing overlaps, and a card in the way makes room.
+const at = cards => Object.fromEntries(cards.map(c => [c.id, [c.x, c.y]]));
+const box = (id, x, y, w = 2, h = 2) => ({ id, x, y, w, h });
+assert.deepEqual(at(HomeRules.settle([box("a", 3, 5), box("b"), box("c", 4, 6)])), { a: [3, 5], b: [0, 0], c: [2, 0] }, "only cards without a place get one");
+const put = (cards, ...to) => (HomeRules.put(cards, ...to), at(cards));
+assert.deepEqual(put([box("a", 0, 0), box("b", 4, 0)], "a", { x: 6, y: 3 }), { a: [6, 3], b: [4, 0] }, "a gap is left behind");
+assert.deepEqual(put([box("a", 0, 0), box("b", 4, 0)], "a", { x: 4, y: 0 }), { a: [4, 0], b: [0, 0] }, "two of one size change places");
+assert.deepEqual(put([box("a", 0, 0), box("b", 2, 0, 6), box("c", 2, 2)], "a", { x: 2, y: 0 }), { a: [2, 0], b: [2, 2], c: [2, 4] }, "else the others move down");
+assert.deepEqual(put([box("a", 0, 0), box("b", 2, 0)], "a", { w: 4 }), { a: [0, 0], b: [2, 2] }, "also for a larger card");
+assert.deepEqual(put([box("a", 0, 0)], "a", { x: 40, y: -3 }), { a: [6, 0] }, "it never leaves the grid");
+for (let round = 0; round < 400; round++) {
+  const cards = HomeRules.settle(Array.from({ length: random(10) }, (_, i) => ({ id: `c${i}`, w: random(8), h: random(5) })));
+  for (let turn = 0; turn < 5; turn++) {
+    const { id } = cards[random(cards.length) - 1];
+    HomeRules.put(cards, id, { x: random(8) - 1, y: random(9) - 1 });
+    assert.ok(cards.every((a, i) => a.x >= 0 && a.x + a.w <= 8 && a.y >= 0 && cards.every((b, j) => i == j || !overlap(a, b))));
+  }
+  const high = Math.max(...cards.map(b => b.y + b.h));
+  const full = HomeRules.fill(structuredClone(cards), 8);
+  assert.ok(full.reduce((n, b) => n + b.w * b.h, 0) % 8 == 0 && high > 0, "growing leaves no gap here either");
+}
+assert.deepEqual([clock({ x: 3, y: 2 }), clock({ x: 9, y: -1 }), clock({ x: 1 })].map(c => [c.x, c.y]), [[3, 2], [6, 0], [undefined, undefined]]);
+
 // The calculator reads arithmetic only, and never answers for half of what was typed
 for (const [text, want] of [
   ["366 - 263", "103"], ["2 + 3 × 4", "14"], ["(2+3)*4", "20"], ["1,200 ÷ 4", "300"], ["-3 + 5", "2"], ["50 % * 80", "40"],

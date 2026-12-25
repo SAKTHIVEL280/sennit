@@ -57,6 +57,9 @@ const isColor = value => typeof value == "string" && /^#[0-9a-f]{6}$/i.test(valu
 const between = (value, least, most, usual) =>
   Number.isFinite(value) ? Math.round(Math.min(most, Math.max(least, value))) : usual;
 
+const meets = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+const inOrder = (a, b) => a.y - b.y || a.x - b.x;
+
 const makeCard = (kind, saved = {}) => {
   const { styles, w = 2, h = 2, min = [2, 2] } = CARDS[kind];
   const card = {
@@ -68,6 +71,10 @@ const makeCard = (kind, saved = {}) => {
     frame: Object.hasOwn(FRAMES, saved.frame) ? saved.frame : "plain",
     tint: isColor(saved.tint) ? saved.tint : "",
   };
+  if (Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+    card.x = between(saved.x, 0, WIDE - card.w); // Else settle() finds it a place.
+    card.y = between(saved.y, 0, 999);
+  }
   if (kind == "clock") {
     card.hours = [12, 24].includes(saved.hours) ? saved.hours : 0; // 0 follows Windows.
     card.seconds = saved.seconds === true;
@@ -176,7 +183,7 @@ export const HomeRules = {
   },
 
   /**
-   * Places cards in reading order.
+   * Places cards one after another. For windows with fewer than eight columns.
    *
    * @param {number[][]} sizes width and height of each card, in cells
    * @param {number} cols
@@ -185,9 +192,8 @@ export const HomeRules = {
    */
   pack(sizes, cols, grow = false) {
     const used = [];
-    let rows = Infinity;
     const free = ([x, y, w, h]) => {
-      if (x < 0 || y < 0 || x + w > cols || y + h > rows) {
+      if (x < 0 || y < 0 || x + w > cols) {
         return false;
       }
       for (let row = y; row < y + h; row++) {
@@ -214,25 +220,27 @@ export const HomeRules = {
       const [x, y] = cell();
       return { x, y, w, h };
     });
-    if (!grow) {
-      return out;
-    }
-    rows = Math.max(0, ...out.map(b => b.y + b.h));
-    // The strip beside a card that it could grow into, and the growing itself.
+    return grow ? this.fill(out, cols, grow) : out;
+  },
+
+  /** Widens and deepens placed cards until no cell is empty. The other half of pack(). */
+  fill(out, cols, grow = true) {
+    const rows = Math.max(0, ...out.map(b => b.y + b.h));
+    const inside = b => b.x >= 0 && b.y >= 0 && b.x + b.w <= cols && b.y + b.h <= rows;
+    // How a card can grow by one strip of cells.
     const ways = [
-      [b => [b.x + b.w, b.y, 1, b.h], b => b.w++],
-      [b => [b.x, b.y + b.h, b.w, 1], b => b.h++],
-      [b => [b.x - 1, b.y, 1, b.h], b => (b.x--, b.w++)],
-      [b => [b.x, b.y - 1, b.w, 1], b => (b.y--, b.h++)],
+      b => ({ ...b, w: b.w + 1 }),
+      b => ({ ...b, h: b.h + 1 }),
+      b => ({ ...b, x: b.x - 1, w: b.w + 1 }),
+      b => ({ ...b, y: b.y - 1, h: b.h + 1 }),
     ].slice(0, grow == "wide" ? 1 : 4);
     for (let again = true; again; ) {
       again = false;
-      for (const [strip, widen] of ways) {
+      for (const way of ways) {
         for (const box of out) {
-          const cells = strip(box);
-          if (free(cells)) {
-            take(cells);
-            widen(box);
+          const wanted = way(box);
+          if (inside(wanted) && !out.some(other => other != box && meets(wanted, other))) {
+            Object.assign(box, wanted);
             again = true;
           }
         }
@@ -240,8 +248,66 @@ export const HomeRules = {
     }
     // Rarely a hole is ringed by cards that cannot reach it. Cards of one height that only widen fill every row.
     const filled = out.reduce((sum, b) => sum + b.w * b.h, 0) == rows * cols;
-    return filled ? out : this.pack(sizes.map(([w]) => [w, 3]), cols, "wide");
+    return filled ? out : this.pack(out.map(({ w }) => [w, 3]), cols, "wide");
   },
+
+  /**
+   * Gives every card a place of its own on the eight columns. A card that has one keeps it, with the empty cells
+   * around it. One without, or on top of another, goes to the first free cells.
+   */
+  settle(cards) {
+    const done = [];
+    const free = card => card.x + card.w <= WIDE && !done.some(other => meets(card, other));
+    const rest = cards.filter(card => !(Number.isInteger(card.x) && free(card) && done.push(card)));
+    let at = 0;
+    for (const card of rest) {
+      do {
+        Object.assign(card, { x: at % WIDE, y: Math.floor(at / WIDE) });
+      } while (!free(card) && ++at);
+      done.push(card);
+    }
+    return cards;
+  },
+
+  /**
+   * Puts one card somewhere, or gives it another size. A card in the way takes the place that became free if it fits
+   * there, else it moves down.
+   *
+   * @param {object[]} cards settled ones
+   * @param {string} id
+   * @param {object} to any of x, y, w and h
+   */
+  put(cards, id, to) {
+    const card = cards.find(c => c.id == id);
+    const { x, y } = card;
+    Object.assign(card, to);
+    card.x = Math.max(0, Math.min(WIDE - card.w, card.x));
+    card.y = Math.max(0, card.y);
+    const others = cards.filter(other => other != card);
+    if (card.x != x || card.y != y) {
+      const other = others.find(o => meets(o, card));
+      const there = { ...other, x, y };
+      if (other && x + other.w <= WIDE && !cards.some(o => o != other && meets(o, there))) {
+        Object.assign(other, { x, y });
+      }
+    }
+    this.spread([card], others);
+  },
+
+  /** Moves cards down, from the top, until none stands on another. `first` holds the ones that stay. */
+  spread(first, cards) {
+    const done = [...first];
+    for (const card of cards.toSorted(inOrder)) {
+      while (done.some(other => meets(card, other))) {
+        card.y++;
+      }
+      done.push(card);
+    }
+    return cards;
+  },
+
+  /** From top to bottom and from the start of the line to its end, as people read and Tab goes. */
+  inOrder,
 
   /** Adds, subtracts, multiplies and divides. What is typed never runs as code. An empty text means no answer. */
   sum(typed) {

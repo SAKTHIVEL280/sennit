@@ -39,12 +39,20 @@ is("Escape closes them, and the focus goes back", [!!home.editing, document.acti
 await press(named("Edit Home"), "Enter", 13);
 
 // Everything by keyboard
-await press(named("Move Clock later"), "Enter", 13);
-is("a card moves later", [kinds(), shown()], [["month", "clock", "calc"], ["month", "clock", "calc"]]);
-is("the focus stays on the button", document.activeElement.getAttribute("aria-label"), "Move Clock later");
+const place = kind => home.saved.cards.filter(c => c.kind == kind).map(c => [c.x, c.y])[0];
+const grip = kind => card(kind).querySelector(".move");
+is("cards saved without a place follow each other", ["clock", "month", "calc"].map(place), [[0, 0], [4, 0], [6, 0]]);
+await press(grip("clock"), "ArrowDown", 40, 4);
+is("a card moves by the arrow keys on its handle, and leaves its place empty", [place("clock"), place("month"), shown()], [[0, 4], [4, 0], ["month", "calc", "clock"]]);
+is("the handle says where it is and keeps the focus", document.activeElement.getAttribute("aria-label"), "Move Clock, now in column 1 and row 5. Use the arrow keys.");
+is("Tab goes from top to bottom", shown(), ["month", "calc", "clock"]);
 await undo();
-is("undo puts it back", shown(), ["clock", "month", "calc"]);
-is("the first card cannot move earlier", named("Move Clock earlier").getAttribute("aria-disabled"), "true");
+is("undo puts it back", [place("clock"), shown()], [[0, 0], ["clock", "month", "calc"]]);
+await press(grip("clock"), "ArrowUp", 38);
+is("it stays on the page", place("clock"), [0, 0]);
+await press(grip("clock"), "ArrowRight", 39);
+is("a card in the way makes room", [place("clock"), place("month")], [[1, 0], [4, 2]]);
+await undo();
 await press(card("clock").querySelector(".size"), "ArrowRight", 39, 2);
 is("the arrow keys on its corner make it wider", size("clock"), [6, 2]);
 is("and say so", /6 wide and 2 high/.test(card("clock").querySelector(".size").getAttribute("aria-label")), true);
@@ -54,11 +62,12 @@ await press(card("clock").querySelector(".size"), "ArrowLeft", 37, 9);
 is("it never gets too small for its words", size("clock"), [2, 2]);
 await undo();
 await press(named("Remove Calendar"), "Enter", 13);
-is("a card can go", kinds(), ["clock", "calc"]);
+is("a card can go, and its gap stays", [kinds(), place("calc")], [["clock", "calc"], [6, 0]]);
 is("the focus stays in Home", $("").contains(document.activeElement), true);
 await undo();
 is("and come back to its place", shown(), ["clock", "month", "calc"]);
 await press(named("Add World clock"), "Enter", 13);
+is("a new one takes the first free cells", place("zones"), [0, 2]);
 is("a card can be added", kinds(), ["clock", "month", "calc", "zones"]);
 await press(named("Change Clock"), "Enter", 13);
 const menu = $(":popover-open");
@@ -75,20 +84,42 @@ slider.dispatchEvent(new Event("change", { bubbles: true })); await wait(150);
 is("and saves it at the end", size("clock"), [7, 2]);
 await press(slider, "Escape", 27);
 is("Escape closes only the menu", [!!$(":popover-open"), !!home.editing], [false, true]);
-await press(named("Change Clock"), "Enter", 13); named("Duplicate").click(); await wait(200);
+await press(named("Change Clock"), "Enter", 13); const go = label => press(named(label), "Enter", 13);
+await go("Move down"); await go("Move down"); await go("Move down"); await go("Move right");
+is("the menu moves it too and stays open", [place("clock"), !!$(":popover-open"), document.activeElement.getAttribute("aria-label")], [[1, 3], true, "Move right"]);
+await go("Move left"); await go("Move up"); await go("Move up"); await go("Move up");
+is("not past the edge", named("Move up").getAttribute("aria-disabled"), "true");
+named("Duplicate").click(); await wait(200);
 is("the same card can be there twice", [kinds(), new Set(home.saved.cards.map(c => c.id)).size], [["clock", "clock", "month", "calc", "zones"], 5]);
 await undo();
 
 // By pointer
-await (await drag(middle(card("month").querySelector("h3")), middle(card("clock"))))();
-is("dragging its heading moves a card", kinds(), ["month", "clock", "calc", "zones"]);
+home.change(saved => (saved.cards = [["clock", { x: 0, y: 0, w: 4, h: 2 }], ["month", { x: 4, y: 0 }], ["calc", { x: 6, y: 0 }]].map(([kind, more], i) => HomeRules.makeCard(kind, { id: `t${i}`, ...more })))); await wait(200);
+const all = $(".cards").getBoundingClientRect(), cell = [(all.width + 16) / 8, card("month").getBoundingClientRect().height / 3 + 8];
+const head = kind => middle(card(kind).querySelector("h3"));
+{
+  const from = head("month"), start = card("month").getBoundingClientRect(), to = [from[0] - 2 * cell[0], from[1] + 4 * cell[1]];
+  const drop = await drag(from, to), held = card("month").getBoundingClientRect();
+  is("a dragged card follows the pointer", [held.x - start.x, held.y - start.y].map((v, i) => Math.abs(v - (to[i] - from[i])) < 1.5), [true, true]);
+  const spot = $(".spot").getBoundingClientRect();
+  is("an outline shows where it will land", Math.abs(spot.x - held.x) < cell[0] / 2 + 1 && Math.abs(spot.y - held.y) < cell[1] / 2 + 1, true);
+  await picture("home-carried"); await drop(); await wait(200);
+  is("it lands there, and the gap stays", [place("month"), place("clock"), place("calc"), !!$(".spot"), card("month").style.translate], [[2, 4], [0, 0], [6, 0], false, ""]);
+  await picture("home-gaps");
+}
 await undo();
-is("in one step", kinds(), ["clock", "month", "calc", "zones"]);
+is("in one step", place("month"), [4, 0]);
+await (await drag(head("month"), head("calc")))(); await wait(200);
+is("dropped on a card of its size they change places", [place("month"), place("calc")], [[6, 0], [4, 0]]);
+await undo();
+await drag(head("month"), head("clock")); await press(null, "Escape", 27); mouse("mouseup", 5, 5); await wait(150);
+is("Escape puts everything back", [place("month"), place("clock"), !!home.editing, !!$(".carried")], [[4, 0], [0, 0], true, false]);
 const before = size("month");
 const corner = middle(card("month").querySelector(".size"));
 const drop = await drag(corner, [corner[0] + 160, corner[1] + 90]);
 is("nothing is saved while the corner is dragged", JSON.stringify(Spaces.data.home.cards[1].w), String(before[0]));
 await drop();
+is("others make room below", [size("month")[0] > before[0], place("calc")[1] > 0], [true, true]);
 is("dragging the corner resizes", size("month")[0] > before[0] && size("month")[1] > before[1], true);
 await undo();
 is("which one step undoes", size("month"), before);
@@ -110,7 +141,7 @@ await look("Dots"); await look("Serif"); await look("Extra large"); await look("
 const { look: now } = home.saved;
 is("everything else about it too", [now.pattern, now.face, now.scale, now.gap, now.width, now.fill, now.names, home.saved.cards.every(c => c.frame == "solid")], ["dots", "serif", 1.5, "much", "narrow", "grow", false, true]);
 named("Reset the look of Home").click(); await wait(200);
-is("reset gives the plain look and keeps the cards", [home.saved.look.mode, home.saved.look.pattern, kinds()], ["plain", "", ["clock", "month", "calc", "zones"]]);
+is("reset gives the plain look and keeps the cards", [home.saved.look.mode, home.saved.look.pattern, kinds()], ["plain", "", ["clock", "month", "calc"]]);
 await undo();
 is("which can be undone", home.saved.look.colors.length, 3);
 for (let i = 0; i < 30 && !named("Undo").disabled && named("Undo").getAttribute("aria-disabled") != "true"; i++) { named("Undo").click(); await wait(60); }
@@ -189,6 +220,19 @@ for (const [width, style] of [[1280, "day"], [1280, "digits"], [1000, "day"], [6
   const [page, panel] = [home.scroller, home.panel].map(e => e.getBoundingClientRect());
   is(`Home can be seen beside its panel at ${width}`, page.width * page.height > 0.3 * innerWidth * page.height && (panel.top >= page.bottom - 1 || panel.left >= page.right - 1) && page.height >= 200 || [page, panel, innerWidth].map(r => r.width ? [r.x, r.y, r.width, r.height] : r), true);
 }
+
+// With fewer columns, moving changes the order
+await layout({ edge: "left" }, 600, 800);
+home.change(saved => (saved.cards = [["clock", { w: 4, h: 1 }], ["tasks"], ["calc"]].map(([kind, more], i) => HomeRules.makeCard(kind, { id: `n${i}`, ...more })))); await wait(200);
+is("there are fewer columns", $(".cards").hasAttribute("wide"), false);
+await press(named("Change Clock"), "Enter", 13); await press(named("Move down"), "Enter", 13);
+is("one step down is one place later", shown(), ["tasks", "clock", "calc"]);
+await press(named("Move up"), "Enter", 13);
+is("and back", shown(), ["clock", "tasks", "calc"]);
+$(":popover-open").hidePopover(); home.scroller.scrollTop = 0; await wait(100);
+await (await drag(middle(card("tasks").querySelector("h3")), middle(card("clock").querySelector("h3"))))(); await wait(200);
+is("dragging does the same", shown(), ["tasks", "clock", "calc"]);
+await picture("home-few-columns");
 await layout({ edge: "left" }, 1280, 800); home.edit(false);
 home.change(saved => { saved.cards = [HomeRules.makeCard("clock")]; Object.assign(saved.look, { mode: "picture", picture: first }); }); await wait(500);
 is("two pictures are left, and one is in use", (await pictures()).length, 2);

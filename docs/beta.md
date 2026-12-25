@@ -267,7 +267,7 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | The tab column, the top bar and Home differ a little, so that each part can be seen. The color, blend and pattern still run through all of them. | Decided by the owner on 25 December 2026 |
 | A color is weakened when text would be hard to read | Decided by the owner on 25 December 2026 |
 | The page is a rounded card with the color around it, 8 pixels wide, as in Zen | Decided by the owner on 25 December 2026 |
-| Home cards go anywhere on a grid, with gaps and without overlapping, and only in Edit Home | Decided by the owner on 25 December 2026 |
+| Home cards go anywhere on a grid, with gaps and without overlapping, and only in Edit Home | Decided by the owner on 25 December 2026, built the same day (HOM-02) |
 | Customize keeps color, light or dark, the side of the tabs and the place of the address. Everything else moves to Sennit Settings. | Decided by the owner on 25 December 2026 |
 | New Space offers the same colors, blends and patterns as Customize | Decided by the owner on 25 December 2026 |
 | The address in the tab column shows only the site, as in Zen. A click or Ctrl+L opens it large in the middle of the window. | Decided by the owner on 25 December 2026 |

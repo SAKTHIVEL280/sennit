@@ -104,6 +104,13 @@
       return this.draft ?? spaces.now.home ?? Spaces.data.home;
     },
 
+    /** Home as it is saved, with a place for every card that this version can show. */
+    settled(home = spaces.now.home ?? Spaces.data.home) {
+      const copy = structuredClone(home);
+      HomeRules.settle(copy.cards.filter(card => gSennit.cards[card.kind]));
+      return copy;
+    },
+
     /**
      * Changes the cards or the look of Home.
      *
@@ -115,9 +122,9 @@
       const own = spaces.now.home && spaces.now.id;
       const homeOf = data => (own ? data.spaces.find(s => s.id == own)?.home : data.home);
       const before = this.saved;
-      const wanted = structuredClone(before);
+      const wanted = this.settled(); // So the gap that a removed card leaves stays.
       change(wanted);
-      const after = HomeRules.clean(wanted);
+      const after = this.settled(HomeRules.clean(wanted));
       const put = (data, home) => (own ? SpaceRules.editSpace(data, own, { home }) : (data.home = home));
       let undone = false;
       const back = Spaces.change(data => {
@@ -264,7 +271,7 @@
       this.drawButton();
     },
 
-    /** Puts the cards in their order. One that is there already stays the same element, with what is typed in it. */
+    /** Draws the cards from top to bottom. One that is there already stays the same element, with what is typed in it. */
     drawCards() {
       const home = spaces.now.home ? spaces.now.id : "";
       const now = JSON.stringify([home, this.saved, spaces.now.color, spaces.now.theme, matchMedia(DARK).matches]);
@@ -275,7 +282,7 @@
       this.drawn = now;
       const old = this.boxes;
       this.boxes = new Map();
-      const shown = this.saved.cards.filter(card => gSennit.cards[card.kind]);
+      const shown = this.settled(this.saved).cards.filter(card => gSennit.cards[card.kind]).sort(HomeRules.inOrder);
       for (const [at, card] of shown.entries()) {
         // Ids are unique within one Home only, and Spaces can have their own.
         const same = old.get(card.id)?.home == home && old.get(card.id).card.kind == card.kind;
@@ -289,7 +296,7 @@
           box.element.classList.toggle(`in-${frame}`, frame == card.frame);
         }
         box.element.style.setProperty("--tint", card.tint || `var(--sennit-mark-${spaces.now.color})`);
-        this.drawTools(box, at, shown.length);
+        this.drawTools(box);
         const there = this.grid.children[at];
         if (there != box.element) {
           // Moving, unlike inserting again, keeps the focus and the place in a list.
@@ -365,7 +372,7 @@
       let step = 0;
       for (const box of this.boxes.values()) {
         const { card, inside } = box;
-        const { id, w, h: height, frame, tint, ...own } = card; // Only what is left changes the inside.
+        const { id, x, y, w, h: height, frame, tint, ...own } = card; // Only what is left changes the inside.
         const kind = gSennit.cards[card.kind];
         const data = kind.read(card);
         const now = JSON.stringify([own, data]);
@@ -394,8 +401,8 @@
     },
 
     /**
-     * Gives every card its place. Home has eight columns, so a card keeps its share of the page in every window.
-     * Below 560 pixels there are fewer, and cards grow to fill them. The saved sizes never change here.
+     * Shows every card in its place. Home has eight columns, so a card keeps its share of the page in every window.
+     * Below 560 pixels there are fewer, and cards follow each other and grow to fill them. What is saved never changes here.
      */
     place() {
       const { grid, scroller } = this;
@@ -413,13 +420,21 @@
       grid.style.gap = `${gap}px`;
       grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
       grid.toggleAttribute("wide", wide);
+      this.wide = wide;
       const around = 120; // The margins of the page and the line below the cards.
       // Rows stretch a little to use a tall page. A card whose words do not fit gets more rows, a list scrolls instead.
       for (let turn = 0; turn < 6; turn++) {
-        const places = HomeRules.pack(sizes, cols, !wide || look.fill == "grow");
+        let places = wide
+          ? HomeRules.spread([], boxes.map(({ card: { x, y, w } }, i) => ({ x, y, w, h: sizes[i][1] })))
+          : HomeRules.pack(sizes, cols, true);
+        if (wide && look.fill == "grow" && !this.draft) {
+          places = HomeRules.fill(places, cols); // While a card is being moved, the real gaps show.
+        }
         const rows = Math.max(1, ...places.map(p => p.y + p.h));
         const room = (scroller.clientHeight - around - (rows - 1) * gap) / rows;
-        const row = wide ? Math.max(56, Math.min(76, Math.floor(room))) : 56;
+        // They keep their height under a card that is being dragged, or it would jump to and fro.
+        const row = this.dragging?.row ?? (wide ? Math.max(56, Math.min(76, Math.floor(room))) : 56);
+        this.row = row;
         grid.style.gridAutoRows = `${row}px`;
         for (const [i, p] of places.entries()) {
           boxes[i].element.style.gridArea = `${p.y + 1} / ${p.x + 1} / span ${p.h} / span ${p.w}`;

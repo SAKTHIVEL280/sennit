@@ -98,6 +98,11 @@
       pointer-events: auto;
     }
 
+    /* While Home is edited it would lie on the cards. The X beside them ends editing too. */
+    &:has(> .sennit-button) {
+      position: static;
+    }
+
     > .sennit-button {
       background-color: var(--sennit-color-surface);
     }
@@ -185,16 +190,20 @@
     -moz-context-properties: fill;
     fill: currentColor;
 
-    &.back {
+    &.left {
       background-image: url("chrome://global/skin/icons/arrow-left.svg");
     }
 
-    &.on {
+    &.right {
       background-image: url("chrome://global/skin/icons/arrow-right.svg");
     }
 
-    &:is(.back, .on):-moz-locale-dir(rtl) {
-      scale: -1 1;
+    &.up {
+      background-image: url("chrome://global/skin/icons/arrow-up.svg");
+    }
+
+    &.down {
+      background-image: url("chrome://global/skin/icons/arrow-down.svg");
     }
 
     &.close {
@@ -407,9 +416,31 @@
     display: grid;
   }
 
+  > header > .move {
+    cursor: grab;
+  }
+
   &.held {
     outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
   }
+
+  /* In the hand: above the others, on a ground of its own. */
+  &.carried {
+    z-index: 2;
+    background: var(--sennit-color-surface);
+    box-shadow: var(--sennit-shadow-raised);
+    pointer-events: none;
+  }
+}
+
+#sennit-home .cards:has(> .carried) {
+  cursor: grabbing;
+}
+
+/* The cells that the card in the hand will take. */
+#sennit-home .spot {
+  border: 2px dashed var(--sennit-color-control-border);
+  border-radius: var(--sennit-radius-card);
 }
 
 #sennit-home .card {
@@ -417,8 +448,8 @@
 }
 
 /* A narrow card keeps its name. Moving and removing it are in its menu too. */
-@container card (width < 220px) {
-  #sennit-home[editing] .card > header > .tool:is(.back, .on) {
+@container card (width < 190px) {
+  #sennit-home[editing] .card > header > .move {
     display: none;
   }
 }
@@ -972,6 +1003,16 @@
 
   .sennit-row {
     gap: var(--sennit-space-2);
+  }
+
+  .places {
+    display: flex;
+    align-items: center;
+    margin-inline-end: calc(-1 * var(--sennit-space-2));
+
+    > span {
+      flex: 1;
+    }
   }
 
   .drop {

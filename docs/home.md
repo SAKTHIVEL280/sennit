@@ -48,11 +48,12 @@ The interface says “card” for a widget.
 | Habits | This week, days in a row |
 
 - **Every card also has** its own size and five backgrounds: none, outline, gray, solid or any of 24 colors. The same card can be added more than once in different styles.
-- **Changing one.** **Owner decision, 25 December 2026:** cards change only in **Edit Home**. Outside it nothing can be moved, resized or removed by accident. There, use the buttons on the card or right-click it. Move it by dragging its heading or with its two arrows. Every change can be undone.
+- **Changing one.** **Owner decision, 25 December 2026:** cards change only in **Edit Home**. Outside it nothing can be moved, resized or removed by accident. There, use the buttons on the card or right-click it. Every change can be undone.
+- **Any place.** **Owner decision, 25 December 2026:** a card stands anywhere on the eight columns. Gaps stay as the person left them, and cards never overlap. Drag a card by its name: it follows the pointer, and a dashed outline shows where it will land. The arrow keys on its handle and the four buttons in its menu do the same. A card in the way takes the place that became free if it fits there, else it moves down. A new card takes the first free cells. Homes saved before this keep the look they had.
 - **Any size.** Home has eight columns. Drag the corner of a card, use the arrow keys on that corner, or use the two sliders in its menu, from the smallest size that works up to eight wide and eight high. Undo brings the old size back.
 - **The content uses the size.** Clock, timer, countdown and calendar grow with their card. Lists show more rows and scroll when there are too many. A card never cuts words. If they need more room, it becomes higher.
-- **Cards keep their size.** A clock two columns wide leaves the rest of the row to the next card. People who prefer no gaps can choose **Cards grow to fill them**. This replaces the earlier rule that always stretched cards.
-- **Windows.** Rows become a little higher to use a tall page. When Home is narrower than 560 pixels it has fewer columns and cards grow to fill them. The chosen sizes come back with the room.
+- **Cards keep their size.** People who prefer no gaps can choose **Cards grow to fill them**. The real gaps then show only while a card is being moved.
+- **Windows.** Rows become a little higher to use a tall page. When the cards have less than 560 pixels, they follow each other in fewer columns, from top to bottom as they stood, and grow to fill them. Moving one there changes its place in that order. The chosen places and sizes come back with the room.
 - Styles change how records look, never what is stored. Habits and countdowns are new kinds of records, so the data manager must list, export and clear them.
 - Recently closed never lists private pages and forgets when history is cleared.
 - The calculator reads arithmetic only. It never runs what is typed as code.
