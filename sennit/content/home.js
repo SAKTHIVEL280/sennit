@@ -271,18 +271,38 @@
       this.drawButton();
     },
 
+    /**
+     * Which cards have nothing to say now. They keep their place in what is saved, and all are there while someone edits.
+     * A new window shows no card until each knows, or everything below a late one would jump. After half a second it does.
+     */
+    findEmpty() {
+      const empty = this.editing ? [] : this.saved.cards.map(card => [card.id, gSennit.cards[card.kind]?.isEmpty?.()]);
+      this.isKnown ||= !empty.some(([, is]) => is === null);
+      if (!this.isKnown && !this.grid.hasAttribute("waiting")) {
+        setTimeout(() => {
+          this.isKnown = true;
+          this.refresh();
+        }, 500);
+      }
+      this.grid.toggleAttribute("waiting", !this.isKnown);
+      return empty.filter(([, is]) => is || is === null).map(([id]) => id);
+    },
+
     /** Draws the cards from top to bottom. One that is there already stays the same element, with what is typed in it. */
     drawCards() {
       const home = spaces.now.home ? spaces.now.id : "";
-      const now = JSON.stringify([home, this.saved, spaces.now.color, spaces.now.theme, matchMedia(DARK).matches]);
+      const hidden = this.findEmpty();
+      const now = JSON.stringify([home, hidden, this.saved, spaces.now.color, spaces.now.theme, matchMedia(DARK).matches]);
       if (this.element.hidden || this.page.hidden || now == this.drawn) {
         this.refresh();
         return;
       }
       this.drawn = now;
+      this.gone = String(hidden);
       const old = this.boxes;
       this.boxes = new Map();
-      const shown = this.settled(this.saved).cards.filter(card => gSennit.cards[card.kind]).sort(HomeRules.inOrder);
+      const all = this.settled(this.saved).cards.filter(card => gSennit.cards[card.kind]).sort(HomeRules.inOrder);
+      const shown = HomeRules.without(all, hidden);
       for (const [at, card] of shown.entries()) {
         // Ids are unique within one Home only, and Spaces can have their own.
         const same = old.get(card.id)?.home == home && old.get(card.id).card.kind == card.kind;
@@ -368,6 +388,10 @@
       clearTimeout(this.timer);
       this.timer = 0;
       if (this.element.hidden || this.page.hidden) {
+        return;
+      }
+      if (String(this.findEmpty()) != this.gone) {
+        this.drawCards();
         return;
       }
       let grew = false;
@@ -475,6 +499,7 @@
 
     drawButton() {
       byId("home-button")?.setAttribute("aria-pressed", /^(empty|overlay)/.test(this.surface));
+      gSennit.pickUp.drawButton();
     },
   };
 }

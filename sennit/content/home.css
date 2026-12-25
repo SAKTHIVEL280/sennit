@@ -85,6 +85,10 @@
   .cards {
     position: relative;
     display: grid;
+
+    &[waiting] {
+      visibility: hidden;
+    }
   }
 
   /* A lone button starts where the cards start. It stays in view however long Home is. */
@@ -278,6 +282,33 @@
       overflow: hidden auto;
       scrollbar-width: thin;
     }
+  }
+
+  /* The next step is the largest text on Home. */
+  .statement {
+    margin-block: calc(31px - 0.5lh) var(--sennit-space-4); /* The line ends beside the middle of the first line, at every size (pick-up.js, line). */
+    font: var(--sennit-weight-statement) calc(var(--sennit-text-statement) * var(--scale, 1)) / 1.19 var(--sennit-font-display);
+    overflow-wrap: anywhere;
+    text-align: match-parent;
+    text-wrap: balance;
+
+    &.long {
+      max-height: 8lh;
+      overflow: hidden auto;
+      scrollbar-width: thin;
+      font-size: calc(var(--sennit-text-title) * var(--scale, 1));
+      line-height: 1.4;
+      text-wrap: pretty;
+    }
+
+    @container (width < 420px) {
+      font-size: calc(var(--sennit-text-title) * var(--scale, 1));
+      line-height: 1.4;
+    }
+  }
+
+  .sennit-row.beside {
+    padding-inline-start: 44px; /* under the words, past the line */
   }
 
   .big {

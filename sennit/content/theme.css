@@ -1562,3 +1562,79 @@ menuseparator[sennit-double] {
     list-style-image: url("chrome://browser/content/sennit/mark-16-dark.svg");
   }
 }
+
+/* "Pick up here" (docs/identity.md). In the bar its words stand beside its mark. In a column it is an icon, and a
+   narrow bar leaves it to the menu (docs/engineering/design-system.md). */
+#sennit-pick-up {
+  list-style-image: url("chrome://browser/content/sennit/pick-up.svg");
+
+  &:not([disabled]) > .toolbarbutton-icon {
+    fill: var(--sennit-color-action);
+  }
+
+  :root[sennit-column][sennit-tight] #nav-bar-customization-target > & {
+    display: none;
+  }
+}
+
+:root[sennit]:not([sennit-column], [customizing]) #nav-bar-customization-target > #sennit-pick-up {
+  align-items: center;
+  height: var(--sennit-control-height);
+  margin-block: auto;
+  margin-inline: var(--sennit-space-1);
+  padding: 0 var(--sennit-space-3) 0 var(--sennit-space-2) !important;
+  border-radius: var(--sennit-radius-control);
+
+  &:not([disabled]):hover {
+    background-color: var(--sennit-color-hover);
+  }
+
+  &:not([disabled]):is(:hover:active, [open]) {
+    background-color: var(--sennit-color-divider);
+  }
+
+  &:-moz-locale-dir(rtl) {
+    padding: 0 var(--sennit-space-2) 0 var(--sennit-space-3) !important;
+  }
+
+  /* One ring around both. Firefox gives the mark and the words one each. */
+  outline: var(--toolbarbutton-outline);
+  outline-offset: var(--toolbarbutton-outline-offset);
+
+  > :is(.toolbarbutton-icon, .toolbarbutton-text) {
+    outline-width: 0 !important;
+  }
+
+  &:not([disabled]):hover {
+    outline-color: var(--toolbarbutton-outline-color-hover);
+  }
+
+  &:not([disabled]):is(:hover:active, [open]) {
+    outline-color: var(--toolbarbutton-outline-color-active);
+  }
+
+  &:focus-visible {
+    outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
+    outline-offset: -2px;
+  }
+
+  > .toolbarbutton-icon {
+    width: 16px;
+    height: 16px;
+    padding: 0 !important;
+    background: none !important;
+  }
+
+  > .toolbarbutton-text {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    padding-inline-start: 6px;
+    background: none !important;
+    font-size: var(--sennit-text-body);
+  }
+
+  @media (width < 900px) {
+    display: none;
+  }
+}

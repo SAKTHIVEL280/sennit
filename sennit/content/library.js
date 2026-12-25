@@ -22,8 +22,9 @@
     async did(text, change) {
       try {
         const result = await change;
-        gSennit.say(text, () => this.did("Undone", result.undo()));
-        return result;
+        // An undo that gives no way back is the end of it.
+        gSennit.say(text, result?.undo && (() => this.did("Undone", result.undo())));
+        return result ?? true;
       } catch (error) {
         gSennit.say(this.explain(error));
         return null;

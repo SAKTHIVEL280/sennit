@@ -11,6 +11,7 @@
 if (gSennit.library.store) {
   const { Bookmarks } = ChromeUtils.importESModule("resource:///modules/sennit/Bookmarks.sys.mjs");
   const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs");
+  const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { h, home, icon, library, spaces } = gSennit;
   const { button, choice, drops, tick } = gSennit.controls;
   const { count, cut, empty, format, list, row, siteIcon, firstDay } = gSennit.cardParts;
@@ -26,6 +27,8 @@ if (gSennit.library.store) {
     lists.set(kind, entry);
     const rows = await (kind == "bookmark" ? Bookmarks.list() : store.list(kind)).catch(error => {
       gSennit.say("Your library could not be read, so some cards stay empty");
+      entry.failed = true;
+      home.refresh();
       throw error;
     });
     if (lists.get(kind) == entry && !window.closed) {
@@ -481,7 +484,82 @@ if (gSennit.library.store) {
     return library.did("Added to Shortcuts on Home", add());
   };
 
+  // Pick up here
+
+  /** The open next steps of a Space, the latest first. Those of a deleted Space are in every one, so none is lost. */
+  const stepsOf = space => {
+    const known = id => id == space || !Spaces.all.some(s => s.id == id);
+    return read("step")?.filter(step => step.state == "open" && known(step.space)).sort((a, b) => b.created - a.created);
+  };
+  const turned = new Map(); // Which one of them a Space shows. Not saved, so the latest is first again next time.
+
+  gSennit.nextStep = space => stepsOf(space)?.[0]?.text ?? "";
+
+  const savedText = (created, now) => {
+    const day = new Date(created);
+    const days = HomeRules.daysUntil(HomeRules.isoDay(day), now);
+    const year = day.getFullYear() == now.getFullYear() ? undefined : "numeric";
+    return days == 0 ? "Saved today" : days == -1 ? "Saved yesterday" : `Saved on ${format(day, { day: "numeric", month: "long", year })}`;
+  };
+
+  /** Shows the pages that are open in this Space already, and opens the others beside them with their logins. */
+  const pickUp = pages => {
+    const tabs = pages.map(
+      page =>
+        gBrowser.visibleTabs.find(tab => tab.linkedBrowser.currentURI.spec == page.url) ??
+        gBrowser.addTrustedTab(page.url, { userContextId: gSennit.bookmarks.loginsOf(page) })
+    );
+    gBrowser.selectedTab = tabs[0];
+  };
+
   Object.assign(gSennit.cards, {
+    next: {
+      icon: "pick-up",
+      every: () => "minute",
+      isEmpty() {
+        const steps = stepsOf(spaces.now.id);
+        const known = steps && (!steps.length || read("bookmark"));
+        return known ? !steps.length : ["step", "bookmark"].some(kind => lists.get(kind)?.failed) || null;
+      },
+      read() {
+        const steps = stepsOf(spaces.now.id);
+        const marks = read("bookmark");
+        if (!steps?.length || !marks) {
+          return null;
+        }
+        const step = steps[(turned.get(spaces.now.id) ?? 0) % steps.length];
+        const pages = step.bookmarks.map(id => marks.find(mark => mark.id == id)).filter(Boolean);
+        return { step, pages, others: steps.length - 1, when: savedText(step.created, new Date()) };
+      },
+      draw(card, shown, box) {
+        box.when ??= h("span", { class: "muted small" });
+        box.element.querySelector("header h3").after(box.when);
+        box.when.textContent = shown?.when ?? "";
+        if (!shown) {
+          return [empty("The next step you save in this Space stands here.")];
+        }
+        const { step, pages, others } = shown;
+        const drawn = card.style == "page" && pages.length > 0;
+        const words = h("p", { class: `statement${step.text.length > 160 ? " long" : ""}`, dir: "auto", tabindex: step.text.length > 160 ? 0 : null }, step.text);
+        const open = { 1: "Open the page", 2: "Open both pages" }[pages.length] ?? `Open all ${pages.length} pages`;
+        const done = () => library.did("Marked done. The pages stay in your bookmarks.", store.change(step, { state: "done" }));
+        const turn = () => {
+          turned.set(spaces.now.id, (turned.get(spaces.now.id) ?? 0) + 1);
+          home.refresh();
+        };
+        return [
+          h("div", { class: drawn ? "sennit-path" : "" }, drawn && gSennit.pickUp.line(pages.length), ...(drawn ? pages.map(gSennit.pickUp.source) : []), words),
+          h(
+            "div",
+            { class: `sennit-row${drawn ? " beside" : ""}` },
+            pages.length > 0 && button("open", open, () => pickUp(pages), { class: "sennit-button main" }),
+            button("done", "Mark done", done),
+            others > 0 && button("turn", `Show another (${others})`, turn)
+          ),
+        ];
+      },
+    },
+
     tasks: {
       icon: "list-check",
       every: () => "minute",

@@ -174,7 +174,7 @@ export const HomeRules = {
     const cards = Array.isArray(saved?.cards)
       ? saved.cards.filter(known).map(c => makeCard(c.kind, c))
       : [
-          makeCard("next"),
+          makeCard("next", { w: 8 }),
           makeCard("clock", { w: 4, h: 2 }),
           makeCard("sites", { w: 4, h: 2 }),
           makeCard("tasks", { h: 4 }),
@@ -189,6 +189,15 @@ export const HomeRules = {
       ids.add(card.id);
     }
     return { cards, look: cleanLook(saved?.look) };
+  },
+
+  /** The other cards, moved up over the rows that only the left out ones had. */
+  without(cards, ids) {
+    const rest = cards.filter(card => !ids.includes(card.id));
+    const rows = card => Array.from({ length: card.h }, (_, i) => card.y + i);
+    const used = new Set(rest.flatMap(rows));
+    const free = [...new Set(cards.filter(card => ids.includes(card.id)).flatMap(rows))].filter(row => !used.has(row));
+    return rest.map(card => ({ ...card, y: card.y - free.filter(row => row < card.y).length }));
   },
 
   /**
@@ -265,6 +274,14 @@ export const HomeRules = {
    * around it. One without, or on top of another, goes to the first free cells.
    */
   settle(cards) {
+    const fresh = cards.find(card => card.kind == "next" && !Number.isInteger(card.x));
+    const placed = cards.filter(card => Number.isInteger(card.x));
+    if (fresh && placed.length) {
+      // The next step goes first and takes the row. What has a place already moves down as far as it must.
+      const down = Math.max(0, fresh.h - Math.min(...placed.map(card => card.y)));
+      placed.forEach(card => (card.y += down));
+      Object.assign(fresh, { x: 0, y: 0, w: WIDE });
+    }
     const done = [];
     const free = card => card.x + card.w <= WIDE && !done.some(other => meets(card, other));
     const rest = cards.filter(card => !(Number.isInteger(card.x) && free(card) && done.push(card)));

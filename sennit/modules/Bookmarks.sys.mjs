@@ -12,8 +12,8 @@
  *   await Bookmarks.list({ search, collection, unread });    // newest first
  *   await Bookmarks.find(url);                               // or null
  *   await Bookmarks.change(bookmark, { title, url, folder, tags, reason, collections, unread });
- *   await Bookmarks.uses(bookmark);                          // tasks that point to it
- *   await Bookmarks.remove(bookmark, { tasks: false });      // true deletes those tasks as well
+ *   await Bookmarks.uses(bookmark);                          // tasks and next steps that point to it
+ *   await Bookmarks.remove(bookmark, { tasks: false });      // true deletes those tasks and steps too
  *   await Bookmarks.lost();                                  // deleted without Sennit, but with a reason
  *   await Bookmarks.recover(bookmark);
  *
@@ -130,6 +130,8 @@ function setTags(url, tags) {
   }
 }
 
+const stepsOf = async id => (await LibraryStore.list("step")).filter(step => step.bookmarks.includes(id));
+
 /** Brings a record to what Firefox has. A bookmark that went away is only asked about when there is something to lose. */
 async function follow(record, own) {
   if (own && (record.lost || own.title != record.title || own.url != record.url)) {
@@ -141,7 +143,8 @@ async function follow(record, own) {
       }
     }
   } else if (!own && !record.lost) {
-    await (record.reason || record.collections.length || record.unread ? LibraryStore.change(record, { lost: true }) : LibraryStore.remove(record));
+    const needed = record.reason || record.collections.length || record.unread || (await stepsOf(record.id)).length;
+    await (needed ? LibraryStore.change(record, { lost: true }) : LibraryStore.remove(record));
   }
 }
 
@@ -245,8 +248,9 @@ async function remove(bookmark, tasks) {
     }
   };
   try {
-    for (const task of await Bookmarks.uses(bookmark)) {
-      undos.push((await (tasks ? LibraryStore.remove(task) : LibraryStore.change(task, { bookmark: null }))).undo);
+    for (const use of await Bookmarks.uses(bookmark)) {
+      const without = use.kind == "step" ? { bookmarks: use.bookmarks.filter(id => id != bookmark.id) } : { bookmark: null };
+      undos.push((await (tasks ? LibraryStore.remove(use) : LibraryStore.change(use, without))).undo);
     }
     // Firefox first. A stop here leaves the reason in the Library, and the next start asks what to do with it.
     if (own) {
@@ -334,7 +338,8 @@ export const Bookmarks = {
   remove: (bookmark, { tasks = false } = {}) => inTurn(() => remove(bookmark, tasks)),
 
   async uses(bookmark) {
-    return bookmark.id ? (await LibraryStore.list("task")).filter(t => t.bookmark == bookmark.id) : [];
+    const { id } = bookmark;
+    return id ? [...(await LibraryStore.list("task")).filter(task => task.bookmark == id), ...(await stepsOf(id))] : [];
   },
 
   async lost() {

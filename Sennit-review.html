@@ -358,8 +358,8 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>HOM-11 Card styles</td>
-<td>The cards that exist in M4</td>
-<td>M5 for Pick up here and the reading list, M6 for the timer and Today</td>
+<td>The cards that exist in M4, and Pick up here</td>
+<td>M5 for the reading list, M6 for the timer and Today</td>
 </tr>
 <tr>
 <td>HOM-15 The look of Home</td>
@@ -874,7 +874,7 @@ python3 checks/review.py
 <td>PUH-01</td>
 <td><a href="#identity">Pick up here</a></td>
 <td>The source and next step reappear together after restart</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 <tr>
 <td>PUH-02</td>
@@ -886,7 +886,7 @@ python3 checks/review.py
 <td>PUH-03</td>
 <td>Home card for the next step</td>
 <td>Hiding the card keeps the bookmark</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 <tr>
 <td>PUH-04</td>
@@ -2000,6 +2000,7 @@ python3 checks/review.py
 <p>A developer can use the same control on a bug report to save a failing viewport width and the expected result. A student can leave a question on a paragraph and return to the source. People can write their own instruction or keep a suggested one. Preserve the visible source alongside the next step. The suggested next action changes with the work.</p>
 <p><strong>Interaction rule.</strong> Use a single bookmark record for the source, an optional next step for intent and a small, typed action for the return. A simple bookmark still takes one action. No required project, folder, date or generated summary. Saving never closes the current tab. Existing <a href="#design">saved sets</a> become a way to attach several links to this record. Do not create another inbox.</p>
 <p><strong>Visual identity.</strong> Use a continuous line with two open endpoints beside the words “Pick up here”. The first endpoint marks the source. The second marks the next action. Reuse it in the bookmark editor, Home and search results. Keep the text label available at every scale. A monochrome version and explicit state text must work without color or motion. Avoid adopting another browser’s signature sidebar geometry. Test recognition with the name and logo hidden.</p>
+<p><strong>Built so far.</strong> The button beside the address and the entry in the menu open a small form. It asks “What will you do next?” and offers the other pages of the same tab group. Enter saves, and Undo takes back the step and every bookmark it made. When saving fails, the words stay in the form and nothing is left behind. With Peek open it saves the page in Peek. Home shows the step with its pages, also after a restart. Private windows have neither the button nor the entry. <strong>Compare</strong>, a kept result such as a failing width, and the entry in the menu of a tab are not built (PUH-02, PUH-04). Seen in Firefox for Linux, not yet in Windows.</p>
 <h2>What other products and studies change about the proposal</h2>
 <div><table>
 <thead>
@@ -2355,7 +2356,7 @@ python3 checks/review.py
 <li><strong>The address in the column (owner decision, 25 December 2026).</strong> It shows only the site, as in Zen: <code>example.org</code> in place of <code>https://www.example.org/letters/2026?page=3</code>. A click, Ctrl+L or typing brings all of it, and resting the pointer on it shows it too. <code>http://</code> stays in front of a site that is not protected. Zen shows the whole address there. An address that is no website, such as <code>about:config</code>, stays whole.</li>
 <li>If the site’s name alone is too long, its start is cut and its end stays, because the end says whose site it is.</li>
 <li>The star and a button that copies the address come with the pointer or the keyboard. The shield and the mark of a container always stay.</li>
-<li><strong>The buttons are always one row (owner decision, 25 December 2026).</strong> When the column gets too narrow, the last ones go behind a » at its end. A click on it opens a small popup with their names. Home goes first and Forward after it. Back, Reload, the menu and the extensions always stay. They come back when there is room. With the six buttons a new profile has, the » appears below 228 pixels.</li>
+<li><strong>The buttons are always one row (owner decision, 25 December 2026).</strong> When the column gets too narrow, the last ones go behind a » at its end. A click on it opens a small popup with their names. Home goes first and Forward after it. Back, Reload, the menu and the extensions always stay. They come back when there is room. A new profile has seven buttons, which fit from 252 pixels on. In a narrower column Pick up here leaves first and stays in the menu, and below 228 pixels the » appears.</li>
 <li>Everything stands on the two lines of the tabs. The shield is above the site icons, the name of the site above the titles, and the star or the mark of the container above the close buttons. The first button stands on the same line, and a full row ends on the other one at every width.</li>
 <li>The address field keeps Sennit’s own colors on every Space color.</li>
 <li>Pick up here is an icon without words here, and the menu, prompts and site information open beside the column.</li>
@@ -2954,7 +2955,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 </table></div>
 <p><strong>Two settings pages (owner decision, 25 December 2026).</strong> <strong>Settings</strong> in the main menu opens <strong>Sennit Settings</strong>. It shows the browser as a small picture with its tabs, address, Home and Spaces where they stand in the window and in its real colors. A click on a part opens its settings beside the picture. The picture stands on the Space’s color at its full strength. Buttons below it name every section: Look, Tabs, Address, Home, Links, Spaces and Your data. A link leads to <strong>Engine Settings</strong> with Firefox’s sections for search, privacy, passwords, downloads, languages and permissions in Sennit’s colors, and from there a link leads back. Nothing stands in both: Firefox’s own choices for things that Sennit already offers are taken out, see One of each. Both are one document inside, so the search field finds the settings of both. A search that is cleared leads back to the section it began in (<code>settings.js</code>).</p>
 <p>Below 1000 pixels the settings stand under the picture. Undo is beside the heading.</p>
-<p><strong>Built so far.</strong> Everything in the table but the Pick up here button, which comes with its feature. The name, icon and logins of a Space open in the form for that Space. Other toolbar buttons are moved on Firefox’s own screen for that, without its choices for things Sennit has itself.</p>
+<p><strong>Built so far.</strong> Everything in the table. The name, icon and logins of a Space open in the form for that Space. Other toolbar buttons are moved on Firefox’s own screen for that, without its choices for things Sennit has itself.</p>
 <ul>
 <li><strong>Essentials</strong> are gray, take the color of their site’s icon, or have no fill. One or two can show their names, three or more have no room for them. The color of a site is drawn weaker if its name would be hard to read. A site with an icon in black, white and gray keeps the gray tile.</li>
 <li><strong>The close button</strong> is on the open tab and on the one under the pointer, or always on every tab. Tabs too narrow for it show it on the open one only.</li>
@@ -3138,6 +3139,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <p><a href="#README">Review index</a> · Proposed behavior and implementation tests</p>
 <h2>A useful empty window</h2>
 <p>An optional <strong>Pick up here</strong> card shows one chosen next step in this Space. A blank Home always wins. Hiding the card preserves the bookmark and leaves it accessible by local search.</p>
+<p><strong>Built so far.</strong> The card shows the newest step of the Space with its pages. <strong>Open the page</strong> brings them back, <strong>Mark done</strong> takes the step away and keeps the bookmarks, and <strong>Show another</strong> goes through the older ones. Without a step the card is not there and the cards below move up. Edit Home always shows it. Seen in Firefox for Linux, not yet in Windows.</p>
 <p>When the current Space has no open pages, show its local Home by default. Keep the address bar ready for typing. Rotating the tab strip or entering compact mode must preserve typed notes, active timers, widget ordering and keyboard focus. Reflow the grid temporarily without replacing the saved layout. A background widget must never steal focus.</p>
 <p><a href="https://connect.mozilla.org/t5/discussions/feedback-on-new-tab-experimentation-with-widgets/m-p/120507">Feedback on Firefox widgets</a> asks for resizing, rearrangement, notes and a timer people can still find while working. <a href="https://help.vivaldi.com/calendar/calendar-advanced/tasks-panel/">Vivaldi tasks</a> show how tasks and calendar views can share records. This supports testing flexible placement and a shared data model. It does not establish that everyone wants a dashboard.</p>
 <p>The interface says “card” for a widget.</p>

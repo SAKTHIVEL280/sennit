@@ -17,7 +17,7 @@ Remove:  never. This is the one door from the browser window to our code.
  
    <link rel="localization" href="branding/brand.ftl"/>
    <link rel="localization" href="browser/allTabsMenu.ftl"/>
-@@ -102,6 +107,22 @@
+@@ -102,6 +107,23 @@
  
    <script src="chrome://browser/content/global-scripts.js"></script>
    <script src="chrome://browser/content/browser-main.js"></script>
@@ -31,6 +31,7 @@ Remove:  never. This is the one door from the browser window to our code.
 +  <script src="chrome://browser/content/sennit/peek.js"></script>
 +  <script src="chrome://browser/content/sennit/library.js"></script>
 +  <script src="chrome://browser/content/sennit/bookmarks.js"></script>
++  <script src="chrome://browser/content/sennit/pick-up.js"></script>
 +  <script src="chrome://browser/content/sennit/data.js"></script>
 +  <script src="chrome://browser/content/sennit/home-cards.js"></script>
 +  <script src="chrome://browser/content/sennit/home.js"></script>
@@ -42,7 +43,7 @@ Remove:  never. This is the one door from the browser window to our code.
  # All sets except for popupsets (commands, keys, and stringbundles)
 --- a/browser/components/customizableui/CustomizableUI.sys.mjs
 +++ b/browser/components/customizableui/CustomizableUI.sys.mjs
-@@ -353,17 +353,12 @@
+@@ -353,17 +353,13 @@
      );
  
      let navbarPlacements = [
@@ -58,10 +59,11 @@ Remove:  never. This is the one door from the browser window to our code.
        "vertical-spacer",
        "urlbar-container",
 -      "spring",
++      "sennit-pick-up",
        "downloads-button",
        AppConstants.MOZ_DEV_EDITION ? "developer-button" : null,
        lazy.ippEnabled ? "ipprotection-button" : null,
-@@ -377,10 +372,7 @@
+@@ -377,10 +373,7 @@
          type: CustomizableUI.TYPE_TOOLBAR,
          overflowable: true,
          defaultPlacements: navbarPlacements,

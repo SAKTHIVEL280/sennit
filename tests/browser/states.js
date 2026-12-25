@@ -22,7 +22,7 @@ const check = (screen, root) => {
 };
 const visit = async (name, go, root = sheet) => { await go(); await wait(500); check(theme + name, root()); };
 await layout({ edge: "left" }, 1280, 800); await PlacesUtils.bookmarks.eraseEverything(); const paper = await open("Sample sizes"); gBrowser.selectedTab = paper;
-await PlacesUtils.bookmarks.insert({ parentGuid: PlacesUtils.bookmarks.unfiledGuid, url: url("Seed order"), title: "Seed order" }); await L.add("collection", { title: "Thesis" }); await L.add("task", { title: "Order seeds" }); await L.add("note", { text: "Plot 4 needs water" }); await L.add("habit", { title: "Stretch", days: [] });
+await PlacesUtils.bookmarks.insert({ parentGuid: PlacesUtils.bookmarks.unfiledGuid, url: url("Seed order"), title: "Seed order" }); await L.add("collection", { title: "Thesis" }); await L.add("task", { title: "Order seeds" }); await L.add("note", { text: "Plot 4 needs water" }); await L.add("habit", { title: "Stretch", days: [] }); for (const text of ["Ask Ines about plot 4", "Order the tape"]) await L.add("step", { text, bookmarks: [(await B.save({ url: url("Seed prices"), title: "Seed prices" })).bookmark.id], space: S.now.id });
 const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs"), home = gSennit.home, one = (await B.list())[0];
 for (theme of ["", "dark ", "contrast "]) {
 S.edit(S.now, { theme: { colors: ["#2560b0", "#1d9a88"], strength: 30, look: theme == "dark " ? "dark" : "light" } }); const contrast = theme == "contrast "; window.browsingContext.forcedColorsOverride = contrast ? "active" : "none"; await wait(300); gBrowser.selectedTab = paper; await wait(300);
@@ -30,7 +30,7 @@ await visit("window", () => {}, () => document.getElementById("sennit-spaces"));
 await visit("bookmarks", () => gSennit.bookmarks.open()); await visit("bookmark", () => gSennit.bookmarks.edit?.(one)); await visit("files", () => gSennit.bookmarks.files());
 await visit("containers", () => S.openContainers()); await visit("container", () => S.openContainer()); await visit("space", () => S.openForm(S.now)); await visit("new-space", () => S.openForm());
 await visit("data", () => gSennit.data.open()); await visit("tasks", () => gSennit.data.show("task")); await visit("clear", () => gSennit.data.askToClear()); S.closeForm();
-await visit("shelf", () => gSennit.bookmarks.openShelf(), () => document.getElementById("sennit-shelf")); gSennit.bookmarks.closeShelf(); await visit("message", () => gSennit.say("Saved", () => {}), () => document.getElementById("sennit-message"));
+await visit("shelf", () => gSennit.bookmarks.openShelf(), () => document.getElementById("sennit-shelf")); gSennit.bookmarks.closeShelf(); await visit("pick up here", () => gSennit.pickUp.open(), () => document.getElementById("sennit-next")); gSennit.pickUp.close(); await visit("message", () => gSennit.say("Saved", () => {}), () => document.getElementById("sennit-message"));
 await visit("customize", () => gSennit.customize.open(), () => document.getElementById("sennit-customize")); gSennit.customize.close();
 await visit("peek", async () => { gSennit.peek.next = paper; gBrowser.addTrustedTab(url("Asks")); await wait(900); }, () => document.getElementById("sennit-peek-bar")); await gSennit.peek.close(); await wait(400);
 if (!home.isOpen) BrowserCommands.home(); await wait(400);

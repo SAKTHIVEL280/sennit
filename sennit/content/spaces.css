@@ -232,15 +232,12 @@
 }
 
 /* The shelf: bookmarks as tiles in the colors of their sites, just beside the button that opens it */
-#sennit-shelf {
+/* What opens beside a button and waits for an answer */
+.sennit-pop {
   position: fixed;
-  inset: auto auto 52px var(--sennit-space-2);
   box-sizing: border-box;
-  width: 376px;
   max-width: calc(100vw - 16px);
-  max-height: min(520px, 100vh - 68px);
   margin: 0;
-  padding: var(--sennit-space-3);
   border: 0;
   border-radius: calc(var(--sennit-radius-card) * 1.5);
   background: var(--sennit-color-surface);
@@ -248,6 +245,140 @@
   box-shadow: var(--sennit-shadow-raised);
   --sennit-color-hover: var(--sennit-lifted-hover);
   font: var(--sennit-weight-regular) var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
+}
+
+/* "Pick up here": the line from the pages to what comes next (docs/identity.md) */
+.sennit-path {
+  position: relative;
+  padding-inline-start: 44px;
+
+  > .sennit-line {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0;
+    overflow: visible;
+    fill: none;
+    stroke: var(--sennit-color-action);
+    stroke-width: 1.75;
+
+    :root:-moz-locale-dir(rtl) & {
+      transform: scaleX(-1);
+    }
+  }
+
+  > .source {
+    display: flex;
+    align-items: center;
+    gap: var(--sennit-space-2);
+    height: 24px;
+
+    > img {
+      flex: none;
+      -moz-context-properties: fill; /* The globe of a site without an icon */
+      fill: currentColor;
+    }
+
+    > .host {
+      flex: none;
+      max-width: 45%;
+      color: var(--sennit-color-text-muted);
+    }
+  }
+}
+
+#sennit-next {
+  inset: auto;
+  width: 400px;
+  max-height: calc(100vh - 16px);
+  padding: var(--sennit-space-4);
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sennit-color-control-border) transparent;
+
+  &:popover-open {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sennit-space-4);
+  }
+
+  h2 {
+    margin: 0;
+    font: var(--sennit-weight-statement) var(--sennit-text-title) / var(--sennit-line-title) var(--sennit-font-display);
+  }
+
+  .name {
+    display: block;
+    margin-block: var(--sennit-space-3) 6px;
+    font-weight: var(--sennit-weight-strong);
+  }
+
+  textarea {
+    display: block;
+    resize: none;
+  }
+
+  .cut {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sennit-wrong {
+    margin: 0;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  fieldset,
+  .sennit-row {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    padding-inline-start: 44px; /* on the line of the words */
+    border: 0;
+  }
+
+  fieldset {
+    max-height: 180px;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+  }
+
+  fieldset {
+    padding-inline-start: 36px; /* Each row has 8 px of its own, so its box stands on the line of the words. */
+  }
+
+  legend {
+    padding: 0;
+    padding-inline-start: var(--sennit-space-2);
+    color: var(--sennit-color-text-muted);
+  }
+
+  .sennit-choice {
+    gap: var(--sennit-space-2);
+    min-height: var(--sennit-control-height);
+    margin: 0;
+    padding: 0 var(--sennit-space-2);
+    border-radius: var(--sennit-radius-control);
+    background: none;
+    box-shadow: none;
+    font-weight: var(--sennit-weight-regular);
+
+    &:hover {
+      background: var(--sennit-color-hover);
+    }
+  }
+}
+
+#sennit-shelf {
+  inset: auto auto 52px var(--sennit-space-2);
+  width: 376px;
+  max-height: min(520px, 100vh - 68px);
+  padding: var(--sennit-space-3);
 
   &:popover-open {
     display: flex;
@@ -748,7 +879,7 @@
   }
 
   /* On a card it is set into it. */
-  :is(.group, .menu, .card, #sennit-shelf) & {
+  :is(.group, .menu, .card, .sennit-pop) & {
     background: var(--sennit-color-sink);
     box-shadow: none;
   }
@@ -1140,10 +1271,20 @@ textarea.sennit-field {
     }
 
     #home-button[aria-pressed="true"] > .toolbarbutton-icon,
+    #sennit-pick-up:is(:hover:active, [open]):not([disabled]),
     .sennit-space.over,
     .grid button[aria-pressed="true"] {
       background-color: Highlight;
       color: HighlightText;
+      forced-color-adjust: none; /* Or a box in the color of the window stands behind the words. */
+
+      > .toolbarbutton-icon {
+        fill: HighlightText;
+      }
+    }
+
+    .sennit-pop {
+      outline: 1px solid CanvasText;
     }
 
     #tabbrowser-tabs[expanded] .tabbrowser-tab[pinned]:hover:not([selected], [multiselected]) .tab-background {

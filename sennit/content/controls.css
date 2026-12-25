@@ -869,7 +869,7 @@
 
 /* A press darkens what is under it, or lightens it on a dark ground. The shrinking of a button alone would not show
    when the person wants less movement. */
-:is(#sennit-home, #sennit-sheet, #sennit-shelf, #sennit-customize, #sennit-message, #sennit-spaces, #sennit-peek-bar, .sennit-settings) button:active:enabled {
+:is(#sennit-home, #sennit-sheet, .sennit-pop, #sennit-customize, #sennit-message, #sennit-spaces, #sennit-peek-bar, .sennit-settings) button:active:enabled {
   box-shadow: inset 0 0 0 100vmax color-mix(in srgb, currentColor 12%, transparent);
 }
 
@@ -1048,8 +1048,8 @@
   }
 
   /* The ground under the pointer has no color of its own here, so a line answers it, and a wider one answers a press. */
-  :is(#sennit-home, #sennit-sheet, #sennit-shelf, #sennit-customize, #sennit-message, #sennit-spaces, #sennit-peek-bar, .sennit-settings) :is(button, input):hover:enabled:not(:focus-visible, .sennit-field),
-  :is(#sennit-home, #sennit-sheet, #sennit-shelf, #sennit-customize, #sennit-message, #sennit-spaces, #sennit-peek-bar, .sennit-settings) label:hover > :is(input:not(:checked) + span, input:not(:checked) + .drawing) {
+  :is(#sennit-home, #sennit-sheet, .sennit-pop, #sennit-customize, #sennit-message, #sennit-spaces, #sennit-peek-bar, .sennit-settings) :is(button, input):hover:enabled:not(:focus-visible, .sennit-field),
+  :is(#sennit-home, #sennit-sheet, .sennit-pop, #sennit-customize, #sennit-message, #sennit-spaces, #sennit-peek-bar, .sennit-settings) label:hover > :is(input:not(:checked) + span, input:not(:checked) + .drawing) {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }
@@ -1059,7 +1059,7 @@
     color: ButtonText;
   }
 
-  :is(#sennit-home, #sennit-sheet, #sennit-shelf, #sennit-customize, #sennit-message, #sennit-spaces, #sennit-peek-bar, .sennit-settings) button:active:enabled:not(.sennit-field) {
+  :is(#sennit-home, #sennit-sheet, .sennit-pop, #sennit-customize, #sennit-message, #sennit-spaces, #sennit-peek-bar, .sennit-settings) button:active:enabled:not(.sennit-field) {
     outline: 4px solid Highlight;
     outline-offset: -4px;
   }

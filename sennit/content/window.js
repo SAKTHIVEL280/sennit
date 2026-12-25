@@ -57,6 +57,7 @@ var gSennit = {
     this.spaces.init();
     this.peek.init();
     this.bookmarks.init();
+    this.pickUp.init();
     this.addCustomize();
     // The lower edge of a split page calls 127.0.0.1 "Not Secure", while the shield calls it secure.
     gBrowser.addTabsProgressListener({
@@ -203,11 +204,12 @@ var gSennit = {
     this.width = this.Layout.clampWidth(width);
     this.root.style.setProperty("--sennit-side", `${this.width}px`);
     this.divider.setAttribute("aria-valuenow", this.width);
-    // Between the two lines of the tabs, each 24 pixels from an edge, fit so many buttons of 36 pixels or a little more.
-    const steps = Math.floor((this.width - 48) / 36);
+    // Between the two lines of the tabs, each 24 pixels from an edge, fit so many buttons of 34 pixels or a little more.
+    const steps = Math.floor((this.width - 48) / 34);
     this.root.style.setProperty("--sennit-button", `${(this.width - 48) / steps}px`);
     if (steps != this.steps) {
       this.steps = steps;
+      this.root.toggleAttribute("sennit-tight", steps < 6); // No room for all seven, so "Pick up here" stays in the menu.
       this.fitButtons();
     }
   },

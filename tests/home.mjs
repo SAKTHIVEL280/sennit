@@ -174,4 +174,19 @@ assert.deepEqual([days.length, days[0].getDate(), days[0].getMonth(), days.at(-1
 assert.equal(HomeRules.month(new Date(2026, 1, 10), 0)[0].getDay(), 0);
 assert.equal(HomeRules.month(new Date(2026, 1, 10), 1, true).length, 7);
 
+// A next step comes and goes by itself. Without one, the cards below move up, but only over rows that nothing else uses.
+{
+  const at = (id, y, h) => ({ id, x: 0, y, w: 4, h });
+  const ys = cards => cards.map(c => [c.id, c.y]);
+  assert.deepEqual(ys(HomeRules.without([at("a", 0, 2), at("next", 2, 3), at("b", 5, 2)], ["next"])), [["a", 0], ["b", 2]]);
+  assert.deepEqual(ys(HomeRules.without([at("next", 0, 3), { ...at("beside", 0, 2), x: 4 }, at("b", 3, 2)], ["next"])), [["beside", 0], ["b", 2]]);
+  assert.deepEqual(ys(HomeRules.without([at("a", 0, 2), at("b", 4, 2)], [])), [["a", 0], ["b", 4]]); // A gap that someone left stays.
+  // A Home that was arranged before this card existed shows it first, and nothing changes its order.
+  const old = [{ kind: "next", id: "n", w: 8, h: 3 }, { kind: "tasks", id: "t", x: 0, y: 0, w: 4, h: 3 }, { kind: "notes", id: "o", x: 4, y: 1, w: 4, h: 3 }];
+  assert.deepEqual(HomeRules.settle(old).map(c => [c.id, c.x, c.y]), [["n", 0, 0], ["t", 0, 3], ["o", 4, 4]]);
+  // It fills the row, and a gap at the top that is already there is used before anything moves.
+  const gap = [{ kind: "next", id: "n", w: 6, h: 3 }, { kind: "tasks", id: "t", x: 0, y: 2, w: 4, h: 3 }];
+  assert.deepEqual(HomeRules.settle(gap).map(c => [c.id, c.y, c.w]), [["n", 0, 8], ["t", 3, 4]]);
+}
+
 console.log(`PASS Home: ${cases} situations, ${rows.length} rows, 800 arrangements of cards`);

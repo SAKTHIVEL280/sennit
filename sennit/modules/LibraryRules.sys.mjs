@@ -53,6 +53,8 @@ const list = (type, most) => value => {
   return value.map(type);
 };
 
+const ids = value => [...new Set(list(id, 1000)(value))];
+
 const title = text(500, { needed: true });
 const space = maybe(id);
 
@@ -61,6 +63,8 @@ const KINDS = {
   task: { title, due: maybe(date), space, source: maybe(address), bookmark: maybe(id) },
   habit: { title, days: value => [...new Set(list(date, 20000)(value))].sort(), space },
   countdown: { title, date, space },
+  // "Pick up here": what to do next, and the bookmarks it belongs to, in the order they were chosen.
+  step: { text: text(2000, { needed: true }), bookmarks: ids, space },
   collection: { title },
   // What Sennit adds to a bookmark of Firefox's, with a copy of its address and title (ADR 6). `pending`: Firefox
   // does not have this address and title yet. `lost`: the bookmark was deleted without Sennit.
@@ -69,7 +73,7 @@ const KINDS = {
     url: address,
     title: text(4096),
     reason: text(2000),
-    collections: value => [...new Set(list(id, 1000)(value))],
+    collections: ids,
     unread: yes,
     container: value => (value === undefined ? 0 : Number.isSafeInteger(value) && value >= 0 ? value : fail("container")),
     space,

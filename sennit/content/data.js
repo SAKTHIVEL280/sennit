@@ -18,12 +18,13 @@
     task: ["task", "tasks"],
     habit: ["habit", "habits"],
     countdown: ["countdown", "countdowns"],
+    step: ["next step", "next steps"],
     collection: ["collection of bookmarks", "collections of bookmarks"],
     bookmark: ["record of a bookmark", "records of bookmarks"],
   };
   const counted = (kind, n) => `${n} ${WORDS[kind][n == 1 ? 0 : 1]}`;
   const size = bytes => DownloadUtils.convertByteUnits(bytes).join(" ");
-  const SIGNS = { note: "notes", task: "receipt", habit: "leaf", countdown: "calendar", collection: "books", bookmark: "bookmark" };
+  const SIGNS = { note: "notes", task: "receipt", habit: "leaf", countdown: "calendar", step: "pick-up", collection: "books", bookmark: "bookmark" };
 
   gSennit.data = {
     async open() {
@@ -86,7 +87,7 @@
             ...all.slice(0, most).map(record => {
               const name = record.title || record.text.trim().split("\n")[0].slice(0, 200) || "Empty note";
               const remove = async () => {
-                await library.did(`Deleted the ${kind}`, library.store.remove(record));
+                await library.did(`Deleted the ${WORDS[kind][0]}`, library.store.remove(record));
                 this.show(kind, most);
               };
               return row(null, name, { done: "Done", archived: "Archived" }[record.state], button("Delete", remove, { "aria-label": `Delete ${name}` }));

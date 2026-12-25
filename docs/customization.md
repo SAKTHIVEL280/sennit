@@ -25,7 +25,7 @@ Use the [layout specification](layouts.md) for the required combinations. Compac
 
 Below 1000 pixels the settings stand under the picture. Undo is beside the heading.
 
-**Built so far.** Everything in the table but the Pick up here button, which comes with its feature. The name, icon and logins of a Space open in the form for that Space. Other toolbar buttons are moved on Firefox’s own screen for that, without its choices for things Sennit has itself.
+**Built so far.** Everything in the table. The name, icon and logins of a Space open in the form for that Space. Other toolbar buttons are moved on Firefox’s own screen for that, without its choices for things Sennit has itself.
 
 - **Essentials** are gray, take the color of their site’s icon, or have no fill. One or two can show their names, three or more have no room for them. The color of a site is drawn weaker if its name would be hard to read. A site with an icon in black, white and gray keeps the gray tile.
 - **The close button** is on the open tab and on the one under the pointer, or always on every tab. Tabs too narrow for it show it on the open one only.

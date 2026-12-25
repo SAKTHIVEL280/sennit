@@ -20,6 +20,13 @@ bad("task", { title: "a", due: "2026-02-30" }, "a day that does not exist");
 bad("task", { title: "a", due: "tomorrow" }, "words as a date");
 assert.equal(R.check("task", { title: "a", due: "2028-02-29" }).due, "2028-02-29");
 
+// A next step holds the words and which bookmarks they belong to, in the order they were chosen.
+assert.deepEqual(R.check("step", { text: " Check the last train \n", bookmarks: ["b2", "b1", "b2"] }), { text: "Check the last train", bookmarks: ["b2", "b1"], space: null });
+bad("step", { bookmarks: ["b1"] }, "a next step without words");
+bad("step", { text: "  " }, "a next step of spaces");
+bad("step", { text: "a".repeat(2001) }, "a long next step");
+bad("step", { text: "a", bookmarks: ["https://site.example/"] }, "an address in place of a bookmark");
+
 // Addresses: ordinary websites only, and never with a password inside.
 for (const source of ["javascript:alert(1)", "file:///etc/passwd", "about:config", "https://ana:secret@site.example/", "not an address", "data:text/html,x"]) {
   bad("note", { text: "a", source }, source);

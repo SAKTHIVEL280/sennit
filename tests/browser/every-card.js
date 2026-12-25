@@ -6,7 +6,8 @@ await store.add("note", { text: "Paint: two liters\nBrushes\nTape" }); await sto
 S.create({ name: "Thesis", icon: "school", color: "green" }); S.switchTo(Spaces.all[0]); await wait(300);
 // The clock says its longest words, whatever the time is.
 const spoken = HomeRules.spoken; HomeRules.spoken = () => "Twenty-five past eleven"; is("it cannot say anything longer", Math.max(...Array.from({ length: 1440 }, (_, m) => spoken(Math.floor(m / 60), m % 60).length)), HomeRules.spoken().length);
-const bad = [], beside = [];
+const bad = [], beside = []; const { Bookmarks: B } = ChromeUtils.importESModule("resource:///modules/sennit/Bookmarks.sys.mjs");
+const page = await B.save({ url: "https://trains.example/", title: "Timetable of the night trains" }); await gSennit.library.store.add("step", { text: "Ask Ines whether plot 7 was measured after the tape was replaced", bookmarks: [page.bookmark.id], space: S.now.id }); await wait(300);
 for (const design of Object.keys(HomeRules.DESIGNS)) for (const [kind, { styles, min = [2, 2], w = 2, h = 2 }] of Object.entries(HomeRules.CARDS).filter(([kind]) => gSennit.cards[kind])) for (const style of Object.keys(styles)) {
   const sizes = new Map(); for (const [a, b] of [min, [w, h], [min[0], h], [w, min[1]], [w + 2, h + 2], [8, 6]]) sizes.set(`${a}x${b}`, [a, b]);
   for (const [size, [a, b]] of sizes) {

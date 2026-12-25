@@ -232,7 +232,7 @@
       const tab = gBrowser.selectedTab;
       this.shelf = h(
         "div",
-        { id: "sennit-shelf", popover: "manual", role: "dialog", "aria-label": "Bookmarks", onkeydown: event => this.moveOnShelf(event, find, results) },
+        { id: "sennit-shelf", class: "sennit-pop", popover: "manual", role: "dialog", "aria-label": "Bookmarks", onkeydown: event => this.moveOnShelf(event, find, results) },
         find,
         kinds,
         results,
@@ -255,15 +255,7 @@
       gSennit.fade(shelf);
       document.querySelectorAll(".sennit-ribbon").forEach(one => one.setAttribute("aria-expanded", "true"));
       find.focus();
-      // A click anywhere else closes it. A click on its own button does so by itself, and its menu belongs to it.
-      const away = event => {
-        if (!shelf.isConnected) {
-          window.removeEventListener("mousedown", away, true);
-        } else if (!shelf.contains(event.target) && !event.target.closest?.(".sennit-ribbon, menupopup")) {
-          this.closeShelf();
-        }
-      };
-      window.addEventListener("mousedown", away, true);
+      gSennit.clickAway(shelf, ".sennit-ribbon", () => this.closeShelf());
     },
 
     /** Down leads from the field to the tiles, the arrows move between them, Enter opens the first one found. */
@@ -291,10 +283,14 @@
 
     // The list
 
-    /** Opens with the container it was saved with, or with that of the Space when it is gone. */
+    /** The container it opens with: the one it was saved with, or that of the Space when it is gone. */
+    loginsOf(bookmark) {
+      const known = !bookmark.container || Containers.all.some(c => c.id == bookmark.container);
+      return known && bookmark.record ? bookmark.container : spaces.now.container;
+    },
+
     visit(bookmark, event) {
       const where = BrowserUtils.whereToOpenLink(event, false, true);
-      const known = !bookmark.container || Containers.all.some(c => c.id == bookmark.container);
       const isPage = isWeb(bookmark.url);
       if (!where.startsWith("tabshifted")) {
         spaces.closeForm();
@@ -302,7 +298,7 @@
       // A bookmark can also be a small script, which runs on the page that is open, as in Firefox.
       openTrustedLinkIn(bookmark.url, isPage && where == "current" ? "tab" : where, {
         allowInheritPrincipal: true,
-        userContextId: known && bookmark.record ? bookmark.container : spaces.now.container,
+        userContextId: this.loginsOf(bookmark),
       });
     },
 
@@ -488,24 +484,27 @@
       );
     },
 
-    /** Tasks that point to it are never deleted unasked. */
+    /** Tasks and next steps that point to it are never deleted unasked. */
     async remove(bookmark, back) {
       const gone = async tasks => {
         await library.did("Deleted the bookmark", Bookmarks.remove(bookmark, { tasks }));
         back();
       };
-      const tasks = await Bookmarks.uses(bookmark);
-      if (!tasks.length) {
+      const uses = await Bookmarks.uses(bookmark);
+      if (!uses.length) {
         await gone(false);
         return;
       }
+      const steps = uses.filter(use => use.kind == "step").length;
+      const tasks = uses.length - steps;
+      const what = [tasks && count(tasks, "task", "tasks"), steps && count(steps, "next step", "next steps")].filter(Boolean).join(" and ");
       const keep = button("Delete only the bookmark", () => gone(false));
       spaces.openSheet(
         [
           h("h1", { dir: "auto" }, `Delete ${bookmark.title || bookmark.url}?`),
-          h("p", {}, `${count(tasks.length, "task belongs", "tasks belong")} to it. Kept tasks stay as plain text.`),
-          h("ul", { class: "sennit-list" }, ...tasks.map(task => h("li", { dir: "auto" }, task.title))),
-          h("div", { class: "sennit-row" }, keep, button("Delete the tasks too", () => gone(true), { class: "sennit-button danger" }), button("Cancel", back)),
+          h("p", {}, `${what} ${uses.length == 1 ? "belongs" : "belong"} to it. What you keep stays as plain text.`),
+          h("ul", { class: "sennit-list" }, ...uses.map(use => h("li", { dir: "auto" }, use.title ?? use.text))),
+          h("div", { class: "sennit-row" }, keep, button(uses.length == 1 ? "Delete it too" : "Delete them too", () => gone(true), { class: "sennit-button danger" }), button("Cancel", back)),
         ],
         keep
       );

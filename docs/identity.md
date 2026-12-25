@@ -14,6 +14,8 @@ A developer can use the same control on a bug report to save a failing viewport 
 
 **Visual identity.** Use a continuous line with two open endpoints beside the words “Pick up here”. The first endpoint marks the source. The second marks the next action. Reuse it in the bookmark editor, Home and search results. Keep the text label available at every scale. A monochrome version and explicit state text must work without color or motion. Avoid adopting another browser’s signature sidebar geometry. Test recognition with the name and logo hidden.
 
+**Built so far.** The button beside the address and the entry in the menu open a small form. It asks “What will you do next?” and offers the other pages of the same tab group. Enter saves, and Undo takes back the step and every bookmark it made. When saving fails, the words stay in the form and nothing is left behind. With Peek open it saves the page in Peek. Home shows the step with its pages, also after a restart. Private windows have neither the button nor the entry. **Compare**, a kept result such as a failing width, and the entry in the menu of a tab are not built (PUH-02, PUH-04). Seen in Firefox for Linux, not yet in Windows.
+
 ## What other products and studies change about the proposal
 
 | Evidence | Consequence for Sennit |

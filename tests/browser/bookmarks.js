@@ -91,11 +91,12 @@ await M.open({ show: thesis }); is("one collection", rows().map(r => r[0]), ["Sa
 is("this one can be deleted", drop(), true);
 await press("Delete this collection");
 is("its bookmarks stay", [(await L.list("collection")).length, (await B.list()).length], [0, 4]);
-const mine = await B.find(kept.url); await L.add("task", { title: "Read page 4", bookmark: mine.id });
+const mine = await B.find(kept.url); await L.add("task", { title: "Read page 4", bookmark: mine.id }); const step = (await L.add("step", { text: "Ask about page 5", bookmarks: [mine.id] })).record;
 await M.edit(mine); await press("Delete bookmark");
-is("tasks are named first", sheet().innerText.includes("Read page 4"), true); await picture("tasks");
+is("tasks and next steps are named first", ["1 task and 1 next step belong to it", "Read page 4", "Ask about page 5"].filter(t => !sheet().innerText.includes(t)), []); await picture("tasks");
 await press("Delete only the bookmark");
 is("the task stays", [await B.find(kept.url), (await L.list("task")).map(t => [t.title, t.bookmark])], [null, [["Read page 4", null]]]);
+is("the next step too", [(await L.get(step.id)).text, (await L.get(step.id)).bookmarks], ["Ask about page 5", []]); await L.remove(await L.get(step.id));
 
 // Files
 const file = PathUtils.join(PathUtils.tempDir, `sennit-${Date.now()}.json`);

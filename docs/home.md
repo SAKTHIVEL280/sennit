@@ -6,6 +6,8 @@
 
 An optional **Pick up here** card shows one chosen next step in this Space. A blank Home always wins. Hiding the card preserves the bookmark and leaves it accessible by local search.
 
+**Built so far.** The card shows the newest step of the Space with its pages. **Open the page** brings them back, **Mark done** takes the step away and keeps the bookmarks, and **Show another** goes through the older ones. Without a step the card is not there and the cards below move up. Edit Home always shows it. Seen in Firefox for Linux, not yet in Windows.
+
 When the current Space has no open pages, show its local Home by default. Keep the address bar ready for typing. Rotating the tab strip or entering compact mode must preserve typed notes, active timers, widget ordering and keyboard focus. Reflow the grid temporarily without replacing the saved layout. A background widget must never steal focus.
 
 [Feedback on Firefox widgets](https://connect.mozilla.org/t5/discussions/feedback-on-new-tab-experimentation-with-widgets/m-p/120507) asks for resizing, rearrangement, notes and a timer people can still find while working. [Vivaldi tasks](https://help.vivaldi.com/calendar/calendar-advanced/tasks-panel/) show how tasks and calendar views can share records. This supports testing flexible placement and a shared data model. It does not establish that everyone wants a dashboard.

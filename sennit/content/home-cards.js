@@ -9,6 +9,8 @@
  *                nothing a person is typing in is ever replaced.
  *   draw(card, data, box)  the elements inside the card. One it gave before stays where it is, so an element
  *                that someone types in is made once and kept in the box
+ *   isEmpty()    whether the card stays away for now, because it has nothing to say. null: not known yet, and Home
+ *                waits for it, or every card below would jump
  *   every(card)  "second" or "minute" for a card that shows the time
  */
 
@@ -210,10 +212,10 @@
 
     spaces: {
       icon: "layout-sidebar",
-      read: () =>
+      read: card =>
         Spaces.all
           .filter(space => space.id != spaces.now.id)
-          .map(space => ({ id: space.id, name: space.name, icon: space.icon, color: space.color, open: spaces.openCount(space) })),
+          .map(space => ({ id: space.id, name: space.name, icon: space.icon, color: space.color, open: spaces.openCount(space), step: card.style == "steps" ? gSennit.nextStep?.(space.id) : "" })),
       draw: (card, others) =>
         others.length
           ? [
@@ -224,7 +226,7 @@
                     tile(space),
                     () => spaces.switchTo(Spaces.get(space.id)),
                     cut(space.name),
-                    card.style == "steps" && cut(count(space.open, "open tab", "open tabs"), "muted end")
+                    card.style == "steps" && cut(space.step || count(space.open, "open tab", "open tabs"), "muted end")
                   )
                 )
               ),

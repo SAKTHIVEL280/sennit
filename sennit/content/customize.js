@@ -18,6 +18,7 @@
   const PEEK = "sennit.peek.links";
   const PEEK_PLACE = "sennit.peek.place";
   const HOME = "home-button";
+  const PICK_UP = "sennit-pick-up";
   const LIGHT = [["", "Like Windows", "contrast"], ["light", "Light", "sun"], ["dark", "Dark", "moon"]];
   const clamp = value => Math.max(0, Math.min(1, value));
   const undos = [];
@@ -42,14 +43,16 @@
     act(() => Layout.save(before));
   };
 
-  const setHomeButton = on => {
-    const before = CustomizableUI.getPlacementOfWidget(HOME);
+  /** Home stands before the address, Pick up here after it. */
+  const setButton = id => on => {
+    const before = CustomizableUI.getPlacementOfWidget(id);
     if (on) {
-      CustomizableUI.addWidgetToArea(HOME, CustomizableUI.AREA_NAVBAR, CustomizableUI.getPlacementOfWidget("urlbar-container").position);
+      const address = CustomizableUI.getPlacementOfWidget("urlbar-container").position;
+      CustomizableUI.addWidgetToArea(id, CustomizableUI.AREA_NAVBAR, address + (id == HOME ? 0 : 1));
     } else {
-      CustomizableUI.removeWidgetFromArea(HOME);
+      CustomizableUI.removeWidgetFromArea(id);
     }
-    act(() => (before ? CustomizableUI.addWidgetToArea(HOME, before.area, before.position) : CustomizableUI.removeWidgetFromArea(HOME)));
+    act(() => (before ? CustomizableUI.addWidgetToArea(id, before.area, before.position) : CustomizableUI.removeWidgetFromArea(id)));
   };
 
   /** @returns {Function} the way back */
@@ -261,7 +264,8 @@
         group(
           side && drawnOne("address", ["", "", ""]),
           one("floating", "Click the address and it opens large in the middle of the window."),
-          tick("home", "Home button", !!CustomizableUI.getPlacementOfWidget(HOME), setHomeButton)
+          tick("home", "Home button", !!CustomizableUI.getPlacementOfWidget(HOME), setButton(HOME)),
+          tick("pick-up", "Pick up here button", !!CustomizableUI.getPlacementOfWidget(PICK_UP), setButton(PICK_UP))
         ),
         h("div", { class: "sennit-row" }, button("toolbar", "Other toolbar buttons", () => win().gCustomizeMode.enter())),
       ];

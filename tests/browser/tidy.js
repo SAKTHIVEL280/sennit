@@ -14,7 +14,7 @@ is("the main menu writes as large as the others", getComputedStyle(main.querySel
 
 // A window that is too narrow for the list below a small field
 await wide({}, 660); await wait(300); is("narrow: the address opens in the middle", gSennit.now.floating, true); gSennit.address.open(); await wait(300); is("with room for its list", gURLBar.getBoundingClientRect().width > 480, true); await picture("tidy-narrow"); gSennit.address.leave(new Event("x")); await wide({ floating: "never" }, 660); is("unless the person does not want it", gSennit.now.floating, false); await wide();
-await wide({ address: "column", width: 400 }); await wait(400); const edge = q => $(q).getBoundingClientRect(); is("a wide column: the last button ends where the first begins", Math.abs((edge("#PanelUI-menu-button").left - 0) - ($("#sidebar-container").getBoundingClientRect().width - edge("#home-button").right)) <= 1, true); await picture("tidy-wide"); 
+await wide({ address: "column", width: 400 }); await wait(400); const edge = q => $(q).getBoundingClientRect(); is("a wide column: the last button ends where the first begins", Math.abs((edge("#PanelUI-menu-button").left - 0) - ($("#sidebar-container").getBoundingClientRect().width - Math.max(...[...document.querySelectorAll("#nav-bar-customization-target > toolbarbutton")].map(e => e.getBoundingClientRect().right)))) <= 1, true); await picture("tidy-wide"); 
 gSennit.address.ask(); await wait(400); is("column: a new tab has no shield and no star", ["#trust-icon-container", "#star-button-box"].map(q => $(q).checkVisibility()), [false, false]); await picture("tidy-new-tab"); gSennit.address.finish(); await wait(300);
 
 // Home

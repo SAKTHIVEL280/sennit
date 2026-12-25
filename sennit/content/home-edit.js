@@ -30,6 +30,7 @@
     edit(on, event) {
       this.editing = on ? spaces.now.id : "";
       this.element.toggleAttribute("editing", on);
+      this.drawCards();
       this.drawEditButton();
       for (const box of this.boxes.values()) {
         box.inside.inert = on;

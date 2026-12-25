@@ -42,6 +42,18 @@ var gSennit = window.gSennit ?? {};
     svg.append(...parsed.documentElement.children);
     return svg;
   };
+  /** A click anywhere else closes it. A click on its own button does so by itself, and a menu belongs to it. */
+  const clickAway = (element, own, close) => {
+    const away = event => {
+      if (!element.isConnected) {
+        window.removeEventListener("mousedown", away, true);
+      } else if (!element.contains(event.target) && !event.target.closest?.(`${own}, menupopup`)) {
+        close();
+      }
+    };
+    window.addEventListener("mousedown", away, true);
+  };
+
   const tile = (of, full = false) =>
     h("span", { class: `sennit-tile${full ? " full" : ""}`, style: `--mark: var(--sennit-mark-${of.color})` }, icon(of.icon, 14));
 
@@ -324,6 +336,7 @@ var gSennit = window.gSennit ?? {};
 
   Object.assign(gSennit, {
     h,
+    clickAway,
     icon,
     tile,
     row,

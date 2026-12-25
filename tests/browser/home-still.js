@@ -27,6 +27,7 @@ for (const [name, width, height] of [["low", 1280, 480], ["small", 760, 480]]) {
   is(`${name}: at the end it has its words again`, [words(), box(button).bottom <= innerHeight], [true, true]); await picture(`home-${name}-end`);
 }
 await layout({ edge: "left" }, 1280, 600); home.scroller.scrollTop = 0; await wait(200); button.click(); await wait(300);
-is("Finish editing stays in view too", [button.textContent, box(button).bottom <= innerHeight, box(button).top >= 0], ["Finish editing", true, true]);
+const close = box($('[aria-label="Close Edit Home"]'));
+is("the way out stays in view", [button.textContent, close.height > 0 && close.top >= 0 && close.bottom <= innerHeight], ["Finish editing", true]);
 is("nothing shows through it", getComputedStyle(button).backgroundColor.startsWith("rgb("), true);
 is("and now the corners are there", [...element.querySelectorAll(".size")].every(e => e.checkVisibility()), true); await picture("home-editing-low");

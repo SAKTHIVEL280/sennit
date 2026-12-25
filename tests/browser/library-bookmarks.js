@@ -64,6 +64,17 @@ is("undo brings back all of it", [back.guid == target.guid, back.reason, back.fo
 await (await B.remove(back, { tasks: true })).undo();
 is("also when the task went with it", (await L.get(task.id)).bookmark == (await B.find(target.url)).id, true);
 
+// A next step holds on to its bookmarks
+const near = (await B.save({ url: "https://near.example/", title: "Near" })).bookmark, far = (await B.save({ url: "https://far.example/", title: "Far" })).bookmark;
+const step = (await L.add("step", { text: "Compare the prices", bookmarks: [near.id, far.id] })).record;
+is("next steps that use it are known", (await B.uses(far)).map(u => u.text), ["Compare the prices"]);
+const parted = await B.remove(near);
+is("the step keeps its words and its other page", [(await L.get(step.id)).text, (await L.get(step.id)).bookmarks], ["Compare the prices", [far.id]]);
+await parted.undo(); is("undo gives the page back, in its place", (await L.get(step.id)).bookmarks.length == 2 && (await L.get(step.id)).bookmarks[0] == (await B.find(near.url)).id, true);
+await F.remove((await B.find(near.url)).guid); await soon();
+is("deleted without Sennit, it is asked about, because the step needs it", (await B.lost()).map(b => b.title), ["Near"]);
+await B.recover((await B.lost())[0]); await L.remove(await L.get(step.id)); await B.remove(await B.find(near.url)); await B.remove(await B.find(far.url));
+
 // Two windows, and an impatient finger
 const shown = (await B.save({ url: "https://two.example/", title: "Two" })).bookmark;
 const linked = (await L.add("task", { title: "Compare", bookmark: shown.id })).record;

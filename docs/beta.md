@@ -29,7 +29,7 @@ Status values are **Not started**, **In progress**, **In test**, **Accepted** an
 | SPC-08 Close and restore | Tabs, undo and restore, with a plain empty view | M4, with the full Home decision table |
 | HOM-08 Data manager | Notes, tasks and layouts | Every milestone that stores something new |
 | HOM-09 Quick tools | Calculator, pinned sites and saved tasks | M5, with the reading list |
-| HOM-11 Card styles | The cards that exist in M4 | M5 for Pick up here and the reading list, M6 for the timer and Today |
+| HOM-11 Card styles | The cards that exist in M4, and Pick up here | M5 for the reading list, M6 for the timer and Today |
 | HOM-15 The look of Home | Plain, picture, pattern, lettering and spacing | M8, with the colors and blends of CUS-09 |
 | SPC-13 Peek | Everything except opening it beside the page | M7, with split view |
 
@@ -149,9 +149,9 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | BKM-02 | Collections, folders and tags | Deleting a collection keeps its bookmarks | In progress |
 | BKM-03 | Local search across titles, notes and tags | No search text leaves the computer | In progress |
 | BKM-04 | Duplicate handling, import and export | A round trip preserves folders, order and notes | In progress |
-| PUH-01 | [Pick up here](identity.md) | The source and next step reappear together after restart | Not started |
+| PUH-01 | [Pick up here](identity.md) | The source and next step reappear together after restart | In progress |
 | PUH-02 | Reopen a check, return to a question, compare two sources | Each action has its safe fallback | Not started |
-| PUH-03 | Home card for the next step | Hiding the card keeps the bookmark | Not started |
+| PUH-03 | Home card for the next step | Hiding the card keeps the bookmark | In progress |
 | PUH-04 | [Pick up here for several tabs](design.md) | A failed save never closes a tab | Not started |
 
 ### M6 Time
