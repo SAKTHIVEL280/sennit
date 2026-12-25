@@ -185,6 +185,7 @@ var gSennit = {
         divider.setPointerCapture(event.pointerId);
       }
     });
+    divider.addEventListener("mousedown", event => event.preventDefault()); // The mouse leaves no focus on it.
     divider.addEventListener("pointermove", event => {
       if (grab) {
         const moved = event.clientX - grab.x;

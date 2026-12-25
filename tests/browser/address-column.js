@@ -30,7 +30,7 @@ for (const how of [{ edge: "left" }, { edge: "right" }]) for (const width of [20
 
 // One row at every width. What has no room is behind the », in a small popup, and comes back.
 const nav = document.getElementById("nav-bar"), more = document.getElementById("nav-bar-overflow-button"), list = document.getElementById("widget-overflow-list");
-const row = () => [...nav.querySelectorAll(".toolbarbutton-1")].filter(seen).sort((a, b) => box(a).x - box(b).x).map(b => b.id), inside = () => [...list.children].map(b => b.id).filter(id => !["fxa-toolbar-menu-button", "alltabs-button"].includes(id)); // two that Firefox shows only at times
+const row = () => [...nav.querySelectorAll(".toolbarbutton-1")].filter(seen).sort((a, b) => box(a).x - box(b).x).map(b => b.id), inside = () => [...list.children].map(b => b.id).filter(id => !["fxa-toolbar-menu-button", "alltabs-button"].includes(id)); // two that never show there
 for (const edge of ["left", "right"]) {
   await layout({ edge, address: "column", width: 256 }, 1280, 800); await wait(300); is(`${edge}: with room there is no »`, [seen(more), inside()], [false, []]);
   gSennit.showWidth(200); await wait(400); is(`${edge}: dragged narrow, the rest is behind the »`, [seen(more), inside(), row().at(-1)], [true, ["forward-button", "home-button"], "nav-bar-overflow-button"]);
@@ -40,6 +40,15 @@ for (const edge of ["left", "right"]) {
   gSennit.showWidth(256); await wait(400); is(`${edge}: wide again, all are back in their order`, [seen(more), inside(), row().slice(-3)], [false, [], ["forward-button", "reload-button", "home-button"]]);
 }
 await layout({ edge: "left", address: "column", width: 200 }, 1280, 800); await wait(300); await layout({ edge: "left", address: "bar", width: 200 }, 1280, 800); await wait(400); is("a bar on top has them all", inside(), []);
+
+// The mouse takes the whole room beside the tabs to change the width, and leaves no mark
+for (const edge of ["left", "right"]) {
+  await layout({ edge, address: "column", width: 256 }, 1280, 800); await wait(300); const grip = gSennit.divider, at = [...Array(innerWidth).keys()].filter(x => document.elementFromPoint(x, 500) == grip); is(`${edge}: 8 pixels to take`, at.length, 8);
+  const go = (type, x) => window.synthesizeMouseEvent(type, x, 500, { button: 0, clickCount: 1, inputSource: MouseEvent.MOZ_SOURCE_MOUSE }, { isDOMEventSynthesized: false }), by = edge == "left" ? -50 : 50;
+  go("mousedown", at[3]); go("mousemove", at[3] + by / 2); go("mousemove", at[3] + by); go("mouseup", at[3] + by); await wait(400); is(`${edge}: dragged`, [gSennit.width, seen(more), document.activeElement == grip], [206, true, false]);
+}
+
+gSennit.divider.focus({ focusVisible: true }); await wait(200); { const s = getComputedStyle(gSennit.divider); is("with the keyboard it is a thin line", [s.backgroundClip, s.width, s.paddingLeft], ["content-box", "8px", `${(8 - parseFloat(s.getPropertyValue("--sennit-focus-width"))) / 2}px`]); } await picture("address-column-grip"); document.activeElement.blur();
 
 // The star comes with the pointer
 await layout({ edge: "left", address: "column", width: 248 }, 1280, 800);

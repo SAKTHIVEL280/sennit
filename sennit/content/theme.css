@@ -249,7 +249,7 @@ body {
   > #browser > #sidebar-launcher-splitter {
     grid-area: 1 / 2 / -1 / 3;
     justify-self: start;
-    margin-inline: -4px 0;
+    margin-inline: calc(-1 * var(--sennit-space-2)) 0;
   }
 }
 
@@ -268,7 +268,7 @@ body {
   > #browser > #sidebar-launcher-splitter {
     grid-area: 3 / 4 / -1 / 5;
     justify-self: end;
-    margin-inline: 0 -4px;
+    margin-inline: 0 calc(-1 * var(--sennit-space-2));
   }
 }
 
@@ -903,6 +903,11 @@ body {
   }
 }
 
+/* Beside the tabs stands Sennit's own search of all tabs. */
+#widget-overflow-list > #alltabs-button {
+  display: none;
+}
+
 /* The icon rail. */
 #tabbrowser-tabs[orient="vertical"]:not([expanded]) {
   .tab-group-label-container {
@@ -1191,9 +1196,12 @@ body {
 /* The line that changes the width of the tab column. An icon rail has one width only. */
 #sidebar-launcher-splitter {
   cursor: ew-resize;
+  width: var(--sennit-space-2) !important; /* The free room beside the tabs. In Windows the page keeps the last 2 px of it. */
 
   &:focus-visible {
-    background-color: var(--sennit-color-focus-ring);
+    box-sizing: border-box;
+    padding-inline: calc((var(--sennit-space-2) - var(--sennit-focus-width)) / 2); /* a thin line in the middle */
+    background: var(--sennit-color-focus-ring) content-box;
   }
 
   :root[sennit-rail] & {
