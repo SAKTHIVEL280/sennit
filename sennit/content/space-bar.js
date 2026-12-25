@@ -596,7 +596,7 @@
         form.drawIcon();
         this.paint();
       };
-      const draw = () => redraw(part, () => part.replaceChildren(...spaceLook(form.theme, mark(form.color), { set, preview: show, keep: changed }, gSennit.weaker)));
+      const draw = () => redraw(part, () => part.replaceChildren(...spaceLook(form.theme, mark(form.color), { set, preview: show, keep: changed, own: form.color }, gSennit.weaker)));
       const changed = () => {
         draw();
         this.sheet.typedIn = part.querySelector(":focus") ?? part.querySelector("input"); // So it can be brought back.
@@ -652,7 +652,7 @@
               )
             ),
           ]),
-          !groups.length && h("p", {}, "No icon has that name.")
+          ...(groups.length ? [] : [h("p", {}, "No icon has that name.")])
         );
       };
       find.addEventListener("input", drawIcons);

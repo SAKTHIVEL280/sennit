@@ -617,12 +617,13 @@ menuseparator[sennit-double] {
   }
 }
 
-#trustpanel-popup-icon#trustpanel-popup-icon {
+#trustpanel-popup-icon#trustpanel-popup-icon,
+#trustpanel-popup-icon:is(:not([src]), [src=""]) + #trustpanel-popup-host {
   margin-inline-start: 2px; /* on the line of the words below it */
 }
 
-#trustpanel-clear-cookies-button > .toolbarbutton-text {
-  flex: 1; /* The arrow stands at the end, as in every other row. */
+#trustpanel-clear-cookies-button#trustpanel-clear-cookies-button::after {
+  margin-inline-start: auto; /* The arrow stands at the end, as in every other row. */
 }
 
 /* Firefox takes its yellow away with a timer, which ends when the bar closes. */
@@ -1512,4 +1513,15 @@ menuseparator[sennit-double] {
   #toolbar-context-bookmarkSelectedTabs
 ) {
   display: none;
+}
+
+/* Sennit's mark on dark colors, as design/logo has it. Firefox knows one picture for both. */
+@media (prefers-color-scheme: dark) {
+  :root[sennit] .tab-icon-image[src^="chrome://branding/content/icon"] {
+    content: url("chrome://browser/content/sennit/mark-16-dark.svg");
+  }
+
+  :root[sennit] #identity-box[pageproxystate="valid"].chromeUI #identity-icon {
+    list-style-image: url("chrome://browser/content/sennit/mark-16-dark.svg");
+  }
 }

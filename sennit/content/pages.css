@@ -85,7 +85,7 @@ moz-page-nav-button {
 
 .sennit-map {
   position: sticky;
-  top: 72px;
+  top: 104px; /* where the search ends */
   display: grid;
   gap: var(--sennit-space-4);
   padding-block: var(--sennit-space-3) var(--sennit-space-8);

@@ -22,3 +22,9 @@ sheet().scrollTop = 1e6; await wait(200); is("it scrolls to its end", sheet().qu
 // Whether a color was drawn weaker is said about the new Space, not about the one before it.
 S.edit(S.now, { theme: { colors: ["#1d9a88", "#2f78cf"], strength: 100, pattern: "dots", ink: 16 } }); await wait(400); is("the Space before is drawn weaker", gSennit.weaker, true);
 S.openForm(); await wait(300); is("the new one is not, and says so", [gSennit.weaker, sheet().textContent.includes("Drawn weaker")], [false, false]); S.closeForm();
+// Nothing that is not there may leave its "false" behind
+S.openForm(); await wait(300); [...sheet().querySelectorAll("button")].find(b => b.textContent == "Change icon").click(); await wait(300);
+{ const find = sheet().querySelector('input[type="search"]'), under = () => find.closest(".sennit-icons, div").parentElement.innerText; find.value = "house"; find.dispatchEvent(new Event("input", { bubbles: true })); await wait(200);
+  is("the icon search shows icons and no stray word", [/\bfalse\b/.test(under()), /Home and places/.test(under())], [false, true]);
+  find.value = "zzzz"; find.dispatchEvent(new Event("input", { bubbles: true })); await wait(200); is("and says when there is none", /No icon has that name/.test(under()), true); }
+S.closeForm(); await wait(200);

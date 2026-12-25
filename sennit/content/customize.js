@@ -93,6 +93,7 @@
         preview ??= back;
       },
       keep,
+      own: space.color,
     };
     return { space, theme: space.theme, color: token.call(win.gSennit, `mark-${space.color}`), acts };
   };

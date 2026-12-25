@@ -181,7 +181,7 @@ var gSennit = window.gSennit ?? {};
     const paints = h("div");
     const drawPaints = n => {
       slot = n;
-      paints.replaceChildren(swatches("paint", `Color ${n + 1}`, colors[n], color => set({ colors: colors.with(n, color) })));
+      paints.replaceChildren(swatches("paint", `Color ${n + 1}`, look.own ?? colors[n], color => set({ colors: colors.with(n, color) })));
     };
     const slots = colors.map((color, n) =>
       h("button", {
@@ -268,7 +268,8 @@ var gSennit = window.gSennit ?? {};
    */
   const spaceLook = (theme, first, acts, weaker) => {
     const { set } = acts;
-    const look = { shape: "line", angle: 160, strength: 16, pattern: "", ink: 9, ...theme, colors: theme.colors?.length ? theme.colors : [first] };
+    const own = theme.colors?.length ? null : PAINTS[acts.own]; // In the dark the Space's own color is drawn lighter.
+    const look = { own, shape: "line", angle: 160, strength: 16, pattern: "", ink: 9, ...theme, colors: theme.colors?.length ? theme.colors : [first] };
     return [
       choice(
         "light",

@@ -19,7 +19,9 @@ await layout({ address: "bar" }, 1280, 800); await wait(300); is("the bar on top
 
 // The site panel
 $("#trust-icon-container").click(); const shield = await until("the site panel", () => { const p = $("#trustpanel-popup"); return p?.state == "open" && p; }); await wait(600);
-is("the site panel begins on one line", ["popup-icon", "etp-label", "etp-description"].map(id => Math.round(r($(`#trustpanel-${id}`)).x - r(shield).x)), [17, 17, 17]); shield.hidePopup(); await wait(300);
+is("the site panel begins on one line", ["popup-icon", "etp-label", "etp-description"].map(id => Math.round(r($(`#trustpanel-${id}`)).x - r(shield).x)), [17, 17, 17]);
+is("the arrow of Clear cookies stands at the end", parseFloat(getComputedStyle($("#trustpanel-clear-cookies-button"), "::after").marginInlineStart) > 100, true);
+$("#trustpanel-popup-icon").removeAttribute("src"); await wait(100); is("also the name of a site without an icon", Math.round(r($("#trustpanel-popup-host")).x - r(shield).x), 17); shield.hidePopup(); await wait(300);
 
 // Compact with only the titles is not possible in one column
 await layout({ edge: "left", address: "column", compact: true, hide: "titles" }, 1280, 800); is("titles in one column count as both", [gSennit.now.hideTabs, gSennit.now.hideBar], [true, true]); await layout({ compact: false, hide: "both" }, 1280, 800);

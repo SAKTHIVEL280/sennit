@@ -4,6 +4,7 @@
 
 browser.jar:
     content/browser/sennit/asleep.svg   (content/asleep.svg)
+    content/browser/sennit/mark-16-dark.svg   (content/mark-16-dark.svg)
     content/browser/sennit/bookmarks.js (content/bookmarks.js)
     content/browser/sennit/containers.js (content/containers.js)
     content/browser/sennit/controls.css (content/controls.css)

@@ -125,6 +125,13 @@ def screens(html, css):
         yield f'screens.html: {found[0]} would load another file'
 
 
+def unshipped(names, jar):
+    """The browser tests read the folder, so only this notices a file that the build leaves out."""
+    for name in names:
+        if f'(content/{name})' not in jar:
+            yield f'sennit/content/{name}: not listed in sennit/jar.mn'
+
+
 def leaks(text, name):
     for kind, pattern in LEAKS.items():
         for found in re.finditer(pattern, text):
@@ -163,6 +170,7 @@ def self_test():
         banned('a { transition: all 1s; }', 'x'),
         screens('<style id="tokens">\n' + css.replace('#ffffff', '#fffffe') + '</style>', css),
         screens('<style id="tokens">\n' + css + '</style><img src="https://example.com/a.png">', css),
+        unshipped(['a.svg'], 'content/browser/sennit/b.svg (content/b.svg)'),
         # Joined here so this file does not trip its own check.
         leaks('-----BEGIN ' + 'PRIVATE KEY-----', 'x'),
         leaks('ghp_' + 'a' * 36, 'x'),
@@ -199,6 +207,9 @@ for path in [root / 'design/tokens.css', *(root / 'sennit').rglob('*.css'), *(ro
         problems.append(f'{path.relative_to(root)}: write (forced-colors), or a Windows contrast theme is not noticed')
 problems += screens((root / 'design/screens.html').read_text(encoding='utf8'),
                     (root / 'design/tokens.css').read_text(encoding='utf8'))
+content = root / 'sennit/content'
+problems += unshipped([f.relative_to(content).as_posix() for f in content.rglob('*') if f.is_file()],
+                      (root / 'sennit/jar.mn').read_text(encoding='utf8'))
 scanned, found = staged_leaks() if (root / '.git').exists() else (0, [])
 problems += found
 if problems:
