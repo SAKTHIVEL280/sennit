@@ -137,9 +137,9 @@
 
     resizeTo(id, w, height) {
       this.preview(home => {
-        const { kind, x } = home.cards.find(c => c.id == id);
+        const { kind } = home.cards.find(c => c.id == id);
         const [least, low] = HomeRules.least(kind);
-        HomeRules.put(this.placed(home), id, { w: clamp(w, least, WIDE - x), h: clamp(height, low, WIDE) });
+        HomeRules.put(this.placed(home), id, { w: clamp(w, least, WIDE), h: clamp(height, low, WIDE) });
       });
     },
 
@@ -302,7 +302,7 @@
       return {
         text: `Resized ${name}`,
         follow: event => {
-          const w = wide + Math.round((way * (event.clientX - clientX)) / ((width + gap) / wide));
+          const w = Math.min(WIDE - card.x, wide + Math.round((way * (event.clientX - clientX)) / ((width + gap) / wide)));
           const down = high + Math.round((event.clientY - clientY) / ((height + gap) / high));
           this.slide(element, () => this.resizeTo(card.id, w, down));
         },

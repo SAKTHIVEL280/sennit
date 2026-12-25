@@ -93,6 +93,11 @@ named("Duplicate").click(); await wait(200);
 is("the same card can be there twice", [kinds(), new Set(home.saved.cards.map(c => c.id)).size], [["clock", "clock", "month", "calc", "zones"], 5]);
 await undo();
 
+home.change(saved => (saved.cards = [HomeRules.makeCard("calc", { id: "e", x: 6, y: 0 })])); await wait(200);
+await press(card("calc").querySelector(".size"), "ArrowRight", 39, 2);
+is("a card at the edge gets wider too, and moves to make room", [size("calc"), place("calc")], [[4, 3], [4, 0]]);
+await undo();
+
 // By pointer
 home.change(saved => (saved.cards = [["clock", { x: 0, y: 0, w: 4, h: 2 }], ["month", { x: 4, y: 0 }], ["calc", { x: 6, y: 0 }]].map(([kind, more], i) => HomeRules.makeCard(kind, { id: `t${i}`, ...more })))); await wait(200);
 const all = $(".cards").getBoundingClientRect(), cell = [(all.width + 16) / 8, card("month").getBoundingClientRect().height / 3 + 8];
