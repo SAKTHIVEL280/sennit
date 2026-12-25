@@ -47,9 +47,13 @@ Services.prefs.clearUserPref("sennit.sleep.minutes");
 const menu = document.getElementById("tabContextMenu");
 const awake = document.getElementById("sennit-keep-awake");
 const openMenu = async tab => {
-  menu.openPopup(tab, { triggerEvent: new MouseEvent("contextmenu") });
-  TabContextMenu.contextTab = tab;
+  tab.scrollIntoView({ block: "center", behavior: "instant" });
+  const box = tab.getBoundingClientRect();
+  for (const type of ["mousedown", "contextmenu"]) {
+    window.synthesizeMouseEvent(type, box.x + 60, box.y + box.height / 2, { button: 2, clickCount: 1, inputSource: MouseEvent.MOZ_SOURCE_MOUSE }, { isDOMEventSynthesized: false });
+  }
   await until("the menu opens", () => menu.state == "open");
+  is("the menu belongs to the tab", TabContextMenu.contextTab == tab, true);
 };
 await openMenu(muted);
 is("a site can be kept awake", [awake.hidden, awake.hasAttribute("checked")], [false, false]);
@@ -70,6 +74,18 @@ for (const [name, tab] of Object.entries(busy)) {
 }
 is("the tab in use and a fresh one stay awake", [asleep(used), asleep(fresh)], [false, false]);
 is("unused tabs sleep", [plain, other, muted].map(asleep), [true, true, true]);
+// After a restart Firefox has only the address of a tab that was not opened yet.
+const unopened = gBrowser.addTrustedTab(url("Unopened"), { createLazyBrowser: true, title: "Unopened" });
+const own = [...menu.querySelectorAll(":scope > [id^=sennit-]")];
+own.filter(e => ["sennit-pin-tab", "sennit-account"].includes(e.id)).forEach(e => e.setAttribute("label", "")); // as after a start
+await openMenu(unopened);
+is("every command in the menu of a tab that was not opened yet has its name", own.filter(e => e.getBoundingClientRect().height && !e.getAttribute("label")).map(e => e.id), []);
+is("its site can be kept awake too", [awake.hidden, awake.hasAttribute("checked")], [false, false]);
+menu.activateItem(awake);
+await until("the menu closes", () => menu.state == "closed");
+is("the choice is kept, and the tab still sleeps", [Sleep.isKept(unopened), asleep(unopened)], [true, true]);
+Sleep.keep(unopened, false);
+gBrowser.removeTab(unopened);
 is("with title, icon and place", [plain.label, !!plain.getAttribute("image"), gBrowser.visibleTabs.includes(plain)], ["Plain", true, true]);
 is("and still count as open", S.describe(plain).live, true);
 is("a screen reader hears it", [plain, used].map(t => t.getAttribute("aria-description")), ["Sleeping", null]);

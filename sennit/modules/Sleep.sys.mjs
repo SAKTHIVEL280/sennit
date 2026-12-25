@@ -17,6 +17,14 @@ ChromeUtils.defineESModuleGetters(lazy, {
 const MINUTE = 60 * 1000;
 const KEEP = "sennit-keep-awake"; // the permission of a site that someone keeps awake
 
+/** The site of a tab. A sleeping tab has no page that could say it, only its address. */
+const principal = ({ linkedBrowser: browser, userContextId }) =>
+  browser.contentPrincipal ??
+  Services.scriptSecurityManager.createContentPrincipal(browser.currentURI, {
+    userContextId,
+    privateBrowsingId: lazy.PrivateBrowsingUtils.isBrowserPrivate(browser) ? 1 : 0,
+  });
+
 export const Sleep = {
   start() {
     if (this.started) {
@@ -97,18 +105,15 @@ export const Sleep = {
     }
   },
 
-  canKeep: tab => /^https?$/.test(tab.linkedBrowser.contentPrincipal.scheme),
+  canKeep: tab => /^https?$/.test(principal(tab).scheme),
 
-  isKept: tab =>
-    Services.perms.testPermissionFromPrincipal(tab.linkedBrowser.contentPrincipal, KEEP) ==
-    Services.perms.ALLOW_ACTION,
+  isKept: tab => Services.perms.testPermissionFromPrincipal(principal(tab), KEEP) == Services.perms.ALLOW_ACTION,
 
   keep(tab, on) {
-    const { contentPrincipal } = tab.linkedBrowser;
     if (on) {
-      Services.perms.addFromPrincipal(contentPrincipal, KEEP, Services.perms.ALLOW_ACTION);
+      Services.perms.addFromPrincipal(principal(tab), KEEP, Services.perms.ALLOW_ACTION);
     } else {
-      Services.perms.removeFromPrincipal(contentPrincipal, KEEP);
+      Services.perms.removeFromPrincipal(principal(tab), KEEP);
     }
   },
 };
