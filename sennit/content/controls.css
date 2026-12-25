@@ -2,8 +2,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/* Edit Home, the menu of a card, Customize and Sennit's part of the settings page */
-:is(#sennit-home :is(aside, .menu), #sennit-customize, .sennit-settings) {
+/* Edit Home, the menu of a card, Customize, the look in New Space and Sennit's part of the settings page */
+:is(#sennit-home :is(aside, .menu), #sennit-customize, .sennit-settings, #sennit-sheet .choices) {
   color: var(--sennit-color-text);
 
   h2 {

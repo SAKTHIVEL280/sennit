@@ -136,6 +136,7 @@ Switch from Personal to Study. The chosen container opens the university site. C
 
 - **Containers.** Anyone can create, rename, recolor and delete them, and give each an icon. Deleting one first lists its Essentials, open tabs and Spaces.
 - **New Space.** Choose a name, icon, theme, container and Home in one form. **Same Home** is already selected and **Its own Home** sits beside it. A person can change this choice later. An own Home starts as a copy, and going back to the shared Home can be undone.
+  The form offers the same colors, blends, patterns, light and dark as Customize (owner decision, 25 December 2026). The whole window shows the new look at once, and Escape brings the old one back. The icon takes the nearest of the icon colors, so there is no second place to choose one.
 - **Icon collection.** Containers and Spaces share one searchable picker with thousands of icons, grouped by topic, plus recently used ones. It works offline and by keyboard. See the [icon rules](engineering/design-system.md).
 
 ### Resolve competing rules predictably

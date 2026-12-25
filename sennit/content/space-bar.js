@@ -20,6 +20,7 @@
   const { Containers } = ChromeUtils.importESModule("resource:///modules/sennit/Containers.sys.mjs");
 
   const { h, icon, tile } = gSennit;
+  const { redraw, spaceLook } = gSennit.controls;
   const byId = id => document.getElementById(id);
   const grounds = {}; // What colors are mixed into, by light and dark
   const count = (n, one, many) => `${n} ${n == 1 ? one : many}`;
@@ -268,7 +269,7 @@
 
     paint() {
       const { root } = gSennit;
-      const { theme, color } = this.now;
+      const { theme, color } = this.sheet?.trying ?? this.now; // The form for a new Space shows what it will look like.
       window.browsingContext.prefersColorSchemeOverride = theme.look || "none";
       root.setAttribute("sennit-look", theme.look ?? "");
       const contrast = matchMedia("(forced-colors)").matches; // Its colors are names, and they always win.
@@ -526,6 +527,9 @@
     takeSheet() {
       const { sheet } = this;
       this.sheet = null;
+      if (sheet?.trying) {
+        this.paint();
+      }
       const refused = sheet?.querySelector(".sennit-wrong:not([hidden])");
       sheet?.remove();
       if (sheet?.typedIn && (!sheet.sent || refused)) {
@@ -537,6 +541,9 @@
       this.takeSheet();
       this.sheet = sheet;
       byId("tabbrowser-tabbox").append(sheet);
+      if (sheet.trying) {
+        this.paint();
+      }
       gSennit.fade(sheet);
       focus.focus({ preventScroll: true }); // Every screen starts at its heading.
     },
@@ -560,10 +567,39 @@
       return { part: h("div", {}, h("label", { class: "name", for: "sennit-name" }, "Name"), name, wrong), input: name, read };
     },
 
+    /** The look of a new Space. The whole window shows it at once. Its icon gets the color nearest to the first one. */
+    themeField(form) {
+      const part = h("div", { class: "choices" });
+      const mark = color => gSennit.token(`mark-${color}`);
+      const { color } = form;
+      const far = (a, b) => rgb(a).reduce((sum, v, i) => sum + (v - rgb(b)[i]) ** 2, 0);
+      const show = change => {
+        form.theme = { ...form.theme, ...change };
+        const [first] = form.theme.colors ?? [];
+        form.color = first ? SpaceRules.COLORS.toSorted((a, b) => far(mark(a), first) - far(mark(b), first))[0] : color;
+        form.drawIcon();
+        this.paint();
+      };
+      const draw = () => redraw(part, () => part.replaceChildren(...spaceLook(form.theme, mark(form.color), { set, preview: show, keep: changed }, gSennit.weaker)));
+      const changed = () => {
+        draw();
+        this.sheet.typedIn = part.querySelector(":focus") ?? part.querySelector("input"); // So it can be brought back.
+        this.sheet.sent = false;
+      };
+      const set = change => {
+        show(change);
+        changed();
+      };
+      draw();
+      return part;
+    },
+
     /** Icon and color, for a Space or a container. Writes what is chosen into the form. */
     lookField(form) {
       const look = h("span", { class: "sennit-look" });
       const drawLook = () => look.replaceChildren(tile(form, true), "Change icon");
+      form.drawIcon = drawLook;
+      const isNew = form.theme && !form.id; // It chooses its colors below, and the icon follows.
       drawLook();
       const icons = h("div", { class: "sennit-icons", hidden: true });
       const find = h("input", { class: "sennit-field", type: "search", placeholder: "Search icons", "aria-label": "Search icons" });
@@ -622,12 +658,12 @@
       return h(
         "fieldset",
         {},
-        h("legend", {}, "Icon and color"),
+        h("legend", {}, isNew ? "Icon" : "Icon and color"),
         h(
           "div",
           { class: "sennit-row" },
           change,
-          h(
+          !isNew && h(
             "span",
             { class: "sennit-dots", role: "radiogroup", "aria-label": "Color" },
             ...SpaceRules.COLORS.map(c =>
@@ -652,13 +688,14 @@
     },
 
     /** One sheet at a time stands where the page is. Escape closes it and the focus goes back to where it was. */
-    openSheet(parts, focus, onsubmit) {
+    openSheet(parts, focus, onsubmit, trying = null) {
       const before = this.sheet ? this.formClosed : (at => () => at?.isConnected && at.focus())(document.activeElement);
       const sheet = h(
         onsubmit ? "form" : "div",
         { id: "sennit-sheet", novalidate: !!onsubmit, onsubmit, onkeydown: e => e.key == "Escape" && this.closeForm() },
         ...parts
       );
+      sheet.trying = trying;
       if (onsubmit) {
         sheet.addEventListener("input", e => {
           sheet.typedIn = e.target;
@@ -677,7 +714,7 @@
       const color = COLORS.find(c => !Spaces.all.some(s => s.color == c)) ?? COLORS[Spaces.all.length % COLORS.length];
       const form = space
         ? { ...space }
-        : { name: "", icon: "folder", color, container: this.now.container, home: null };
+        : { name: "", icon: "folder", color, container: this.now.container, home: null, theme: {} };
       const choice = (name, value, on, text, note, act) =>
         h(
           "label",
@@ -710,7 +747,7 @@
           form.container = Containers.save(null, { name: label, icon: form.icon, color: form.color });
         }
         this.closeForm();
-        const { name: title, icon: drawing, color, container, home } = form;
+        const { name: title, icon: drawing, color, container, home, theme } = form;
         if (space) {
           const undo = this.edit(space, {
             name: title,
@@ -721,7 +758,7 @@
           });
           gSennit.say(`Changed ${title}`, undo);
         } else {
-          this.create({ name: title, icon: drawing, color, container, home });
+          this.create({ name: title, icon: drawing, color, container, home, theme });
           gURLBar.focus(); // A new Space is empty, so the next thing is an address.
         }
       };
@@ -729,6 +766,7 @@
         h("h1", {}, space ? "Edit Space" : "New Space"),
         name.part,
         this.lookField(form),
+        !space && this.themeField(form),
         h(
           "fieldset",
           {},
@@ -755,7 +793,7 @@
         ),
       ];
       this.closeForm();
-      this.openSheet(parts, name.input, save);
+      this.openSheet(parts, name.input, save, space ? null : form);
     },
   });
 

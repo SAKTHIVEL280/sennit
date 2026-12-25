@@ -11,14 +11,12 @@
   const { Layout } = ChromeUtils.importESModule("resource:///modules/sennit/Layout.sys.mjs");
   const { CustomizableUI } = ChromeUtils.importESModule("moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
-  const { PATTERNS } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
   const { h, tile, controls } = gSennit;
-  const { button, choice, colorControls, pairs, redraw, slider, tick } = controls;
+  const { button, choice, pairs, redraw, slider, spaceLook, tick } = controls;
 
   const PEEK = "sennit.peek.links";
   const PEEK_PLACE = "sennit.peek.place";
   const HOME = "home-button";
-  const SOFT = 16;
   const undos = [];
 
   const showUndo = () => document.querySelectorAll('[data-key="undo"]').forEach(one => (one.disabled = !undos.length));
@@ -74,8 +72,7 @@
       const { spaces, token } = win.gSennit;
       const space = spaces.now;
       const { theme } = space;
-      const look = { shape: "line", angle: 160, strength: SOFT, pattern: "", ink: 9, ...theme };
-      look.colors = theme.colors?.length ? theme.colors : [token.call(win.gSennit, `mark-${space.color}`)];
+      const color = token.call(win.gSennit, `mark-${space.color}`);
       const set = change => act(setTheme([space.id], { ...spaces.now.theme, ...change }));
       const acts = {
         set,
@@ -94,22 +91,11 @@
           win.gSennit.customize.close();
           spaces.openForm(space);
         }),
-        choice(
-          "light",
-          "Light or dark",
-          [["", "Like Windows"], ["light", "Light"], ["dark", "Dark"]],
-          theme.look ?? "",
-          value => set({ look: value }),
-          "Only in this Space, also for websites that offer both."
-        ),
-        ...colorControls(look, acts),
-        win.gSennit.weaker && h("p", { class: "small muted" }, "Drawn weaker than chosen, so that text stays easy to read."),
-        choice("pattern", "Pattern", pairs(PATTERNS), look.pattern, pattern => set({ pattern })),
-        look.pattern && choice("ink", "Pattern shows", [[5, "Faint"], [9, "Clear"], [16, "Strong"]], look.ink, ink => set({ ink })),
+        ...spaceLook(theme, color, acts, win.gSennit.weaker),
         h(
           "div",
           { class: "sennit-row" },
-          Spaces.all.length > 1 && button("everywhere", "Use in every Space", () => act(setTheme(Spaces.all.map(s => s.id), { ...look }))),
+          Spaces.all.length > 1 && button("everywhere", "Use in every Space", () => act(setTheme(Spaces.all.map(s => s.id), { ...theme, colors: theme.colors?.length ? theme.colors : [color] }))),
           button("reset-theme", "Reset colors", () => act(setTheme([space.id], theme.look ? { look: theme.look } : {})))
         ),
       ];
@@ -131,7 +117,7 @@
         side && one("address"),
         side &&
           slider("width", "Width of the tab column", { min, max, step: 8, unit: " px" }, width, value => win().gSennit.showWidth(value), value => setLayout({ width: value })),
-        one("floating", "Click the address and it opens large in the middle of the window."),
+        one("floating", "In one column a click on the address widens it over the page. Ctrl+L opens it in the middle."),
         tick("bookmarks", "Bookmarks bar", layout.bookmarks, on => setLayout({ bookmarks: on })),
         tick("compact", "Compact mode", layout.compact, on => setLayout({ compact: on })),
         one("hide", "Move to the window edge to bring them back.", value => value == "titles" && column),

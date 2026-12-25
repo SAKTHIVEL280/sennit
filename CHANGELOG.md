@@ -6,8 +6,10 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
-- The buttons in the tab column stay in one row. In a narrow column the last ones wait behind a », which opens a small popup. Seen in Firefox for Linux, not yet in Windows (LAY-10).
-- In the tab column the address shows only the site, as in Zen. A click widens it over the page with all of the address in it, and Ctrl+L opens it in the middle. A button beside the star copies it. The shield, the site’s name, the buttons and the mark of a container stand on the same lines as the tabs. Seen in Firefox for Linux, not yet in Windows (LAY-10, LAY-12).
+- New Space offers every color, blend and pattern that Customize has, and the whole window shows the choice before the Space is made. Seen in Firefox for Linux, not yet in Windows.
+- The width of the tab column can be dragged from the whole room beside the tabs, 8 pixels wide, and no line stays behind. In Windows only 2 pixels worked. (LAY-01)
+- The buttons in the tab column stay in one row. In a narrow column the last ones wait behind a », which opens a small popup. Used by hand in Windows on 25 December 2026 (LAY-10).
+- In the tab column the address shows only the site, as in Zen. A click widens it over the page with all of the address in it, and Ctrl+L opens it in the middle. A button beside the star copies it. The shield, the site’s name, the buttons and the mark of a container stand on the same lines as the tabs. Used by hand in Windows on 25 December 2026, except the mark of a container (LAY-10, LAY-12).
 - With a Windows contrast theme the whole window uses the colors of Windows, and the selected tab, the open Home button and the cards of Home can be told apart. Used by hand in Windows on 25 December 2026 with one of the four contrast themes (DSN-01).
 - More to choose in Customize and Settings: light or dark for each Space, three looks for Essentials and their names, the close button on tabs, and the Home and other toolbar buttons. Used by hand in Windows on 25 December 2026 (CUS-09, CUS-10).
 - Customize in the main menu: a panel beside the page that changes colors, blends, patterns, light or dark, corners, spacing, the place of tabs and address, and Peek. Each change shows at once and can be undone. Used by hand in Windows on 25 December 2026 (CUS-09, CUS-10).

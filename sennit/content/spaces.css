@@ -406,9 +406,15 @@
   overflow: auto;
   box-sizing: border-box;
   padding: var(--sennit-space-8) max(48px, (100% - 560px) / 2);
-  display: grid;
-  align-content: start;
-  gap: var(--sennit-space-6);
+  scrollbar-color: var(--sennit-color-control-border) transparent; /* Its track would be a white stripe. */
+
+  &,
+  .choices {
+    display: grid;
+    align-content: start;
+    gap: var(--sennit-space-6);
+  }
+
   font: var(--sennit-weight-regular) var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
 
   h1 {

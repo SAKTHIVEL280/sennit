@@ -11,7 +11,7 @@ var gSennit = window.gSennit ?? {};
 
 {
   const { ICONS } = ChromeUtils.importESModule("resource:///modules/sennit/Icons.sys.mjs");
-  const { PAINTS, BLENDS, blend } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
+  const { PAINTS, BLENDS, PATTERNS, blend } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
   const { rgb, ratio } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs");
 
   /** Makes an HTML element. Texts are always set as text, so a name can never become markup. */
@@ -215,6 +215,32 @@ var gSennit = window.gSennit ?? {};
     ];
   };
 
+  /**
+   * The look of a Space: light or dark, colors and pattern. Customize changes a Space with it, and New Space starts one.
+   *
+   * @param {object} theme what the person chose so far
+   * @param {string} first the color in place of a chosen one
+   * @param {object} acts as for colorControls
+   */
+  const spaceLook = (theme, first, acts, weaker) => {
+    const { set } = acts;
+    const look = { shape: "line", angle: 160, strength: 16, pattern: "", ink: 9, ...theme, colors: theme.colors?.length ? theme.colors : [first] };
+    return [
+      choice(
+        "light",
+        "Light or dark",
+        [["", "Like Windows"], ["light", "Light"], ["dark", "Dark"]],
+        theme.look ?? "",
+        value => set({ look: value }),
+        "Only in this Space, also for websites that offer both."
+      ),
+      ...colorControls(look, acts),
+      weaker && h("p", { class: "small muted" }, "Drawn weaker than chosen, so that text stays easy to read."),
+      choice("pattern", "Pattern", pairs(PATTERNS), look.pattern, pattern => set({ pattern })),
+      look.pattern && choice("ink", "Pattern shows", [[5, "Faint"], [9, "Clear"], [16, "Strong"]], look.ink, ink => set({ ink })),
+    ].filter(Boolean);
+  };
+
   /** Draws a part again and keeps the keyboard and the place in it where they were. */
   const redraw = (part, draw) => {
     const { scrollTop } = part;
@@ -231,6 +257,6 @@ var gSennit = window.gSennit ?? {};
     icon,
     tile,
     button: (text, onclick, more = {}) => h("button", { type: "button", class: "sennit-button", onclick, ...more }, text),
-    controls: { button, choice, colorControls, drops, pairs, redraw, slider, swatches, tick },
+    controls: { button, choice, colorControls, drops, pairs, redraw, slider, spaceLook, swatches, tick },
   });
 }
