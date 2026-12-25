@@ -177,4 +177,6 @@ Tests cover sleep and a changed clock with an invented clock, and windows and a 
 | Offline, disk full or two simultaneous edits | Offline local features work. Failed writes stay visibly unsaved. Preserve conflicting versions for review. |
 | Screen sharing or lock screen | Always use generic OS text. Require normal profile access for details. |
 
+**Built so far.** Only the rules for when a reminder is due, in `ReminderRules.sys.mjs`. They repeat by day, workday, week, month or year, follow the PC on a journey or stay with a city, and turn any number of missed alerts into one line that counts to 100. When clocks go forward, a time that does not exist becomes the next one that does. When they go back, the first of the two counts. Both are labeled. Tests check this in Node.js and in Firefox for Linux. Nothing can be entered yet and no alert is set, because the screens need an approved design.
+
 **Prototype boundary.** Build local tasks, notes, time blocks and a Windows scheduling experiment first. Account linking, shared calendars and background services need explicit decisions about operating cost, privacy and battery use.

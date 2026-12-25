@@ -6,6 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- The rules for when a reminder is due, over clock changes, journeys and a long sleep. There is no screen for them yet. (TIM-03)
 - A timer on Home, as digits, a ring or a bar. It is the same one in every window, goes on during sleep and after a restart, and tells once when it is over. Seen in Firefox for Linux, not yet in Windows, where an alert should come too. (TIM-01)
 - Three clickable designs for how a next step comes back and for closing tabs after saving, in `design/coming-back.html`. Nothing of it is built yet. (PUH-02, PUH-04)
 - The page for passwords and the search in Engine Settings look like the rest: a lifted card without lines, rounded rows and Sennit's lettering. In a small window every button of a password stays in view, which Firefox does not manage. Seen in Firefox for Linux, not yet in Windows. (CUS-10)
