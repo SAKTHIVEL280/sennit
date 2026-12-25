@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/* "Pick up here": the button, the menu entry and the form that asks for the next step. The card that brings it back
+/* "Pick up here": the button, the menu entries and the form that asks for the next step. The card that brings it back
    stands in home-library.js, and saving in modules/PickUp.sys.mjs. */
 
 "use strict";
@@ -40,6 +40,7 @@
       this.entry.setAttribute("label", "Pick up here");
       this.entry.addEventListener("command", () => this.open());
       PanelMultiView.getViewNode(document, "appMenu-bookmarks-button").before(this.entry);
+      this.addTabEntry();
       gBrowser.addProgressListener({
         onLocationChange: (progress, request, uri, flags) => {
           this.drawButton();
@@ -52,19 +53,33 @@
       this.drawButton();
     },
 
+    /** The same in the menu of a tab, for all tabs that are chosen. The clicked one leads. */
+    addTabEntry() {
+      const menu = document.getElementById("tabContextMenu");
+      const entry = document.createXULElement("menuitem");
+      entry.id = "sennit-tab-pick-up";
+      entry.setAttribute("label", "Pick up here");
+      entry.addEventListener("command", () => {
+        const { contextTab, contextTabs } = TabContextMenu;
+        this.open(contextTab, contextTabs.length > 1 ? contextTabs : undefined);
+      });
+      document.getElementById("context_bookmarkSelectedTabs").before(entry);
+      menu.addEventListener("popupshowing", event => {
+        if (event.target == menu) {
+          entry.hidden = !pageOf(TabContextMenu.contextTab);
+        }
+      });
+    },
+
     get button() {
       return document.getElementById(PickUp.BUTTON);
     },
 
-    /** The page in view, or null for Home and Firefox's own pages. */
-    get page() {
-      return gSennit.home.isOver ? null : pageOf(gBrowser.selectedTab);
-    },
-
     drawButton() {
       if (this.entry) {
-        this.entry.disabled = !this.page;
-        this.button?.toggleAttribute("disabled", !this.page);
+        const off = gSennit.home.isOver || !pageOf(gBrowser.selectedTab);
+        this.entry.disabled = off;
+        this.button?.toggleAttribute("disabled", off);
       }
     },
 
@@ -103,21 +118,24 @@
       this.button?.removeAttribute("open");
     },
 
-    open() {
+    /**
+     * @param {MozTabbrowserTab} [tab] whose page leads
+     * @param {MozTabbrowserTab[]} [chosen] tabs to save with it. Without them the others of its group are offered.
+     */
+    open(tab = gBrowser.selectedTab, chosen) {
       this.close();
-      const { page } = this;
+      const page = pageOf(tab);
       if (!page) {
         gSennit.say("Only web pages can be saved");
         return;
       }
       gSennit.bookmarks.closeShelf();
-      const tab = gBrowser.selectedTab;
       const operation = Services.uuid.generateUUID().toString().slice(1, -1);
       const words = h("textarea", { class: "sennit-field", id: "sennit-next-words", rows: 3, maxlength: 2000, dir: "auto" });
       words.value = this.drafts.get(tab) ?? "";
       const wrong = h("p", { class: "sennit-wrong", role: "alert" });
-      const mates = (tab.group?.tabs ?? []).filter(other => other != tab).map(pageOf).filter(other => other && other.url != page.url);
-      const boxes = mates.map(mate => h("input", { type: "checkbox" }));
+      const mates = [...(chosen ?? tab.group?.tabs ?? [])].map(pageOf).filter((other, at, all) => other && other.url != page.url && all.findIndex(one => one?.url == other.url) == at);
+      const boxes = mates.map(() => h("input", { type: "checkbox", checked: !!chosen }));
       const say = text => {
         wrong.textContent = text;
         words.toggleAttribute("aria-invalid", false);
@@ -177,7 +195,7 @@
           button("Cancel", () => {
             this.drafts.delete(tab);
             this.close();
-            tab.linkedBrowser.focus();
+            gBrowser.selectedBrowser.focus();
           })
         )
       );
@@ -185,7 +203,7 @@
         if (event.key == "Escape") {
           event.preventDefault();
           this.close();
-          tab.linkedBrowser.focus();
+          gBrowser.selectedBrowser.focus();
         }
       });
       this.form = form;

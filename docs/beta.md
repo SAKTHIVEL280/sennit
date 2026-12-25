@@ -152,7 +152,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | PUH-01 | [Pick up here](identity.md) | The source and next step reappear together after restart | In progress |
 | PUH-02 | Reopen a check, return to a question, compare two sources | Each action has its safe fallback | Not started |
 | PUH-03 | Home card for the next step | Hiding the card keeps the bookmark | In progress |
-| PUH-04 | [Pick up here for several tabs](design.md) | A failed save never closes a tab | Not started |
+| PUH-04 | [Pick up here for several tabs](design.md) | A failed save never closes a tab | In progress |
 
 ### M6 Time
 
