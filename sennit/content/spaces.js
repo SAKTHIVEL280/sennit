@@ -19,6 +19,7 @@
   const IDLE = "sennit.idle"; // that Essential or pin has no open page
   const PEEK = "sennit.peek"; // a page over the tab that links to it, see peek.js
   const EMPTY = "sennit.empty"; // the hidden page behind Home
+  const GROUP = "sennit.group"; // the tab group it is in, because Firefox forgets a group that closes with its last tab
 
   const read = (tab, key) => SessionStore.getCustomTabValue(tab, key);
   const write = (tab, key, value) =>
@@ -74,6 +75,9 @@
       on("TabGroupCollapse", e => this.groupCollapsed(e.target));
       // Firefox is still putting the tab into the group when it says so.
       on("TabGrouped", e => read(e.detail, ANCHOR) && setTimeout(() => this.refresh()));
+      on("TabGrouped", e => this.keepGroup(e.detail));
+      on("TabUngrouped", e => !e.detail.closing && write(e.detail, GROUP, ""));
+      on("TabGroupUpdate", e => e.target.tabs.forEach(tab => this.keepGroup(tab)));
       window.addEventListener("SSWindowRestored", () => this.refresh());
       const stop = Spaces.listen(() => this.refresh());
       window.addEventListener("unload", stop, { once: true });
@@ -256,11 +260,32 @@
           gSennit.say(`Its Space was deleted, so it opened in ${this.now.name}`);
         }
       }
+      // Firefox may still be putting the tab into its group.
+      setTimeout(() => this.regroup(tab));
       // A closed tab that comes back takes the window to its own Space.
       if (tab.selected) {
         this.selected(tab);
       }
       this.update();
+    },
+
+    keepGroup(tab) {
+      if (tab.group) {
+        const { id, name: label, color } = TabGroupState.collect(tab.group);
+        write(tab, GROUP, JSON.stringify({ id, label, color }));
+      }
+    },
+
+    /** Makes the group of a reopened tab again when it closed with that tab. */
+    regroup(tab) {
+      const group = !tab.closing && !tab.group && !tab.pinned && read(tab, GROUP);
+      if (!group) {
+        return;
+      }
+      const { id, label, color } = JSON.parse(group);
+      if (!gBrowser.tabGroups.some(other => other.id == id)) {
+        gBrowser.addTabGroup([tab], { id, label, color, insertBefore: tab });
+      }
     },
 
     /** Once for all the tabs that open or come back together, and still before anything is painted. */
