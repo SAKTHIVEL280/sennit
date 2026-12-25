@@ -1426,6 +1426,14 @@ python3 checks/review.py
 <td>Waits for the owner. Recommended: the name on the window</td>
 </tr>
 <tr>
+<td>How a next step comes back when two pages are compared, a check is reopened or a question is taken up again: one line above the page, a note beside it, or the pages on a table of Sennit’s own. See the clickable page.</td>
+<td>Waits for the owner. Recommended: one line</td>
+</tr>
+<tr>
+<td>How Sennit asks which tabs to close after saving: on the tabs, in a small list, or as pictures. Same page, “Close tabs”.</td>
+<td>Waits for the owner. Recommended: the small list</td>
+</tr>
+<tr>
 <td>Bookmarks open as a shelf of tiles from a ribbon beside the Spaces</td>
 <td>Proposed, built on 25 December 2026</td>
 </tr>
@@ -2000,7 +2008,7 @@ python3 checks/review.py
 <p>A developer can use the same control on a bug report to save a failing viewport width and the expected result. A student can leave a question on a paragraph and return to the source. People can write their own instruction or keep a suggested one. Preserve the visible source alongside the next step. The suggested next action changes with the work.</p>
 <p><strong>Interaction rule.</strong> Use a single bookmark record for the source, an optional next step for intent and a small, typed action for the return. A simple bookmark still takes one action. No required project, folder, date or generated summary. Saving never closes the current tab. Existing <a href="#design">saved sets</a> become a way to attach several links to this record. Do not create another inbox.</p>
 <p><strong>Visual identity.</strong> Use a continuous line with two open endpoints beside the words “Pick up here”. The first endpoint marks the source. The second marks the next action. Reuse it in the bookmark editor, Home and search results. Keep the text label available at every scale. A monochrome version and explicit state text must work without color or motion. Avoid adopting another browser’s signature sidebar geometry. Test recognition with the name and logo hidden.</p>
-<p><strong>Built so far.</strong> The button beside the address and the entry in the menu open a small form. It asks “What will you do next?” and offers the other pages of the same tab group. In the menu of a tab the same entry saves all chosen tabs together, with the clicked one first. Enter saves, and Undo takes back the step and every bookmark it made. When saving fails, the words stay in the form and nothing is left behind. With Peek open it saves the page in Peek. Home shows the step with its pages, also after a restart. Private windows have neither the button nor the entry. <strong>Compare</strong> and a kept result such as a failing width are not built (PUH-02), nor the <a href="#design">review of tabs to close</a> after saving (PUH-04). Sennit never closes a tab here. Seen in Firefox for Linux, not yet in Windows.</p>
+<p><strong>Built so far.</strong> The button beside the address and the entry in the menu open a small form. It asks “What will you do next?” and offers the other pages of the same tab group. In the menu of a tab the same entry saves all chosen tabs together, with the clicked one first. Enter saves, and Undo takes back the step and every bookmark it made. When saving fails, the words stay in the form and nothing is left behind. With Peek open it saves the page in Peek. Home shows the step with its pages, also after a restart. Private windows have neither the button nor the entry. <strong>Compare</strong> and a kept result such as a failing width are not built (PUH-02), nor the <a href="#design">review of tabs to close</a> after saving (PUH-04). Sennit never closes a tab here. Three clickable designs for both wait for the owner. Fields for answers are new in the note and the table, so choosing one of those also adds them to PUH-02. Seen in Firefox for Linux, not yet in Windows.</p>
 <h2>What other products and studies change about the proposal</h2>
 <div><table>
 <thead>
