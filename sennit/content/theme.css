@@ -522,7 +522,7 @@ body {
     --panel-padding: var(--sennit-space-1);
     --panel-separator-color: var(--sennit-color-divider);
     --menuitem-border-radius: var(--sennit-radius-control);
-    --menuitem-padding: 5px var(--sennit-space-3);
+    --menuitem-padding: calc((var(--sennit-control-height) - var(--sennit-line-body)) / 2) var(--sennit-space-3);
     --text-color-disabled: var(--sennit-color-text-muted);
 
     :is(menu, menuitem) {
@@ -598,10 +598,17 @@ menuseparator[sennit-double] {
 
 /* Every menu has one size of text. Firefox gives its main menu the one of Windows, 12 px. */
 :root[sennit] panel {
+  --panel-menuitem-padding: calc((var(--sennit-control-height) - var(--sennit-line-body)) / 2) var(--sennit-space-2); /* As high as every other control */
   font: var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
 
   .subviewbutton-nav::after {
     margin-inline-end: -5px; /* The arrow has 5 px of air in its picture. Now it ends where the shortcuts do. */
+  }
+
+  #appMenu-zoom-controls {
+    box-sizing: border-box;
+    height: var(--sennit-control-height);
+    padding-block: 0;
   }
 }
 

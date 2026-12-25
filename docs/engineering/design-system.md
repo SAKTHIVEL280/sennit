@@ -116,7 +116,7 @@ A sennit is braided cord. The mark is four strands, plaited, with the right side
 | Set into a card or the ground | `color-sink`, under the pointer `color-sink-hover` | Buttons, trays of choices, fields in a card |
 | The chosen one in a tray | `color-raised` with `shadow-soft` and `weight-strong` | Never by color alone |
 | Behind a chosen picture or a sign | `color-action-soft` | `color-text` and `color-action` can be read on it |
-| Shadow | `shadow-soft` for what lies on the ground, `shadow-raised` for what floats | None in contrast themes |
+| Shadow | `shadow-soft` for what lies on the ground, `shadow-raised` for what floats. It reaches 20 px at most, because a menu cuts off the rest in a straight line. | None in contrast themes |
 | Decorative line | `color-divider` | Never the only sign that something is a control |
 | Under the pointer, the chosen row of a list | `color-hover`, on the ground `color-frame-hover` | It differs from what it lies on in both themes. In dark mode one value cannot do both. |
 | Selected tab | `color-selected` with `weight-strong` | Always equal to `color-surface` |
@@ -149,7 +149,7 @@ Build from these. A new component needs a reason the existing ones cannot serve.
 | Field | Text entry | Visible label. An error keeps the typed text. Lifted on the ground, sunk in a card. |
 | Floating address bar | The address, opened large | Firefox’s own field, 720 pixels wide at most. The field stays still while its list changes. |
 | Tab | One open page | Selected, audio, recording and sleeping states each work without color |
-| Menu | Commands | Full keyboard movement. Focus returns to the opener. |
+| Menu | Commands | Full keyboard movement. Focus returns to the opener. A row is as high as `control-height`, in each spacing. |
 | Card | One item on Home | Heading, content, one menu. The card is a view, so removing it keeps the data. |
 | Panel | Side content | Resizable, has a close button, never covers the address bar |
 | Dialog | A decision that must be made now | States the consequence. The safe choice has focus. |
