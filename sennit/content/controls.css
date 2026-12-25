@@ -90,7 +90,7 @@
       height: 24px;
       margin: 0;
 
-      @media not (forced-colors: active) {
+      @media not (forced-colors) {
         appearance: none;
         background: none;
 

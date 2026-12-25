@@ -317,7 +317,7 @@
     paint(look) {
       const { page } = this;
       const { theme, color } = spaces.now;
-      const mode = matchMedia("(forced-colors: active)").matches ? "plain" : look.mode;
+      const mode = matchMedia("(forced-colors)").matches ? "plain" : look.mode;
       const like = mode == "space" ? theme : look;
       const ink = like.pattern ? (like.ink ?? 9) / 100 : 0;
       const [colors, strength] = {

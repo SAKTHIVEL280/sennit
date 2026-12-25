@@ -60,7 +60,7 @@
 }
 
 /* The rows under the address. High contrast keeps Firefox's, which mark the chosen one with the system's color. */
-@media not (forced-colors: active) {
+@media not (forced-colors) {
   :root:not([lwtheme]) {
     --urlbarview-background-color-hover: color-mix(in srgb, var(--sennit-color-hover) 50%, transparent);
     --urlbarview-background-color-selected: var(--sennit-color-hover);
@@ -470,7 +470,7 @@ body {
 }
 
 /* Menus */
-@media not (forced-colors: active) {
+@media not (forced-colors) {
   :root[sennit] menupopup {
     font: var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
     --panel-background-color: var(--sennit-color-surface);

@@ -85,7 +85,7 @@
       await start.call(this);
       if (this.on) {
         this.draw();
-        for (const way of ["(prefers-color-scheme: dark)", "(forced-colors: active)"]) {
+        for (const way of ["(prefers-color-scheme: dark)", "(forced-colors)"]) {
           matchMedia(way).addEventListener("change", () => this.paint());
         }
       }
@@ -263,7 +263,7 @@
       gSennit.root.setAttribute("sennit-look", theme.look ?? "");
       const strength = (theme.strength ?? 16) / 100;
       const colors = theme.colors?.length ? theme.colors : [gSennit.token(`mark-${color}`)];
-      const contrast = matchMedia("(forced-colors: active)").matches;
+      const contrast = matchMedia("(forced-colors)").matches;
       const plain = !(strength || theme.pattern) || contrast;
       gSennit.root.toggleAttribute("sennit-tint", !plain);
       gSennit.weaker = false;

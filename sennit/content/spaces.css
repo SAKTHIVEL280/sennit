@@ -97,7 +97,7 @@
     color: var(--sennit-color-text);
   }
 
-  @media (forced-colors: active) {
+  @media (forced-colors) {
     border: 1px solid currentColor;
   }
 }

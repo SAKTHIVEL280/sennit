@@ -23,6 +23,8 @@ RAW_VALUE = re.compile(r'#[0-9a-fA-F]{3,8}\b(?=[^{}]*[;}])|\b(?:rgba?|hsla?|oklc
 # Effects the design rules ban. Reasons: docs/engineering/design-system.md.
 BANNED = re.compile(r'gradient\((?!\$\{\[where, \.\.\.ends)|backdrop-filter|\bblur\(|drop-shadow\(|text-shadow|background-clip:\s*text'
                     r'|text-transform:\s*uppercase|transition(?:-property)?:\s*all\b|outline:\s*(?:none|0)\b')
+# Windows says "requested" in the browser's own window (UpdateForcedColors in nsPresContext.cpp), so "active" never matches.
+CONTRAST = re.compile(r'forced-colors:\s*active')
 
 LEAKS = {
     'private key': r'-----BEGIN [A-Z ]*PRIVATE KEY',
@@ -189,6 +191,9 @@ for sheet in (root / 'sennit').rglob('*.css'):
     problems += raw_values(sheet.read_text(encoding='utf8'), sheet.relative_to(root))
 for page in [*(root / 'sennit').rglob('*.css'), *(root / 'design').rglob('*.css'), *(root / 'design').rglob('*.html')]:
     problems += banned(page.read_text(encoding='utf8'), page.relative_to(root))
+for path in [root / 'design/tokens.css', *(root / 'sennit').rglob('*.css'), *(root / 'sennit').rglob('*.js')]:
+    if CONTRAST.search(path.read_text(encoding='utf8')):
+        problems.append(f'{path.relative_to(root)}: write (forced-colors), or a Windows contrast theme is not noticed')
 problems += screens((root / 'design/screens.html').read_text(encoding='utf8'),
                     (root / 'design/tokens.css').read_text(encoding='utf8'))
 scanned, found = staged_leaks() if (root / '.git').exists() else (0, [])
