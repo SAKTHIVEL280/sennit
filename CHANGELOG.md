@@ -113,6 +113,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Changed
 
+- With the floating address bar, Ctrl+T and the plus open the bar at once, and the tab comes with Enter. Escape leaves no empty tab behind. Seen in Firefox for Linux, not yet in Windows (LAY-12).
 - The clickable designs are aligned. With tabs on top, everything in the bar shares one line and the selected tab touches its page again. Close, pin and search share one column, colors start under their heading, and New Space has the same margins as Home.
 - Settled documents and designs go to `main` at once. Code still waits for the milestone.
 - Building may begin. The owner approved the designs and gave the go-ahead on 24 December 2026.

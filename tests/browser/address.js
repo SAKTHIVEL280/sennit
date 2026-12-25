@@ -85,10 +85,6 @@ tip.commitCompositionWith("日本"); await wait(300);
 is("a whole one opens it", [isOpen(), field.value], [true, "日本"]);
 await keys("Escape");
 
-// Home has the focus in the address, and is not covered.
-S.switchTo(S.now); BrowserCommands.openTab(); await wait(700);
-is("a new tab shows Home in full", [isOpen(), !!gSennit.home.element.checkVisibility(), gURLBar.focused], [false, true, true]);
-
 // The hidden column stays hidden.
 gBrowser.selectedTab = first;
 await layout({ edge: "left", address: "column", compact: true }, 1280, 800); gBrowser.selectedBrowser.focus(); await wait(3500);

@@ -268,7 +268,8 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Setup’s ten questions, their order and first answers, beside a small live picture of the browser | Proposed |
 | The window buttons end exactly in the corner of the window in every layout | Decided by the owner on 25 December 2026 |
 | In one column they stay visible in a thin strip on top, unlike in Zen | Proposed |
-| The floating address bar is used only in one column unless the person chooses otherwise, and a new tab still shows Home | Proposed |
+| With the floating address bar a new tab begins with its address and comes into being with Enter, as in Zen | Decided by the owner on 25 December 2026 |
+| The floating address bar is used only in one column unless the person chooses otherwise | Proposed |
 | The bookmarks bar is off until the person turns it on | Proposed |
 | Firefox’s bookmarks and screens never overlap with Sennit’s. There is [one of each](engineering/architecture.md). | Decided by the owner |
 | Firefox keeps the bookmarks and Sennit’s library adds the reason, collections and next step | Chosen by the agent to meet the row above |

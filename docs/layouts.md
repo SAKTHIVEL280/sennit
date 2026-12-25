@@ -75,12 +75,12 @@ These are the numbers of the approved [clickable design](../design/screens.html)
 | Typing | The first row searches, or goes to the address if it looks like one. Below it are matching tabs from every Space, bookmarks and visited pages. |
 | Arrow keys or Tab, then Enter | Opens the marked row. An open tab is shown again, never opened twice. |
 | Escape | Closes the bar and forgets what was typed |
-| Click outside | Closes the bar and keeps the typed words for that tab until the window closes |
+| Click outside | Closes the bar and keeps the typed words for that tab until the window closes. Words for a new tab are forgotten. |
 
 - **A page cannot copy it while the tabs are visible.** The whole window darkens behind it, tabs included. A web page can only darken itself. With the tabs hidden this sign is missing, which [ADR 5](adr/0005-compact-mode-may-hide-the-address.md) lists as a case to test.
 - The field stays in the same place while the list below it grows and shrinks.
 - It shows the container whose logins the next page will use, by icon and name.
-- A new tab still shows Home. The bar does not cover it until the person clicks or types.
+- **A new tab begins with its address (owner decision, 25 December 2026), as in Zen.** Ctrl+T or the plus opens the empty bar over the page. Enter opens the tab, with the logins of the Space, which the bar names. Escape, a click outside or Ctrl+T once more leaves no tab behind. Where the bar does not float, a new tab shows Home.
 - In compact mode it opens without bringing the hidden column back.
 - **A permission prompt or warning that arrives while it is open** appears at once, above the darkened window. It does not take the typing, so an Enter meant for the address never answers it.
 - It is Firefox’s own address bar in another place, so search settings, warnings and private windows work as they do there. Site information and permission prompts stay at the address in the column.

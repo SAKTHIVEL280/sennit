@@ -10,6 +10,9 @@
 "use strict";
 
 gSennit.address = {
+  /** The tab in front while the bar asks where a new one should go. */
+  askedOn: null,
+
   get isOpen() {
     return gSennit.root.hasAttribute("sennit-seek");
   },
@@ -35,6 +38,14 @@ gSennit.address = {
     field.addEventListener("input", typed);
     field.addEventListener("compositionend", typed);
 
+    const { openTab } = BrowserCommands;
+    BrowserCommands.openTab = options => (this.asks(options) ? this.ask(options?.event) : openTab.call(BrowserCommands, options));
+    const whereToOpen = gURLBar._whereToOpen;
+    gURLBar._whereToOpen = event => {
+      const where = whereToOpen.call(gURLBar, event);
+      return this.askedOn && where == "current" ? "tab" : where;
+    };
+
     field.addEventListener("blur", () => document.activeElement != field && this.close());
     gBrowser.tabContainer.addEventListener("TabSelect", () => this.close());
     // Only the field takes clicks while it is open. Every other one ends here and closes it.
@@ -51,6 +62,31 @@ gSennit.address = {
     }
   },
 
+  /** A new tab begins with its address. One that has it already, a new window and an add-on's own page do not. */
+  asks({ url, event } = {}) {
+    const here = !event || ["current", "tab"].includes(BrowserUtils.whereToOpenLink(event, false, true));
+    return gSennit.now?.floating && !url && here && !AboutNewTab.newTabURLOverridden;
+  },
+
+  /** Opens the empty bar. The tab comes with Enter, in the logins of the Space. Asking again closes the bar. */
+  ask(event) {
+    const { selectedTab } = gBrowser;
+    const again = this.askedOn;
+    this.close();
+    if (again) {
+      return;
+    }
+    this.show(event?.detail ? "mouse" : "keyboard");
+    if (!gSennit.spaces.isEmptyPage(selectedTab)) {
+      this.askedOn = selectedTab; // Behind Home is an empty page that takes the address itself.
+      gSennit.spaces.showLogin(gSennit.spaces.container);
+    }
+    gURLBar.searchMode = null;
+    gURLBar.value = "";
+    gURLBar.focus();
+    gURLBar.view.autoOpen({ event: new CustomEvent("focus") });
+  },
+
   show(by = "keyboard") {
     if (gSennit.now.floating && !this.isOpen) {
       gSennit.root.setAttribute("sennit-seek", by);
@@ -62,6 +98,15 @@ gSennit.address = {
 
   close() {
     gSennit.root.removeAttribute("sennit-seek");
+    const tab = this.askedOn;
+    this.askedOn = null;
+    if (tab && !tab.closing) {
+      tab.linkedBrowser.userTypedValue = null; // What was typed was never meant for this page.
+      if (tab.selected) {
+        gURLBar.handleRevert();
+        gSennit.spaces.showLogin(tab.userContextId);
+      }
+    }
   },
 
   /** Back to the page. The typed words stay with the tab. */

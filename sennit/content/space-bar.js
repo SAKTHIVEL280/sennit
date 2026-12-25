@@ -190,17 +190,7 @@
           page.isAppTab = stays;
         }
       }
-      // The address bar names the container of the page. Firefox would show the same icon for each of them.
-      byId("sennit-login")?.remove();
-      const login = Containers.all.find(c => c.id == gBrowser.selectedTab.userContextId);
-      if (login) {
-        byId("userContext-label").textContent = login.name;
-        const icons = byId("userContext-icons");
-        icons.append(h("span", { id: "sennit-login" }, tile(login)));
-        icons.setAttribute("role", "img");
-        icons.title = `Uses the logins in ${login.name}`;
-        icons.setAttribute("aria-label", icons.title);
-      }
+      this.showLogin(gBrowser.selectedTab.userContextId);
       this.drawName();
       const focused = this.dock.contains(document.activeElement) && document.activeElement.dataset.space;
       this.dock.replaceChildren(
@@ -226,6 +216,21 @@
       }
       this.fitDock();
       this.paint();
+    },
+
+    /** The address bar names the container of the page. Firefox would show the same icon for each of them. */
+    showLogin(id) {
+      byId("sennit-login")?.remove();
+      const login = Containers.all.find(c => c.id == id);
+      const icons = byId("userContext-icons");
+      icons.hidden = !login;
+      if (login) {
+        byId("userContext-label").textContent = login.name;
+        icons.append(h("span", { id: "sennit-login" }, tile(login)));
+        icons.setAttribute("role", "img");
+        icons.title = `Uses the logins in ${login.name}`;
+        icons.setAttribute("aria-label", icons.title);
+      }
     },
 
     fitDock() {

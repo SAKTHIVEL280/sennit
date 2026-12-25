@@ -1369,7 +1369,11 @@ python3 checks/review.py
 <td>Proposed</td>
 </tr>
 <tr>
-<td>The floating address bar is used only in one column unless the person chooses otherwise, and a new tab still shows Home</td>
+<td>With the floating address bar a new tab begins with its address and comes into being with Enter, as in Zen</td>
+<td>Decided by the owner on 25 December 2026</td>
+</tr>
+<tr>
+<td>The floating address bar is used only in one column unless the person chooses otherwise</td>
 <td>Proposed</td>
 </tr>
 <tr>
@@ -2350,7 +2354,7 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>Click outside</td>
-<td>Closes the bar and keeps the typed words for that tab until the window closes</td>
+<td>Closes the bar and keeps the typed words for that tab until the window closes. Words for a new tab are forgotten.</td>
 </tr>
 </tbody>
 </table></div>
@@ -2358,7 +2362,7 @@ python3 checks/review.py
 <li><strong>A page cannot copy it while the tabs are visible.</strong> The whole window darkens behind it, tabs included. A web page can only darken itself. With the tabs hidden this sign is missing, which ADR 5 lists as a case to test.</li>
 <li>The field stays in the same place while the list below it grows and shrinks.</li>
 <li>It shows the container whose logins the next page will use, by icon and name.</li>
-<li>A new tab still shows Home. The bar does not cover it until the person clicks or types.</li>
+<li><strong>A new tab begins with its address (owner decision, 25 December 2026), as in Zen.</strong> Ctrl+T or the plus opens the empty bar over the page. Enter opens the tab, with the logins of the Space, which the bar names. Escape, a click outside or Ctrl+T once more leaves no tab behind. Where the bar does not float, a new tab shows Home.</li>
 <li>In compact mode it opens without bringing the hidden column back.</li>
 <li><strong>A permission prompt or warning that arrives while it is open</strong> appears at once, above the darkened window. It does not take the typing, so an Enter meant for the address never answers it.</li>
 <li>It is Firefox’s own address bar in another place, so search settings, warnings and private windows work as they do there. Site information and permission prompts stay at the address in the column.</li>
