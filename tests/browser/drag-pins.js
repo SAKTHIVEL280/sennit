@@ -49,3 +49,16 @@ is("and does so", [pins(), areas()], [["Cedar"], [null, null]]);
 is("the area for the first Essential has Sennit's word", document.getElementById("pinned-drop-indicator-text").textContent, "Add to Essentials");
 // Both outlines end where the ground of a tab ends
 { const ground = box2(now().Cedar.querySelector(".tab-background")); fire("dragstart", now().Cedar); is("both stand on the edges of the tabs", areas().map(a => [a.left, a.right]), [[ground.left, ground.right], [ground.left, ground.right]]); window.dispatchEvent(new DragEvent("dragend")); }
+
+// With tabs on top the words lie over the address field, which Firefox draws above everything else
+await layout({ edge: "top" }, 1280, 800); { const field = document.getElementById("urlbar").getBoundingClientRect();
+drag.mozSetDataAt("application/x-moz-tabbrowser-tab", now().Ash, 0); now().Ash._dragData = { dropElement: now().Cedar, dropBefore: true, movingTabs: [now().Ash], movingTabsSet: new Set([now().Ash]), fromTabList: true };
+fire("dragover", now().Cedar, { clientX: field.x + 60, clientY: field.y - 12 }); await wait(200); await picture("drag-words-top");
+words.style.pointerEvents = "auto"; const r = words.getBoundingClientRect(); is("the words are whole over the address field", [words.textContent, document.elementsFromPoint(r.x + r.width / 2, r.bottom - 3)[0] == words, r.bottom > field.y], ["Pin to Personal", true, true]); words.style.pointerEvents = "";
+delete now().Ash._dragData; window.dispatchEvent(new DragEvent("dragend")); }
+
+// Where the name does not show, the button of the Space takes the first pin
+for (const tab of gBrowser.visibleTabs.filter(t => S.describe(t).pin)) { S.unpin(tab); } await wait(400); is("no pins on top", pins(), []);
+{ const place = document.querySelector("#tabbrowser-tabs > .sennit-space-button"), edges = box => [box.left, box.top, box.right, box.bottom].map(Math.round);
+drag.mozSetDataAt("application/x-moz-tabbrowser-tab", now().Cedar, 0); fire("dragstart", now().Cedar); is("the button is outlined", areas()[1] && edges(areas()[1]), edges(box2(place))); await picture("drag-first-pin-top");
+fire("dragover", place, { clientX: 40, clientY: 20 }); is("it says so too", words.textContent, "Pin to Personal"); fire("drop", place); await wait(500); is("and pins it", pins(), ["Cedar"]); }

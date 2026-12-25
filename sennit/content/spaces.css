@@ -557,8 +557,9 @@
 #sennit-drag {
   position: fixed;
   inset: 0 auto auto 0;
-  z-index: 9;
+  margin: 0;
   padding: var(--sennit-space-1) var(--sennit-space-2);
+  border: 0;
   border-radius: var(--sennit-radius-control);
   background: var(--sennit-color-text);
   color: var(--sennit-color-surface);
