@@ -21,6 +21,14 @@ mouse(panel().querySelectorAll("[role=tab]")[1]); await wait(500);
 mouse(label("edge-left")); await wait(800); is("tabs move to the left", [L.get().edge, gSennit.root.getAttribute("sennit-edge")], ["left", "left"]);
 mouse(label("corners-round")); await wait(400); is("round corners", gSennit.token("radius-control"), "12px"); await picture("window");
 mouse(key("reset-layout")); await wait(700); is("Reset the window works", [L.get().edge, L.get().corners], [L.DEFAULTS.edge, "soft"]); mouse(key("undo")); await wait(700); is("and can be undone", [L.get().edge, L.get().corners], ["left", "round"]);
+// Home is a section like the others. Its cards are beside it, and the way back stays.
+const parts = () => [...document.querySelectorAll(":is(#sennit-customize, #sennit-home > aside) [role=tab]")], said = () => [parts().map(b => b.textContent).join(), parts().find(b => b.getAttribute("aria-selected") == "true")?.textContent, document.activeElement?.textContent];
+const places = () => parts().map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y)]; }).slice(0, 1); const stood = places(), ground = getComputedStyle(panel()).backgroundColor;
+mouse(parts()[2]); await wait(600);
+is("the panel has the color of Home beside it", ground, getComputedStyle(parts()[2].closest("aside")).backgroundColor);
+is("Home keeps the sections", said(), ["Look,Window,Home,Links", "Home", "Home"]); is("on the same place", places(), stood); await picture("home-section");
+mouse(parts()[3]); await wait(500); is("and leads on to Links", [...said(), !!gSennit.home.editing], ["Look,Window,Home,Links", "Links", "Links", false]);
+gSennit.home.goBack(); await wait(400);
 mouse(panel().querySelector(".close")); await wait(300); is("closed, the page has the room again", [panel(), Math.round(document.getElementById("tabbrowser-tabpanels").getBoundingClientRect().right)], [null, window.innerWidth]);
 await layout({ edge: "top" }, 1280, 800);
 

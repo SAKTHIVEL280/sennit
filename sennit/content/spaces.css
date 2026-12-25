@@ -19,6 +19,7 @@
   #nav-bar,
   #PersonalToolbar,
   #sennit-home,
+  #sennit-customize,
   #sennit-sheet {
     --sennit-color-surface: var(--sennit-bar-frame);
     --sennit-color-text: var(--sennit-bar-text);

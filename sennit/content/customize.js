@@ -206,6 +206,38 @@
 
   const TABS = { look: "Look", window: "Window", home: "Home", links: "Links" };
 
+  /** The row of sections. Home draws its own panel beside its cards and shows the same row. */
+  gSennit.customizeTabs = part => {
+    const show = to => {
+      if (to == "home") {
+        gSennit.customize.close();
+        gSennit.home.customize();
+      } else {
+        gSennit.customize.open(to);
+      }
+      document.querySelector(":is(#sennit-customize, #sennit-home > aside) [role=tab][aria-selected=true]").focus();
+    };
+    const step = event => {
+      const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+      if (by) {
+        event.preventDefault();
+        const all = [...event.currentTarget.children];
+        all.at((all.indexOf(document.activeElement) + by) % all.length).focus();
+      }
+    };
+    return h(
+      "div",
+      { role: "tablist", onkeydown: step },
+      ...Object.entries(TABS).map(([name, text]) =>
+        h(
+          "button",
+          { type: "button", role: "tab", class: "sennit-button", "aria-selected": String(name == part), tabindex: name == part ? 0 : -1, onclick: () => name != part && show(name) },
+          text
+        )
+      )
+    );
+  };
+
   gSennit.customize = {
     /** @param {string} part "look", "window" or "links" */
     open(part = "look") {
@@ -214,40 +246,12 @@
       spaces.closeForm();
       gSennit.home.edit(false);
       const body = h("div", { class: "body", role: "tabpanel", "aria-label": TABS[part] });
-      const show = to => {
-        if (to == "home") {
-          this.close();
-          gSennit.home.customize();
-        } else if (to != part) {
-          this.open(to);
-          this.panel.querySelector("[aria-selected=true]").focus();
-        }
-      };
-      const names = Object.keys(TABS);
-      const step = event => {
-        const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-        if (by) {
-          event.preventDefault();
-          const all = [...event.currentTarget.children];
-          all.at((all.indexOf(document.activeElement) + by) % all.length).focus();
-        }
-      };
       const close = h("button", { type: "button", class: "sennit-button close", title: "Close", "aria-label": "Close Customize", onclick: () => this.close() });
       this.panel = h(
         "aside",
         { id: "sennit-customize", "aria-label": "Customize", onkeydown: event => event.key == "Escape" && this.close() },
         h("header", {}, h("h2", {}, "Customize"), gSennit.undoButton(), close),
-        h(
-          "div",
-          { role: "tablist", onkeydown: step },
-          ...names.map(name =>
-            h(
-              "button",
-              { type: "button", role: "tab", class: "sennit-button", "aria-selected": String(name == part), tabindex: name == part ? 0 : -1, onclick: () => show(name) },
-              TABS[name]
-            )
-          )
-        ),
+        gSennit.customizeTabs(part),
         body
       );
       document.getElementById("tabbrowser-tabbox").append(this.panel);

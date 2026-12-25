@@ -12,7 +12,7 @@ Use the [layout specification](layouts.md) for the required combinations. Compac
 
 **Owner decision, 24 December 2026.** Sennit offers plenty of customization, and each Space can have its own theme.
 
-**Proposed.** **Customize** in the main menu opens one panel beside the page. Every change shows at once in the real browser, and each part can be reset with Undo.
+**Proposed.** **Customize** in the main menu opens one panel beside the page, in the color of the Space. Its sections are Look, Window, Home and Links, and they stay in view in each of them. **Edit Home** opens the same panel at Home. Every change shows at once in the real browser, and each part can be reset with Undo.
 
 | Part | What can be changed |
 | --- | --- |
