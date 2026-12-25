@@ -103,6 +103,24 @@ These features belong to later milestones. Nothing here counts as their test.
 
 **Why Firefox paints first.** From its second start on, Firefox puts up a placeholder window 33 to 57 ms after the start, before the browser itself is loaded (`mozglue/misc/PreXULSkeletonUI.cpp`). It shows Firefox’s toolbar. Its very first start has no placeholder and painted after 436 ms, as Sennit does. Sennit leaves the placeholder out, because it would show the wrong colors and the tabs in the wrong place.
 
+## Network
+
+`tests/windows/network.ps1` on 25 December 2026, commit `76b6ce2`, build 20261224233536: a new profile, its first launch and 60 minutes without anyone touching it. Windows itself reported the names and connections. **Nothing went to Mozilla’s usage, study, crash or advertising services.** All first requests came within 30 seconds of the start.
+
+| Address | Owner | Purpose |
+| --- | --- | --- |
+| `firefox.settings.services.mozilla.com`, `firefox-settings-attachments.cdn.mozilla.net`, `content-signature-2.cdn.mozilla.net` | Mozilla | Remote settings: certificate, tracking and extension block lists, and the signatures that protect them |
+| `push.services.mozilla.com` | Mozilla | An open line for messages from websites the person allowed, and for news of remote settings. It is there even when no website uses it. |
+| `detectportal.firefox.com` | Mozilla | Is there a sign-in page of a hotel or café in the way? |
+| `example.org`, `cloudflare-dns.com`, `ipv4only.arpa` | IANA, Cloudflare | Names that are only looked up, to see whether the connection works (`NetworkConnectivityService.cpp`) |
+| `services.addons.mozilla.org` | Mozilla | Facts about the installed extensions |
+| `aus5.mozilla.org`, `ciscobinary.openh264.org` | Mozilla, Cisco | The H.264 part for video calls |
+| `update.googleapis.com`, `dl.google.com` | Google | The Widevine part for protected video. It is fetched 21 seconds after the first start, **without asking**. |
+
+`mozilla.map.fastly.net` and `d156sk07toobyl.cloudfront.net` were also looked up. They are names of delivery networks, not further services. Connections shorter than 0.7 seconds can be missing from the list of connections, but their names are not.
+
+**For the owner:** Widevine reaches Google before anyone plays a protected video. It can wait until a website asks, which also puts off the licensing question in R-10.
+
 ## Outside services
 
 Read on 25 December 2026 in the pinned source and in the finished build (`AppConstants.sys.mjs`). “Permission” is what the provider’s own pages say. Mozilla’s pages that were read do not say whether a browser made from Firefox may use its servers. That is **unproven**, and the owner has to ask Mozilla before the beta.
@@ -123,4 +141,4 @@ Read on 25 December 2026 in the pinned source and in the finished build (`AppCon
 
 ## Not run yet
 
-ENG-03 waits for the next Firefox release. ENG-08 and the network baseline have no result here yet.
+ENG-03 waits for the next Firefox release. ENG-08 has no result here yet.
