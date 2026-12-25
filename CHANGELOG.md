@@ -99,6 +99,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- The questions of websites show their text again. A margin above the box hid one line of it, so a short alert was empty and only its buttons were left. Compared with Firefox without Sennit. Seen in Firefox for Linux, not yet in Windows. (DSN-02)
+- The questions of websites, Clear history and the small windows of the settings have Sennit’s colors, buttons and corners. Before, they were white with a bright blue button. Seen in Firefox for Linux, not yet in Windows. (DSN-01, DSN-02)
 - The second button of a question, the signs for the size of the page and the find bar have Sennit’s grays and corners, as the settings have. Before, they kept Firefox’s. Seen in Firefox for Linux, not yet in Windows. (DSN-01, DSN-02)
 - The list of downloads and its button have the colors, corners and text of the Downloads page. The bar of a file on its way has the color of the Space, there and on the page, and stands still when Windows asks for less motion. Seen in Firefox for Linux, not yet in Windows. (DSN-01, DSN-04)
 - The list of downloads opens when the address is in the tab column. Before, neither a new download nor a click opened it. In compact mode the hidden bar now comes with it. Seen in Firefox for Linux, not yet in Windows. (LAY-09)

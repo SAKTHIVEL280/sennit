@@ -725,9 +725,14 @@ menuseparator[sennit-double] {
   visibility: hidden; /* Its arrow points to a button that stands somewhere else here. */
 }
 
-/* Questions of a page and printing stand below the bar with their round corners, not cut off by its edge. */
-:root[sennit] #tabbrowser-tabpanels .dialogOverlay > .dialogBox:not(.spotlightBox) {
+/* Printing and Firefox's own questions stand below the bar with their round corners, not cut off by its edge. The
+   questions of a page stand in the middle. They have exactly the height of their text, and a margin would hide a line. */
+:root[sennit] #tabbrowser-tabpanels .dialogStack:not(.content-prompt-dialog) > .dialogOverlay > .dialogBox:not(.spotlightBox) {
   margin-top: var(--sennit-space-4);
+}
+
+:root[sennit] .dialogBox:not(.spotlightBox) {
+  border-radius: var(--sennit-radius-card);
 }
 
 /* The menus that Alt brings stand on the strip, whatever layout it has. */

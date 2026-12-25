@@ -708,6 +708,21 @@ body {
   .sticky-container {
     background-image: none !important;
   }
+
+  /* The questions of a page and the small windows of the settings */
+  :root:has(> body > dialog, > dialog) {
+    background-color: var(--sennit-color-surface) !important;
+    color: var(--sennit-color-text) !important;
+  }
+}
+
+.titleIcon {
+  background-color: transparent !important; /* Firefox paints its own page color behind the sign of a website. */
+}
+
+/* The box around them */
+.dialogBox {
+  border-radius: var(--sennit-radius-card) !important;
 }
 
 /* The downloads page: a heading like the one in Settings, and plain rows */
