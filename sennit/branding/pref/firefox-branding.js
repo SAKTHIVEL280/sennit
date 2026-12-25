@@ -89,6 +89,8 @@ pref("privacy.userContext.enabled", true);
 pref("privacy.userContext.ui.enabled", true);
 pref("browser.sessionstore.restore_pinned_tabs_on_demand", true);
 pref("browser.tabs.closeWindowWithLastTab", false);
+// A site as an app in the taskbar would take the tab out of its Space into a window without Sennit's interface.
+pref("browser.taskbarTabs.enabled", false);
 
 // Mozilla's location service is not asked which country this PC is in.
 pref("browser.region.network.url", "");
