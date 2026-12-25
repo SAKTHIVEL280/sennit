@@ -713,6 +713,7 @@ body {
 /* The downloads page: a heading like the one in Settings, and plain rows */
 
 #contentAreaDownloadsView {
+  --download-progress-fill-color: var(--sennit-color-action) !important;
   padding: var(--sennit-space-8) max(var(--sennit-space-4), (100% - 720px) / 2) !important;
   background-color: var(--sennit-color-frame) !important;
   color: var(--sennit-color-text) !important;
@@ -721,6 +722,12 @@ body {
     content: attr(title);
     margin-block-end: var(--sennit-space-4);
     font: var(--sennit-weight-statement) var(--sennit-text-statement) / var(--sennit-line-statement) var(--sennit-font-display);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .downloadProgress:indeterminate::-moz-progress-bar {
+    animation: none !important;
   }
 }
 

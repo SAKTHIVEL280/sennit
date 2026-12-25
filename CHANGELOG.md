@@ -99,6 +99,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- The list of downloads and its button have the colors, corners and text of the Downloads page. The bar of a file on its way has the color of the Space, there and on the page, and stands still when Windows asks for less motion. Seen in Firefox for Linux, not yet in Windows. (DSN-01, DSN-04)
 - The list of downloads opens when the address is in the tab column. Before, neither a new download nor a click opened it. In compact mode the hidden bar now comes with it. Seen in Firefox for Linux, not yet in Windows. (LAY-09)
 - When the timer ends while you are in another program, Sennit no longer takes back the alert that Windows may be about to show. Tested with an invented clock only. (TIM-01)
 - The field of an empty Tasks or Habits card stands 8 pixels below the words, as everywhere else. Tested in Firefox for Linux. (HOM-12)

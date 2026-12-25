@@ -24,6 +24,7 @@
   --toolbar-background-color: var(--sennit-color-frame);
   --toolbar-text-color: var(--sennit-color-text);
   --toolbarbutton-icon-fill: var(--sennit-color-text);
+  --toolbarbutton-icon-fill-attention: var(--sennit-color-action);
   --toolbarbutton-background-color-hover: var(--sennit-color-hover);
   --toolbarbutton-background-color-active: var(--sennit-color-divider);
   --toolbarbutton-border-radius: var(--sennit-radius-control);
@@ -609,6 +610,34 @@ menuseparator[sennit-double] {
     box-sizing: border-box;
     height: var(--sennit-control-height);
     padding-block: 0;
+  }
+}
+
+/* The list of downloads looks like the Downloads page (pages.css). */
+#downloadsPanel#downloadsPanel {
+  --download-progress-fill-color: var(--sennit-color-action);
+
+  :is(#downloadsListBox > richlistitem, .downloadMainArea, .downloadButton, .downloadsPanelFooterButton) {
+    border-radius: var(--sennit-radius-control);
+  }
+
+  .downloadDetails {
+    opacity: 1;
+    font-size: inherit;
+  }
+
+  richlistitem:not([verdict]) .downloadDetails {
+    color: var(--sennit-color-text-muted);
+  }
+
+  .downloadProgress {
+    background-color: var(--sennit-color-divider);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .downloadProgress:indeterminate::-moz-progress-bar {
+    animation: none;
   }
 }
 

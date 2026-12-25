@@ -16,6 +16,7 @@ is("every row alike", new Set(rows.map(r => Math.round(box(r).height))).size, 1)
 const icons = rows.map(r => box(r.querySelector(".downloadTypeIcon"))), buttons = rows.map(r => box(r.querySelector(".downloadButton .button-icon")));
 is("8 px to the icon and to the button", [...icons.map(i => Math.round(i.left - left)), ...buttons.map(b => Math.round(right - b.right))].every(gap => gap == Math.round(icons[0].left - left)), true);
 rows[1].click(); page().getElementById("downloadsListBox").focus(); await wait(200); is("the chosen row has no old Windows look", css(rows[1], "backgroundImage"), "none"); is("one focus ring, on the row", [css(page().getElementById("downloadsListBox"), "outlineWidth"), css(rows[1], "outlineWidth")], ["0px", "2px"]); await picture("downloads-chosen");
+const root = page().documentElement; is("a file on its way has the Space's color", [page().defaultView.getComputedStyle(root).getPropertyValue("--download-progress-fill-color").trim()], [page().defaultView.getComputedStyle(root).getPropertyValue("--sennit-color-action").trim()]);
 resizeTo(500, 600); await wait(500); is("a small window has room on both sides", [box(rows[0]).left, page().documentElement.clientWidth - box(rows[0]).right].every(gap => gap >= 16 && gap <= 24), true); await picture("downloads-small");
 for (const one of made) { await list.remove(one); await IOUtils.remove(one.target.path); }
 const pages = () => gBrowser.tabs.filter(t => t.linkedBrowser.currentURI.spec == "about:downloads").length;
