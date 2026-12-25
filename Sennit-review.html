@@ -1422,6 +1422,10 @@ python3 checks/review.py
 <td>Proposed</td>
 </tr>
 <tr>
+<td>How <a href="#product">separate profiles</a> look: doors, a name on the window, or a stack of windows in Settings. See the clickable page.</td>
+<td>Waits for the owner. Recommended: the name on the window</td>
+</tr>
+<tr>
 <td>Bookmarks open as a shelf of tiles from a ribbon beside the Spaces</td>
 <td>Proposed, built on 25 December 2026</td>
 </tr>
@@ -2691,6 +2695,9 @@ python3 checks/review.py
 </tbody>
 </table></div>
 <p><a href="https://docs.zen-browser.app/user-manual/workspaces">Zen’s workspace model</a> and <a href="https://www.reddit.com/r/zen_browser/comments/1ik4gej">reports of missing or unexpected pins across windows</a> illustrate why these rules need to be visible. <a href="https://support.mozilla.org/en-US/kb/how-use-firefox-containers">Firefox containers</a> provide a precedent for using different logins. Spaces alone confer no privacy boundary. A shared Windows account is unsuitable for keeping secrets from someone with access to that account.</p>
+<h3>Separate profiles</h3>
+<p><strong>Proposed, 26 December 2026.</strong> Sennit uses Firefox’s profiles, because each has a folder of its own. In a trial in Firefox for Linux the second profile found no page, bookmark, login or Space of the first, and no file it wrote named them. This says nothing about Windows yet.</p>
+<p>A profile shows only the name, icon and color of the others, never what they keep. It is therefore edited and deleted in its own window, after a list of what will be gone. The three designs follow these rules, and the owner chooses one before it is built.</p>
 <h3>Essentials</h3>
 <p><strong>Owner decision, 24 December 2026.</strong> Essentials work as they do in Zen. The behavior below was read from <a href="https://github.com/zen-browser/desktop/blob/dev/src/zen/tabs/ZenPinnedTabManager.mjs">Zen’s source</a> and its default settings on that date.</p>
 <ul>

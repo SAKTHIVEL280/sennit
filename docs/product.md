@@ -55,6 +55,12 @@ Switch from Personal to Study. The chosen container opens the university site. C
 
 [Zen’s workspace model](https://docs.zen-browser.app/user-manual/workspaces) and [reports of missing or unexpected pins across windows](https://www.reddit.com/r/zen_browser/comments/1ik4gej) illustrate why these rules need to be visible. [Firefox containers](https://support.mozilla.org/en-US/kb/how-use-firefox-containers) provide a precedent for using different logins. Spaces alone confer no privacy boundary. A shared Windows account is unsuitable for keeping secrets from someone with access to that account.
 
+### Separate profiles
+
+**Proposed, 26 December 2026.** Sennit uses Firefox’s profiles, because each has a folder of its own. In a trial in Firefox for Linux the second profile found no page, bookmark, login or Space of the first, and no file it wrote named them. This says nothing about Windows yet.
+
+A profile shows only the name, icon and color of the others, never what they keep. It is therefore edited and deleted in its own window, after a list of what will be gone. The [three designs](../design/profiles.html) follow these rules, and the owner chooses one before it is built.
+
 ### Essentials
 
 **Owner decision, 24 December 2026.** Essentials work as they do in Zen. The behavior below was read from [Zen’s source](https://github.com/zen-browser/desktop/blob/dev/src/zen/tabs/ZenPinnedTabManager.mjs) and its default settings on that date.

@@ -6,6 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- Three clickable designs for separate profiles, for the owner to choose from. Nothing in the browser changed. (SPC-07)
 - Every control answers the pointer, a press and the keyboard in the same way on every screen, also in a contrast theme. A bookmark no longer turns into an empty white box there, fields show the keyboard again, and the globe of a site without an icon can be seen in the dark. Tested in Firefox for Linux, not yet in Windows. (DSN-02)
 - A check that records the frames of each animation and catches one that is slow on purpose. It runs in Firefox for Linux and not yet on a Windows PC. (DSN-05)
 - Tabs glide aside for a new one and close the gap of an old one, in the column and in the row, and the tabs of another Space slide in from its side. Only a click moves them. What you do with the keyboard shows at once. Tested in Firefox for Linux. No frame rate has been measured yet. (DSN-03)

@@ -283,6 +283,7 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | In one column they stay visible in a thin strip on top, unlike in Zen | Proposed |
 | With the floating address bar a new tab begins with its address and comes into being with Enter, as in Zen | Decided by the owner on 25 December 2026 |
 | The floating address bar is used only in one column unless the person chooses otherwise | Proposed |
+| How [separate profiles](product.md) look: doors, a name on the window, or a stack of windows in Settings. See the [clickable page](../design/profiles.html). | Waits for the owner. Recommended: the name on the window |
 | Bookmarks open as a shelf of tiles from a ribbon beside the Spaces | Proposed, built on 25 December 2026 |
 | Firefox’s bookmarks and screens never overlap with Sennit’s. There is [one of each](engineering/architecture.md). | Decided by the owner |
 | Firefox keeps the bookmarks and Sennit’s library adds the reason, collections and next step | Chosen by the agent to meet the row above |
