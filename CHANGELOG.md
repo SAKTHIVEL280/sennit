@@ -72,6 +72,9 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- The menu of a tab restored after a start shows the names of all its commands. Two were empty, because Firefox knows only the address of a tab that was not opened yet. Seen in Windows on 25 December 2026 (SPC-09).
+- Email fields no longer offer Firefox Relay, a service of Mozilla. Checked in Firefox for Linux, not tried on a sign-up form in Windows (ENG-02).
+- The app icon is sharp at 32 pixels, and a changed icon now reaches the program. Seen in the built program on 25 December 2026 (ENG-08).
 - A new window has its final look from the first frame. Before, Firefox’s own window was visible for about a tenth of a second and everything then jumped into place. Measured in six layouts in Firefox for Linux, not yet seen in Windows (DSN-01).
 - `about:home`, also from an old session, shows Home instead of an empty page (HOM-01).
 - In one column the address stands in the middle, 8 pixels from both edges. It was 4 pixels too wide on the right (LAY-10).
