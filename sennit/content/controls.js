@@ -12,6 +12,7 @@ var gSennit = window.gSennit ?? {};
 {
   const { ICONS } = ChromeUtils.importESModule("resource:///modules/sennit/Icons.sys.mjs");
   const { PAINTS, BLENDS, PATTERNS, blend } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
+  const { DESIGNS } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs").HomeRules;
   const { rgb, ratio } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs");
 
   /** Makes an HTML element. Texts are always set as text, so a name can never become markup. */
@@ -45,7 +46,7 @@ var gSennit = window.gSennit ?? {};
 
   let radios = 0;
 
-  /** One of a few. `options` are pairs of a value and its name. */
+  /** One of a few. `options` are pairs of a value and its name. With a third part, a drawing, the name is only said. */
   const choice = (key, legend, options, now, act, note) => {
     const name = `sennit-choice-${++radios}`;
     return h(
@@ -55,12 +56,12 @@ var gSennit = window.gSennit ?? {};
       h(
         "div",
         {},
-        ...options.map(([value, text]) =>
+        ...options.map(([value, text, drawing]) =>
           h(
             "label",
-            {},
-            h("input", { type: "radio", name, "data-key": `${key}-${value}`, checked: value === now, onchange: () => act(value) }),
-            h("span", {}, text)
+            { title: drawing && text },
+            h("input", { type: "radio", name, "aria-label": drawing && text, "data-key": `${key}-${value}`, checked: value === now, onchange: () => act(value) }),
+            h("span", {}, drawing ? icon(drawing, 18) : text)
           )
         )
       ),
@@ -90,6 +91,8 @@ var gSennit = window.gSennit ?? {};
       )
     );
   };
+  /** The three designs of Home as small drawings. Edit Home and Sennit Settings show the same choice. */
+  const homeDesign = (now, act) => pictures("design", "Design", Object.entries(DESIGNS).map(([id, { name, about }]) => [id, name, about]), now, act);
   const pairs = object => Object.entries(object);
 
   /** `show` runs while the thumb moves, `act` once at the end. */
@@ -112,8 +115,13 @@ var gSennit = window.gSennit ?? {};
     return h("label", { class: "slider" }, h("span", {}, name), output, input);
   };
 
-  const tick = (key, name, now, act) =>
-    h("label", { class: "tick" }, h("input", { type: "checkbox", "data-key": key, checked: now, onchange: e => act(e.target.checked) }), h("span", {}, name));
+  const tick = (key, name, now, act, note) =>
+    h(
+      "label",
+      { class: "tick" },
+      h("input", { type: "checkbox", "data-key": key, checked: now, onchange: e => act(e.target.checked) }),
+      h("span", {}, name, note && h("span", { class: "small muted" }, note))
+    );
 
   /** The 24 colors. `first` is an extra one before them, as value and name. */
   const swatches = (key, legend, now, act, first) => {
@@ -245,7 +253,7 @@ var gSennit = window.gSennit ?? {};
    * @param {string} first the color in place of a chosen one
    * @param {object} acts as for colorControls
    */
-  const spaceLook = (theme, first, acts, weaker, withPattern = true) => {
+  const spaceLook = (theme, first, acts, weaker) => {
     const { set } = acts;
     const look = { shape: "line", angle: 160, strength: 16, pattern: "", ink: 9, ...theme, colors: theme.colors?.length ? theme.colors : [first] };
     return [
@@ -259,8 +267,8 @@ var gSennit = window.gSennit ?? {};
       ),
       ...colorControls(look, acts),
       weaker && h("p", { class: "small muted" }, "Drawn weaker than chosen, so that text stays easy to read."),
-      withPattern && choice("pattern", "Pattern", pairs(PATTERNS), look.pattern, pattern => set({ pattern })),
-      withPattern && look.pattern && choice("ink", "Pattern shows", [[5, "Faint"], [9, "Clear"], [16, "Strong"]], look.ink, ink => set({ ink })),
+      choice("pattern", "Pattern", pairs(PATTERNS), look.pattern, pattern => set({ pattern })),
+      look.pattern && choice("ink", "Pattern shows", [[5, "Faint"], [9, "Clear"], [16, "Strong"]], look.ink, ink => set({ ink })),
     ].filter(Boolean);
   };
 
@@ -280,6 +288,6 @@ var gSennit = window.gSennit ?? {};
     icon,
     tile,
     button: (text, onclick, more = {}) => h("button", { type: "button", class: "sennit-button", onclick, ...more }, text),
-    controls: { button, choice, colorControls, drops, pairs, pictures, redraw, slider, spaceLook, swatches, tick },
+    controls: { button, choice, colorControls, drops, homeDesign, pairs, pictures, redraw, slider, spaceLook, swatches, tick },
   });
 }

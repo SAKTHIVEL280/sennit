@@ -6,10 +6,12 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- Customize is a small window above the Spaces with a field of colors to drag in. Seen in Firefox for Linux, not yet in Windows. (CUS-10)
+- Sennit Settings shows the browser as a small picture. A click on a part opens its settings beside it. Seen in Firefox for Linux, not yet in Windows. (CUS-10)
 - Three designs for Home to choose from: Tiles, Open and Joined. Seen in Firefox for Linux, not yet in Windows. (HOM-15)
 - Two settings pages with a link between them: Sennit Settings and Engine Settings. Customize is small now and has only color, light or dark, the side of the tabs and the place of the address. Edit Home is a panel of its own. Seen in Firefox for Linux, not yet in Windows. (CUS-10)
 - Cards on Home go anywhere: drag one by its name or its handle, use the arrow keys on the handle, or the buttons in its menu. Gaps stay, cards never overlap, and a dashed outline shows where a card will land. Seen in Firefox for Linux, not yet in Windows. (HOM-02)
-- The top bar is a touch lighter than the tab column and Home a little lighter still, in a rounded card as a web page has. In the dark they are a little darker. The color, blend and pattern run through all of them. Seen in Firefox for Linux, not yet in Windows.
+- Tab column and top bar look the same, and Home is a little lighter, in a rounded card as a web page has. In the dark it is a little darker. The color, blend and pattern run through all of them. (CUS-10)
 - A page with three clickable designs each for Home, settings and Customize, for the owner to choose from: `design/choices.html`. Nothing of it is built yet.
 - New Space offers every color, blend and pattern that Customize has, and the whole window shows the choice before the Space is made. Used by hand in Windows on 25 December 2026.
 - The width of the tab column can be dragged from the whole room beside the tabs, 8 pixels wide, and no line stays behind. In Windows only 2 pixels worked. (LAY-01)
@@ -81,6 +83,9 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- A slider in Customize or Settings no longer stops the panel from showing later changes. (CUS-10)
+- Undo after “Reset the window” brings everything back in one step and never the reset itself. (CUS-10)
+- The button that changes a task shows three dots instead of a person.
 - A line ends the pins, so everyone sees which tabs are pinned. Nothing showed it before. Seen in Firefox for Linux, not yet in Windows (SPC-05).
 - Edit Home says when a color was drawn weaker so that text stays readable. The message was never shown (HOM-15).
 - Cards on Home can be moved, resized and removed only in Edit Home, and the way into it stays in view when Home is longer than the window. Used by hand in Windows on 25 December 2026 (HOM-02, HOM-14).

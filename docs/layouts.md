@@ -72,7 +72,7 @@ These are the numbers of the approved [clickable design](../design/screens.html)
 
 **Confirmed by the owner on 25 December 2026.** For an hour a click widened the address where it stands, as Zen 1.26 does with its first settings (`UrlbarInputBase.mjs`, `floating-on-type`). The owner tried it and wants the bar in the middle, for a click as well as for Ctrl+L.
 
-**Proposed.** Zen offers [three choices](https://docs.zen-browser.app/user-manual/urlbar) for this. Sennit offers them under **Sennit Settings → Window**: in one column (already selected), always, or never. With **Never**, the address is edited where it stands.
+**Proposed.** Zen offers [three choices](https://docs.zen-browser.app/user-manual/urlbar) for this. Sennit offers them under **Sennit Settings → Address**: in one column (already selected), always, or never. With **Never**, the address is edited where it stands.
 
 | Action | Result |
 | --- | --- |

@@ -2,8 +2,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/* What a person can change about the look and the layout. Sennit Settings shows all of it in sections. Customize, a panel
-   beside the page, has the four things people change most (owner decision, 25 December 2026). Every change shows at once and can be undone (docs/customization.md). */
+/* What a person can change about the look and the layout. Sennit Settings shows all of it in sections. Customize, a small
+   window above the Spaces, has the four things people change most (owner decision, 25 December 2026). Every change shows at once and can be undone (docs/customization.md). */
 
 "use strict";
 
@@ -11,12 +11,15 @@
   const { Layout } = ChromeUtils.importESModule("resource:///modules/sennit/Layout.sys.mjs");
   const { CustomizableUI } = ChromeUtils.importESModule("moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
-  const { h, tile, controls } = gSennit;
-  const { button, choice, pairs, redraw, slider, spaceLook, tick } = controls;
+  const { colorAt, field, placeOf } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
+  const { h, icon, tile, controls } = gSennit;
+  const { button, choice, homeDesign, pairs, redraw, slider, spaceLook, tick } = controls;
 
   const PEEK = "sennit.peek.links";
   const PEEK_PLACE = "sennit.peek.place";
   const HOME = "home-button";
+  const LIGHT = [["", "Like Windows", "contrast"], ["light", "Light", "sun"], ["dark", "Dark", "moon"]];
+  const clamp = value => Math.max(0, Math.min(1, value));
   const undos = [];
 
   const showUndo = () => document.querySelectorAll('[data-key="undo"]').forEach(one => (one.disabled = !undos.length));
@@ -34,8 +37,9 @@
   };
 
   const setLayout = change => {
+    const before = Layout.get();
     Layout.set(change);
-    act(() => Layout.undo());
+    act(() => Layout.save(before));
   };
 
   const setHomeButton = on => {
@@ -65,56 +69,136 @@
     });
 
   let preview = null; // the way back to before a slider moved
+  let moving = false; // Nothing is drawn again under the hand that moves it.
+  const drawn = new Set();
 
-  /** The name of a Space and its look. `more` adds what stands only in Sennit Settings. */
-  const lookOf = (win, more) => {
+  /** The hand let go: one step back for the whole move, and everything is drawn again. */
+  const keep = () => {
+    if (moving) {
+      act(preview);
+      [preview, moving] = [null, false];
+      drawn.forEach(draw => draw());
+    }
+  };
+
+  /** The Space of a window, its look, and what changes it. */
+  const themeOf = win => {
     const { spaces, token } = win.gSennit;
     const space = spaces.now;
-    const { theme } = space;
-    const color = token.call(win.gSennit, `mark-${space.color}`);
-    const set = change => act(setTheme([space.id], { ...spaces.now.theme, ...change }));
     const acts = {
-      set,
+      set: change => act(setTheme([space.id], { ...spaces.now.theme, ...change })),
       preview: change => {
+        moving = true; // Before the change, because it tells its listeners at once.
         const back = setTheme([space.id], { ...spaces.now.theme, ...change });
         preview ??= back;
       },
-      keep: () => {
-        act(preview);
-        preview = null;
-      },
+      keep,
     };
-    return [
-      h("h3", {}, tile(space, true), h("span", { dir: "auto" }, space.name)),
-      more && button("edit-space", "Edit name, icon and logins", () => spaces.openForm(space)),
-      ...spaceLook(theme, color, acts, win.gSennit.weaker, more),
-      more && h(
-        "div",
-        { class: "sennit-row" },
-        Spaces.all.length > 1 && button("everywhere", "Use in every Space", () => act(setTheme(Spaces.all.map(s => s.id), { ...theme, colors: theme.colors?.length ? theme.colors : [color] }))),
-        button("reset-theme", "Reset colors", () => act(setTheme([space.id], theme.look ? { look: theme.look } : {})))
-      ),
-    ];
+    return { space, theme: space.theme, color: token.call(win.gSennit, `mark-${space.color}`), acts };
   };
 
-  /** One choice of the layout. */
-  const one = (name, note, leave = () => false) => {
-    const [, legend, values] = Layout.MENU.find(entry => entry[0] == name);
-    return choice(name, legend, pairs(values).filter(([value]) => !leave(value)), Layout.get()[name], value => setLayout({ [name]: value }), note);
+  /**
+   * The field of colors. Each point is one color of the Space: sideways is its color, upwards is stronger, for all of
+   * them together. Two or three points make a blend.
+   */
+  const colorField = win => {
+    const { theme, color, acts } = themeOf(win);
+    let strength = theme.strength ?? 16;
+    const points = (theme.colors?.length ? theme.colors : [color]).map(own => ({ own, x: placeOf(own) }));
+    const colors = () => points.map(p => p.own);
+    const show = () => acts.preview({ colors: colors(), strength });
+    const move = (n, x, y) => {
+      strength = Math.round(100 * (1 - clamp(y)));
+      points[n].x = clamp(x);
+      points[n].own = colorAt(points[n].x);
+      put();
+      show();
+    };
+    const handles = points.map((point, n) =>
+      h("button", {
+        type: "button",
+        "data-key": `point-${n}`,
+        onkeydown: event => {
+          const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+          if (step) {
+            event.preventDefault();
+            move(n, point.x + step[0] / 50, 1 - strength / 100 + step[1] / 50);
+          }
+        },
+        onkeyup: event => event.key.startsWith("Arrow") && acts.keep(),
+      })
+    );
+    const put = () => {
+      for (const [n, handle] of handles.entries()) {
+        handle.style.cssText = `left: ${100 * points[n].x}%; top: ${100 - strength}%; --mark: ${points[n].own}`;
+        handle.setAttribute("aria-label", `Color ${n + 1} of ${points.length}, strength ${strength}%. Use the arrow keys.`);
+      }
+    };
+    const pad = h("div", { class: "pad", role: "group", "aria-label": "Colors of this Space", style: `background: ${field(win.gSennit.ground?.base ?? [255, 255, 255])}` }, ...handles);
+    pad.addEventListener("mousedown", event => event.preventDefault()); // The point keeps the focus it gets below.
+    pad.addEventListener("pointerdown", event => {
+      if (event.button) {
+        return;
+      }
+      const box = pad.getBoundingClientRect();
+      const at = ({ clientX, clientY }) => [(clientX - box.x) / box.width, (clientY - box.y) / box.height];
+      const [x, y] = at(event);
+      const own = handles.indexOf(event.target);
+      const n = own >= 0 ? own : points.reduce((best, p, i) => (Math.abs(p.x - x) < Math.abs(points[best].x - x) ? i : best), 0);
+      handles[n].focus({ preventScroll: true });
+      pad.setPointerCapture(event.pointerId);
+      const follow = moved => move(n, ...at(moved));
+      if (own < 0) {
+        move(n, x, y);
+      }
+      pad.addEventListener("pointermove", follow);
+    });
+    put();
+    const many = points.length;
+    const tool = (key, name, drawing, off, change) =>
+      h("button", { type: "button", class: "sennit-button icon", "data-key": key, title: name, "aria-label": name, disabled: off, onclick: () => acts.set(change()) }, icon(drawing, 18));
+    return h(
+      "div",
+      { class: "colors" },
+      pad,
+      h(
+        "div",
+        { class: "line" },
+        h("span", { class: "muted" }, many > 1 ? `${many} colors, blended` : "One color"),
+        h(
+          "span",
+          {},
+          tool("less", "Take a color away", "minus", many < 2, () => ({ colors: colors().slice(0, -1) })),
+          tool("more", "Add a color", "plus", many > 2, () => ({ colors: [...colors(), colorAt((points.at(-1).x + 0.22) % 1)], strength: Math.max(strength, 40) }))
+        )
+      ),
+      win.gSennit.weaker && h("p", { class: "small muted" }, "Drawn weaker than chosen, so that text stays easy to read.")
+    );
   };
+  /** One choice of the layout. */
+  const one = (name, note, leave = () => false, drawings = {}) => {
+    const [, legend, values] = Layout.MENU.find(entry => entry[0] == name);
+    const options = pairs(values).filter(([value]) => !leave(value));
+    return choice(name, legend, options.map(([value, text]) => [value, text, drawings[value]]), Layout.get()[name], value => setLayout({ [name]: value }), note);
+  };
+  const group = (...rows) => h("div", { class: "group" }, ...rows);
   const atSide = () => ["left", "right"].includes(Layout.get().edge);
 
   /** The parts. `win` is the browser window they belong to. */
   gSennit.choices = {
     /** Customize */
     most: win => [
-      ...lookOf(win, false),
-      one("edge"),
-      atSide() && one("address"),
+      colorField(win),
+      choice("light", "Light or dark", LIGHT, win.gSennit.spaces.now.theme.look ?? "", look => themeOf(win).acts.set({ look })),
+      one("edge", "", undefined, { top: "layout-navbar", bottom: "layout-bottombar", left: "layout-sidebar", right: "layout-sidebar-right" }),
+      atSide() && one("address", "", undefined, { bar: "layout-navbar", column: "layout-sidebar" }),
       h(
         "div",
         { class: "sennit-row" },
-        button("settings", "Sennit Settings", () => win.openPreferences("sennitLook")),
+        button("settings", "Sennit Settings", () => {
+          win.gSennit.customize.close();
+          win.openPreferences("sennitLook");
+        }),
         button("edit-home", "Edit Home", () => {
           win.gSennit.customize.close();
           win.gSennit.home.customize();
@@ -122,35 +206,65 @@
       ),
     ],
 
-    look: win => lookOf(win, true),
+    // The sections of Sennit Settings. A group is a card of rows, and a name on its own starts the next one.
 
-    window() {
+    look(win) {
+      const { space, theme, color, acts } = themeOf(win);
+      const [light, ...colors] = spaceLook(theme, color, acts, win.gSennit.weaker);
+      return [
+        h("h3", {}, tile(space, true), h("span", { dir: "auto" }, space.name)),
+        group(light, ...colors),
+        h(
+          "div",
+          { class: "sennit-row" },
+          Spaces.all.length > 1 && button("everywhere", "Use in every Space", () => act(setTheme(Spaces.all.map(s => s.id), { ...theme, colors: theme.colors?.length ? theme.colors : [color] }))),
+          button("reset-theme", "Reset colors", () => act(setTheme([space.id], theme.look ? { look: theme.look } : {})))
+        ),
+        h("h3", {}, "The whole window"),
+        group(one("corners"), one("spacing")),
+      ];
+    },
+
+    tabs() {
       const layout = Layout.get();
       const side = atSide();
       const column = side && layout.address == "column";
       const { min, max } = Layout.WIDTH;
       const width = layout.width;
       return [
-        one("edge"),
-        side && one("address"),
-        side &&
-          slider("width", "Width of the tab column", { min, max, step: 8, unit: " px" }, width, value => win().gSennit.showWidth(value), value => setLayout({ width: value })),
-        one("floating", "Click the address and it opens large in the middle of the window."),
-        tick("bookmarks", "Bookmarks bar", layout.bookmarks, on => setLayout({ bookmarks: on })),
-        tick("compact", "Compact mode", layout.compact, on => setLayout({ compact: on })),
-        one("hide", "Move to the window edge to bring them back.", value => value == "titles" && column),
-        one("spacing"),
-        one("corners"),
-        one("essentials"),
-        side && tick("names", "Show names of one or two Essentials", layout.names, on => setLayout({ names: on })),
-        one("close"),
-        tick("home", "Home button", !!CustomizableUI.getPlacementOfWidget(HOME), setHomeButton),
-        h(
-          "div",
-          { class: "sennit-row" },
-          button("toolbar", "Other toolbar buttons", () => win().gCustomizeMode.enter()),
-          button("reset-layout", "Reset the window", () => act(win().gSennit.resetLayout()))
+        group(
+          one("edge"),
+          side && slider("width", "Width of the tab column", { min, max, step: 8, unit: " px" }, width, value => win().gSennit.showWidth(value), value => setLayout({ width: value })),
+          one("close"),
+          one("essentials"),
+          side && tick("names", "Names of Essentials", layout.names, on => setLayout({ names: on }), "While there are only one or two")
         ),
+        group(
+          tick("compact", "Compact mode", layout.compact, on => setLayout({ compact: on }), layout.hide == "titles" && !column ? "Tabs show only their icons" : "Move to the window edge to bring back what is hidden"),
+          one("hide", undefined, value => value == "titles" && column)
+        ),
+        h("div", { class: "sennit-row" }, button("reset-layout", "Reset the window", () => act(win().gSennit.resetLayout()))),
+      ];
+    },
+
+    address() {
+      const side = atSide();
+      return [
+        group(
+          side && one("address"),
+          one("floating", "Click the address and it opens large in the middle of the window.", value => value == "column" && !side),
+          tick("home", "Home button", !!CustomizableUI.getPlacementOfWidget(HOME), setHomeButton)
+        ),
+        h("div", { class: "sennit-row" }, button("toolbar", "Other toolbar buttons", () => win().gCustomizeMode.enter())),
+      ];
+    },
+
+    home(win) {
+      const { home, spaces } = win.gSennit;
+      return [
+        group(homeDesign(home.saved.look.design, design => act(home.change(saved => (saved.look.design = design))))),
+        h("p", { class: "small muted" }, spaces.now.home ? `Changes stay in ${spaces.now.name}.` : "Spaces that share this Home change together."),
+        h("div", { class: "sennit-row" }, button("edit-home", "Edit Home", () => home.customize())),
       ];
     },
 
@@ -158,15 +272,17 @@
       const on = Services.prefs.getBoolPref(PEEK, true);
       const place = Services.prefs.getStringPref(PEEK_PLACE, "middle");
       return [
-        choice(
-          "links",
-          "A link that asks for a new tab opens",
-          [[true, "In Peek"], [false, "In a new tab"]],
-          on,
-          value => setPref(PEEK, value),
-          "Peek shows the page over the one you are reading. Esc closes it. Shift+click always peeks, Ctrl+click always opens a tab in the background."
+        group(
+          choice(
+            "links",
+            "A link that asks for a new tab opens",
+            [[true, "In Peek"], [false, "In a new tab"]],
+            on,
+            value => setPref(PEEK, value),
+            "Peek shows the page over the one you are reading. Esc closes it. Shift+click always peeks, Ctrl+click always opens a tab in the background."
+          ),
+          choice("place", "Peek appears", [["middle", "In the middle"], ["side", "At the side"]], place, value => setPref(PEEK_PLACE, value))
         ),
-        choice("place", "Peek appears", [["middle", "In the middle"], ["side", "At the side"]], place, value => setPref(PEEK_PLACE, value)),
       ];
     },
   };
@@ -180,14 +296,21 @@
    * @param {Function} draw returns the elements
    */
   gSennit.keepDrawn = (body, draw) => {
-    const again = () => preview || redraw(body, () => body.replaceChildren(...draw().filter(Boolean))) || showUndo();
+    const again = () => moving || redraw(body, () => body.replaceChildren(...draw().filter(Boolean))) || showUndo();
     const prefs = [PEEK, PEEK_PLACE];
     const buttons = { onWidgetAdded: again, onWidgetRemoved: again, onAreaReset: again };
     CustomizableUI.addListener(buttons);
     prefs.forEach(name => Services.prefs.addObserver(name, again));
     const stops = [Spaces.listen(again), Layout.listen(again)];
     again();
+    drawn.add(again);
+    // A slider that ends where it began reports no change, so the end of every move is heard here.
+    const ends = ["pointerup", "pointercancel", "focusout"];
+    ends.forEach(name => body.addEventListener(name, keep));
     const stop = () => {
+      drawn.delete(again);
+      ends.forEach(name => body.removeEventListener(name, keep));
+      keep(); // It may be closed in the middle of a move.
       prefs.forEach(name => Services.prefs.removeObserver(name, again));
       stops.forEach(end => end());
       CustomizableUI.removeListener(buttons);
@@ -215,11 +338,13 @@
       const close = h("button", { type: "button", class: "sennit-button close", title: "Close", "aria-label": "Close Customize", onclick: () => this.close() });
       this.panel = h(
         "aside",
-        { id: "sennit-customize", "aria-label": "Customize", onkeydown: event => event.key == "Escape" && this.close() },
+        { id: "sennit-customize", popover: "manual", "aria-label": "Customize", onkeydown: event => event.key == "Escape" && this.close() },
         h("header", {}, h("h2", {}, "Customize"), gSennit.undoButton(), close),
         body
       );
-      document.getElementById("tabbrowser-tabbox").append(this.panel);
+      // It lies over the window near the Spaces, so everything it changes stays in sight.
+      document.body.append(this.panel);
+      this.panel.showPopover();
       root.toggleAttribute("sennit-customize", true);
       this.stop = gSennit.keepDrawn(body, () => gSennit.choices.most(window));
       gSennit.fade(this.panel);

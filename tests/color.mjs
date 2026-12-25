@@ -1,5 +1,6 @@
 // Every Space color keeps text readable. Run with: node tests/color.mjs
 import assert from "node:assert/strict";
+import { colorAt, placeOf, PAINTS } from "../sennit/modules/Paint.sys.mjs";
 import { ratio, rgb, tint } from "../sennit/modules/Color.sys.mjs";
 
 assert.equal(ratio(rgb("#ffffff"), rgb("#000000")), 21);
@@ -29,3 +30,11 @@ assert.deepEqual([full.frame, full.text], [[29, 58, 107], [255, 255, 255]]);
 const gray = tint(rgb("#e6eae8"), [rgb("#808080")], 1);
 assert.ok(gray.frame[0] > 128 && gray.frame[0] < 170, `gray became ${gray.frame}`);
 console.log("PASS Space colors: text and borders stay readable on 512 blends");
+
+// The field of colors: a point stays where it was put, and a color from elsewhere finds its hue.
+for (let x = 0; x <= 1; x += 0.05) {
+  const back = placeOf(colorAt(x));
+  assert.ok(Math.min(Math.abs(back - x), 1 - Math.abs(back - x)) < 0.02, `${x} came back as ${back}`);
+}
+assert.ok(placeOf(PAINTS.teal) > 0.4 && placeOf(PAINTS.teal) < 0.6);
+assert.match(colorAt(7), /^#[0-9a-f]{6}$/);

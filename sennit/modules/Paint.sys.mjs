@@ -4,7 +4,7 @@
 
 /** The colors, blends and patterns people choose from, for Home and for a Space. From the approved clickable design. */
 
-import { css } from "./Color.sys.mjs";
+import { css, mix, rgb } from "./Color.sys.mjs";
 
 export const PAINTS = {
   violet: "#7a3e9d",
@@ -46,6 +46,30 @@ export const BLENDS = {
   Slate: ["#5d6b78", "#1d3a6b"],
   Heather: ["#a99be0", "#5d6b78"],
   Meadow: ["#5aa9e6", "#8fb52b"],
+};
+
+/** The field in Customize: colors from left to right, all easy to tell apart. Higher up means stronger. */
+const FIELD = ["#c9423a", "#d98a1e", "#b5a81c", "#4f9a3a", "#1d9a88", "#2f78cf", "#5a55c8", "#9a45b0", "#c9426f", "#c9423a"].map(rgb);
+
+/** The color of the field at a place from 0 to 1. */
+export const colorAt = x => {
+  const at = Math.min(0.9999, Math.max(0, x)) * (FIELD.length - 1);
+  const mixed = mix(FIELD[Math.floor(at)], FIELD[Math.floor(at) + 1], at % 1);
+  return `#${mixed.map(v => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+};
+
+/** Where in the field a color stands, by its hue. A color picked elsewhere may be darker or paler than the field. */
+export const placeOf = color => {
+  const hue = ([r, g, b]) => Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b);
+  const wanted = hue(rgb(color));
+  const far = x => Math.abs(Math.atan2(Math.sin(hue(rgb(colorAt(x))) - wanted), Math.cos(hue(rgb(colorAt(x))) - wanted)));
+  return Array.from({ length: 201 }, (_, i) => i / 200).reduce((best, x) => (far(x) < far(best) - 1e-9 ? x : best), 0);
+};
+
+/** The field itself as a CSS image, fading to the ground of the window. */
+export const field = base => {
+  const [r, g, b] = base.map(Math.round);
+  return `linear-gradient(to top, rgb(${r} ${g} ${b}), rgb(${r} ${g} ${b} / 0)), linear-gradient(to right, ${FIELD.map(css).join()})`;
 };
 
 export const PATTERNS = {

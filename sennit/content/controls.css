@@ -370,16 +370,99 @@
 
 /* Customize stands beside the page, which gives it the room, so every change shows at once. */
 #sennit-customize {
-  position: absolute;
-  inset: var(--page-top) var(--page-end) var(--page-bottom) auto; /* a card beside the page */
-  border-radius: var(--sennit-radius-card);
-  z-index: 4;
+  position: fixed;
+  inset: auto auto 52px var(--sennit-space-2); /* just above the Spaces */
   box-sizing: border-box;
-  width: 336px;
-  max-width: 100%;
-  display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
+  width: 304px;
+  max-height: calc(100vh - 64px);
+  margin: 0;
+  padding: 0;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  border: 0;
+  border-radius: calc(var(--sennit-radius-card) * 1.5);
+  background: var(--sennit-color-surface);
+  box-shadow: var(--sennit-shadow-raised);
+  --sennit-color-hover: var(--sennit-lifted-hover);
   font: var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
+
+  :root[sennit-edge="right"] & {
+    inset: auto var(--sennit-space-2) 52px auto;
+  }
+
+  :root[sennit-edge="top"] & {
+    inset: 84px var(--sennit-space-2) auto auto;
+  }
+
+  :root[sennit-edge="bottom"] & {
+    inset: auto var(--sennit-space-2) 52px auto;
+  }
+
+  /* Each choice is one line: its name, and small drawings at the end. */
+  .choice {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    > legend {
+      float: inline-start;
+      margin: 0;
+      font-weight: var(--sennit-weight-regular);
+    }
+
+    span {
+      justify-content: center;
+      width: 38px;
+      padding: 0;
+      box-sizing: border-box;
+    }
+  }
+
+  .line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-start: var(--sennit-space-2);
+
+    > span:last-child {
+      display: flex;
+    }
+  }
+
+  .icon {
+    width: var(--sennit-control-height);
+    padding: 0;
+    justify-content: center;
+    border-color: transparent;
+  }
+
+  .pad {
+    position: relative;
+    height: 180px;
+    border-radius: var(--sennit-radius-card);
+    cursor: crosshair;
+    touch-action: none;
+
+    > button {
+      appearance: none;
+      position: absolute;
+      box-sizing: border-box;
+      width: 26px;
+      height: 26px;
+      margin: -13px;
+      padding: 0;
+      border: 3px solid white;
+      border-radius: 50%;
+      background: var(--mark);
+      box-shadow: 0 0 0 1px var(--sennit-color-control-border);
+      cursor: grab;
+
+      &:focus-visible {
+        outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
+        outline-offset: 2px;
+      }
+    }
+  }
 
   > header {
     display: flex;
@@ -408,10 +491,7 @@
   }
 
   > .body {
-    overflow: hidden auto;
-    scrollbar-width: thin;
-    scrollbar-color: var(--sennit-color-control-border) transparent;
-    padding: var(--sennit-space-2) var(--sennit-space-4) var(--sennit-space-6);
+    padding: var(--sennit-space-1) var(--sennit-space-4) var(--sennit-space-4);
   }
 }
 
@@ -419,7 +499,11 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: var(--sennit-space-6);
+  gap: var(--sennit-space-4);
+
+  #sennit-customize > & {
+    gap: var(--sennit-space-3);
+  }
 
   > .sennit-button {
     justify-self: start;
@@ -438,46 +522,132 @@
   }
 }
 
-@media (width >= 900px) {
-  :root[sennit-customize] {
-    #tabbrowser-tabpanels {
-      margin-inline-end: calc(336px + var(--page-end) + var(--sennit-space-2));
-    }
-
-    :is(#sennit-home, #sennit-sheet) {
-      inset-inline-end: calc(336px + var(--page-end) + var(--sennit-space-2));
-    }
-  }
-}
-
 /* The 24 colors and 12 blends always fill their rows. */
-:is(#sennit-customize, #sennit-home aside) {
+#sennit-home aside {
   --colors: repeat(8, 28px);
 }
 
 .sennit-settings {
   --colors: repeat(12, 28px);
-  --blends: repeat(6, minmax(0, 1fr));
+  --blends: repeat(4, minmax(0, 1fr));
 }
 
-/* Two columns where one would scroll beside empty room */
-@media (width >= 1500px) {
-  .sennit-pane:has(> .wide) {
-    width: 1136px;
-  }
+/* A group in Sennit Settings: a card of rows, with the name before and the choice after.
+   The id gives these rules the weight of the general ones above, so that they win by standing later. */
+:is(#sennit-customize, .sennit-settings) {
+  .group {
+    border-radius: calc(var(--sennit-radius-card) * 1.5);
+    background: var(--sennit-color-surface);
+    --sennit-color-hover: color-mix(in srgb, var(--sennit-color-text) 9%, transparent);
 
-  :is(#sennit-customize, .sennit-pane) > .sennit-settings.wide {
-    display: block;
-    columns: 2;
-    column-gap: var(--sennit-space-8);
-
-    > * {
-      break-inside: avoid;
-      margin-block-end: var(--sennit-space-6);
+    > :is(*, fieldset) {
+      box-sizing: border-box;
+      width: 100%;
+      min-height: 60px;
+      padding: var(--sennit-space-3) var(--sennit-space-4);
     }
 
-    > h3 {
-      break-after: avoid;
+    > * + :is(*, fieldset) {
+      border-block-start: 1px solid var(--sennit-color-divider);
+    }
+
+    > p {
+      min-height: 0;
+    }
+  }
+
+  .group > :is(.choice, .tick, .line) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sennit-space-2) var(--sennit-space-4);
+  }
+
+  .group > fieldset > legend {
+    float: inline-start; /* Else it would stand on the line above. */
+    width: 100%;
+    font-weight: var(--sennit-weight-regular);
+
+    + * {
+      clear: both;
+    }
+  }
+
+  .group > .choice > legend {
+    flex: 1 1 auto;
+    width: auto;
+    margin: 0;
+  }
+
+  .group > .slider > span {
+    font-weight: var(--sennit-weight-regular);
+  }
+
+  .group > .choice > p {
+    flex: 1 0 100%;
+    margin: 0;
+  }
+
+  .group > .slider {
+    align-content: center;
+  }
+
+  .group > .line > span:first-child,
+  .group > .tick > span {
+    flex: 1;
+    display: grid;
+  }
+
+  /* A switch */
+  .group > .tick {
+    flex-wrap: nowrap;
+
+    > input {
+      appearance: none;
+      order: 1;
+      flex: none;
+      box-sizing: border-box;
+      width: 40px;
+      height: 24px;
+      padding: 3px;
+      border-radius: 12px;
+      background: var(--sennit-color-control-border);
+
+      &::before {
+        content: "";
+        display: block;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: var(--sennit-color-surface);
+      }
+
+      &:checked {
+        background: var(--sennit-color-text);
+
+        &::before {
+          margin-inline-start: 16px;
+        }
+      }
+    }
+  }
+
+  h3:not(:first-child) {
+    margin-block-start: var(--sennit-space-2);
+  }
+}
+
+@media (forced-colors) {
+  :is(#sennit-customize, .sennit-settings) .group > .tick > input {
+    border: 1px solid ButtonBorder;
+    background: ButtonFace;
+
+    &::before {
+      background: ButtonText;
+    }
+
+    &:checked {
+      background: Highlight;
     }
   }
 }

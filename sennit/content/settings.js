@@ -10,6 +10,8 @@
 
 {
   const { h, button, choices, keepDrawn, undoButton } = gSennit;
+  const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
+  const { Layout } = ChromeUtils.importESModule("resource:///modules/sennit/Layout.sys.mjs");
   const win = () => window.browsingContext.topChromeWindow;
 
   /** What stays of each of Firefox's sections. An empty list takes the section away. */
@@ -56,40 +58,92 @@
   /** Opens one of Sennit's screens, which stand over the page. */
   const go = (text, open) => button(text, () => open(win().gSennit));
 
-  /** Name, explanation, what is in it, and for a section whose changes can be undone also its class. */
+  const row = (name, about, ...actions) => h("div", { class: "line" }, h("span", {}, name, h("span", { class: "small muted" }, about)), h("span", { class: "sennit-row" }, ...actions));
+
+  /** Drawing, name, and what is in it. With `true`, its changes can be undone. */
   const SECTIONS = {
-    look: ["Look", "Colors of the Space you are in, and light or dark", () => choices.look(win()), "wide"],
-    window: ["Window", "Where tabs and the address are, and what stays on screen", () => choices.window(), "wide"],
-    links: ["Links", "What happens when a link asks for a new tab", () => choices.links(), ""],
+    look: ["palette", "Look", () => choices.look(win()), true],
+    tabs: ["layout-sidebar", "Tabs", () => choices.tabs(), true],
+    address: ["layout-navbar", "Address", () => choices.address(), true],
+    home: ["home", "Home", () => choices.home(win()), true],
+    links: ["link", "Links", () => choices.links(), true],
     spaces: [
-      "Spaces and Home",
-      "Spaces keep the tabs of one task together. Home is what you see when nothing is open.",
+      "folder",
+      "Spaces",
       () => [
-        h("div", { class: "sennit-row" }, go("New Space", s => s.spaces.openForm()), go("Edit this Space", s => s.spaces.openForm(s.spaces.now)), go("Containers", s => s.spaces.openContainers()), go("Edit Home", s => s.home.customize())),
-      ],
-    ],
-    data: [
-      "Your data",
-      "Bookmarks, and everything you write down in Sennit. It stays on this computer.",
-      () => [
-        h("div", { class: "sennit-row" }, go("Bookmarks", s => s.bookmarks.open()), go("What Sennit keeps", s => s.data.open())),
         h(
           "div",
-          { class: "sennit-row" },
-          button("Import from another browser", () => window.gMainPane.showMigrationWizardDialog())
+          { class: "group" },
+          row("This Space", "Its name, icon, colors and logins", go("Edit", s => s.spaces.openForm(s.spaces.now))),
+          row("Another Space", "Each keeps the tabs of one task together", go("New Space", s => s.spaces.openForm())),
+          row("Containers", "Separate logins for the same website", go("Open", s => s.spaces.openContainers()))
         ),
       ],
     ],
+    data: [
+      "notebook",
+      "Your data",
+      () => [
+        h(
+          "div",
+          { class: "group" },
+          row("Bookmarks", "Find, change and sort them", go("Open", s => s.bookmarks.open())),
+          row("Everything you write down", "Look at it, take it with you or delete it", go("Open", s => s.data.open())),
+          row("Another browser", "Bring its bookmarks, passwords and history", button("Import", () => window.gMainPane.showMigrationWizardDialog()))
+        ),
+        h("p", { class: "small muted" }, "All of it stays on this computer."),
+      ],
+    ],
   };
-  /** Its name, the other page, and what is there. */
+  /** Its name, and what is there. */
   const PAGES = {
-    sennit: ["Sennit Settings", "engine", "Privacy, passwords, downloads and search"],
-    engine: ["Engine Settings", "sennit", "Look, tabs, links, Spaces and Home"],
+    sennit: ["Sennit Settings", "Look, tabs, links, Spaces and Home"],
+    engine: ["Engine Settings", "Privacy, passwords, extensions and search"],
   };
   const isOurs = view => view.startsWith("paneSennit");
   const paneOf = id => `paneSennit${id[0].toUpperCase()}${id.slice(1)}`;
+  let shown = paneOf("look");
 
-  const icon = id => `chrome://browser/content/sennit/settings-${id}.svg`;
+  /**
+   * The browser as a small picture. Its parts stand where they stand in the window, and a click on one opens its settings
+   * (owner decision, 25 December 2026).
+   */
+  const picture = () => {
+    const { edge, address } = Layout.get();
+    const { root, spaces } = win().gSennit;
+    const part = (id, name, ...inside) =>
+      h("button", { type: "button", class: id, "data-key": `part-${id}`, title: name, "aria-label": name, "aria-pressed": String(paneOf(id) == shown), onclick: () => window.gotoPref(paneOf(id)) }, ...inside);
+    const ground = what => root.style.getPropertyValue(`--sennit-ground-${what}`);
+    const lines = many => Array.from({ length: many }, () => h("i"));
+    const side = ["left", "right"].includes(edge);
+    return h(
+      "div",
+      {
+        class: "picture",
+        "data-edge": edge,
+        "data-address": side ? address : "bar",
+        "data-design": spaces.now.home?.look.design ?? win().gSennit.home.saved.look.design,
+        style: `--ground: ${ground("image") || "none"}; --ground-size: ${ground("size").replace("100vw 100vh", "100% 100%")}`,
+      },
+      part("tabs", "Tabs", ...lines(side ? 5 : 3)),
+      part("address", "Address", h("i", {}, "Address")),
+      part("home", "Home", ...lines(3)),
+      part("spaces", "Spaces", ...Spaces.all.slice(0, 5).map(space => gSennit.tile(space, space.id == spaces.now.id)))
+    );
+  };
+  const chips = () =>
+    h(
+      "nav",
+      { class: "chips", "aria-label": "Sennit Settings" },
+      ...Object.entries(SECTIONS).map(([id, [drawing, name]]) =>
+        h("button", { type: "button", "data-key": `section-${id}`, "aria-current": paneOf(id) == shown && "page", onclick: () => window.gotoPref(paneOf(id)) }, gSennit.icon(drawing), name)
+      )
+    );
+  /** The way to the other page. */
+  const leads = (to, first) => {
+    const [name, about] = PAGES[to];
+    return h("button", { type: "button", class: "sennit-other", "data-key": `to-${to}`, onclick: () => window.gotoPref(first()) }, h("span", {}, h("b", {}, name), h("span", {}, about)));
+  };
 
   const build = () => {
     document.documentElement.setAttribute("sennit", "");
@@ -97,33 +151,44 @@
     const panes = document.getElementById("mainPrefPane");
     const first = nav.firstElementChild;
     document.getElementById("category-about-firefox").setAttribute("iconsrc", INFO);
-    for (const [id, [name, about, draw, kind]] of Object.entries(SECTIONS)) {
-      const link = h("moz-page-nav-button", { view: paneOf(id), iconsrc: icon(id) });
-      link.textContent = name;
-      nav.insertBefore(link, first);
-      const body = h("div", { class: `sennit-settings ${kind ?? ""}` });
-      const head = h("header", {}, h("h1", {}, h("img", { src: icon(id), alt: "" }), name), kind !== undefined && undoButton());
-      const pane = h("div", { class: "sennit-pane", "data-category": paneOf(id), hidden: true }, head, h("p", { class: "about" }, about), body);
-      panes.append(pane);
+    for (const [id, [drawing, name, draw, undoes]] of Object.entries(SECTIONS)) {
+      // Firefox opens only sections that its list knows. On Sennit's page the picture stands in place of the list.
+      nav.insertBefore(h("moz-page-nav-button", { view: paneOf(id) }, name), first);
+      const body = h("div", { class: "sennit-settings" });
+      const head = h("header", {}, h("h1", {}, gSennit.icon(drawing, 20), name), undoes && undoButton());
+      panes.append(h("div", { class: "sennit-pane", "data-category": paneOf(id), hidden: true }, head, body));
       window.register_module(paneOf(id), { init: () => keepDrawn(body, draw) });
     }
-    const text = h("b");
-    const note = h("span");
-    const other = h("button", { type: "button", class: "sennit-other" }, h("span", {}, text, note));
-    nav.append(other);
+    const engine = () => [...nav.querySelectorAll("moz-page-nav-button")].find(b => !b.hidden && !isOurs(b.view)).view;
+    nav.append(leads("sennit", () => paneOf("look")));
     nav.removeAttribute("data-l10n-id");
     document.querySelector("title").removeAttribute("data-l10n-id");
+    const map = h("div", { class: "body" });
+    panes.before(h("div", { class: "sennit-map" }, h("p", { class: "muted" }, "Click the part you want to change."), map, leads("engine", engine)));
+    let draw = null;
     // Both pages are one document, so a search finds everything. The section that opens decides which one shows.
     const show = page => {
-      const [name, there, about] = PAGES[page];
       document.documentElement.setAttribute("sennit-page", page);
-      nav.heading = document.title = name;
-      text.textContent = PAGES[there][0];
-      note.textContent = about;
-      other.onclick = () => window.gotoPref([...nav.querySelectorAll("moz-page-nav-button")].find(b => !b.hidden && isOurs(b.view) == (there == "sennit")).view);
+      nav.heading = document.title = PAGES[page][0];
+      if (page == "sennit") {
+        draw?.();
+        draw = keepDrawn(map, () => [picture(), chips()]);
+      }
     };
     show("sennit");
-    document.addEventListener("paneshown", ({ detail: { category } }) => category != "paneSearchResults" && show(isOurs(category) ? "sennit" : "engine"));
+    document.addEventListener("paneshown", ({ detail: { category } }) => {
+      if (category != "paneSearchResults") {
+        shown = category;
+        show(isOurs(category) ? "sennit" : "engine");
+      }
+    });
+    // A search that is cleared leads back to the section it began in. Firefox opens its first one.
+    const { gotoPref } = window;
+    const field = document.getElementById("searchInput");
+    window.gotoPref = (category, reason) => {
+      const cleared = category == "paneSync" && !field.value;
+      return gotoPref(cleared ? shown : category, reason ?? (category ? "Click" : "Initial"));
+    };
   };
   // Firefox's commands for an import come here, see LegacyPaneMappings.mjs. Its own section did this before.
   document.addEventListener("paneshown", ({ detail }) => {

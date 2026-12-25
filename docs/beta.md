@@ -264,7 +264,7 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | No fixed limit on Spaces | Proposed |
 | The set of 15 cards and their styles | Proposed |
 | The window is one piece in the Space’s color, mixed into white or near-black, as in Zen. Tab column, top bar and Home share it, cards, menus, Customize and settings match, and only web pages stay out. | Decided by the owner on 25 December 2026 |
-| The tab column, the top bar and Home differ a little, so that each part can be seen. The color, blend and pattern still run through all of them. | Decided by the owner on 25 December 2026 |
+| The tab column and the top bar look the same. Only Home differs a little from them. The color, blend and pattern run through all of them. | Decided by the owner on 25 December 2026 |
 | A color is weakened when text would be hard to read | Decided by the owner on 25 December 2026 |
 | The page is a rounded card with the color around it, 8 pixels wide, as in Zen | Decided by the owner on 25 December 2026 |
 | Home cards go anywhere on a grid, with gaps and without overlapping, and only in Edit Home | Decided by the owner on 25 December 2026, built the same day (HOM-02) |

@@ -135,7 +135,7 @@ export function palette(base, colors, strength, ink, signs) {
     danger: clear(signs.danger, 4.6),
     warning: clear(signs.warning, 4.6),
   };
-  const veils = { "veil-bar": veil(frame, text, 1.035), "veil-home": veil(frame, text, 1.08) };
+  const home = { "veil-home": veil(frame, text, 1.08) }; // Tab column and top bar are the same (owner decision).
   const card = text == DARK && light(surface) < light(frame) ? WHITE : surface; // Home is a little darker than an almost white ground.
-  return { ...mixed, tokens: { ...Object.fromEntries(Object.entries(tokens).map(([name, color]) => [name, css(color)])), ...veils, "surface-home": css(card) }, surface, weaker: mixed.strength < strength - 0.005 };
+  return { ...mixed, tokens: { ...Object.fromEntries(Object.entries(tokens).map(([name, color]) => [name, css(color)])), ...home, "surface-home": css(card) }, surface, weaker: mixed.strength < strength - 0.005 };
 }

@@ -5,7 +5,7 @@
 /* Spaces: the row of icons, the name above the tabs, the form, the message and the Space's color. */
 
 /* The window is one piece. All these parts draw the same ground, as large as the window, so no pattern or blend breaks
-   between them. A thin veil lets the top bar, and a little more Home, differ from the tab column.
+   between them. Tab column and top bar look the same. A thin veil lets Home differ a little from them (owner decision, 25 December 2026).
    space-bar.js mixes it. The open tab, cards, fields and menus lie one step above it, in --sennit-color-surface. */
 :root {
   --sennit-lifted-hover: var(--sennit-color-hover);
@@ -20,7 +20,6 @@
   #PersonalToolbar,
   #tabbrowser-tabbox,
   #sennit-home,
-  #sennit-customize,
   #sennit-sheet
 ) {
   background-color: var(--sennit-color-frame);
@@ -30,16 +29,7 @@
   color: var(--sennit-color-text);
 }
 
-:root[sennit] :is(#nav-bar, #PersonalToolbar, #TabsToolbar, #toolbar-menubar) {
-  box-shadow: inset 0 0 0 100vmax var(--sennit-color-veil-bar, transparent);
-}
-
-/* In one column the buttons and the address belong to the column. */
-:root[sennit][sennit-column] #nav-bar {
-  box-shadow: none;
-}
-
-:root[sennit] :is(#sennit-home:not([apart]), #sennit-sheet, #sennit-customize) {
+:root[sennit] :is(#sennit-home:not([apart]), #sennit-sheet) {
   box-shadow: inset 0 0 0 100vmax var(--sennit-color-veil-home, transparent);
 
   :root[sennit-tint] & {
@@ -67,7 +57,6 @@
 #nav-bar,
 #PersonalToolbar,
 #sennit-home,
-#sennit-customize,
 #sennit-sheet {
   --sennit-color-hover: var(--sennit-color-frame-hover);
 }

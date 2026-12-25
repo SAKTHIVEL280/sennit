@@ -13,15 +13,12 @@
   const { PATTERNS } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { h, icon, spaces } = gSennit;
-  const { button, choice, colorControls, drops, pairs, pictures, redraw, slider, swatches, tick } = gSennit.controls;
-  const { CARDS, DESIGNS, FRAMES, WIDE } = HomeRules;
+  const { button, choice, colorControls, drops, homeDesign, pairs, redraw, slider, swatches, tick } = gSennit.controls;
+  const { CARDS, FRAMES, WIDE } = HomeRules;
 
   const clamp = (value, least, most) => Math.max(least, Math.min(most, value));
   const byMouse = event => event?.detail > 0;
   const isRtl = element => getComputedStyle(element).direction == "rtl";
-
-  /** The three designs of Home as small drawings. Edit Home and Sennit Settings show the same choice. */
-  gSennit.homeDesign = (now, act) => pictures("design", "Design", Object.entries(DESIGNS).map(([id, { name, about }]) => [id, name, about]), now, act);
 
   Object.assign(gSennit.home, {
     /** The id of the Space whose Home is being edited, or an empty text. */
@@ -569,7 +566,7 @@
         this.alter(saved => (saved.look = HomeRules.cleanLook()), "Home looks as it did at first. Your cards are the same");
       return [
         h("p", { class: "muted" }, spaces.now.home ? `Changes stay in ${spaces.now.name}.` : "Spaces that share this Home change together."),
-        gSennit.homeDesign(look.design, design => set({ design })),
+        homeDesign(look.design, design => set({ design })),
         one("mode", "Background", [["plain", "Like the window"], ["own", "Its own colors"], ["picture", "A picture"]]),
         ...(look.mode == "own" ? colorControls(look, { set, preview: change => this.preview(draft => Object.assign(draft.look, change)), keep: () => this.keep() }) : []),
         ...(look.mode == "picture" ? this.pictureControls(set) : []),

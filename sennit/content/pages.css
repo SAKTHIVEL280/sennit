@@ -58,9 +58,295 @@ moz-page-nav-button {
 }
 
 /* Each of the two pages lists its own sections, and leads to the other below them. */
-:root[sennit-page="sennit"] #categories > :is(moz-page-nav-button:not([view^="paneSennit"], [slot]), hr),
-:root[sennit-page="engine"] #categories > [view^="paneSennit"] {
+:root[sennit-page="sennit"] #categories,
+:root[sennit-page="engine"] :is(.sennit-map, #categories > [view^="paneSennit"]) {
   display: none !important;
+}
+
+/* Sennit Settings: the picture of the browser beside the settings of the part that is chosen in it */
+:root[sennit-page="sennit"] {
+  .main-content {
+    padding-inline: var(--sennit-space-8) !important;
+  }
+
+  .pane-container {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.15fr) minmax(440px, 1fr);
+    align-items: start;
+    column-gap: 40px;
+    width: min(100%, 1280px) !important;
+    margin-inline: auto !important;
+  }
+
+  #search-container {
+    grid-column: 1 / -1;
+  }
+}
+
+.sennit-map {
+  position: sticky;
+  top: 72px;
+  display: grid;
+  gap: var(--sennit-space-4);
+  padding-block: var(--sennit-space-3) var(--sennit-space-8);
+  user-select: none;
+
+  > p {
+    display: flex;
+    align-items: center;
+    min-height: var(--button-min-height);
+    margin: 0;
+    color: var(--sennit-color-text-muted);
+  }
+
+  > .body {
+    display: grid;
+    gap: var(--sennit-space-4);
+  }
+
+  .picture {
+    --line: color-mix(in srgb, var(--sennit-color-text) 18%, transparent);
+    box-sizing: border-box;
+    aspect-ratio: 16 / 10;
+    display: grid;
+    gap: var(--sennit-space-2);
+    padding: 10px;
+    border-radius: calc(var(--sennit-radius-card) * 1.5);
+    background-color: var(--sennit-color-frame);
+    background-image: var(--ground);
+    background-size: var(--ground-size);
+    box-shadow: 0 0 0 1px var(--sennit-color-divider), var(--sennit-shadow-raised);
+    grid-template: "tabs address" 34px "tabs home" 1fr "spaces home" 34px / 27% 1fr;
+
+    &[data-address="column"] {
+      grid-template-areas: "address home" "tabs home" "spaces home";
+    }
+
+    &[data-edge="right"] {
+      grid-template: "address tabs" 34px "home tabs" 1fr "home spaces" 34px / 1fr 27%;
+
+      &[data-address="column"] {
+        grid-template-areas: "home address" "home tabs" "home spaces";
+      }
+    }
+
+    &[data-edge="top"] {
+      grid-template: "spaces tabs" 34px "address address" 34px "home home" 1fr / auto 1fr;
+    }
+
+    &[data-edge="bottom"] {
+      grid-template: "address address" 34px "home home" 1fr "spaces tabs" 34px / auto 1fr;
+    }
+  }
+
+  .picture > button {
+    appearance: none;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 6px 8px !important;
+    border: 0 !important;
+    border-radius: var(--sennit-radius-card) !important;
+    background-color: transparent !important;
+    color: var(--sennit-color-text) !important;
+    font: var(--sennit-text-small) / var(--sennit-line-small) var(--sennit-font-ui) !important;
+    display: flex;
+    gap: 6px;
+
+    &:hover {
+      background-color: var(--line) !important;
+    }
+
+    &[aria-pressed="true"] {
+      box-shadow: 0 0 0 2px var(--sennit-color-text);
+    }
+
+    &:focus-visible {
+      outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring) !important;
+      outline-offset: 3px !important;
+    }
+
+    i {
+      font-style: normal;
+      border-radius: var(--sennit-radius-control);
+    }
+  }
+
+  .picture > .tabs {
+    grid-area: tabs;
+    flex-direction: column;
+
+    > i {
+      width: 78%;
+      height: 12px;
+      background: var(--line);
+    }
+
+    > i:first-child {
+      width: 100%;
+      height: 22px;
+      background: var(--sennit-color-surface);
+    }
+  }
+
+  .picture:is([data-edge="top"], [data-edge="bottom"]) > .tabs {
+    flex-direction: row;
+    align-items: center;
+
+    > i {
+      width: 16%;
+    }
+
+    > i:first-child {
+      width: 22%;
+    }
+  }
+
+  .picture > .address {
+    grid-area: address;
+    align-items: stretch;
+
+    > i {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      padding-inline: var(--sennit-space-2);
+      background: var(--sennit-color-surface);
+    }
+  }
+
+  .picture > .spaces {
+    grid-area: spaces;
+    align-items: center;
+
+    > .sennit-tile {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  /* Home, in the design it has */
+  .picture > .home {
+    grid-area: home;
+    display: grid;
+    grid-template: 2fr 3fr / 3fr 2fr;
+    gap: var(--sennit-space-2);
+    padding: var(--sennit-space-4) !important;
+    background-color: color-mix(in srgb, var(--sennit-color-surface) 25%, transparent) !important;
+
+    &:hover {
+      background-color: color-mix(in srgb, var(--sennit-color-surface) 60%, transparent) !important;
+    }
+
+    > i {
+      background: var(--sennit-color-surface);
+    }
+
+    > i:last-child {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .picture[data-design="joined"] > .home {
+    gap: 2px;
+
+    > i:nth-child(1) {
+      border-radius: 10px 0 0;
+    }
+
+    > i:nth-child(2) {
+      border-radius: 0 10px 0 0;
+    }
+
+    > i:nth-child(3) {
+      border-radius: 0 0 10px 10px;
+    }
+  }
+
+  .picture[data-design="open"] > .home > i {
+    align-self: start;
+    width: 60%;
+    height: 10px;
+    background: var(--line);
+
+    &:first-child {
+      height: 26px;
+    }
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    > button {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      gap: var(--sennit-space-2);
+      min-width: 0 !important;
+      height: var(--sennit-control-height);
+      min-height: 0 !important;
+      margin: 0 !important;
+      padding: 0 var(--sennit-space-3) !important;
+      border: 0 !important;
+      border-radius: var(--sennit-radius-control) !important;
+      background: color-mix(in srgb, var(--sennit-color-text) 7%, transparent) !important;
+      color: var(--sennit-color-text) !important;
+      font: inherit !important;
+
+      &:hover {
+        background: color-mix(in srgb, var(--sennit-color-text) 14%, transparent) !important;
+      }
+
+      &[aria-current] {
+        background: var(--sennit-color-text) !important;
+        color: var(--sennit-color-frame) !important;
+      }
+
+      &:focus-visible {
+        outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring) !important;
+        outline-offset: 2px !important;
+      }
+    }
+  }
+
+  > .sennit-other {
+    margin: 0 !important;
+    padding: var(--sennit-space-3) var(--sennit-space-4) !important;
+    background: color-mix(in srgb, var(--sennit-color-text) 7%, transparent) !important;
+    border-radius: var(--sennit-radius-card) !important;
+
+    &:hover {
+      background: color-mix(in srgb, var(--sennit-color-text) 14%, transparent) !important;
+    }
+  }
+}
+
+@media (width < 1000px) {
+  :root[sennit-page="sennit"] .pane-container {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 640px) !important;
+  }
+
+  .sennit-map {
+    position: static;
+    padding-block-end: 0;
+
+    .picture {
+      aspect-ratio: 16 / 7;
+    }
+  }
+}
+
+@media (forced-colors) {
+  .sennit-map .picture :is(button, i) {
+    border: 1px solid ButtonBorder !important;
+  }
+
+  .sennit-map :is([aria-pressed="true"], [aria-current]) {
+    outline: 3px solid Highlight !important;
+  }
 }
 
 .sennit-other {
@@ -140,7 +426,7 @@ img[src*="illustrations/shield-"],
 
 .sennit-pane {
   display: grid;
-  gap: var(--sennit-space-2);
+  gap: var(--sennit-space-4);
   padding-block-end: var(--sennit-space-8);
 
   &[hidden] {
@@ -161,18 +447,8 @@ img[src*="illustrations/shield-"],
     min-height: var(--button-min-height);
     margin: 0 !important;
 
-    > img {
-      width: var(--sennit-icon-size);
-      height: var(--sennit-icon-size);
-      -moz-context-properties: fill;
-      fill: currentColor;
-    }
   }
 
-  > .about {
-    margin: 0 0 var(--sennit-space-4);
-    color: var(--sennit-color-text-muted);
-  }
 }
 
 /* The page about blocked trackers: the colors of Spaces for its five kinds, and the plain shield */

@@ -12,7 +12,7 @@ Use the [layout specification](layouts.md) for the required combinations. Compac
 
 **Owner decision, 24 December 2026.** Sennit offers plenty of customization, and each Space can have its own theme.
 
-**Owner decision, 25 December 2026.** **Customize** in the main menu opens a small panel beside the page. It has the color of the Space with blends and strength, light or dark, the side of the tabs and the place of the address. Two buttons lead on to **Sennit Settings**, which has everything, and to **Edit Home**, which is a panel of its own in the same place. Every change shows at once in the real browser, and each can be taken back with Undo.
+**Owner decision, 25 December 2026.** **Customize** in the main menu opens a small window just above the Spaces. With tabs on top it stands in the top corner. A field of colors comes first: the point is dragged sideways for the color and upwards for its strength, and a second and third point make a blend. The arrow keys move a point too. Below it are light or dark, the side of the tabs and the place of the address, each as small drawings that say their names. Two buttons lead on to **Sennit Settings**, which has everything, and to **Edit Home**. Every change shows at once in the real browser, and each can be taken back with Undo. One pull is one step.
 
 | Part | What can be changed |
 | --- | --- |
@@ -21,9 +21,9 @@ Use the [layout specification](layouts.md) for the required combinations. Compac
 | Home | [Background, pattern, lettering, spacing and width](home.md), and every card with its style, size and color |
 | Links | Whether links open in [Peek](product.md), and where Peek appears |
 
-**Two settings pages (owner decision, 25 December 2026).** **Settings** in the main menu opens **Sennit Settings** with Look, Window, Links, Spaces and Home, and Your data. Below its list a link leads to **Engine Settings** with Firefox’s sections for search, privacy, passwords, downloads, languages and permissions in Sennit’s colors, and from there a link leads back. Nothing stands in both: Firefox’s own choices for things that Sennit already offers are taken out, see [One of each](engineering/architecture.md). Both are one document inside, so the search field finds the settings of both, and a command that leads to a section opens the right page (`settings.js`).
+**Two settings pages (owner decision, 25 December 2026).** **Settings** in the main menu opens **Sennit Settings**. It shows the browser as a small picture with its tabs, address, Home and Spaces where they stand in the window and in its real colors. A click on a part opens its settings beside the picture. Buttons below it name every section: Look, Tabs, Address, Home, Links, Spaces and Your data. A link leads to **Engine Settings** with Firefox’s sections for search, privacy, passwords, downloads, languages and permissions in Sennit’s colors, and from there a link leads back. Nothing stands in both: Firefox’s own choices for things that Sennit already offers are taken out, see [One of each](engineering/architecture.md). Both are one document inside, so the search field finds the settings of both. A search that is cleared leads back to the section it began in (`settings.js`).
 
-In a window at least 1500 pixels wide, Look and Window stand in two columns. Undo is beside the heading.
+Below 1000 pixels the settings stand under the picture. Undo is beside the heading.
 
 **Built so far.** Everything in the table but the Pick up here button, which comes with its feature. The name, icon and logins of a Space open in the form for that Space. Other toolbar buttons are moved on Firefox’s own screen for that, without its choices for things Sennit has itself.
 
@@ -34,7 +34,7 @@ The fuller toolbar editor, shortcuts, side panels and shared layouts come later 
 
 ### A theme for each Space
 
-- **One piece (owner decision, 25 December 2026).** The color is mixed into white in light mode and into near-black in dark mode. Tab column, bars, Home, Customize and Sennit’s forms draw this one ground, and its blend and pattern run through all of them. A thin veil lets the parts differ a little (owner decision, later the same day): the top bar has a contrast of about 1.035 to the tab column, and Home and the forms about 1.08. The veil goes away from the color of the text, so nothing gets harder to read (`Color.sys.mjs`, `veil`). Home stands in a rounded card as a web page does. The open tab, cards, fields and menus lie one step above it. Only web pages stay out. Permission prompts and warnings follow the same colors. What protects them is that their words always keep their contrast, and that a theme can change nothing about them but the color.
+- **One piece (owner decision, 25 December 2026).** The color is mixed into white in light mode and into near-black in dark mode. Tab column, bars, Home and Sennit’s forms draw this one ground, and its blend and pattern run through all of them. Tab column and top bar look the same. A thin veil lets Home and the forms differ a little from them, with a contrast of about 1.08 (owner decision, later the same day). The veil goes away from the color of the text, so nothing gets harder to read (`Color.sys.mjs`, `veil`). Home stands in a rounded card as a web page does. The open tab, cards, fields and menus lie one step above it. Only web pages stay out. Permission prompts and warnings follow the same colors. What protects them is that their words always keep their contrast, and that a theme can change nothing about them but the color.
 - **Color.** One of 24, or any color the person picks. The first seven also color the Space’s icon and its container.
 - **Blends.** Up to three colors can be mixed into each other, straight in any direction or outward from a corner. Twelve blends are ready-made. A blend is always the person’s choice. Sennit’s own controls stay flat.
 - **Strength.** 0 to 100%, starting at a soft 16% for one color and 60% for a blend.

@@ -653,7 +653,7 @@ var gSennit = {
       CustomizableUI.reset();
     }
     return () => {
-      this.Layout.set(layout);
+      this.Layout.save(layout); // Not a change of its own, or the next Undo would bring the reset back.
       for (const [area, buttons] of before) {
         const gone = CustomizableUI.getWidgetIdsInArea(area).filter(id => !buttons.includes(id));
         gone.filter(id => CustomizableUI.isWidgetRemovable(id)).forEach(id => CustomizableUI.removeWidgetFromArea(id));
