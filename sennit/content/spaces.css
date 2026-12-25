@@ -11,13 +11,13 @@
 #sidebar-container,
 #TabsToolbar,
 #toolbar-menubar,
-:root[sennit-column] #nav-bar {
+:root[sennit-column] :is(#nav-bar, #PersonalToolbar) {
   --sennit-color-hover: var(--sennit-color-frame-hover);
 }
 
 :root[sennit][sennit-tint] {
   #nav-bar,
-  #PersonalToolbar,
+  &:not([sennit-column]) #PersonalToolbar,
   #sennit-home,
   #sennit-customize,
   #sennit-sheet {
@@ -43,7 +43,7 @@
   #sidebar-container,
   #TabsToolbar,
   #toolbar-menubar,
-  &[sennit-column] #nav-bar {
+  &[sennit-column] :is(#nav-bar, #PersonalToolbar) {
     --sennit-color-frame: var(--sennit-strip-frame);
     --sennit-color-text: var(--sennit-strip-text);
     --sennit-color-hover: var(--sennit-strip-hover);
@@ -54,8 +54,8 @@
     background-image: var(--sennit-strip-image);
   }
 
-  /* In one column the address stands between the tabs, so all of it shares one drawing. */
-  &[sennit-column] :is(#sidebar-container, #nav-bar) {
+  /* In one column all of it shares one drawing. */
+  &[sennit-column] :is(#sidebar-container, #nav-bar, #TabsToolbar, #PersonalToolbar) {
     background-attachment: fixed;
   }
 }

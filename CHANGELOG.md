@@ -72,6 +72,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- The window buttons end in the corner of the window in every layout, where a gap of 6 pixels was. In one column the menu no longer covers Back, Forward, Reload or Home, and all icons there stand under each other. Seen in Firefox for Linux, not yet in Windows (LAY-10).
 - The menu of a tab restored after a start shows the names of all its commands. Two were empty, because Firefox knows only the address of a tab that was not opened yet. Seen in Windows on 25 December 2026 (SPC-09).
 - Email fields no longer offer Firefox Relay, a service of Mozilla. Checked in Firefox for Linux, not tried on a sign-up form in Windows (ENG-02).
 - The app icon is sharp at 32 pixels, and a changed icon now reaches the program. Seen in the built program on 25 December 2026 (ENG-08).

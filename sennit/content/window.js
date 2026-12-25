@@ -92,7 +92,7 @@ var gSennit = {
     set("sennit-names", now.names);
     set("sennit-close", now.close == "always" ? "always" : "");
 
-    // In one column the window buttons stand at the end of the bookmarks bar, if there is one.
+    // In one column the window buttons stand at the end of the bookmarks bar. Without one the empty bar of the tabs has them.
     document
       .getElementById(now.column && now.bookmarks ? "PersonalToolbar" : "nav-bar")
       .append(this.windowButtons);
@@ -238,7 +238,7 @@ var gSennit = {
       ];
     }
     return this.now.column
-      ? [document.getElementById("PersonalToolbar")]
+      ? [document.getElementById(this.now.bookmarks ? "PersonalToolbar" : "TabsToolbar")]
       : [
           document.getElementById("nav-bar"),
           document.getElementById("PersonalToolbar"),

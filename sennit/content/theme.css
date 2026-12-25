@@ -225,16 +225,17 @@ body {
 :root[sennit][sennit-edge="right"] body {
   grid-template-columns: 0 auto auto minmax(0, 1fr) var(--column);
 
+  /* The bar goes over the column, so the window buttons stand in the corner. */
   > #navigator-toolbox {
-    grid-area: 1 / 1 / 3 / 5;
+    grid-area: 1 / 1 / 3 / -1;
   }
 
   > #browser > #sidebar-container {
-    grid-area: 1 / 5 / -1 / 6;
+    grid-area: 3 / 5 / -1 / 6;
   }
 
   > #browser > #sidebar-launcher-splitter {
-    grid-area: 1 / 4 / -1 / 5;
+    grid-area: 3 / 4 / -1 / 5;
     justify-self: end;
     margin-inline: 0 -4px;
   }
@@ -699,17 +700,29 @@ body {
   }
 }
 
-/* One column: the address and its buttons stand above the tabs, only bookmarks stay on top. */
+/* The window buttons end where the window ends, so a pointer thrown into the corner is on the X. */
+#nav-bar > .titlebar-buttonbox-container {
+  margin-inline-end: calc(2px - var(--sennit-space-2));
+}
+
+/* One column: the address and its buttons stand above the tabs. A strip on top holds the window buttons, or the bookmarks
+   with the window buttons at their end. */
 :root[sennit][sennit-column] {
+  --strip-height: var(--sennit-control-height);
+
+  &[sennit-bookmarks] {
+    --strip-height: calc(var(--sennit-control-height) + var(--sennit-space-3));
+  }
+
   body {
-    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-rows: var(--strip-height) auto minmax(0, 1fr);
 
     > #navigator-toolbox {
       display: contents;
     }
 
     > #browser > #sidebar-container {
-      grid-area: 2 / 1 / -1 / 2;
+      grid-area: 3 / 1 / -1 / 2;
     }
 
     > #browser > :not(#sidebar-container, #sidebar-launcher-splitter) {
@@ -717,16 +730,53 @@ body {
     }
   }
 
-  /* Left alone, the grid gives this a sliver of width beside the column. */
+  #TabsToolbar,
+  #PersonalToolbar {
+    grid-area: 1 / 2 / 2 / -1;
+    box-sizing: border-box;
+    min-height: var(--strip-height);
+    background-color: var(--sennit-color-frame);
+    color: var(--sennit-color-text);
+  }
+
   #TabsToolbar {
-    grid-area: 1 / 4 / 2 / 5;
+    visibility: visible; /* Firefox takes it away beside vertical tabs. */
+    justify-content: end;
+
+    > :not(.titlebar-buttonbox-container) {
+      display: none;
+    }
+  }
+
+  /* A menu bar that is always open has the window buttons itself. */
+  &:not([inFullscreen]) #toolbar-menubar:not([autohide], [collapsed]) ~ #PersonalToolbar > .titlebar-buttonbox-container {
+    display: none;
+  }
+
+  &:not([sennit-bookmarks], [inFullscreen]) body:has(#toolbar-menubar:not([autohide], [collapsed])) {
+    --strip-height: 0px;
+  }
+
+  &[sennit-bookmarks] #TabsToolbar,
+  #nav-bar > .titlebar-buttonbox-container {
+    display: none;
+  }
+
+  #PersonalToolbar {
+    padding: 0;
+    padding-inline-start: calc(var(--sennit-control-height) / 2);
+  }
+
+  #PersonalToolbar > .titlebar-buttonbox-container {
+    margin-inline-start: auto;
+    align-self: stretch;
   }
 
   /* The menus stand above the column and the page, which move down for them. */
   #toolbar-menubar {
     position: fixed;
     inset: 0 0 auto;
-    z-index: 4;
+    z-index: 5; /* A hidden strip waits behind it. */
     box-sizing: border-box;
     height: var(--sennit-control-height);
   }
@@ -736,30 +786,40 @@ body {
     padding-block-start: var(--sennit-control-height);
   }
 
+  /* The menu, the buttons and the address wrap together, so none can cover another one. */
   #nav-bar {
-    grid-area: 1 / 1 / 2 / 2;
+    grid-area: 1 / 1 / 3 / 2;
     contain: inline-size;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    align-content: start;
     row-gap: var(--sennit-space-1);
     background-color: var(--sennit-color-frame);
     border: 0;
     padding: var(--sennit-space-1) calc(var(--sennit-space-2) - 2px) 0;
   }
 
+  #nav-bar-customization-target {
+    display: contents;
+
+    > #vertical-spacer {
+      display: none;
+    }
+  }
+
+  /* Firefox makes the first and the last button wider. Here all are equal, so they stand under each other. */
+  #nav-bar .toolbarbutton-1 {
+    padding-inline: 2px !important;
+  }
+
   #PanelUI-button {
-    order: -3;
+    order: -2;
     margin: 0;
   }
 
   #unified-extensions-button {
-    order: -2;
-  }
-
-  #nav-bar > .titlebar-buttonbox-container {
     order: -1;
-    margin-inline-start: auto;
   }
 
   /* Firefox adds up the buttons as one row and moves "too many" into a menu. It leaves out what is
@@ -767,12 +827,6 @@ body {
   #nav-bar > :not(#nav-bar-customization-target),
   #nav-bar-customization-target > * {
     position: sticky;
-  }
-
-  #nav-bar-customization-target {
-    min-width: 100%;
-    flex-wrap: wrap;
-    row-gap: var(--sennit-space-1);
   }
 
   #urlbar-container {
@@ -783,65 +837,19 @@ body {
     margin: 0 2px;
   }
 
-  #PersonalToolbar {
-    grid-area: 1 / 2 / 2 / -1;
-  }
+  &[sennit-edge="right"] {
+    #TabsToolbar,
+    #PersonalToolbar {
+      grid-column: 1 / -1;
+    }
 
-  &[sennit-bookmarks] #PersonalToolbar {
-    min-height: calc(var(--sennit-control-height) + var(--sennit-space-3));
-  }
-}
+    #nav-bar {
+      grid-area: 2 / 5 / 3 / 6;
+    }
 
-/* With the bookmarks bar, the first row belongs to it alone, so the page starts below it. */
-:root[sennit][sennit-column] body > #browser > #sidebar-container {
-  grid-row: 2 / -1;
-}
-
-:root[sennit][sennit-column][sennit-bookmarks] body {
-  grid-template-rows: calc(var(--sennit-control-height) + var(--sennit-space-3)) auto minmax(0, 1fr);
-
-  #nav-bar {
-    grid-row: 1 / 3;
-  }
-
-  > #browser > #sidebar-container {
-    grid-row: 3 / -1;
-  }
-}
-
-:root[sennit][sennit-column]:not([sennit-bookmarks]) body > #browser > :not(#sidebar-container, #sidebar-launcher-splitter) {
-  grid-row: 1 / -1;
-}
-
-:root[sennit][sennit-column][sennit-edge="right"] {
-  body > #browser > #sidebar-container {
-    grid-column: 5 / 6;
-  }
-
-  #nav-bar {
-    grid-column: 5 / 6;
-  }
-
-  #PersonalToolbar {
-    grid-column: 1 / 5;
-  }
-}
-
-/* With the bookmarks bar, the window buttons stand at its end and the menu ends the first row. */
-:root[sennit][sennit-column][sennit-bookmarks] {
-  #PersonalToolbar > .titlebar-buttonbox-container {
-    margin-inline-start: auto;
-    align-self: stretch;
-  }
-
-  #nav-bar > #PanelUI-button {
-    position: absolute;
-    inset-block-start: var(--sennit-space-1);
-    inset-inline-end: calc(var(--sennit-space-2) - 2px);
-  }
-
-  #nav-bar {
-    position: relative;
+    body > #browser > #sidebar-container {
+      grid-column: 5 / 6;
+    }
   }
 }
 
@@ -958,23 +966,23 @@ body {
   pointer-events: none;
 }
 
-/* One column with a hidden bookmarks bar: the page starts at the top and the bar slides over it. */
-:root[sennit][sennit-column][sennit-bookmarks][sennit-hide-bar] {
+/* One column with a hidden strip: the page starts at the top and the strip slides over it. */
+:root[sennit][sennit-column][sennit-hide-bar] {
   body > #browser > :not(#sidebar-container, #sidebar-launcher-splitter) {
     grid-row: 1 / -1;
   }
 
-  #PersonalToolbar {
+  :is(#TabsToolbar, #PersonalToolbar) {
     position: relative;
     z-index: 4;
     transition: var(--bar-move);
   }
 
-  &:not([sennit-show-bar]) #PersonalToolbar {
+  &:not([sennit-show-bar]) :is(#TabsToolbar, #PersonalToolbar) {
     transform: translateY(-100%);
   }
 
-  &[sennit-show-bar] #PersonalToolbar {
+  &[sennit-show-bar] :is(#TabsToolbar, #PersonalToolbar) {
     box-shadow: var(--sennit-shadow-raised);
   }
 }

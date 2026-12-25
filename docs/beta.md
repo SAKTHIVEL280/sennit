@@ -266,7 +266,8 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | A Space’s theme colors the tab strip, the top bar, the selected tab and Home, and is weakened when text would be hard to read | Decided by the owner on 25 December 2026 |
 | Settings is one page of Sennit’s own, and nothing of Firefox’s overlaps with it | Decided by the owner on 25 December 2026 |
 | Setup’s ten questions, their order and first answers, beside a small live picture of the browser | Proposed |
-| Window buttons stay visible in the one-column layout, unlike in Zen | Proposed |
+| The window buttons end exactly in the corner of the window in every layout | Decided by the owner on 25 December 2026 |
+| In one column they stay visible in a thin strip on top, unlike in Zen | Proposed |
 | The floating address bar is used only in one column unless the person chooses otherwise, and a new tab still shows Home | Proposed |
 | The bookmarks bar is off until the person turns it on | Proposed |
 | Firefox’s bookmarks and screens never overlap with Sennit’s. There is [one of each](engineering/architecture.md). | Decided by the owner |

@@ -1361,7 +1361,11 @@ python3 checks/review.py
 <td>Proposed</td>
 </tr>
 <tr>
-<td>Window buttons stay visible in the one-column layout, unlike in Zen</td>
+<td>The window buttons end exactly in the corner of the window in every layout</td>
+<td>Decided by the owner on 25 December 2026</td>
+</tr>
+<tr>
+<td>In one column they stay visible in a thin strip on top, unlike in Zen</td>
 <td>Proposed</td>
 </tr>
 <tr>
@@ -2298,8 +2302,8 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>Off</td>
-<td>Nothing. The page starts at the top edge.</td>
-<td>At the top of the column</td>
+<td>A thin strip, as high as a button</td>
+<td>At the end of the strip</td>
 </tr>
 </tbody>
 </table></div>
@@ -2308,8 +2312,10 @@ python3 checks/review.py
 <li>The address field keeps Sennit’s own colors on every Space color.</li>
 <li>Pick up here is an icon without words here, and the menu, prompts and site information open beside the column.</li>
 <li>In a window narrower than 720 pixels the address returns to a bar on top and the tabs become the icon rail. The saved choice does not change.</li>
-<li>Zen hides the window buttons until the pointer reaches the top edge. Sennit keeps them visible unless compact mode hides the bar they are in.</li>
+<li>Zen hides the window buttons until the pointer reaches the top edge. Sennit keeps them visible unless compact mode hides the strip they are in.</li>
+<li>With the column on the right, the strip goes over it, and the same holds for the top bar when the address stands there.</li>
 </ul>
+<p><strong>The X is in the corner (owner decision, 25 December 2026).</strong> In every layout the window buttons end exactly where the window ends, so a pointer thrown into the corner closes the window. The menu, the buttons and the address share one flow, so none can cover another one.</p>
 <p><strong>Bookmarks bar.</strong> It is off at first and works in every layout. With the address on top it is a second line below the address, in the same color, and its first icon stands under the Back button. Bookmarks that do not fit move into a menu at its end. An empty bar says what it is for. The single short row of horizontal tabs with hidden titles has no room for it, so it is not drawn there.</p>
 <h3>The floating address bar</h3>
 <p><strong>Owner decision, 24 December 2026.</strong> In one column, clicking the address opens it large in the middle of the window, as in Zen. The column is too narrow to read or edit a long address.</p>
@@ -2401,7 +2407,7 @@ python3 checks/review.py
 <li>The address appears for 1.6 seconds whenever the page changes to another site or tab. In one column, the whole column appears.</li>
 <li>A permission prompt, a certificate warning or a download that needs an answer opens the bar that holds the address and keeps it open until it is answered.</li>
 <li>A camera, microphone or screen recording indicator stays visible while a bar is hidden.</li>
-<li>The window buttons are always in one of the bars. The top edge leads to them, except in one column without a bookmarks bar, where the side edge does. Test in M2 whether people look for them at the top.</li>
+<li>The window buttons are always in a bar on top, and the top edge leads to them.</li>
 <li>Setup shows hidden bars only while it asks about them. No website, theme or imported layout can turn it on.</li>
 </ul>
 <p>In a window narrower than 720 pixels, a tab column that is not hidden becomes the icon rail.</p>

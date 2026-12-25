@@ -49,13 +49,16 @@ These are the numbers of the approved [clickable design](../design/screens.html)
 | Bookmarks bar | Top of the window | Window buttons |
 | --- | --- | --- |
 | On | Only the bookmarks bar | At the end of the bookmarks bar |
-| Off | Nothing. The page starts at the top edge. | At the top of the column |
+| Off | A thin strip, as high as a button | At the end of the strip |
 
 - A narrow column cuts the address. The path goes first. If the site’s name alone is too long, its start is cut and its end stays, because the end says whose site it is.
 - The address field keeps Sennit’s own colors on every Space color.
 - Pick up here is an icon without words here, and the menu, prompts and site information open beside the column.
 - In a window narrower than 720 pixels the address returns to a bar on top and the tabs become the icon rail. The saved choice does not change.
-- Zen hides the window buttons until the pointer reaches the top edge. Sennit keeps them visible unless compact mode hides the bar they are in.
+- Zen hides the window buttons until the pointer reaches the top edge. Sennit keeps them visible unless compact mode hides the strip they are in.
+- With the column on the right, the strip goes over it, and the same holds for the top bar when the address stands there.
+
+**The X is in the corner (owner decision, 25 December 2026).** In every layout the window buttons end exactly where the window ends, so a pointer thrown into the corner closes the window. The menu, the buttons and the address share one flow, so none can cover another one.
 
 **Bookmarks bar.** It is off at first and works in every layout. With the address on top it is a second line below the address, in the same color, and its first icon stands under the Back button. Bookmarks that do not fit move into a menu at its end. An empty bar says what it is for. The single short row of horizontal tabs with hidden titles has no room for it, so it is not drawn there.
 
@@ -111,7 +114,7 @@ With everything in one column the choices are the column, the bookmarks bar, or 
 - The address appears for 1.6 seconds whenever the page changes to another site or tab. In one column, the whole column appears.
 - A permission prompt, a certificate warning or a download that needs an answer opens the bar that holds the address and keeps it open until it is answered.
 - A camera, microphone or screen recording indicator stays visible while a bar is hidden.
-- The window buttons are always in one of the bars. The top edge leads to them, except in one column without a bookmarks bar, where the side edge does. Test in M2 whether people look for them at the top.
+- The window buttons are always in a bar on top, and the top edge leads to them.
 - Setup shows hidden bars only while it asks about them. No website, theme or imported layout can turn it on.
 
 In a window narrower than 720 pixels, a tab column that is not hidden becomes the icon rail.
