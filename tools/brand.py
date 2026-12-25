@@ -127,6 +127,9 @@ def main():
             if not place.is_file() or place.read_bytes() != file.read_bytes():
                 place.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(file, place)
+                if file.suffix == '.ico':  # Firefox's build does not notice a new icon and keeps the resources with the old one.
+                    for old in (source.parent / 'obj').rglob('*.res'):
+                        old.unlink()
     print('Sennit branding is in place')
 
 
