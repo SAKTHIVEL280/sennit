@@ -85,6 +85,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- The field of an empty Tasks or Habits card stands 8 pixels below the words, as everywhere else. Tested in Firefox for Linux. (HOM-12)
 - The rows of every menu are as high as the other controls and follow the spacing you choose: 28, 32 or 44 pixels. The shadow of menus is no longer cut off. Seen in Firefox for Linux, not yet in Windows. (LAY-03, DSN-01)
 - The clock in words is never cut, also at twenty-five past eleven. Tested in Firefox for Linux. (HOM-14)
 - In a Windows contrast theme every card, tray and field has a line again, the chosen option a stronger one, the colors to choose from show their colors, and the name of the selected tab and the icon of the Space can be seen. Seen in Firefox for Linux with its own contrast mode, not yet in Windows. (DSN-01)

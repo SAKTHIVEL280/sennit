@@ -702,7 +702,7 @@
 /* Cards with records. A line of text is 24 pixels, a control 32 or 36, and what can be pressed stands in its middle. */
 #sennit-home .card {
   .adder {
-    margin-block-start: var(--sennit-space-1);
+    margin-block-start: var(--sennit-space-2);
 
     > input {
       box-sizing: border-box;
