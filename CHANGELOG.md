@@ -6,6 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- A check that records the frames of each animation and catches one that is slow on purpose. It runs in Firefox for Linux and not yet on a Windows PC. (DSN-05)
 - Tabs glide aside for a new one and close the gap of an old one, in the column and in the row, and the tabs of another Space slide in from its side. Only a click moves them. What you do with the keyboard shows at once. Tested in Firefox for Linux. No frame rate has been measured yet. (DSN-03)
 - A choice for less movement, under Look in Sennit Settings and in View → Layout. Sennit also follows Windows. Hidden tabs and the top bar no longer slide then, buttons keep their size when pressed, and every fade is short. Tested in Firefox for Linux, not yet in Windows. (DSN-04)
 - A new look for everything Sennit draws. Buttons, sliders, switches and chosen options have the color of the Space instead of black. Settings that look different are chosen by a small picture. Rows lie together on lifted cards without lines, and the picture in Sennit Settings stands on the Space’s color with the sections below it. Every list has the same rows, also an empty one, and a test measures that all screens use the same sizes, gaps and corners. Seen in Firefox for Linux, not yet in Windows. (CUS-09, CUS-10, DSN-01)

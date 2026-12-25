@@ -51,5 +51,39 @@ const picture = async name => {
   }
 };
 
+/** Keeps measured lines beside the pictures, when run.py was asked for them. */
+const keepLines = async (name, lines) => {
+  const folder = PICTURES;
+  if (folder) {
+    await IOUtils.writeUTF8(PathUtils.join(folder, `${name}.txt`), `${lines.join("\n")}\n`);
+  }
+};
+
 const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
 const S = gSennit.spaces;
+
+/**
+ * Records the frames that reach the screen while something moves (docs/motion.md, "How to prove it").
+ * `missed` is every frame that stood longer than one and a half refreshes, `start` the wait before the first one that
+ * moved, and `layouts` how often the window was laid out while it moved.
+ */
+const frames = async (run, hertz = 60) => {
+  let layouts = 0;
+  const count = () => layouts++;
+  const watcher = { reflow: count, reflowInterruptible: count, QueryInterface: ChromeUtils.generateQI(["nsIReflowObserver", "nsISupportsWeakReference"]) };
+  const moving = () => document.getAnimations().filter(a => a.playState == "running" && a.effect?.getProperties().some(p => !p.property.includes("color")));
+  const before = new Set(moving());
+  const record = window.windowUtils.startFrameTimeRecording();
+  await run();
+  let own = [];
+  for (let i = 0; i < 60 && !own.length; i++) {
+    await new Promise(requestAnimationFrame);
+    own = moving().filter(a => !before.has(a));
+  }
+  docShell.addWeakReflowObserver(watcher);
+  await Promise.allSettled(own.map(a => a.finished));
+  docShell.removeWeakReflowObserver(watcher);
+  // The first number counts from the last frame before the recording, so it says nothing.
+  const [, start = 0, ...times] = window.windowUtils.stopFrameTimeRecording(record).map(Math.round);
+  return { moved: own.length, start, times, longest: Math.max(0, ...times), missed: times.filter(time => time > 1500 / hertz).length, layouts };
+};

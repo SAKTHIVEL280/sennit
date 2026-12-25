@@ -96,8 +96,9 @@ Follow the Windows animation setting and offer the same choice inside Sennit: **
 | Check | Method | When |
 | --- | --- | --- |
 | Correct values | `checks/repo.py` rejects unnamed curves and durations | Every change |
-| Runs on the compositor | Browser test asserts each catalog animation reports compositor playback, except where the catalog records an exception | Every change once the harness exists |
-| No repeated layout | Browser test counts reflows, following Mozilla’s tab-open and window-open reflow tests | Every change once the harness exists |
+| Runs on the compositor | `tests/browser/motion.js` rejects a movement or fade that the compositor does not play | Every change |
+| No repeated layout | `tests/browser/frames.js` counts how often the window is laid out during each animation of Sennit. More than three fails. | Every change |
+| The check itself | The same test makes an animation slow on purpose and must catch it, by its missed frames and by its layouts | Every change |
 | Only the catalog | `tests/browser/motion.js` records every animation of tabs, Spaces and the side of the tabs, and rejects other properties, curves and times, movement after a key and work off the compositor | Every change |
 | Less movement | `tests/browser/reduced-motion.js` does the everyday actions twice, records every animation in the window, and compares how each action ended | Every change |
 | Real frame rate and evenness | Record presented frames, the time each one stays on screen and a Gecko profile on Windows for each catalog row | Each milestone and release |
@@ -114,6 +115,6 @@ The modest setup is a stand-in. Its processor is still faster than a budget lapt
 
 Run the frame-rate check on both setups. Repeat it with 1, 20 and 100 tabs, while a video plays and on the first run after launch.
 
-**Status, 26 December 2026.** Built: hover and press colors, Home, the message, Customize, Edit Home and its cards, Peek, the floating address bar, and hidden tabs and top bar. No frame rate has been measured on Windows. The curves and durations are engineering proposals that meet the requirement on paper. The test harness is feature DSN-05 in the [beta scope](beta.md).
+**Status, 26 December 2026.** Built: hover and press colors, Home, the message, Customize, Edit Home and its cards, Peek, the floating address bar, and hidden tabs and top bar. No frame rate has been measured on Windows. The curves and durations are engineering proposals that meet the requirement on paper. The frame check (DSN-05) uses Firefox’s own record of the frames that reached the screen. It runs in Firefox for Linux without a screen, where its frame rates say nothing about Windows. How to run it on the reference setups is still open. `python3 tests/browser/run.py --pictures <folder> frames` writes the numbers to `frames.txt`.
 
 Tabs, Spaces and the side of the tabs follow the catalog since 26 December 2026. Sennit turns Firefox’s own scripted motion off with `gReduceMotionOverride` and moves the tabs itself. Only while a tab is dragged does Firefox move the others, over 200 ms, and that has not been checked against the catalog.
