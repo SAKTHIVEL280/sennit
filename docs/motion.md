@@ -63,7 +63,7 @@ Every animation in the beta appears here. Add a row before adding an animation.
 | Peek closes | It fades | opacity | fast, out |
 | Tooltip | The first one fades in after a short wait. The next ones appear at once. | opacity | fast, fade |
 | Docked sidebar or panel opens | Panel slides in. The page resizes once. | transform | moderate, out |
-| Tab position, address place or bookmarks bar changes | Old strip fades out, layout changes once, new strip fades in | opacity | fast each way, fade |
+| Tab position or address place changes | Old strip fades out, layout changes once, new strip fades in | opacity | fast each way, fade |
 | Space changes | Tab list slides toward the chosen Space. The page changes immediately. | transform, opacity | moderate, in-out |
 | Home appears | Cards fade in together | opacity | base, fade |
 | Home card moved or resized | Other cards slide to their new places | transform | base, in-out |

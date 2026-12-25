@@ -13,7 +13,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - Two settings pages with a link between them: Sennit Settings and Engine Settings. Customize is small now and has only color, light or dark, the side of the tabs and the place of the address. Edit Home is a panel of its own. Seen in Firefox for Linux, not yet in Windows. (CUS-10)
 - Cards on Home go anywhere: drag one by its name or its handle, use the arrow keys on the handle, or the buttons in its menu. Gaps stay, cards never overlap, and a dashed outline shows where a card will land. Seen in Firefox for Linux, not yet in Windows. (HOM-02)
 - Tab column and top bar look the same, and Home is a little lighter, in a rounded card as a web page has. In the dark it is a little darker. The color, blend and pattern run through all of them. (CUS-10)
-- A page with three clickable designs each for Home, settings and Customize, for the owner to choose from: `design/choices.html`. Nothing of it is built yet.
+- A page with three clickable designs each for Home, settings and Customize, for the owner to choose from: `design/choices.html`. The owner chose all three for Home and the third for settings and Customize, and they are built.
 - New Space offers every color, blend and pattern that Customize has, and the whole window shows the choice before the Space is made. Used by hand in Windows on 25 December 2026.
 - The width of the tab column can be dragged from the whole room beside the tabs, 8 pixels wide, and no line stays behind. In Windows only 2 pixels worked. (LAY-01)
 - The buttons in the tab column stay in one row. In a narrow column the last ones wait behind a », which opens a small popup. Used by hand in Windows on 25 December 2026 (LAY-10).
