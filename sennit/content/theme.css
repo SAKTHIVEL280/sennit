@@ -1136,6 +1136,25 @@ menuseparator[sennit-double] {
   }
 }
 
+/* Firefox's own motion that docs/motion.md does not allow: tabs that change their width frame by frame, a window that
+   fades its color, and a ring over each tab that has loaded. gSennit.slideTabs moves the tabs. */
+:root[sennit] {
+  --inactive-window-transition: none; /* No valid time, so the rules that use it have no transition. */
+
+  #tabbrowser-tabs[orient="horizontal"] {
+    --tab-width-transition: none;
+  }
+
+  .tab-loading-burst {
+    display: none;
+  }
+
+  .tab-preview-thumbnail-container > canvas {
+    animation-duration: var(--sennit-duration-fast);
+    animation-timing-function: var(--sennit-ease-fade);
+  }
+}
+
 /* Compact mode. A hidden bar lies over the page and slides in from its edge. The page never moves. */
 :root[sennit] {
   --bar-move: transform var(--sennit-duration-base) var(--sennit-ease-out);

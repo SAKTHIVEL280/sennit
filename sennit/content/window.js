@@ -50,6 +50,7 @@ var gSennit = {
     this.apply();
     this.watchEdges();
     this.watchEssentials();
+    this.watchTabs();
     this.watchAddress();
     this.address.init();
     this.home.init();
@@ -89,7 +90,7 @@ var gSennit = {
       return;
     }
     this.applied = key;
-    const { hideTabs, hideBar } = this.now ?? {};
+    const { hideTabs, hideBar, edge, column } = this.now ?? {};
     this.now = now;
     this.address.close();
     const set = (name, value) =>
@@ -127,8 +128,10 @@ var gSennit = {
     if (changed) {
       this.address.renew();
       this.layEssentials();
-      this.fade(document.getElementById("navigator-toolbox"));
-      this.fade(document.getElementById("sidebar-container"));
+      if (edge != now.edge || column != now.column || hideTabs != now.hideTabs || hideBar != now.hideBar) {
+        this.fade(document.getElementById("navigator-toolbox"));
+        this.fade(now.side && document.getElementById("sidebar-container"));
+      }
     }
     // Whoever hides everything is told the way back, once and in the window they are using.
     if (changed && !hideTabs && !hideBar && (now.hideTabs || now.hideBar) && BrowserWindowTracker.getTopWindow() == window) {
@@ -314,6 +317,75 @@ var gSennit = {
 
   fade(element) {
     return this.animate(element, [{ opacity: 0 }, { opacity: 1 }], "fast", "fade");
+  },
+
+  /** Tabs make room for a new one and close the gap of an old one. Firefox would do it by their width, frame by frame. */
+  watchTabs() {
+    const firefoxMoves = on => (window.gReduceMotionOverride = on ? undefined : true); // Undefined asks Windows.
+    firefoxMoves(false);
+    // Only while a tab is dragged, Firefox moves the others.
+    window.addEventListener("dragstart", () => firefoxMoves(true), true);
+    window.addEventListener("dragend", () => firefoxMoves(false), true);
+    window.addEventListener("keydown", () => (this.pressed = 0), true);
+    window.addEventListener("mousedown", () => {
+      this.pressed = Date.now();
+      this.places = this.tabPlaces(); // Now, because Firefox lays out the row before it tells of a new tab.
+      firefoxMoves(false); // A tab that left for another window never tells its end.
+    }, true);
+    for (const name of ["TabOpen", "TabClose"]) {
+      gBrowser.tabContainer.addEventListener(name, event => this.slideTabs(event.target));
+    }
+  },
+
+  /** Whether a click just now is the reason for what happens. */
+  get byMouse() {
+    return Date.now() - (this.pressed ?? 0) < 1000;
+  },
+
+  /** The tabs in view, and the button after them, with their places when they were last drawn. */
+  tabPlaces(measure = element => window.windowUtils.getBoundsWithoutFlushing(element)) {
+    const strip = measure(gBrowser.tabContainer);
+    return new Map(
+      [...gBrowser.visibleTabs, document.getElementById("tabbrowser-arrowscrollbox-periphery")]
+        .map(element => [element, measure(element)])
+        .filter(([, r]) => r.width && r.right > strip.left && r.left < strip.right && r.bottom > strip.top && r.top < strip.bottom)
+    );
+  },
+
+  slideTabs(changed) {
+    if (!this.byMouse || this.sliding) {
+      return;
+    }
+    this.sliding = true;
+    requestAnimationFrame(() => {
+      this.sliding = false;
+      this.slides?.forEach(slide => slide?.cancel());
+      this.slides = [];
+      const before = this.places;
+      this.places = this.tabPlaces(e => e.getBoundingClientRect());
+      for (const [element, now] of this.places) {
+        const old = before.get(element);
+        const [x, y] = old ? [old.left - now.left, old.top - now.top] : [0, 0];
+        if (x || y) {
+          this.slides.push(this.animate(element, [{ transform: `translate(${x}px, ${y}px)` }, { transform: "none" }], "base", "out"));
+        } else if (element == changed) {
+          this.slides.push(this.animate(element, [{ opacity: 0 }, { opacity: 1 }], "base", "out"));
+        }
+      }
+    });
+  },
+
+  /** The tabs of another Space come from its side. Essentials belong to every Space and stay. */
+  slideSpace(forward) {
+    if (!this.byMouse) {
+      return;
+    }
+    const x = forward == window.RTL_UI ? -16 : 16;
+    for (const element of this.tabPlaces(e => e.getBoundingClientRect()).keys()) {
+      if (!element.pinned && element.localName == "tab") {
+        this.animate(element, [{ opacity: 0, transform: `translateX(${x}px)` }, { opacity: 1, transform: "none" }], "moderate", "in-out");
+      }
+    }
   },
 
   // Compact mode. A hidden bar slides over the page, which never moves.

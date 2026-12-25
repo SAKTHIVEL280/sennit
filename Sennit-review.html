@@ -540,7 +540,7 @@ python3 checks/review.py
 <td>DSN-03</td>
 <td><a href="#motion">60 FPS motion with smooth curves</a></td>
 <td>Every animation built so far passes on both reference setups. Repeated at each later milestone.</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 <tr>
 <td>DSN-04</td>
@@ -1640,16 +1640,16 @@ python3 checks/review.py
 <td>fast, fade</td>
 </tr>
 <tr>
-<td>Tab opens</td>
+<td>Tab opens by a click</td>
 <td>Tab fades in as neighbors slide aside</td>
 <td>opacity, transform</td>
 <td>base, out</td>
 </tr>
 <tr>
-<td>Tab closes</td>
-<td>Tab fades and neighbors close the gap</td>
-<td>opacity, transform</td>
-<td>fast then base, out</td>
+<td>Tab closes by a click</td>
+<td>The tab is gone at once and neighbors close the gap</td>
+<td>transform</td>
+<td>base, out</td>
 </tr>
 <tr>
 <td>Tab dragged</td>
@@ -1724,8 +1724,8 @@ python3 checks/review.py
 <td>fast each way, fade</td>
 </tr>
 <tr>
-<td>Space changes</td>
-<td>Tab list slides toward the chosen Space. The page changes immediately.</td>
+<td>Space changes by a click</td>
+<td>Its tabs slide in from the side of the chosen Space. Essentials stay and the page changes immediately.</td>
 <td>transform, opacity</td>
 <td>moderate, in-out</td>
 </tr>
@@ -1800,6 +1800,11 @@ python3 checks/review.py
 <td>Every change once the harness exists</td>
 </tr>
 <tr>
+<td>Only the catalog</td>
+<td><code>tests/browser/motion.js</code> records every animation of tabs, Spaces and the side of the tabs, and rejects other properties, curves and times, movement after a key and work off the compositor</td>
+<td>Every change</td>
+</tr>
+<tr>
 <td>Less movement</td>
 <td><code>tests/browser/reduced-motion.js</code> does the everyday actions twice, records every animation in the window, and compares how each action ended</td>
 <td>Every change</td>
@@ -1838,7 +1843,7 @@ python3 checks/review.py
 <p>The modest setup is a stand-in. Its processor is still faster than a budget laptop’s, so a borrowed 8 GB PC must pass before the beta, plugged in and on battery, tested by the owner. A virtual machine never counts.</p>
 <p>Run the frame-rate check on both setups. Repeat it with 1, 20 and 100 tabs, while a video plays and on the first run after launch.</p>
 <p><strong>Status, 26 December 2026.</strong> Built: hover and press colors, Home, the message, Customize, Edit Home and its cards, Peek, the floating address bar, and hidden tabs and top bar. No frame rate has been measured on Windows. The curves and durations are engineering proposals that meet the requirement on paper. The test harness is feature DSN-05 in the <a href="#beta">beta scope</a>.</p>
-<p><strong>Known differences from the catalog</strong>, recorded in Firefox for Linux on 26 December 2026 and still to be solved in DSN-03. In the row layout Firefox opens and closes a tab by its width, which lays out the row on every frame. When the side of the tabs changes, Firefox slides its sidebar over 200 ms. When the Space changes, Firefox fades the color of the window over 200 ms, and the tab list does not slide yet.</p>
+<p>Tabs, Spaces and the side of the tabs follow the catalog since 26 December 2026. Sennit turns Firefox’s own scripted motion off with <code>gReduceMotionOverride</code> and moves the tabs itself. Only while a tab is dragged does Firefox move the others, over 200 ms, and that has not been checked against the catalog.</p>
 </article><article id="audit"><small>Chapter 3</small><h1>What broke when we challenged Sennit</h1>
 <p><a href="#README">Review index</a> · Review of the design and offline demos</p>
 <p><strong>Update, 24 December 2026.</strong> The product was called Skein when this review was written. The owner has since chosen Gecko and a full-featured first beta built in <a href="#beta">milestones</a>. The findings below still apply to it.</p>

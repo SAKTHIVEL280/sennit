@@ -60,7 +60,7 @@ Modified Firefox files remain under the [Mozilla Public License](https://www.moz
 
 | Thing | Store | What people see | What of Firefox’s is switched off |
 | --- | --- | --- | --- |
-| Bookmarks | Firefox’s, see [ADR 6](../adr/0006-firefox-keeps-the-bookmarks.md). The Library adds the reason, collections and next step. | Sennit’s save row, panel and bookmarks bar | Its save window, library window and bookmarks sidebar |
+| Bookmarks | Firefox’s, see [ADR 6](../adr/0006-firefox-keeps-the-bookmarks.md). The Library adds the reason, collections and next step. | Sennit’s save row, panel and shelf | Its save window, library window and bookmarks sidebar |
 | History | Firefox’s | Firefox’s history panel beside the page, until Sennit has its own | Its library window |
 | Home and new tab | The Library | Sennit’s Home | Firefox Home, its stories, shortcuts and search box |
 | Open tabs | Firefox’s, with each tab’s Space noted in the session | One tab strip | Recent browsing, the list of all tabs in the toolbar, and in Windows the button that puts a site in the taskbar as an app (`browser.taskbarTabs.enabled`). That one takes the tab out of its Space and is not in the beta scope. |
@@ -70,6 +70,7 @@ Modified Firefox files remain under the [Mozilla Public License](https://www.moz
 | Undo and session | Firefox’s session store | Sennit’s Undo | None |
 | Settings | Firefox’s settings, plus `sennit.*` | One page. `sennit/content/settings.js` adds Sennit’s sections to Firefox’s and stops with an error when an update changes the sections it takes out. | Account and sync, appearance, AI, Labs, layout, containers and recommendations |
 | Layout | One setting, `sennit.layout` | View → Layout and Sennit Settings, the side of the tabs and the place of the address also in Customize | Its sidebar settings and switch for vertical tabs |
+| Motion of tabs and sidebar | None | `gSennit.slideTabs` and `slideSpace`, by [the catalog](../motion.md) | Its scripted motion (`gReduceMotionOverride`), except while a tab is dragged |
 
 A test opens each switched-off screen by its command and shortcut and expects Sennit’s instead.
 

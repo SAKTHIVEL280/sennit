@@ -175,6 +175,9 @@
       }
       this.showTabs();
       this.draw();
+      if (this.now.id != old.id) {
+        gSennit.slideSpace(Spaces.all.indexOf(this.now) > Spaces.all.findIndex(one => one.id == old.id));
+      }
     },
 
     /** Firefox always needs a selected tab, so behind Home is a hidden blank one with the Space's logins. */
