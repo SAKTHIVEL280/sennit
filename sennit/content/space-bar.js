@@ -400,7 +400,7 @@
       gSennit.layEssentials();
       const seen = Spaces.all.every(s => mixed.all.every(f => ratio(rgb(gSennit.token(`mark-${s.color}`)), f) >= 3));
       root.toggleAttribute("sennit-plain-marks", !seen);
-      this.pageColors = [mixed.tokens, dark];
+      this.pageColors = [mixed.tokens, dark, { image: values["--sennit-ground-image"], size: values["--sennit-ground-size"] }];
       if (window == Services.focus.activeWindow || !Services.focus.activeWindow) {
         Pages.paint(...this.pageColors);
       }

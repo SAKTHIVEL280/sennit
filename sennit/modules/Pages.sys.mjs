@@ -39,9 +39,13 @@ export const Pages = {
    *
    * @param {?object} tokens the color tokens and their values, or null for Sennit's own
    * @param {boolean} [dark] pages that are light while the window is dark keep Sennit's own colors
+   * @param {object} [ground] the image of a blend or pattern, and its size
    */
-  paint(tokens, dark) {
+  paint(tokens, dark, ground) {
     const values = Object.entries(tokens ?? {}).map(([name, value]) => `--sennit-color-${name}: ${value} !important;`);
+    if (ground) {
+      values.push(`--sennit-ground-image: ${ground.image} !important;`, `--sennit-ground-size: ${ground.size} !important;`);
+    }
     const text = values.length ? `@media (prefers-color-scheme: ${dark ? "dark" : "light"}) and (not (forced-colors)) { :root { ${values.join(" ")} } }` : "";
     if (text == wanted) {
       return;

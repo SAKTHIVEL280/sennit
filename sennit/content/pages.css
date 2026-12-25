@@ -41,7 +41,7 @@
 }
 
 html {
-  scrollbar-color: var(--sennit-color-control-border) transparent !important;
+  scrollbar-color: var(--sennit-color-control-border) var(--sennit-color-frame) !important; /* A fixed ground ends beside the bar, and white would show there. */
 }
 
 body {
@@ -477,6 +477,41 @@ img[src*="illustrations/shield-"],
   fill: var(--sennit-color-accent);
 }
 
+/* The blend and pattern of the Space, as in the rest of the window. What stays in place while the page scrolls draws the
+   same picture at the same spot, so it covers the text under it without a seam. Some pages, such as Extensions, allow no
+   data: images. They show the blend without the pattern, because their safety rules stay as Firefox made them. */
+
+:root,
+#search-container,
+.sticky-container,
+.main-heading,
+.sticky-header,
+.main-search {
+  background-color: var(--sennit-color-frame) !important;
+  background-image: var(--sennit-ground-image, none) !important;
+  background-size: var(--sennit-ground-size, auto) !important;
+  background-attachment: fixed !important;
+}
+
+body {
+  background: none !important;
+  scrollbar-color: var(--sennit-color-control-border) transparent !important;
+}
+
+@-moz-document url-prefix("about:logins") {
+  header {
+    background: none !important;
+  }
+}
+
+/* Printing and the panel beside the page are small, so they stay flat. */
+@-moz-document url-prefix("chrome:") {
+  :root,
+  .sticky-container {
+    background-image: none !important;
+  }
+}
+
 /* The downloads page: a heading like the one in Settings, and plain rows */
 
 #contentAreaDownloadsView {
@@ -595,13 +630,5 @@ moz-message-bar:not([type="warning"], [type="error"], [type="critical"], [type="
 @-moz-document url-prefix("about:addons") {
   #category-theme {
     display: none !important;
-  }
-}
-
-/* The page that asks for the second half of a split view */
-@-moz-document url-prefix("about:opentabs") {
-  :root,
-  .sticky-header {
-    background: var(--sennit-color-frame) !important;
   }
 }
