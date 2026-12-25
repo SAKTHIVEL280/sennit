@@ -507,8 +507,9 @@
     takeSheet() {
       const { sheet } = this;
       this.sheet = null;
+      const refused = sheet?.querySelector(".sennit-wrong:not([hidden])");
       sheet?.remove();
-      if (sheet?.typedIn) {
+      if (sheet?.typedIn && (!sheet.sent || refused)) {
         gSennit.say("Your changes were not saved", null, [["Open them again", () => this.showSheet(sheet, sheet.typedIn)]]);
       }
     },
@@ -640,10 +641,13 @@
         ...parts
       );
       if (onsubmit) {
-        const decided = () => (sheet.typedIn = null);
-        sheet.addEventListener("input", e => (sheet.typedIn = e.target));
-        sheet.addEventListener("submit", decided, true);
-        sheet.lastElementChild.addEventListener("click", decided, true); // Save, Cancel and Delete
+        sheet.addEventListener("input", e => {
+          sheet.typedIn = e.target;
+          sheet.sent = false;
+        });
+        sheet.addEventListener("submit", () => (sheet.sent = true), true);
+        // Cancel and Delete mean it.
+        sheet.lastElementChild.addEventListener("click", e => e.target.type == "button" && (sheet.typedIn = null), true);
       }
       this.showSheet(sheet, focus);
       this.formClosed = before;

@@ -313,11 +313,15 @@
       return this.on ? this.now.container : 0;
     },
 
-    /** Tabs that closing another one must not land on: Essentials, and pins without a page. */
+    /** Tabs that closing another one must not land on: Essentials, and pins without a page. Peek always goes back to its page. */
     skipped(closing) {
+      const under = gSennit.peek.under(closing);
       return gBrowser.tabs.filter(tab => {
-        if (tab == closing || this.isEmptyPage(tab)) {
-          return tab != closing;
+        if (tab == closing || tab == under) {
+          return false;
+        }
+        if (this.isEmptyPage(tab)) {
+          return true;
         }
         const what = this.on && this.describe(tab);
         return what && (what.essential || !what.live);

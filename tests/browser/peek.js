@@ -102,3 +102,9 @@ for (const type of ["mousedown", "mouseup"]) {
 }
 await wait(800);
 is("a click outside closes it", [P.shown?.label ?? null, home.selected], [null, true]);
+
+// Over an Essential, Escape goes back to it. Closing an ordinary tab never lands on one.
+const essential = await page("Mail", body); gBrowser.pinTab(essential); gBrowser.selectedTab = essential; await wait(500);
+await click(0); is("Peek opens over an Essential", P.under(P.shown) == essential, true);
+press("Escape"); await wait(700);
+is("Escape goes back to the Essential", [P.shown, gBrowser.selectedTab == essential, gSennit.home.isOver], [null, true, false]);

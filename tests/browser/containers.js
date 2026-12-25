@@ -28,6 +28,10 @@ sheet().querySelector("#sennit-name").value = " "; sheet().requestSubmit(); awai
 is("a name is needed", [names(), sheet().querySelector(".sennit-wrong").hidden], [["University"], false]);
 const nameField = sheet().querySelector("#sennit-name"), missing = () => [nameField.getAttribute("aria-invalid"), sheet().querySelector(".sennit-wrong").checkVisibility()];
 is("a screen reader hears that it is wrong", missing(), ["true", true]);
+// A refused Save keeps what was typed, also when another command closes the form.
+nameField.focus(); nameField.setUserInput(""); sheet().requestSubmit(); await wait(100); S.openContainers(); await wait(200);
+[...document.querySelectorAll("#sennit-message button")].find(b => b.textContent == "Open them again").click(); await wait(200);
+is("the form is back", [sheet().contains(nameField), document.activeElement == nameField], [true, true]);
 nameField.focus(); nameField.select(); nameField.setUserInput("Library card"); await wait(50);
 is("typing a name takes the message away", missing(), ["false", false]);
 sheet().querySelector('[name="color"][value="rose"]').click();
