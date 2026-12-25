@@ -28,11 +28,11 @@ Sennit should feel like a well-made tool: calm at rest, exact in use and recogni
 2. **The page is a rounded card.** The ground shows around it, 8 pixels wide at the edges of the window. Beside the tab column and under a bar their own room is there already. In full screen the page has the whole screen. No shadow. Owner decision, 25 December 2026. It replaces the rule that the page reaches the window edge.
 3. **Everything nested moves by half a step.** The logo’s right side sits half a step lower than its left. Grouped tabs are indented by `half-step`, which is half a tab’s height. The gap between groups of rows is the same half step.
 4. **Their words are the largest text.** On Home, the next step the person wrote uses `text-statement`. The clock, date and headings start smaller while a next step is showing. A person can enlarge any card.
-5. **Green means “you are here” or “do this next”.** At most one filled button per view, plus the keyboard focus ring and the Pick up here line. Every other color on screen belongs to the person or to a website.
-6. **Two voices.** Segoe UI Variable for every control, so Sennit reads like part of Windows. Hanken Grotesk, the logo’s typeface, only for text of 20 pixels and above on Home and in setup.
+5. **The Space’s own color means “you are here” or “do this next”.** The one filled button of a view, the chosen section, picture, switch and slider, today in the calendar, and the keyboard focus ring all have it. Sennit makes it darker or lighter until it can be read. Everything else is a tone of the ground. The owner asked for this look on 25 December 2026. It replaces black buttons and choices, and its details are proposed.
+6. **Two voices.** Segoe UI Variable for every control, so Sennit reads like part of Windows. Hanken Grotesk, the logo’s typeface, only for text of 20 pixels and above: on Home, in setup and in the headings of Sennit’s own pages.
 7. **Room is used.** Nothing is squeezed, cut or scrolled while there is room next to it. See “Using space” below.
 8. **Space separates, lines rarely do.** Try spacing first, then a change of surface, then a line. Never use two of them for the same job.
-9. **Only floating things have a shadow.** Menus, dialogs and dragged items. There is one shadow.
+9. **Things are lifted or sunk, not outlined.** Related rows lie together on one lifted card with a soft shadow. Fields on the ground are lifted too. What stands in a card, such as a field, a button or a row of choices, is sunk into it. Menus, dialogs and dragged items float and have the larger shadow. There are no other shadows, and an outline is only for the chosen picture, the focus ring and contrast themes. Asked for by the owner on 25 December 2026, details proposed.
 
 **One bold thing.** The Pick up here line on Home is the only signature drawing. Everything around it stays quiet.
 
@@ -45,7 +45,7 @@ Reject any screen that shows one of these. `checks/repo.py` blocks the ones mark
 | Gradients, glows, glass blur, gradient text ★ | Flat color and good spacing. The only exception is a blend that a person mixes for a Space or for Home. |
 | Capital-letter labels above headings ★ | A clear heading, or none |
 | `transition: all`, or a removed focus outline ★ | Named properties and a visible focus ring |
-| Every item in an identical rounded, shadowed card | Plain rows. A card only for something a person can move. |
+| Every item in a rounded, shadowed card of its own | Related rows together on one card, with room between them instead of lines |
 | Cream paper with serif headlines, or black with one neon color | The neutral surfaces in `tokens.css` |
 | A colored stripe down one side of a box | Position, weight or an icon |
 | “Good morning”, slogans and cheerful filler | The person’s own words, or facts |
@@ -112,12 +112,16 @@ A sennit is braided cord. The mark is four strands, plaited, with the right side
 | Menus, cards, fields | `color-surface` | One step above the ground |
 | The drawing on the color of a Space or container | `color-on-mark` | The same in every theme |
 | Text | `color-text`, `color-text-muted` | Muted is for secondary facts. Never for errors or the only label. |
-| Interactive outline | `color-control-border` | Fields, checkboxes and anything a person must locate |
+| Interactive outline | `color-control-border` | Checkboxes and other small things a person must locate |
+| Set into a card or the ground | `color-sink`, under the pointer `color-sink-hover` | Buttons, trays of choices, fields in a card |
+| The chosen one in a tray | `color-raised` with `shadow-soft` and `weight-strong` | Never by color alone |
+| Behind a chosen picture or a sign | `color-action-soft` | `color-text` and `color-action` can be read on it |
+| Shadow | `shadow-soft` for what lies on the ground, `shadow-raised` for what floats | None in contrast themes |
 | Decorative line | `color-divider` | Never the only sign that something is a control |
 | Under the pointer, the chosen row of a list | `color-hover`, on the ground `color-frame-hover` | It differs from what it lies on in both themes. In dark mode one value cannot do both. |
 | Selected tab | `color-selected` with `weight-strong` | Always equal to `color-surface` |
-| Main action | `color-action` with `color-on-action` | One filled button per view. Darker than the accent in dark mode, so it does not shout. |
-| Pick up here line, checked marks | `color-accent` with `color-on-accent` | Small marks only, never a background |
+| Main action, chosen | `color-action` with `color-on-action` | The Space’s own color, made readable by `Color.sys.mjs`. One filled button per view. |
+| Links, the loading mark | `color-accent` with `color-on-accent` | Small marks only, never a background |
 | Text size | `text-small`, `text-body`, `text-title`, `text-statement` with the matching `line` token | The first three follow the [Windows type sizes](https://learn.microsoft.com/en-us/windows/apps/design/signature-experiences/typography). No sizes in between. |
 | Nesting and gaps between groups | `half-step` | Follows the tab height in every spacing mode |
 | Keyboard focus | `color-focus-ring`, `focus-width` | Always visible, never clipped |
@@ -135,12 +139,14 @@ Build from these. A new component needs a reason the existing ones cannot serve.
 
 | Component | Use | Details that are easy to miss |
 | --- | --- | --- |
-| Button | An action | Verb label. Filled for the main action, outlined for the rest. |
+| Button | An action | Verb label. In the Space’s color for the main action, sunk for the rest. 32 px high, 16 px at the sides, 8 px between two of them. It gives a little while pressed. |
 | Icon button | Toolbar action | Accessible name and tooltip with the shortcut |
 | Tooltip | The name of an icon | Also appears on keyboard focus. Waits 400 ms, then the next one is instant. Never holds the only copy of an instruction. |
-| Choice row | One of two to five short options | Real radio buttons. The chosen one is filled with the text color, never green. |
+| Choice row | One of two to five short options | Real radio buttons in one sunk tray. The chosen one is lifted and bold. If the words are too long for the line of the name, the tray takes the next line. |
+| Picture choice | One of a few things that look different, such as corners or patterns | A drawing of each, 64 px high, with its name below. What it changes has the Space’s color in every drawing. |
+| List | Rows of the same kind: bookmarks, containers, files | One card. Each row has a sign, a bold name, one line of explanation and its buttons at the end. An empty list is one row that says what fills it. |
 | Peek | A linked page over the current one | Its own address bar. Escape closes it, Undo returns it. |
-| Field | Text entry | Visible label. An error keeps the typed text. |
+| Field | Text entry | Visible label. An error keeps the typed text. Lifted on the ground, sunk in a card. |
 | Floating address bar | The address, opened large | Firefox’s own field, 720 pixels wide at most. The field stays still while its list changes. |
 | Tab | One open page | Selected, audio, recording and sleeping states each work without color |
 | Menu | Commands | Full keyboard movement. Focus returns to the opener. |
@@ -198,7 +204,7 @@ Build from these. A new component needs a reason the existing ones cannot serve.
 - **Miss on purpose or not at all.** A difference is zero, or at least one `space` step. Anything from half a pixel to 4 px is a fault.
 - **At every state.** A selected, hovered, focused or renamed row keeps its text and icons where they were.
 
-`checks/design/align.cjs` measures the bars, columns, colors and margins of the clickable designs at four widths in both engines. It cannot judge menus, cards or the shape of letters, so look at enlarged pictures too. `tests/browser/align.js` measures the same in the built window: site icons and plus stand 24 px in from one edge of the tab column, close, search and plus 24 px from the other.
+`checks/design/align.cjs` measures the bars, columns, colors and margins of the clickable designs at four widths in both engines. It cannot judge menus, cards or the shape of letters, so look at enlarged pictures too. `tests/browser/one-look.js` opens every screen Sennit draws and fails if two buttons, fields, headings, cards, gaps or margins of the same kind differ. `tests/browser/align.js` measures the same in the built window: site icons and plus stand 24 px in from one edge of the tab column, close, search and plus 24 px from the other.
 
 ## Size and layout
 

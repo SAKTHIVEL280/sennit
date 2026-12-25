@@ -7,7 +7,7 @@ const press = async words => { [...sheet().querySelectorAll("button")].find(b =>
 const lines = () => [...sheet().querySelectorAll("ul")][0].innerText.split("\n").filter(Boolean);
 await L.clear();
 await D.open();
-is("nothing written yet", [heading(), sheet().innerText.includes("You have written nothing down yet."), sheet().innerText.includes("Delete everything")], ["Your data", true, false]);
+is("nothing written yet", [heading(), sheet().innerText.includes("You have written nothing down yet"), sheet().innerText.includes("Delete everything")], ["Your data", true, false]);
 const samples = { note: { text: "Marigold note\nsecond line" }, task: { title: "Marigold task" }, habit: { title: "Marigold habit", days: [] }, countdown: { title: "Marigold day", date: "2027-01-08" }, collection: { title: "Marigold set" }, bookmark: { guid: "abcdefghijkl", url: "https://example.org/", title: "x", reason: "Marigold reason" } };
 is("every kind of record is known here", Object.keys(samples).sort(), [...R.kinds].sort());
 for (const [kind, fields] of Object.entries(samples)) await L.add(kind, fields);

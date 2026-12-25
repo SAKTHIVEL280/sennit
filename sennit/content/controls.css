@@ -5,6 +5,7 @@
 /* Edit Home, the menu of a card, Customize, the look in New Space and Sennit's part of the settings page */
 :is(#sennit-home :is(aside, .menu), #sennit-customize, .sennit-settings, #sennit-sheet .choices) {
   color: var(--sennit-color-text);
+  font: var(--sennit-weight-regular) var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
 
   h2 {
     font: var(--sennit-weight-statement) var(--sennit-text-title) / var(--sennit-line-title) var(--sennit-font-display);
@@ -26,6 +27,7 @@
     font-weight: var(--sennit-weight-strong);
   }
 
+  /* One of a few: a tray, and the chosen one lies on it. It is lifted and bold, so the state does not depend on color. */
   .choice {
     > div {
       display: inline-flex;
@@ -35,12 +37,13 @@
       box-sizing: border-box;
       padding: 3px;
       border-radius: calc(var(--sennit-radius-control) + 3px);
-      background: color-mix(in srgb, var(--sennit-color-text) 7%, transparent);
+      background: var(--sennit-color-sink);
     }
 
     label {
       position: relative;
       display: grid;
+      flex: 1 1 auto;
     }
 
     input {
@@ -60,18 +63,38 @@
     span {
       display: flex;
       align-items: center;
-      min-height: 28px;
-      padding-inline: 10px;
+      justify-content: center;
+      min-height: 30px;
+      padding-inline: var(--sennit-space-3);
       border-radius: var(--sennit-radius-control);
+      color: var(--sennit-color-text-muted);
+      white-space: nowrap;
+      transition: background-color var(--sennit-duration-fast) var(--sennit-ease-fade);
+    }
+
+    /* The bold name keeps its room before it is chosen, so nothing moves. */
+    span[data-name]::after {
+      content: attr(data-name);
+      height: 0;
+      overflow: hidden;
+      visibility: hidden;
+      font-weight: var(--sennit-weight-strong);
+    }
+
+    span[data-name] {
+      flex-direction: column;
     }
 
     input:not(:checked):hover + span {
-      background: var(--sennit-color-hover);
+      background: var(--sennit-color-sink);
+      color: var(--sennit-color-text);
     }
 
     input:checked + span {
-      background: var(--sennit-color-text);
-      color: var(--sennit-color-frame);
+      background: var(--sennit-color-raised);
+      box-shadow: var(--sennit-shadow-soft);
+      color: var(--sennit-color-text);
+      font-weight: var(--sennit-weight-strong);
     }
 
     > p {
@@ -79,27 +102,32 @@
     }
   }
 
-  /* A choice between things that look different: a small drawing with its name below */
+  /* A choice between things that look different: a small picture of each, with its name below. What it changes has the
+     color of the Space in every picture. */
   .pictures {
     > div {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
-      gap: var(--sennit-space-2);
-      max-width: 420px;
+      grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr));
+      gap: var(--sennit-space-3) var(--sennit-space-2);
     }
 
     label {
       position: relative;
       display: grid;
+      grid-template-rows: auto 1fr;
       justify-items: center;
-      gap: var(--sennit-space-1);
+      gap: 6px;
+      color: var(--sennit-color-text-muted);
+      font-size: var(--sennit-text-small);
+      line-height: var(--sennit-line-small);
+      text-align: center;
     }
 
     input {
       appearance: none;
       position: absolute;
       inset: 0 0 auto;
-      aspect-ratio: 3 / 2;
+      height: 64px;
       margin: 0;
       border-radius: var(--sennit-radius-card);
 
@@ -111,34 +139,55 @@
     }
 
     .drawing {
+      --part: color-mix(in srgb, var(--sennit-color-text) 24%, transparent);
       box-sizing: border-box;
       width: 100%;
-      aspect-ratio: 3 / 2;
+      height: 64px;
       display: grid;
-      padding: var(--sennit-space-2);
+      gap: 4px;
+      padding: 10px clamp(8px, 50% - 44px, 50%);
       border-radius: var(--sennit-radius-card);
-      background: color-mix(in srgb, var(--sennit-color-text) 7%, transparent);
+      background: var(--sennit-color-sink);
+      transition: background-color var(--sennit-duration-fast) var(--sennit-ease-fade);
 
       > i {
         border-radius: 3px;
-        background: color-mix(in srgb, var(--sennit-color-text) 34%, transparent);
+        background: var(--part);
+        font-style: normal;
       }
     }
 
+    input:hover + .drawing {
+      background: var(--sennit-color-sink-hover);
+    }
+
+    input:checked {
+      + .drawing {
+        background: var(--sennit-color-action-soft);
+        box-shadow: inset 0 0 0 2px var(--sennit-color-action);
+      }
+
+      ~ span:last-child {
+        color: var(--sennit-color-text);
+        font-weight: var(--sennit-weight-strong);
+      }
+    }
+
+    > p {
+      margin-block-start: var(--sennit-space-2);
+    }
+
+    /* The three designs of Home */
     [data-picture^="design-"] {
       grid-template: 2fr 3fr / 3fr 2fr;
 
-      > i:last-child {
-        display: none;
+      > i:first-child {
+        background: var(--sennit-color-action);
       }
 
       > i:nth-child(3) {
         grid-column: 1 / -1;
       }
-    }
-
-    [data-picture="design-tiles"] {
-      gap: 5px;
     }
 
     [data-picture="design-joined"] {
@@ -162,7 +211,7 @@
 
       > i {
         align-self: start;
-        height: 5px;
+        height: 4px;
       }
 
       > i:nth-child(1) {
@@ -170,20 +219,275 @@
       }
     }
 
-    input:hover + .drawing {
-      background: var(--sennit-color-hover);
+    /* Where tabs and address stand: the part, then the page */
+    :is([data-picture^="edge-"], [data-picture^="address-"]) > i:first-child {
+      background: var(--sennit-color-action);
     }
 
-    input:checked {
-      + .drawing {
-        box-shadow: 0 0 0 2px var(--sennit-color-text);
-      }
+    [data-picture="edge-left"] {
+      grid-template: 1fr / 3fr 7fr;
+    }
 
-      ~ span:last-child {
-        font-weight: var(--sennit-weight-strong);
+    [data-picture="edge-right"] {
+      grid-template: 1fr / 7fr 3fr;
+
+      > i:first-child {
+        order: 1;
       }
     }
 
+    [data-picture="edge-top"] {
+      grid-template: 9px 1fr / 1fr;
+    }
+
+    [data-picture="edge-bottom"] {
+      grid-template: 1fr 9px / 1fr;
+
+      > i:first-child {
+        order: 1;
+      }
+    }
+
+    [data-picture="address-bar"] {
+      grid-template: "column part" 9px "column page" 1fr / 3fr 7fr;
+
+      > i:nth-child(1) {
+        grid-area: part;
+      }
+
+      > i:nth-child(2) {
+        grid-area: column;
+      }
+    }
+
+    [data-picture="address-column"] {
+      grid-template: "part page" 9px "column page" 1fr / 4fr 7fr;
+
+      > i:nth-child(1) {
+        grid-area: part;
+      }
+
+      > i:nth-child(2) {
+        grid-area: column;
+      }
+    }
+
+    /* Light or dark: the real two */
+    [data-picture^="light-"] {
+      grid-template: 1fr / 1fr;
+      gap: 0;
+      overflow: hidden;
+
+      > i {
+        display: grid;
+        place-items: center;
+        border-radius: 7px;
+        background: Canvas;
+        color: CanvasText;
+        color-scheme: light;
+
+        &:has([data-icon="moon"]) {
+          color-scheme: dark;
+        }
+      }
+
+      &:has(> i + i) {
+        grid-template: 1fr / 1fr 1fr;
+
+        > i:first-child {
+          border-start-end-radius: 0;
+          border-end-end-radius: 0;
+        }
+
+        > i:last-child {
+          border-start-start-radius: 0;
+          border-end-start-radius: 0;
+        }
+      }
+    }
+
+    [data-picture^="corners-"] {
+      padding-block-end: 0;
+      padding-inline-end: 0;
+      overflow: hidden;
+
+      > i {
+        border: solid var(--sennit-color-action);
+        border-width: 3px 0 0 3px;
+        border-radius: 14px 0 0;
+      }
+    }
+
+    [data-picture="corners-square"] > i {
+      border-radius: 2px 0 0;
+    }
+
+    [data-picture="corners-round"] > i {
+      border-radius: 32px 0 0;
+    }
+
+    [data-picture^="spacing-"] {
+      align-content: center;
+      grid-auto-rows: 7px;
+      gap: 6px;
+    }
+
+    [data-picture="spacing-dense"] {
+      grid-auto-rows: 5px;
+      gap: 4px;
+    }
+
+    [data-picture="spacing-touch"] {
+      grid-auto-rows: 14px;
+      gap: 10px;
+    }
+
+    [data-picture^="spacing-"] > i:first-child {
+      background: var(--sennit-color-action);
+    }
+
+    /* A pattern as it is, larger than life */
+    [data-picture^="pattern-"] {
+      padding: 0;
+      overflow: hidden;
+
+      > i {
+        border-radius: 0;
+        background: currentColor;
+        mask: var(--pattern) center;
+      }
+    }
+
+    [data-picture="pattern-"] > i {
+      display: none;
+    }
+
+    [data-picture^="face-"] {
+      place-items: center;
+      padding: 0;
+      color: var(--sennit-color-text);
+      font: var(--sennit-weight-statement) var(--sennit-text-title) / 1 var(--sennit-font-display);
+
+      > i {
+        background: none;
+      }
+    }
+
+    [data-picture="face-ui"] {
+      font-family: var(--sennit-font-ui);
+    }
+
+    [data-picture="face-serif"] {
+      font-family: serif;
+    }
+
+    [data-picture="face-mono"] {
+      font-family: monospace;
+    }
+
+    /* What stands behind the cards */
+    [data-picture^="mode-"] {
+      grid-template: 1fr / 1fr 1fr;
+      gap: 6px;
+
+      > i {
+        background: var(--sennit-color-raised);
+        box-shadow: var(--sennit-shadow-soft);
+      }
+    }
+
+    [data-picture="mode-own"] {
+      background: color-mix(in srgb, var(--sennit-color-action) 45%, var(--sennit-color-surface));
+    }
+
+    [data-picture="mode-picture"] {
+      place-items: center;
+      grid-template: 1fr / 1fr;
+      color: var(--sennit-color-text);
+
+      > i {
+        display: contents;
+      }
+    }
+
+    [data-picture^="gap-"] {
+      grid-template: 1fr 1fr / 1fr 1fr;
+      gap: 6px;
+    }
+
+    [data-picture="gap-little"] {
+      gap: 2px;
+    }
+
+    [data-picture="gap-much"] {
+      gap: 14px;
+    }
+
+    [data-picture="width-narrow"] {
+      padding-inline: 32%;
+    }
+
+    [data-picture^="fill-"] {
+      grid-template: 1fr 1fr / 3fr 2fr;
+
+      > i:first-child {
+        background: var(--sennit-color-action);
+      }
+
+      > i:nth-child(2) {
+        grid-area: 2 / 1;
+      }
+
+      > i:nth-child(3) {
+        grid-area: 2 / 2;
+      }
+    }
+
+    [data-picture="fill-grow"] > i:first-child {
+      grid-column: 1 / -1;
+    }
+
+    /* A card on its background */
+    [data-picture^="frames-"],
+    [data-picture^="frame-"] {
+      > i {
+        display: grid;
+        align-content: center;
+        gap: 5px;
+        padding-inline: var(--sennit-space-2);
+        border-radius: 7px;
+        background: none;
+
+        &::before,
+        &::after {
+          content: "";
+          height: 4px;
+          border-radius: 2px;
+          background: var(--part);
+        }
+
+        &::before {
+          width: 60%;
+        }
+      }
+    }
+
+    :is([data-picture$="-line"]) > i {
+      box-shadow: inset 0 0 0 1px var(--sennit-color-control-border);
+    }
+
+    :is([data-picture$="-fill"]) > i {
+      background: var(--sennit-color-sink-hover);
+    }
+
+    :is([data-picture$="-color"]) > i {
+      background: color-mix(in srgb, var(--sennit-color-action) 45%, transparent);
+    }
+
+    :is([data-picture$="-solid"], [data-picture$="s-auto"], [data-picture$="e-auto"]) > i {
+      background: var(--sennit-color-raised);
+      box-shadow: var(--sennit-shadow-soft);
+    }
   }
 
   .slider {
@@ -206,23 +510,25 @@
         background: none;
 
         &::-moz-range-track {
-          height: 4px;
-          border-radius: 2px;
-          background: var(--sennit-color-divider);
+          height: 8px;
+          border-radius: 4px;
+          background: var(--sennit-color-sink-hover);
         }
 
         &::-moz-range-progress {
-          height: 4px;
-          border-radius: 2px;
+          height: 8px;
+          border-radius: 4px;
           background: var(--sennit-color-action);
         }
 
         &::-moz-range-thumb {
-          width: 16px;
-          height: 16px;
-          border: 0;
+          box-sizing: border-box;
+          width: 20px;
+          height: 20px;
+          border: 6px solid var(--sennit-color-action);
           border-radius: 50%;
-          background: var(--sennit-color-action);
+          background: var(--sennit-color-on-action);
+          box-shadow: var(--sennit-shadow-soft);
         }
       }
     }
@@ -291,7 +597,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--sennit-space-1);
+    gap: var(--sennit-space-2);
     margin-block-end: var(--sennit-space-2);
 
     > .slot {
@@ -318,6 +624,7 @@
     margin-block-start: var(--sennit-space-2);
 
     justify-content: space-between;
+    font-weight: var(--sennit-weight-strong);
 
     > input {
       flex: none;
@@ -344,16 +651,20 @@
       font-size: var(--sennit-text-small);
       line-height: var(--sennit-line-small);
 
+      color: var(--sennit-color-text-muted);
+
       > i {
-        height: 36px;
+        height: 44px;
+        margin-block-end: 2px;
         border-radius: var(--sennit-radius-control);
       }
 
       &:hover {
-        text-decoration: underline;
+        color: var(--sennit-color-text);
       }
 
       &[aria-pressed="true"] {
+        color: var(--sennit-color-text);
         font-weight: var(--sennit-weight-strong);
 
         > i {
@@ -363,6 +674,18 @@
       }
     }
   }
+}
+
+/* A drawing on a tile of the Space's color, before a row */
+.sennit-sign {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--sennit-radius-control);
+  background: var(--sennit-color-action-soft);
+  color: var(--sennit-color-action);
 }
 
 /* Customize stands beside the page, which gives it the room, so every change shows at once. */
@@ -404,12 +727,14 @@
     > legend {
       float: inline-start;
       margin: 0;
-      font-weight: var(--sennit-weight-regular);
+    }
+
+    > div {
+      flex-wrap: nowrap;
     }
 
     span {
-      justify-content: center;
-      width: 38px;
+      width: 40px;
       padding: 0;
       box-sizing: border-box;
     }
@@ -430,7 +755,7 @@
     width: var(--sennit-control-height);
     padding: 0;
     justify-content: center;
-    border-color: transparent;
+    background: none;
   }
 
   .pad {
@@ -476,7 +801,6 @@
       width: var(--sennit-control-height);
       padding: 0;
       justify-content: center;
-      border-color: transparent;
       background: url("chrome://global/skin/icons/close.svg") center no-repeat;
       -moz-context-properties: fill;
       fill: currentColor;
@@ -526,6 +850,11 @@
 
 #sennit-sheet {
   --colors: repeat(12, 28px);
+  --blends: repeat(6, minmax(0, 1fr));
+}
+
+:is(#sennit-home aside, #sennit-home .menu, #sennit-sheet) .choice > div {
+  display: flex;
 }
 
 .sennit-settings {
@@ -533,7 +862,7 @@
   --blends: repeat(4, minmax(0, 1fr));
 }
 
-/* A group in Sennit Settings: a card of rows, with the name before and the choice after.
+/* A group in Sennit Settings: a lifted sheet of rows, with the name before and the choice after.
    The id gives these rules the weight of the general ones above, so that they win by standing later. */
 :is(#sennit-customize, .sennit-settings) {
   .group {
@@ -544,16 +873,19 @@
     > :is(*, fieldset) {
       box-sizing: border-box;
       width: 100%;
-      min-height: 60px;
-      padding: var(--sennit-space-3) var(--sennit-space-4);
+      min-height: 56px;
+      padding: var(--sennit-space-2) 20px;
     }
 
-    > * + :is(*, fieldset) {
-      border-block-start: 1px solid var(--sennit-color-divider);
-    }
+    box-shadow: var(--sennit-shadow-soft);
+    padding-block: var(--sennit-space-2); /* Room separates the rows, not lines. */
 
-    > p {
+    > :is(p, .weaker:empty) {
       min-height: 0;
+    }
+
+    > .pictures {
+      padding-block: var(--sennit-space-3);
     }
   }
 
@@ -567,7 +899,7 @@
   .group > fieldset > legend {
     float: inline-start; /* Else it would stand on the line above. */
     width: 100%;
-    font-weight: var(--sennit-weight-regular);
+    font-weight: var(--sennit-weight-strong);
 
     + * {
       clear: both;
@@ -580,10 +912,6 @@
     margin: 0;
   }
 
-  .group > .slider > span {
-    font-weight: var(--sennit-weight-regular);
-  }
-
   .group > .choice > p {
     flex: 1 0 100%;
     margin: 0;
@@ -593,10 +921,15 @@
     align-content: center;
   }
 
-  .group > .line > span:first-child,
+  .group > .line > span:nth-last-child(2),
   .group > .tick > span {
     flex: 1;
     display: grid;
+    font-weight: var(--sennit-weight-strong);
+
+    > .small {
+      font-weight: var(--sennit-weight-regular);
+    }
   }
 
   /* A switch */
@@ -608,28 +941,43 @@
       order: 1;
       flex: none;
       box-sizing: border-box;
-      width: 40px;
-      height: 24px;
+      width: 44px;
+      height: 26px;
       padding: 3px;
-      border-radius: 12px;
+      border-radius: 13px;
       background: var(--sennit-color-control-border);
 
       &::before {
         content: "";
         display: block;
-        width: 18px;
-        height: 18px;
+        width: 20px;
+        height: 20px;
         border-radius: 50%;
         background: var(--sennit-color-surface);
+        box-shadow: var(--sennit-shadow-soft);
       }
 
       &:checked {
-        background: var(--sennit-color-text);
+        background: var(--sennit-color-action);
 
         &::before {
-          margin-inline-start: 16px;
+          margin-inline-start: 18px;
+          background: var(--sennit-color-on-action);
         }
       }
+    }
+  }
+
+  .group > .choice.wide {
+    padding-block: var(--sennit-space-3);
+
+    > :is(legend, div) {
+      flex: 1 0 100%;
+      float: none;
+    }
+
+    > div {
+      display: flex;
     }
   }
 
@@ -650,5 +998,30 @@
     &:checked {
       background: Highlight;
     }
+  }
+}
+
+/* A contrast theme takes away lifted colors and shadows, so a line shows where each thing ends, and a stronger one what is
+   chosen. Inside the edge, so nothing moves. */
+@media (forced-colors) {
+  .sennit-list,
+  .sennit-choice,
+  :is(#sennit-home, #sennit-customize, .sennit-settings, #sennit-sheet, .sennit-map) :is(.card, .group, .menu, .stage, .chips, .drawing, .choice > div, .sennit-field) {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  :is(#sennit-home, #sennit-customize, .sennit-settings, #sennit-sheet) :is(.choice, .pictures) input:checked + span,
+  .sennit-map .chips > [aria-current] {
+    outline: 3px solid Highlight;
+    outline-offset: -3px;
+  }
+
+  /* Choosing a color needs the colors. */
+  .swatches > input,
+  .slot,
+  .blends > button > i,
+  .sennit-dots input {
+    forced-color-adjust: none;
   }
 }

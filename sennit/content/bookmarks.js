@@ -318,7 +318,7 @@
       );
       const results = h("div", { "aria-live": "polite" });
       const here = () => ({ search: find.value, show: pick.value });
-      const row = bookmark => {
+      const line = bookmark => {
         const { url, title, reason, container } = bookmark;
         const login = container && Containers.all.find(c => c.id == container)?.name;
         const more = [title && hostOf(url), login, ...bookmark.collections.map(id => names.get(id)), reason].filter(Boolean);
@@ -326,7 +326,7 @@
         return h(
           "li",
           {},
-          h("img", { src: `page-icon:${url}`, alt: "", width: 16, height: 16 }),
+          h("span", { class: "sennit-sign" }, h("img", { src: `page-icon:${url}`, alt: "", width: 16, height: 16 })),
           h(
             "button",
             { type: "button", class: "text", title: url, onclick: act, onauxclick: e => e.button == 1 && act(e) },
@@ -348,9 +348,13 @@
         if (mine != turn) {
           return; // Someone typed on.
         }
-        const nothing = find.value.trim() ? "Nothing found." : wanted == "all" ? "No bookmarks yet. Press Ctrl+D on a page to save it." : "Nothing here yet.";
+        const nothing = find.value.trim()
+          ? ["search", "Nothing found", "Search for another word, or for part of the address."]
+          : wanted == "all"
+            ? ["bookmark", "No bookmarks yet", "Press Ctrl+D on a page to save it."]
+            : ["bookmark", "Nothing here yet", "Open a bookmark with Edit to put it here."];
         results.replaceChildren(
-          found.length ? h("ul", { class: "sennit-list" }, ...found.slice(0, most).map(row)) : h("p", { class: "note" }, nothing),
+          h("ul", { class: "sennit-list" }, ...(found.length ? found.slice(0, most).map(line) : [gSennit.row(...nothing)])),
           ...(found.length > most ? [button(`Show more of ${found.length}`, () => ((most += AT_ONCE), draw()))] : [])
         );
         drop.hidden = !names.has(wanted);
@@ -510,14 +514,18 @@
     // Files
 
     files() {
-      const main = button("Import from a file", () => this.importFile(), { class: "sennit-button main" });
+      const main = button("Import", () => this.importFile(), { class: "sennit-button main", "aria-label": "Import from a file" });
+      const to = (kind, name) => button("Export", () => this.exportFile(kind), { "aria-label": name });
       spaces.openSheet(
         [
           h("h1", {}, "Import or export bookmarks"),
-          h("p", {}, "Import reads bookmark files of any browser. You see what is new before anything is added."),
-          h("div", { class: "sennit-row" }, main),
-          h("p", {}, "The file for other browsers holds titles, addresses, folders, tags and reasons. It loses collections and what is marked to read later. The complete file keeps everything, for Sennit."),
-          h("div", { class: "sennit-row" }, button("Export for other browsers", () => this.exportFile("html")), button("Export everything", () => this.exportFile("json"))),
+          h(
+            "ul",
+            { class: "sennit-list" },
+            gSennit.row("folder", "From a file", "Bookmarks of any browser. You see what is new before anything is added.", main),
+            gSennit.row("world", "For other browsers", "Titles, addresses, folders, tags and reasons, without collections and Read later.", to("html", "Export for other browsers")),
+            gSennit.row("books", "Everything", "The complete file, for Sennit.", to("json", "Export everything"))
+          ),
           h("div", { class: "sennit-row" }, button("Back", () => this.open())),
         ],
         main

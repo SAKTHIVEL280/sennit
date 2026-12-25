@@ -17,6 +17,10 @@
   --sennit-color-accent: #0f6a4c;
   --sennit-color-action: #0f6a4c;
   --sennit-color-on-action: #ffffff;
+  --sennit-color-action-soft: #d9e7e2;
+  --sennit-color-raised: #ffffff;
+  --sennit-color-sink: rgb(25 33 31 / 0.07);
+  --sennit-color-sink-hover: rgb(25 33 31 / 0.13);
   --sennit-color-focus-ring: #0f6a4c;
   --sennit-color-warning: #7a4d00;
   --sennit-color-danger: #a3261b;
@@ -55,11 +59,12 @@
   --sennit-space-8: 32px;
 
   /* Shape */
-  --sennit-radius-control: 6px;
-  --sennit-radius-card: 10px;
+  --sennit-radius-control: 8px;
+  --sennit-radius-card: 14px;
   --sennit-border-width: 1px;
   --sennit-focus-width: 2px;
-  --sennit-shadow-raised: 0 4px 16px rgb(18 30 26 / 0.18);
+  --sennit-shadow-soft: 0 1px 2px rgb(18 30 26 / 0.1), 0 2px 8px rgb(18 30 26 / 0.05);
+  --sennit-shadow-raised: 0 2px 6px rgb(18 30 26 / 0.08), 0 12px 32px rgb(18 30 26 / 0.18);
 
   /* Density. Comfortable is the default. */
   --sennit-control-height: 32px;
@@ -91,6 +96,10 @@
     --sennit-color-accent: #5cc79f;
     --sennit-color-action: #23805f;
     --sennit-color-on-action: #ffffff;
+    --sennit-color-action-soft: #243730;
+    --sennit-color-raised: #4b4f4e;
+    --sennit-color-sink: rgb(255 255 255 / 0.07);
+    --sennit-color-sink-hover: rgb(255 255 255 / 0.13);
     --sennit-color-focus-ring: #5cc79f;
     --sennit-color-warning: #f0c060;
     --sennit-color-danger: #ff9c8f;
@@ -102,7 +111,8 @@
     --sennit-mark-ochre: #dbbd58;
     --sennit-mark-orange: #f2ab73;
     --sennit-mark-rose: #f39bb8;
-    --sennit-shadow-raised: 0 4px 16px rgb(0 0 0 / 0.48);
+    --sennit-shadow-soft: 0 1px 2px rgb(0 0 0 / 0.24);
+    --sennit-shadow-raised: 0 2px 6px rgb(0 0 0 / 0.24), 0 12px 32px rgb(0 0 0 / 0.48);
   }
 }
 
@@ -124,7 +134,7 @@
 
 :root[sennit-corners="round"] {
   --sennit-radius-control: 12px;
-  --sennit-radius-card: 16px;
+  --sennit-radius-card: 20px;
 }
 
 /* Windows contrast themes own every color. */
@@ -142,10 +152,15 @@
     --sennit-color-accent: Highlight;
     --sennit-color-action: ButtonText;
     --sennit-color-on-action: ButtonFace;
+    --sennit-color-action-soft: Canvas;
+    --sennit-color-raised: Highlight;
+    --sennit-color-sink: Canvas;
+    --sennit-color-sink-hover: Canvas;
     --sennit-color-focus-ring: Highlight;
     --sennit-color-on-mark: Canvas;
     --sennit-color-warning: CanvasText;
     --sennit-color-danger: CanvasText;
+    --sennit-shadow-soft: none;
     --sennit-shadow-raised: none;
   }
 }

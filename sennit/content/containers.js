@@ -8,7 +8,7 @@
 
 {
   const { Containers } = ChromeUtils.importESModule("resource:///modules/sennit/Containers.sys.mjs");
-  const { h, tile, button } = gSennit;
+  const { h, tile, button, row } = gSennit;
 
   const some = names => names.slice(0, 5).join(", ") + (names.length > 5 ? ` and ${names.length - 5} more` : "");
 
@@ -19,18 +19,13 @@
       const list = h(
         "ul",
         { class: "sennit-list" },
+        !all.length && row("key", "No containers yet", "Make one to use a second account on the same site."),
         ...all.map(one => {
           const { spaces } = Containers.dependents(one.id);
-          return h(
-            "li",
-            {},
+          return row(
             tile(one, true),
-            h(
-              "span",
-              { class: "text" },
-              h("span", { dir: "auto" }, one.name),
-              h("span", { class: "note", dir: "auto" }, spaces.length ? `Used by ${some(spaces)}` : "Not used by a Space")
-            ),
+            one.name,
+            spaces.length ? `Used by ${some(spaces)}` : "Not used by a Space",
             button("Edit", () => this.openContainer(one), { "aria-label": `Edit ${one.name}` }),
             button("Delete", () => this.askToDelete(one), { "aria-label": `Delete ${one.name}` })
           );
@@ -41,7 +36,7 @@
         [
           h("h1", {}, "Containers"),
           h("p", {}, "Each container keeps its own logins, so one site can be open with two accounts."),
-          all.length ? list : h("p", { class: "note" }, "No containers yet."),
+          list,
           h("div", { class: "sennit-row" }, h("button", { type: "button", class: "sennit-button main", onclick: () => this.openContainer() }, "New container"), done),
         ],
         [...list.querySelectorAll("button")].find(b => b.getAttribute("aria-label") == focus) ?? done

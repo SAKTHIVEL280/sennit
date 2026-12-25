@@ -98,8 +98,17 @@
     color: var(--sennit-color-text);
   }
 
+  /* .on beats the colors of a chosen Space below. */
   @media (forced-colors) {
-    border: 1px solid currentColor;
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+    color: CanvasText;
+
+    &.full,
+    .on > & {
+      background: CanvasText !important;
+      color: Canvas !important;
+    }
   }
 }
 
@@ -207,8 +216,8 @@
   &.over,
   &[aria-expanded="true"],
   &[aria-expanded="true"]:hover {
-    background-color: var(--sennit-color-text);
-    color: var(--sennit-color-frame);
+    background-color: var(--sennit-color-action);
+    color: var(--sennit-color-on-action);
   }
 
   #tabbrowser-tabs > & {
@@ -282,8 +291,9 @@
       }
 
       &[aria-pressed="true"] {
-        background: var(--sennit-color-text);
-        color: var(--sennit-color-surface);
+        background: var(--sennit-color-action);
+        color: var(--sennit-color-on-action);
+        font-weight: var(--sennit-weight-strong);
       }
     }
   }
@@ -403,10 +413,12 @@
   }
 
   &.on .sennit-tile {
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
+    border-radius: var(--sennit-radius-control);
     background: var(--mark);
     color: var(--sennit-color-on-mark);
+    box-shadow: var(--sennit-shadow-soft);
   }
 
   &.over {
@@ -623,7 +635,8 @@
   z-index: 3;
   overflow: auto;
   box-sizing: border-box;
-  padding: var(--sennit-space-8) max(48px, (100% - 560px) / 2);
+  padding: 32px max(48px, (100% - 640px) / 2) 48px;
+  scrollbar-gutter: stable; /* All sheets have the same width, also those that do not scroll. */
   scrollbar-color: var(--sennit-color-control-border) transparent; /* Its track would be a white stripe. */
 
   &,
@@ -637,7 +650,19 @@
 
   h1 {
     margin: 0;
+    font: var(--sennit-weight-statement) var(--sennit-text-statement) / var(--sennit-line-statement) var(--sennit-font-display);
+    letter-spacing: -0.01em;
+  }
+
+  h2 {
+    margin: 0 0 var(--sennit-space-3);
     font: var(--sennit-weight-statement) var(--sennit-text-title) / var(--sennit-line-title) var(--sennit-font-display);
+  }
+
+  h1 + p {
+    max-width: 60ch;
+    margin-block-start: calc(-1 * var(--sennit-space-4));
+    color: var(--sennit-color-text-muted);
   }
 
   h3 {
@@ -671,8 +696,22 @@
     line-height: var(--sennit-line-small);
   }
 
+  :is(fieldset, div) > p.note {
+    margin-block-start: var(--sennit-space-2);
+  }
+
+  > p.note {
+    margin-block-start: calc(-1 * var(--sennit-space-4)); /* It belongs to what stands above it. */
+  }
+
+  .sennit-choice + label.note {
+    display: block;
+    margin-block: var(--sennit-space-3) 6px;
+  }
+
   section > .note {
-    margin-block-end: var(--sennit-space-4);
+    margin-block-start: var(--sennit-space-3);
+    overflow-wrap: anywhere;
   }
 }
 
@@ -680,7 +719,11 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--sennit-space-2) var(--sennit-space-4);
+  gap: var(--sennit-space-2);
+
+  > .sennit-dots {
+    margin-inline-start: var(--sennit-space-2);
+  }
 }
 
 .sennit-field {
@@ -689,11 +732,23 @@
   min-height: var(--sennit-control-height);
   margin: 0;
   padding: 5px 10px;
-  border: var(--sennit-border-width) solid var(--sennit-color-control-border);
+  border: var(--sennit-border-width) solid transparent; /* A contrast theme gives it a color. */
   border-radius: var(--sennit-radius-control);
   background: var(--sennit-color-surface);
+  box-shadow: var(--sennit-shadow-soft);
   color: inherit;
   font: inherit;
+
+  &::placeholder {
+    color: var(--sennit-color-text-muted);
+    opacity: 1;
+  }
+
+  /* On a card it is set into it. */
+  :is(.group, .menu, .card, #sennit-shelf) & {
+    background: var(--sennit-color-sink);
+    box-shadow: none;
+  }
 }
 
 .sennit-button {
@@ -701,14 +756,18 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-width: 0; /* The settings page gives every button a least width. */
   min-height: var(--sennit-control-height);
   margin: 0;
   padding: 0 var(--sennit-space-4);
-  border: var(--sennit-border-width) solid var(--sennit-color-control-border);
+  border: var(--sennit-border-width) solid transparent; /* A contrast theme gives it a color. */
   border-radius: var(--sennit-radius-control);
-  background: transparent;
+  background: var(--sennit-color-sink);
   color: inherit;
   font: inherit;
+  font-weight: var(--sennit-weight-strong);
+  white-space: nowrap;
+  transition: background-color var(--sennit-duration-fast) var(--sennit-ease-fade);
 
   &[hidden] {
     display: none;
@@ -719,13 +778,21 @@
   }
 
   &:hover:enabled {
-    background: var(--sennit-color-hover);
+    background: var(--sennit-color-sink-hover);
+  }
+
+  /* It gives a little under the finger. At once, so there is nothing to animate. */
+  &:active:enabled {
+    scale: 0.97;
   }
 
   &.main {
-    border-color: var(--sennit-color-action);
     background: var(--sennit-color-action);
     color: var(--sennit-color-on-action);
+
+    &:hover:enabled {
+      background: color-mix(in srgb, var(--sennit-color-action) 88%, var(--sennit-color-text));
+    }
   }
 }
 
@@ -766,11 +833,36 @@
   }
 }
 
+/* One of a few with a note: a lifted row each, the chosen one in the color of the Space */
 .sennit-choice {
   display: flex;
-  align-items: flex-start;
-  gap: var(--sennit-space-2);
-  padding-block: 6px;
+  align-items: center;
+  gap: var(--sennit-space-3);
+  min-height: 52px;
+  box-sizing: border-box;
+  padding: var(--sennit-space-2) var(--sennit-space-4);
+  border-radius: var(--sennit-radius-card);
+  background: var(--sennit-color-surface);
+  box-shadow: var(--sennit-shadow-soft);
+  transition: background-color var(--sennit-duration-fast) var(--sennit-ease-fade);
+
+  & + & {
+    margin-block-start: 6px;
+  }
+
+  &:hover {
+    background: var(--sennit-color-raised);
+  }
+
+  &:has(:checked) {
+    background: var(--sennit-color-action-soft);
+    font-weight: var(--sennit-weight-strong);
+
+    .note {
+      color: var(--sennit-color-text);
+      font-weight: var(--sennit-weight-regular);
+    }
+  }
 
   input {
     flex: none;
@@ -799,18 +891,36 @@
   display: none;
 }
 
-/* The list of containers, one line each. */
+/* A list on a sheet: containers, bookmarks, what Sennit keeps. The rows lie on one lifted card. */
 .sennit-list {
   display: grid;
-  gap: var(--sennit-space-4);
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
-  padding: 0;
+  padding: var(--sennit-space-2);
   list-style: none;
+  border-radius: calc(var(--sennit-radius-card) * 1.5);
+  background: var(--sennit-color-surface);
+  box-shadow: var(--sennit-shadow-soft);
+
+  &:empty {
+    display: none;
+  }
 
   li {
     display: flex;
     align-items: center;
     gap: var(--sennit-space-2);
+    min-height: 40px;
+    padding: var(--sennit-space-2) var(--sennit-space-3);
+
+    > .sennit-sign {
+      margin-inline-end: var(--sennit-space-1);
+
+      /* A picture has its own colors. */
+      &:has(img, .sennit-tile) {
+        background: var(--sennit-color-sink);
+      }
+    }
   }
 
   .text {
@@ -818,6 +928,15 @@
     min-width: 0;
     display: grid;
     overflow-wrap: anywhere;
+
+    > :first-child {
+      font-weight: var(--sennit-weight-strong);
+    }
+
+    > .note.cut,
+    > .note {
+      font-weight: var(--sennit-weight-regular);
+    }
   }
 
   .facts {
@@ -979,7 +1098,8 @@ textarea.sennit-field {
     }
 
     &[aria-pressed="true"] {
-      background: var(--sennit-color-divider);
+      background: var(--sennit-color-action);
+      color: var(--sennit-color-on-action);
     }
   }
 }
@@ -997,6 +1117,11 @@ textarea.sennit-field {
       --sennit-color-text: HighlightText;
       --tab-selected-textcolor: HighlightText;
       color: HighlightText;
+
+      /* Firefox puts a box behind text in the color of the window, and the name would be white on white. */
+      .tab-label-container {
+        forced-color-adjust: none;
+      }
     }
 
     #home-button[aria-pressed="true"] > .toolbarbutton-icon,

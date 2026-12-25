@@ -9,7 +9,10 @@
 "use strict";
 
 {
-  const { h, button, choices, keepDrawn, undoButton } = gSennit;
+  const { h, button, choices, icon, keepDrawn, undoButton } = gSennit;
+  const { blend, PAINTS } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
+  const { rgb } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs");
+  const { CARDS } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs").HomeRules;
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { Layout } = ChromeUtils.importESModule("resource:///modules/sennit/Layout.sys.mjs");
   const win = () => window.browsingContext.topChromeWindow;
@@ -86,7 +89,7 @@
   /** Opens one of Sennit's screens, which stand over the page. */
   const go = (text, open) => button(text, () => open(win().gSennit));
 
-  const row = (name, about, ...actions) => h("div", { class: "line" }, h("span", {}, name, h("span", { class: "small muted" }, about)), h("span", { class: "sennit-row" }, ...actions));
+  const row = (drawing, name, about, ...actions) => h("div", { class: "line" }, h("span", { class: "sennit-sign" }, icon(drawing, 18)), h("span", {}, name, h("span", { class: "small muted" }, about)), h("span", { class: "sennit-row" }, ...actions));
 
   /** Drawing, name, and what is in it. With `true`, its changes can be undone. */
   const SECTIONS = {
@@ -102,9 +105,9 @@
         h(
           "div",
           { class: "group" },
-          row("This Space", "Its name, icon, colors and logins", go("Edit", s => s.spaces.openForm(s.spaces.now))),
-          row("Another Space", "Each keeps the tabs of one task together", go("New Space", s => s.spaces.openForm())),
-          row("Containers", "Separate logins for the same website", go("Open", s => s.spaces.openContainers()))
+          row("pencil", "This Space", "Its name, icon, colors and logins", go("Edit", s => s.spaces.openForm(s.spaces.now))),
+          row("folder", "Another Space", "Each keeps the tabs of one task together", go("New Space", s => s.spaces.openForm())),
+          row("key", "Containers", "Separate logins for the same website", go("Open", s => s.spaces.openContainers()))
         ),
       ],
     ],
@@ -115,9 +118,9 @@
         h(
           "div",
           { class: "group" },
-          row("Bookmarks", "Find, change and sort them", go("Open", s => s.bookmarks.open())),
-          row("Everything you write down", "Look at it, take it with you or delete it", go("Open", s => s.data.open())),
-          row("Another browser", "Bring its bookmarks, passwords and history", button("Import", () => window.gMainPane.showMigrationWizardDialog()))
+          row("bookmark", "Bookmarks", "Find, change and sort them", go("Open", s => s.bookmarks.open())),
+          row("notes", "Everything you write down", "Look at it, take it with you or delete it", go("Open", s => s.data.open())),
+          row("world", "Another browser", "Bring its bookmarks, passwords and history", button("Import", () => window.gMainPane.showMigrationWizardDialog()))
         ),
         h("p", { class: "small muted" }, "All of it stays on this computer."),
       ],
@@ -133,8 +136,8 @@
   let shown = paneOf("look");
 
   /**
-   * The browser as a small picture. Its parts stand where they stand in the window, and a click on one opens its settings
-   * (owner decision, 25 December 2026).
+   * The person's own window, small: its tabs, its Home and its Spaces, on the color of the Space. The parts stand where
+   * they stand in the window, and a click on one opens its settings (owner decision, 25 December 2026).
    */
   const picture = () => {
     const { edge, address } = Layout.get();
@@ -142,21 +145,31 @@
     const part = (id, name, ...inside) =>
       h("button", { type: "button", class: id, "data-key": `part-${id}`, title: name, "aria-label": name, "aria-pressed": String(paneOf(id) == shown), onclick: () => window.gotoPref(paneOf(id)) }, ...inside);
     const ground = what => root.style.getPropertyValue(`--sennit-ground-${what}`);
-    const lines = many => Array.from({ length: many }, () => h("i"));
     const side = ["left", "right"].includes(edge);
+    const now = win().gBrowser;
+    const names = now.visibleTabs.filter(tab => !tab.pinned && tab != now.selectedTab).map(tab => tab.label);
+    const rows = [now.selectedTab.label, ...names].slice(0, side ? 6 : 3);
+    const { home: saved } = win().gSennit;
+    const cards = (spaces.now.home ?? saved.saved).cards.slice(0, 3).map(card => CARDS[card.kind]?.name);
+    const colors = spaces.now.theme.colors?.length ? spaces.now.theme.colors : [PAINTS[spaces.now.color]];
     return h(
       "div",
-      {
-        class: "picture",
-        "data-edge": edge,
-        "data-address": side ? address : "bar",
-        "data-design": spaces.now.home?.look.design ?? win().gSennit.home.saved.look.design,
-        style: `--ground: ${ground("image") || "none"}; --ground-size: ${ground("size").replace("100vw 100vh", "100% 100%")}`,
-      },
-      part("tabs", "Tabs", ...lines(side ? 5 : 3)),
-      part("address", "Address", h("i", {}, "Address")),
-      part("home", "Home", ...lines(3)),
-      part("spaces", "Spaces", ...Spaces.all.slice(0, 5).map(space => gSennit.tile(space, space.id == spaces.now.id)))
+      { class: "stage", style: `background: ${blend(colors.map(rgb), spaces.now.theme) || colors[0]}` },
+      h(
+        "div",
+        {
+          class: "picture",
+          "data-edge": edge,
+          "data-address": side ? address : "bar",
+          "data-design": spaces.now.home?.look.design ?? win().gSennit.home.saved.look.design,
+          style: `--ground: ${ground("image") || "none"}; --ground-size: ${ground("size").replace("100vw 100vh", "100% 100%")}`,
+        },
+        part("tabs", "Tabs", ...rows.map(name => h("i", { dir: "auto" }, name))),
+        part("address", "Address", h("i", {}, "Search or enter address")),
+        part("home", "Home", ...[0, 1, 2].map(n => h("i", {}, h("b", {}, cards[n] ?? "")))),
+        part("spaces", "Spaces", ...Spaces.all.slice(0, 5).map(space => gSennit.tile(space, space.id == spaces.now.id)))
+      ),
+      chips()
     );
   };
   const chips = () =>
@@ -164,7 +177,7 @@
       "nav",
       { class: "chips", "aria-label": "Sennit Settings" },
       ...Object.entries(SECTIONS).map(([id, [drawing, name]]) =>
-        h("button", { type: "button", "data-key": `section-${id}`, "aria-current": paneOf(id) == shown && "page", onclick: () => window.gotoPref(paneOf(id)) }, gSennit.icon(drawing), name)
+        h("button", { type: "button", "data-key": `section-${id}`, "aria-current": paneOf(id) == shown && "page", onclick: () => window.gotoPref(paneOf(id)) }, icon(drawing, 22), h("span", {}, name))
       )
     );
   /** The way to the other page. */
@@ -183,7 +196,7 @@
       // Firefox opens only sections that its list knows. On Sennit's page the picture stands in place of the list.
       nav.insertBefore(h("moz-page-nav-button", { view: paneOf(id) }, name), first);
       const body = h("div", { class: "sennit-settings" });
-      const head = h("header", {}, h("h1", {}, gSennit.icon(drawing, 20), name), undoes && undoButton());
+      const head = h("header", {}, h("h1", {}, name), undoes && undoButton());
       panes.append(h("div", { class: "sennit-pane", "data-category": paneOf(id), hidden: true }, head, body));
       window.register_module(paneOf(id), { init: () => keepDrawn(body, draw) });
     }
@@ -192,7 +205,7 @@
     nav.removeAttribute("data-l10n-id");
     document.querySelector("title").removeAttribute("data-l10n-id");
     const map = h("div", { class: "body" });
-    panes.before(h("div", { class: "sennit-map" }, h("p", { class: "muted" }, "Click the part you want to change."), map, leads("engine", engine)));
+    panes.before(h("div", { class: "sennit-map" }, map, leads("engine", engine)));
     let draw = null;
     // Both pages are one document, so a search finds everything. The section that opens decides which one shows.
     const show = page => {
@@ -200,7 +213,7 @@
       nav.heading = document.title = PAGES[page][0];
       if (page == "sennit") {
         draw?.();
-        draw = keepDrawn(map, () => [picture(), chips()]);
+        draw = keepDrawn(map, () => [picture()]);
       }
     };
     show("sennit");

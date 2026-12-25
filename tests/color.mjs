@@ -66,3 +66,26 @@ for (const [n, base] of ["surface", "frame"].entries()) {
   }
 }
 console.log(`PASS Every color of the window stays readable in ${looks} looks`);
+
+// Buttons, switches and what is chosen have the color of the Space, not the color of the text. Words on them, and words
+// in that color, stay readable at every look.
+let calls = 0;
+for (const [n, base] of ["surface", "frame"].entries()) {
+  const signs = { danger: token("danger", n), warning: token("warning", n) };
+  for (const set of [...offered.map(c => [c]), ...offered.flatMap(a => offered.map(b => [a, b])), ...Object.values(BLENDS)]) {
+    for (const strength of [0, 0.16, 0.6, 1]) {
+      const { all, text, tokens: used } = palette(token(base, n), set.map(rgb), strength, 0, signs);
+      const [action, on, soft, raised, surface] = ["action", "on-action", "action-soft", "raised", "surface"].map(name => values(used[name]));
+      const where = `${set} at ${strength} on ${base}`;
+      calls += 1;
+      assert.ok(ratio(on, action) >= 4.5, `words on a button, ${where}`);
+      assert.ok(ratio(action, surface) >= 4.5, `a button on a card, ${where}`);
+      assert.ok(all.every(f => ratio(action, f) >= 3), `a button on the ground, ${where}`);
+      assert.ok(ratio(text, soft) >= 4.5 && ratio(action, soft) >= 3, `a chosen picture, ${where}`);
+      assert.ok(ratio(text, raised) >= 4.5, `the chosen one of a row, ${where}`);
+    }
+  }
+}
+const violet = values(palette(rgb("#ffffff"), [rgb("#7a3e9d")], 0.16, 0, { danger: token("danger", 0), warning: token("warning", 0) }).tokens.action);
+assert.ok(violet[2] > violet[1] + 60 && violet[0] > violet[1] + 30, `a violet Space has violet buttons, not ${violet}`);
+console.log(`PASS Buttons and choices: the color of the Space, readable on ${calls} looks`);

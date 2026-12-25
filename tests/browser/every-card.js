@@ -4,6 +4,8 @@ const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/Hom
 for (const title of ["Call the lab", "Sort photos", "Mail Ines about the plots"]) await store.add("task", { title });
 await store.add("note", { text: "Paint: two liters\nBrushes\nTape" }); await store.add("habit", { title: "Stretch" }).catch(() => null);
 S.create({ name: "Thesis", icon: "school", color: "green" }); S.switchTo(Spaces.all[0]); await wait(300);
+// The clock says its longest words, whatever the time is.
+const spoken = HomeRules.spoken; HomeRules.spoken = () => "Twenty-five past eleven"; is("it cannot say anything longer", Math.max(...Array.from({ length: 1440 }, (_, m) => spoken(Math.floor(m / 60), m % 60).length)), HomeRules.spoken().length);
 const bad = [], beside = [];
 for (const design of Object.keys(HomeRules.DESIGNS)) for (const [kind, { styles, min = [2, 2], w = 2, h = 2 }] of Object.entries(HomeRules.CARDS).filter(([kind]) => gSennit.cards[kind])) for (const style of Object.keys(styles)) {
   const sizes = new Map(); for (const [a, b] of [min, [w, h], [min[0], h], [w, min[1]], [w + 2, h + 2], [8, 6]]) sizes.set(`${a}x${b}`, [a, b]);
@@ -25,3 +27,4 @@ gSennit.home.change(saved => (saved.look.design = "tiles"));
 for (const [style, w, h] of [["dial", 2, 1], ["dial", 2, 2], ["dial", 4, 3], ["words", 3, 1]]) { gSennit.home.change(saved => (saved.cards = [HomeRules.makeCard("clock", { id: "one", style, w, h })])); await wait(300); const box = document.querySelector("#sennit-home .card").getBoundingClientRect(); is(`clock ${style} ${w}x${h} stays that high`, Math.round((box.height + 16) / 92), h); }
 is("the cards that exist", Object.keys(HomeRules.CARDS).filter(kind => gSennit.cards[kind]).length > 9, true);
 is("no word is cut", [...new Set(bad)], []); is("a new card shows all of a few things without scrolling", beside, []);
+HomeRules.spoken = spoken;

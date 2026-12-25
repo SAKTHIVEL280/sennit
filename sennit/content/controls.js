@@ -11,7 +11,7 @@ var gSennit = window.gSennit ?? {};
 
 {
   const { ICONS } = ChromeUtils.importESModule("resource:///modules/sennit/Icons.sys.mjs");
-  const { PAINTS, BLENDS, PATTERNS, blend } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
+  const { PAINTS, BLENDS, PATTERNS, blend, pattern } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
   const { DESIGNS } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs").HomeRules;
   const { rgb, ratio } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs");
 
@@ -36,6 +36,7 @@ var gSennit = window.gSennit ?? {};
       svg.setAttribute(key, value);
     }
     svg.classList.add("sennit-icon");
+    svg.dataset.icon = name;
     // The drawings ship with Sennit (Icons.sys.mjs). Nothing a person types comes near this parser.
     const parsed = new DOMParser().parseFromString(`<svg xmlns="${SVG}">${(ICONS[name] ?? ICONS.user)[0]}</svg>`, "image/svg+xml");
     svg.append(...parsed.documentElement.children);
@@ -51,7 +52,7 @@ var gSennit = window.gSennit ?? {};
     const name = `sennit-choice-${++radios}`;
     return h(
       "fieldset",
-      { class: "choice" },
+      { class: options.reduce((sum, [, text, drawing]) => sum + (drawing ? 0 : text.length), 0) > 26 ? "choice wide" : "choice" }, // Long ones take a line of their own.
       h("legend", {}, legend),
       h(
         "div",
@@ -61,7 +62,7 @@ var gSennit = window.gSennit ?? {};
             "label",
             { title: drawing && text },
             h("input", { type: "radio", name, "aria-label": drawing && text, "data-key": `${key}-${value}`, checked: value === now, onchange: () => act(value) }),
-            h("span", {}, drawing ? icon(drawing, 18) : text)
+            h("span", { "data-name": !drawing && text }, drawing ? icon(drawing, 18) : text)
           )
         )
       ),
@@ -69,8 +70,17 @@ var gSennit = window.gSennit ?? {};
     );
   };
 
-  /** One of a few that look different. controls.css draws each as a small picture, by its key and value. */
-  const pictures = (key, legend, options, now, act) => {
+  /**
+   * One of a few that look different. controls.css draws each as a small picture, by its key and value.
+   *
+   * @param {string} key
+   * @param {string} legend
+   * @param {Array} options value, name, what it does, what stands in the parts of its picture, and a style for it
+   * @param {string} now
+   * @param {Function} act
+   * @param {string} [note]
+   */
+  const pictures = (key, legend, options, now, act, note) => {
     const name = `sennit-choice-${++radios}`;
     return h(
       "fieldset",
@@ -78,19 +88,21 @@ var gSennit = window.gSennit ?? {};
       h("legend", {}, legend),
       h(
         "div",
-        {},
-        ...options.map(([value, text, about]) =>
+        { style: `--columns: ${options.length < 5 ? options.length : options.length == 6 ? 3 : 4}` },
+        ...options.map(([value, text, about, inside, style]) =>
           h(
             "label",
             { title: about },
             h("input", { type: "radio", name, "data-key": `${key}-${value}`, checked: value === now, onchange: () => act(value) }),
-            h("span", { class: "drawing", "data-picture": `${key}-${value}`, "aria-hidden": "true" }, h("i", {}), h("i", {}), h("i", {}), h("i", {})),
+            h("span", { class: "drawing", "data-picture": `${key}-${value}`, "aria-hidden": "true", style }, ...(inside ?? ["", "", ""]).map(part => h("i", {}, part))),
             h("span", {}, text)
           )
         )
-      )
+      ),
+      note && h("p", { class: "small muted" }, note)
     );
   };
+  const signs = (...names) => names.map(name => icon(name, 18));
   /** The three designs of Home as small drawings. Edit Home and Sennit Settings show the same choice. */
   const homeDesign = (now, act) => pictures("design", "Design", Object.entries(DESIGNS).map(([id, { name, about }]) => [id, name, about]), now, act);
   const pairs = object => Object.entries(object);
@@ -259,6 +271,9 @@ var gSennit = window.gSennit ?? {};
     ];
   };
 
+  const patterns = (now, act) =>
+    pictures("pattern", "Pattern", pairs(PATTERNS).map(([id, name]) => [id, name, null, [""], id && `--pattern: ${pattern(id, [0, 0, 0], 1)}`]), now, act);
+
   /**
    * The look of a Space: light or dark, colors and pattern. Customize changes a Space with it, and New Space starts one.
    *
@@ -271,17 +286,17 @@ var gSennit = window.gSennit ?? {};
     const own = theme.colors?.length ? null : PAINTS[acts.own]; // In the dark the Space's own color is drawn lighter.
     const look = { own, shape: "line", angle: 160, strength: 16, pattern: "", ink: 9, ...theme, colors: theme.colors?.length ? theme.colors : [first] };
     return [
-      choice(
+      pictures(
         "light",
         "Light or dark",
-        [["", "Like Windows"], ["light", "Light"], ["dark", "Dark"]],
+        [["", "Like Windows", null, signs("sun", "moon")], ["light", "Light", null, signs("sun")], ["dark", "Dark", null, signs("moon")]],
         theme.look ?? "",
         value => set({ look: value }),
         "Only in this Space, also for websites that offer both."
       ),
       ...colorControls(look, acts),
       weaker && h("p", { class: "small muted" }, "Drawn weaker than chosen, so that text stays easy to read."),
-      choice("pattern", "Pattern", pairs(PATTERNS), look.pattern, pattern => set({ pattern })),
+      patterns(look.pattern, name => set({ pattern: name })),
       look.pattern && choice("ink", "Pattern shows", [[5, "Faint"], [9, "Clear"], [16, "Strong"]], look.ink, ink => set({ ink })),
     ].filter(Boolean);
   };
@@ -297,11 +312,22 @@ var gSennit = window.gSennit ?? {};
     }
   };
 
+  /** One line of a list: a sign, a name in bold, what it is, and its buttons. An empty list is one line too, with what fills it. */
+  const row = (drawing, name, about, ...buttons) =>
+    h(
+      "li",
+      {},
+      drawing && h("span", { class: "sennit-sign" }, typeof drawing == "string" ? icon(drawing, 18) : drawing),
+      h("span", { class: "text" }, h("span", { class: "cut", dir: "auto" }, name), about && h("span", { class: "note", dir: "auto" }, about)),
+      ...buttons
+    );
+
   Object.assign(gSennit, {
     h,
     icon,
     tile,
+    row,
     button: (text, onclick, more = {}) => h("button", { type: "button", class: "sennit-button", onclick, ...more }, text),
-    controls: { button, choice, colorControls, drops, homeDesign, pairs, pictures, redraw, slider, spaceLook, swatches, tick },
+    controls: { button, choice, colorControls, drops, homeDesign, pairs, patterns, pictures, redraw, slider, spaceLook, swatches, tick },
   });
 }

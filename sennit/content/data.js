@@ -10,7 +10,7 @@
   const { Stored } = ChromeUtils.importESModule("resource:///modules/sennit/Stored.sys.mjs");
   const { Layout } = ChromeUtils.importESModule("resource:///modules/sennit/Layout.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
-  const { h, button, library, spaces } = gSennit;
+  const { h, button, library, row, spaces } = gSennit;
 
   const AT_ONCE = 100;
   const WORDS = {
@@ -23,8 +23,7 @@
   };
   const counted = (kind, n) => `${n} ${WORDS[kind][n == 1 ? 0 : 1]}`;
   const size = bytes => DownloadUtils.convertByteUnits(bytes).join(" ");
-  const line = (text, note, ...buttons) =>
-    h("li", {}, h("span", { class: "text" }, h("span", { class: "cut", dir: "auto" }, text), note && h("span", { class: "note", dir: "auto" }, note)), ...buttons);
+  const SIGNS = { note: "notes", task: "receipt", habit: "leaf", countdown: "calendar", collection: "books", bookmark: "bookmark" };
 
   gSennit.data = {
     async open() {
@@ -36,12 +35,13 @@
         [
           h("h1", {}, "Your data"),
           h("p", {}, "This is what Sennit itself keeps, only on this computer. Tabs, logins, history and bookmarks are in the other files of your browser profile."),
-          !kinds.length && h("p", {}, "You have written nothing down yet."),
           h(
             "ul",
             { class: "sennit-list" },
+            !kinds.length && row("notes", "You have written nothing down yet", "Notes, tasks and habits from your Home will stand here."),
             ...kinds.map(([kind, n]) =>
-              line(
+              row(
+                SIGNS[kind],
                 counted(kind, n),
                 kind == "bookmark" ? "When you saved it, your reason and whether you read it. The bookmark itself is separate." : "",
                 button("Show", () => (kind == "bookmark" ? gSennit.bookmarks.open() : this.show(kind)), { "aria-label": `Show ${WORDS[kind][1]}` }),
@@ -49,16 +49,16 @@
               )
             ),
             Spaces.all.length == 1
-              ? line("1 Space", "With its pins and its Home.")
-              : line(`${Spaces.all.length} Spaces`, "With their pins and Homes. Delete one in its own menu."),
-            line("Layout", "", button("Reset", () => gSennit.say("The layout is reset", gSennit.resetLayout()), { "aria-label": "Reset the layout" }))
+              ? row("folder", "1 Space", "With its pins and its Home.")
+              : row("folder", `${Spaces.all.length} Spaces`, "With their pins and Homes. Delete one in its own menu."),
+            row("layout-sidebar", "Layout", "Where tabs and address stand, corners and spacing", button("Reset", () => gSennit.say("The layout is reset", gSennit.resetLayout()), { "aria-label": "Reset the layout" }))
           ),
           h(
             "section",
             {},
-            h("h3", {}, "Files"),
-            h("p", { class: "note", dir: "ltr" }, folder),
-            h("ul", { class: "sennit-list" }, ...files.map(file => line(file.what, `${file.name}, ${size(file.size)}`)))
+            h("h2", {}, "Files"),
+            h("ul", { class: "sennit-list" }, ...files.map(file => row(null, file.what, file.name, h("span", { class: "note" }, size(file.size))))),
+            h("p", { class: "note", dir: "ltr" }, folder)
           ),
           h(
             "div",
@@ -89,7 +89,7 @@
                 await library.did(`Deleted the ${kind}`, library.store.remove(record));
                 this.show(kind, most);
               };
-              return line(name, { done: "Done", archived: "Archived" }[record.state], button("Delete", remove, { "aria-label": `Delete ${name}` }));
+              return row(null, name, { done: "Done", archived: "Archived" }[record.state], button("Delete", remove, { "aria-label": `Delete ${name}` }));
             })
           ),
           h("div", { class: "sennit-row" }, back, all.length > most && button(`Show more of ${all.length}`, () => this.show(kind, most + AT_ONCE))),

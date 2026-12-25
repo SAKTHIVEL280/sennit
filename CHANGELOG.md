@@ -6,6 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- A new look for everything Sennit draws. Buttons, sliders, switches and chosen options have the color of the Space instead of black. Settings that look different are chosen by a small picture. Rows lie together on lifted cards without lines, and the picture in Sennit Settings stands on the Space’s color with the sections below it. Every list has the same rows, also an empty one, and a test measures that all screens use the same sizes, gaps and corners. Seen in Firefox for Linux, not yet in Windows. (CUS-09, CUS-10, DSN-01)
 - A ribbon beside the Spaces opens the shelf: bookmarks as tiles in the colors of their sites, with search and collections. It replaces the bookmarks bar. Used by hand in Windows on 25 December 2026. (LAY-11)
 - Customize is a small window above the Spaces with a field of colors to drag in. Used by hand in Windows on 25 December 2026. (CUS-10)
 - Sennit Settings shows the browser as a small picture. A click on a part opens its settings beside it. Used by hand in Windows on 25 December 2026. (CUS-10)
@@ -84,6 +85,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- The clock in words is never cut, also at twenty-five past eleven. Tested in Firefox for Linux. (HOM-14)
+- In a Windows contrast theme every card, tray and field has a line again, the chosen option a stronger one, the colors to choose from show their colors, and the name of the selected tab and the icon of the Space can be seen. Seen in Firefox for Linux with its own contrast mode, not yet in Windows. (DSN-01)
 - Faults that a careful test by hand in Windows found on 25 December 2026. Tested in Firefox for Linux, and most of them seen right in Windows on the same day. Among them: the address in the column never stays open, gray or cut. Split view no longer opens an empty half. The screen for toolbar buttons stands in the place of the page. Firefox's fox is gone from the shield, the passwords page and error pages. Menus have one size, one way of writing and an uncut shadow. (LAY-09, LAY-12, HOM-15, CUS-10)
 - Settings no longer scroll sideways, and found words are marked in the colors of the page, not in yellow. Tested in Firefox for Linux.
 - Buttons without room stand behind the » as equal rows, and an open Home no longer has a square behind its icon. Seen in Windows on 25 December 2026. (LAY-12)

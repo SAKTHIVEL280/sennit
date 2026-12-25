@@ -136,7 +136,7 @@ is("a right click opens the menu of the card", $(":popover-open")?.getAttribute(
 $(":popover-open").hidePopover();
 
 // The look
-const look = async label => { const all = [...$("aside").querySelectorAll("label")].filter(l => l.textContent == label); all[0].querySelector("input").click(); await wait(200); };
+const look = async label => { const all = [...$("aside").querySelectorAll("label")].filter(l => l.textContent.trim().endsWith(label)); all[0].querySelector("input").click(); await wait(200); };
 await look("Its own colors");
 is("Home can have its own colors", [home.saved.look.mode, $(".page").hasAttribute("tint")], ["own", true]);
 named("Tide").focus(); named("Tide").click(); await wait(200);

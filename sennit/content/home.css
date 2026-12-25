@@ -463,7 +463,7 @@
 /* While Home is edited every card has an outline, its name and its buttons. */
 #sennit-home[editing] .card {
   padding: var(--sennit-space-2) var(--sennit-space-3);
-  box-shadow: inset 0 0 0 1px var(--sennit-color-control-border);
+  box-shadow: inset 0 0 0 1px var(--sennit-color-sink-hover), var(--sennit-shadow-soft);
 
   > header {
     margin-inline-end: calc(-1 * var(--sennit-space-2));
@@ -582,7 +582,10 @@
     white-space: nowrap;
 
     &.words {
-      font-size: clamp(16px, min(13cqw, 40cqh) * var(--scale, 1), 10cqw);
+      /* At 10cqw the longest words, "Twenty-five past eleven", were cut. In a small card they take two lines. */
+      font-size: clamp(var(--sennit-text-body), min(8cqw, 40cqh) * var(--scale, 1), 8cqw);
+      white-space: normal;
+      text-wrap: balance;
     }
 
     + span {
@@ -646,8 +649,8 @@
   }
 
   .today > span {
-    background: var(--sennit-color-text);
-    color: var(--sennit-color-surface);
+    background: var(--sennit-color-action);
+    color: var(--sennit-color-on-action);
     font-weight: var(--sennit-weight-strong);
   }
 }
@@ -861,8 +864,8 @@
       }
 
       &[aria-pressed="true"]::before {
-        border-color: var(--sennit-color-text);
-        background: var(--sennit-color-text);
+        border-color: var(--sennit-color-action);
+        background: var(--sennit-color-action);
       }
 
       &[aria-current]::before {
@@ -903,7 +906,7 @@
     > span {
       display: block;
       height: 100%;
-      background: var(--sennit-color-text);
+      background: var(--sennit-color-action);
     }
   }
 
@@ -1029,10 +1032,14 @@
     align-items: center;
     gap: var(--sennit-space-3);
 
-    > span {
+    > span:not(.sennit-sign) {
       flex: 1;
       min-width: 0;
       display: grid;
+    }
+
+    b {
+      font-weight: var(--sennit-weight-strong);
     }
   }
 }
@@ -1061,8 +1068,8 @@
   --sennit-color-hover: var(--sennit-lifted-hover);
   overflow: auto;
   scrollbar-width: thin;
-  border: var(--sennit-border-width) solid var(--sennit-color-divider);
-  border-radius: var(--sennit-radius-card);
+  border: 0;
+  border-radius: calc(var(--sennit-radius-card) * 1.5);
   box-shadow: var(--sennit-shadow-raised);
 
   &:popover-open {
@@ -1081,6 +1088,7 @@
 
     > span {
       flex: 1;
+      font-weight: var(--sennit-weight-strong);
     }
   }
 

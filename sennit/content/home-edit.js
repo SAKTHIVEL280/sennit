@@ -10,12 +10,12 @@
 {
   const { HomePictures } = ChromeUtils.importESModule("resource:///modules/sennit/HomePictures.sys.mjs");
   const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs");
-  const { PATTERNS } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { h, icon, spaces } = gSennit;
-  const { button, choice, colorControls, drops, homeDesign, pairs, redraw, slider, swatches, tick } = gSennit.controls;
+  const { button, choice, colorControls, drops, homeDesign, pairs, patterns, pictures, redraw, slider, swatches, tick } = gSennit.controls;
   const { CARDS, FRAMES, WIDE } = HomeRules;
 
+  const framed = pairs(FRAMES).map(([id, name]) => [id, name, null, [""]]);
   const clamp = (value, least, most) => Math.max(least, Math.min(most, value));
   const byMouse = event => event?.detail > 0;
   const isRtl = element => getComputedStyle(element).direction == "rtl";
@@ -454,7 +454,7 @@
           slider("height", "Height", { min: low, max: WIDE }, card.h, high => this.resizeTo(id, now().w, high), () => this.keep()),
           this.placeField(menu, id),
           h("p", { class: "small muted" }, "You can also drag a card by its name, and its size by the corner."),
-          choice("frame", "Background", pairs(FRAMES), card.frame, value => set("frame", value)),
+          pictures("frame", "Background", framed, card.frame, value => set("frame", value)),
           card.frame == "color" && swatches("tint", "Color of this card", card.tint, value => set("tint", value), ["", "Color of the Space"]),
           h(
             "div",
@@ -560,6 +560,7 @@
     lookControls(look, cards) {
       const set = change => this.alter(saved => Object.assign(saved.look, change));
       const one = (key, legend, options) => choice(key, legend, options, look[key], value => set({ [key]: value }));
+      const drawn = (key, legend, options) => pictures(key, legend, options, look[key], value => set({ [key]: value }));
       const frames = new Set(cards.map(c => c.frame));
       const all = Object.keys(CARDS).filter(kind => gSennit.cards[kind]);
       const reset = () =>
@@ -570,17 +571,17 @@
       return [
         h("p", { class: "muted" }, spaces.now.home ? `Changes stay in ${spaces.now.name}.` : "Spaces that share this Home change together."),
         homeDesign(look.design, design => set({ design })),
-        one("mode", "Background", [["plain", "Like the window"], ["own", "Its own colors"], ["picture", "A picture"]]),
+        drawn("mode", "Background", [["plain", "Like the window", null, ["", ""]], ["own", "Its own colors", null, ["", ""]], ["picture", "A picture", null, [icon("photo", 24)]]]),
         ...(look.mode == "own" ? colorControls(look, { set, preview: change => this.preview(draft => Object.assign(draft.look, change)), keep: () => this.keep() }) : []),
         ...(look.mode == "picture" ? this.pictureControls(set) : []),
-        ...(look.mode == "own" ? [one("pattern", "Pattern", pairs(PATTERNS))] : []),
+        ...(look.mode == "own" ? [patterns(look.pattern, pattern => set({ pattern }))] : []),
         ...(look.mode == "own" && look.pattern ? [one("ink", "Pattern shows", [[5, "Faint"], [9, "Clear"], [16, "Strong"]])] : []),
-        one("face", "Lettering of large text", [["", "Hanken Grotesk"], ["ui", "Segoe UI"], ["serif", "Serif"], ["mono", "Typewriter"]]),
+        drawn("face", "Lettering of large text", [["", "Hanken"], ["ui", "Segoe UI"], ["serif", "Serif"], ["mono", "Typewriter"]].map(([id, name]) => [id, name, null, ["Ag"]])),
         one("scale", "Size of large text", [[1, "Normal"], [1.25, "Large"], [1.5, "Extra large"]]),
-        ...(look.design == "joined" ? [] : [one("gap", "Space between cards", [["little", "Little"], ["", "Normal"], ["much", "Much"]])]),
-        one("width", "Width", [["", "Whole page"], ["narrow", "Centered column"]]),
-        one("fill", "Empty places", [["", "Cards keep their size"], ["grow", "Cards grow to fill them"]]),
-        choice("frames", frames.size == 1 ? "Background of every card" : "Background of every card, now mixed", pairs(FRAMES), frames.size == 1 ? [...frames][0] : null, frame =>
+        ...(look.design == "joined" ? [] : [drawn("gap", "Space between cards", [["little", "Little"], ["", "Normal"], ["much", "Much"]].map(([id, name]) => [id, name, null, ["", "", "", ""]]))]),
+        drawn("width", "Width", [["", "Whole page", null, [""]], ["narrow", "Centered column", null, [""]]]),
+        drawn("fill", "Empty places", [["", "Cards keep their size"], ["grow", "Cards grow to fill them"]]),
+        pictures("frames", frames.size == 1 ? "Background of every card" : "Background of every card, now mixed", framed, frames.size == 1 ? [...frames][0] : null, frame =>
           this.alter(saved => saved.cards.forEach(card => (card.frame = frame)))
         ),
         tick("names", "Show the names of cards", look.names, names => set({ names })),
@@ -590,13 +591,12 @@
           "ul",
           {},
           ...all.map(kind => {
-            const { name, about, styles } = CARDS[kind];
-            const count = Object.keys(styles).length;
+            const { name, about } = CARDS[kind];
             return h(
               "li",
               {},
-              icon(gSennit.cards[kind].icon),
-              h("span", {}, h("span", {}, name), h("span", { class: "small muted" }, `${about}. ${count > 1 ? `${count} styles.` : ""}`)),
+              h("span", { class: "sennit-sign" }, icon(gSennit.cards[kind].icon, 18)),
+              h("span", {}, h("b", {}, name), h("span", { class: "small muted" }, about)),
               button(`add-${kind}`, "Add", () => this.add(kind), { "aria-label": `Add ${name}` })
             );
           })

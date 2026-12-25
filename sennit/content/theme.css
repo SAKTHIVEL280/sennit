@@ -35,7 +35,7 @@
   --urlbar-box-background-color: transparent;
   --toolbar-field-background-color: var(--sennit-color-surface);
   --toolbar-field-text-color: var(--sennit-color-text);
-  --toolbar-field-border-color: var(--sennit-color-control-border);
+  --toolbar-field-border-color: transparent; /* The lifted surface shows the field. */
   --toolbar-field-background-color-focus: var(--sennit-color-surface);
   --toolbar-field-text-color-focus: var(--sennit-color-text);
   --toolbar-field-border-color-focus: var(--sennit-color-focus-ring);
@@ -58,6 +58,12 @@
   --tab-loading-fill: var(--sennit-color-accent);
   --content-area-shadow: none;
   --tabpanel-background-color: var(--sennit-color-frame); /* Firefox's dark violet would show in the round corners. */
+}
+
+@media (forced-colors) {
+  :root:not([lwtheme]) {
+    --toolbar-field-border-color: ButtonBorder;
+  }
 }
 
 /* The rows under the address. High contrast keeps Firefox's, which mark the chosen one with the system's color. */
@@ -92,6 +98,10 @@ body {
 #urlbar#urlbar {
   --urlbar-border-radius: var(--sennit-radius-card);
   --urlbar-background-border-radius: var(--sennit-radius-card);
+}
+
+#urlbar:not([breakout-extend]) > .urlbar-background {
+  box-shadow: var(--sennit-shadow-soft);
 }
 
 /* Rule 1: the window is one piece. No line stands between its parts, see "one piece" in spaces.css. */

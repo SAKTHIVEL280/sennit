@@ -23,7 +23,7 @@ S.switchTo(Spaces.all[0]); await wait(500); gBrowser.selectedTab = a;
 
 // Corners, touch and the strip
 const field = () => getComputedStyle(document.querySelector("#urlbar .urlbar-background")).borderRadius; const seen = [];
-for (const corners of ["soft", "square", "round"]) { await layout({ edge: "left", corners }, 1280, 800); await wait(200); seen.push(field()); } is("corners change the address too", seen, ["10px", "3px", "16px"]);
+for (const corners of ["soft", "square", "round"]) { await layout({ edge: "left", corners }, 1280, 800); await wait(200); seen.push(field()); } is("corners change the address too", seen, ["14px", "3px", "20px"]);
 await layout({ edge: "left", address: "column", spacing: "touch" }, 1280, 800); await wait(400);
 is("no button is wider than its place", [...document.querySelectorAll("#nav-bar .toolbarbutton-1")].filter(x => x.checkVisibility()).filter(x => x.querySelector(".toolbarbutton-icon")?.getBoundingClientRect().width > x.getBoundingClientRect().width + 0.1).map(x => x.id), []); await picture("polish-touch");
 await layout({ edge: "top" }, 1280, 800); await wait(400); const center = q => { const r = document.querySelector(q).getBoundingClientRect(); return r.y + r.height / 2; };

@@ -13,7 +13,7 @@
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { colorAt, field, placeOf } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
   const { h, icon, tile, controls } = gSennit;
-  const { button, choice, homeDesign, pairs, redraw, slider, spaceLook, tick } = controls;
+  const { button, choice, homeDesign, pairs, pictures, redraw, slider, spaceLook, tick } = controls;
 
   const PEEK = "sennit.peek.links";
   const PEEK_PLACE = "sennit.peek.place";
@@ -182,6 +182,11 @@
     const options = pairs(values).filter(([value]) => !leave(value));
     return choice(name, legend, options.map(([value, text]) => [value, text, drawings[value]]), now, value => setLayout({ [name]: value }), note);
   };
+  /** The same with a small picture of each, for what a person sees rather than reads. */
+  const drawnOne = (name, inside) => {
+    const [, legend, values] = Layout.MENU.find(entry => entry[0] == name);
+    return pictures(name, legend, pairs(values).map(([value, text]) => [value, text, null, inside[value] ?? inside]), Layout.get()[name], value => setLayout({ [name]: value }));
+  };
   const group = (...rows) => h("div", { class: "group" }, ...rows);
   const atSide = () => ["left", "right"].includes(Layout.get().edge);
 
@@ -222,7 +227,7 @@
           button("reset-theme", "Reset colors", () => act(setTheme([space.id], theme.look ? { look: theme.look } : {})))
         ),
         h("h3", {}, "The whole window"),
-        group(one("corners"), one("spacing")),
+        group(drawnOne("corners", [""]), drawnOne("spacing", { comfortable: ["", "", ""], dense: ["", "", "", ""], touch: ["", ""] })),
       ];
     },
 
@@ -234,8 +239,10 @@
       const width = layout.width;
       return [
         group(
-          one("edge"),
-          side && slider("width", "Width of the tab column", { min, max, step: 8, unit: " px" }, width, value => win().gSennit.showWidth(value), value => setLayout({ width: value })),
+          drawnOne("edge", ["", ""]),
+          side && slider("width", "Width of the tab column", { min, max, step: 8, unit: " px" }, width, value => win().gSennit.showWidth(value), value => setLayout({ width: value }))
+        ),
+        group(
           one("close"),
           one("essentials"),
           side && tick("names", "Names of Essentials", layout.names, on => setLayout({ names: on }), "While there are only one or two")
@@ -252,7 +259,7 @@
       const side = atSide();
       return [
         group(
-          side && one("address"),
+          side && drawnOne("address", ["", "", ""]),
           one("floating", "Click the address and it opens large in the middle of the window."),
           tick("home", "Home button", !!CustomizableUI.getPlacementOfWidget(HOME), setHomeButton)
         ),

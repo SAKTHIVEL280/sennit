@@ -96,6 +96,31 @@ function veil(frame, text, least) {
 }
 
 /**
+ * The color of buttons, switches and what is chosen: the Space's own, in the hue a person sees most. It gets darker on
+ * a light ground and lighter on a dark one, until words on it and words in it can be read.
+ */
+function call(colors, text, surface, all) {
+  const [on, away] = text == DARK ? [WHITE, [0, 0, 0]] : [DARK, WHITE];
+  const bright = colors.filter(c => Math.max(...c) - Math.min(...c) > 40);
+  const first = (bright.length ? bright : colors).toSorted((a, b) => ratio(b, surface) - ratio(a, surface))[0];
+  const clear = c => ratio(c, on) >= 4.6 && ratio(c, surface) >= 4.6 && all.every(f => ratio(c, f) >= 3.1);
+  let action = first;
+  for (let part = 0.03; !clear(action) && part < 1.03; part += 0.03) {
+    action = mix(first, away, Math.min(1, part));
+  }
+  return { action, "on-action": on };
+}
+
+/** As much of `color` over `ground` as `text` can still be read on. */
+function trace(ground, color, most, text) {
+  let part = most;
+  while (part > 0 && ratio(mix(ground, color, part), text) < 4.6) {
+    part -= 0.02;
+  }
+  return mix(ground, color, Math.max(0, part));
+}
+
+/**
  * All colors of a window from the ones a person chose. One ground, and one step up from it.
  *
  * @param {number[]} base white, or near-black in the dark
@@ -118,6 +143,7 @@ export function palette(base, colors, strength, ink, signs) {
     }
     return mix(color, text, Math.min(1, part));
   };
+  const called = call(colors, text, surface, all);
   const tokens = {
     frame,
     surface,
@@ -129,13 +155,15 @@ export function palette(base, colors, strength, ink, signs) {
     divider: mixed.divider,
     "control-border": clear(mix(text, frame, 0.6), 3.1),
     accent: text,
-    action: text,
-    "on-action": frame,
-    "focus-ring": text,
+    ...called,
+    "action-soft": trace(surface, called.action, 0.16, text),
+    raised: trace(surface, WHITE, text == DARK ? 0.75 : 0.18, text), // The chosen one in a row of choices
+    "focus-ring": called.action,
     danger: clear(signs.danger, 4.6),
     warning: clear(signs.warning, 4.6),
   };
-  const home = { "veil-home": veil(frame, text, 1.08) }; // Tab column and top bar are the same (owner decision).
+  const tone = part => `rgb(${text.join(" ")} / ${part})`; // Tones of the text, for what is set into the ground
+  const home = { sink: tone(0.07), "sink-hover": tone(0.13), "veil-home": veil(frame, text, 1.08) }; // Tab column and top bar are the same (owner decision).
   const card = text == DARK && light(surface) < light(frame) ? WHITE : surface; // Home is a little darker than an almost white ground.
   return { ...mixed, tokens: { ...Object.fromEntries(Object.entries(tokens).map(([name, color]) => [name, css(color)])), ...home, "surface-home": css(card) }, surface, weaker: mixed.strength < strength - 0.005 };
 }

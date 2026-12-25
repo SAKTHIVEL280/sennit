@@ -9,7 +9,7 @@ const section = async (...parts) => {
 };
 const body = () => document.getElementById("test-section");
 const pick = async (key, words) => {
-  const one = [...body().querySelectorAll("label")].find(l => l.querySelector("input + span")?.firstChild.data == words && l.querySelector(`input[data-key^="${key}"]`));
+  const one = [...body().querySelectorAll("label")].find(l => l.querySelector("input ~ span:not(.drawing)")?.firstChild.data == words && l.querySelector(`input[data-key^="${key}"]`));
   one ? one.querySelector("input").click() : bad.push(`no choice ${words} in ${key}`);
   await wait(300);
 };

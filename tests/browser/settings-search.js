@@ -7,7 +7,7 @@ is("nothing leads to Mozilla's help", [...d.querySelectorAll('a[is="moz-support-
 // The picture of Sennit Settings stays in view, whole and under the search
 for (const [width, height] of [[1280, 800], [1902, 1000]]) {
   await layout({ edge: "left" }, width, height); d.defaultView.gotoPref("paneSennitLook"); await wait(700); const main = d.querySelector(".main-content"); main.scrollTop = 9999; await wait(300);
-  const box = q => d.querySelector(q).getBoundingClientRect(); is(`${width}x${height}: scrolled, the search does not cover the words over the picture`, box(".sennit-map > p").top >= box("#search-container").bottom, true);
+  const box = q => d.querySelector(q).getBoundingClientRect(); is(`${width}x${height}: scrolled, the search does not cover the picture`, box(".stage").top >= box("#search-container").bottom, true);
   is(`${width}x${height}: and the way to Engine Settings is in view`, box(".sennit-map .sennit-other").bottom <= v.innerHeight, true); main.scrollTop = 0;
 }
 // The Space's own color has its ring in the dark too, where it is drawn lighter
