@@ -57,15 +57,16 @@ var gSennit = {
     this.peek.init();
     this.bookmarks.init();
     this.addCustomize();
-    // Ctrl+Shift+B, which would change Firefox's setting behind the layout.
-    BookmarkingUI.toggleBookmarksToolbar = () => this.Layout.set({ bookmarks: !this.Layout.get().bookmarks });
+    // Ctrl+Shift+B opens the shelf. There is no bookmarks bar (owner decision, 25 December 2026).
+    BookmarkingUI.toggleBookmarksToolbar = () => this.bookmarks.toggleShelf();
+    Services.prefs.setStringPref("browser.toolbars.bookmarks.visibility", "never");
+    setToolbarVisibility(BookmarkingUI.toolbar, false, false, false);
   },
 
   /** Puts the layout on the window. A change of place fades, everything else is immediate. */
   apply(changed = false) {
     const saved = this.Layout.get();
     const now = this.Layout.resolve(saved, window.innerWidth);
-    now.bookmarks &&= !this.private.isOn;
     const key = JSON.stringify(now);
     if (key == this.applied) {
       return;
@@ -88,15 +89,11 @@ var gSennit = {
     set("sennit-floating", now.floating);
     set("sennit-corners", now.corners == "soft" ? "" : now.corners);
     set("sennit-density", now.spacing == "comfortable" ? "" : now.spacing);
-    set("sennit-bookmarks", now.bookmarks);
     set("sennit-essentials", now.essentials == "plain" ? "" : now.essentials);
     set("sennit-names", now.names);
     set("sennit-close", now.close == "always" ? "always" : "");
 
-    // In one column the window buttons stand at the end of the bookmarks bar. Without one the empty bar of the tabs has them.
-    document
-      .getElementById(now.column && now.bookmarks ? "PersonalToolbar" : "nav-bar")
-      .append(this.windowButtons);
+    document.getElementById("nav-bar").append(this.windowButtons); // In one column the empty bar of the tabs has its own.
 
     const prefs = Services.prefs;
     prefs.setBoolPref("sidebar.verticalTabs", now.side);
@@ -106,11 +103,6 @@ var gSennit = {
         SidebarController._state.launcherExpanded = !this.now.rail;
       });
     }
-    prefs.setStringPref(
-      "browser.toolbars.bookmarks.visibility",
-      saved.bookmarks ? "always" : "never" // for every window, so a private one must not decide it
-    );
-    setToolbarVisibility(BookmarkingUI.toolbar, now.bookmarks, false, false); // Firefox would wait for another page.
     for (const side of ["tabs", "bar"]) {
       this.show(side, false);
     }
@@ -261,12 +253,7 @@ var gSennit = {
         ...(this.now.column ? [document.getElementById("nav-bar")] : []),
       ];
     }
-    return this.now.column
-      ? [document.getElementById(this.now.bookmarks ? "PersonalToolbar" : "TabsToolbar")]
-      : [
-          document.getElementById("nav-bar"),
-          document.getElementById("PersonalToolbar"),
-        ];
+    return [document.getElementById(this.now.column ? "TabsToolbar" : "nav-bar")];
   },
 
   isHidden(side) {
@@ -494,11 +481,15 @@ var gSennit = {
       return;
     }
     for (const tab of tabs) {
-      const color = await this.siteColor(gBrowser.getIcon(tab));
-      const mixed = color && this.essentialColor && this.tint(this.essentialColor, [color], 0.24);
-      for (const part of ["frame", "hover", "text"]) {
-        mixed ? tab.style.setProperty(`--sennit-site-${part}`, this.css(mixed[part])) : tab.style.removeProperty(`--sennit-site-${part}`);
-      }
+      await this.colorTile(tab, gBrowser.getIcon(tab));
+    }
+  },
+
+  async colorTile(element, address) {
+    const color = await this.siteColor(address);
+    const mixed = color && this.essentialColor && this.tint(this.essentialColor, [color], 0.24);
+    for (const part of ["frame", "hover", "text"]) {
+      mixed ? element.style.setProperty(`--sennit-site-${part}`, this.css(mixed[part])) : element.style.removeProperty(`--sennit-site-${part}`);
     }
   },
 
@@ -626,10 +617,6 @@ var gSennit = {
       item("Compact mode", () => this.Layout.set({ compact: !layout.compact }), {
         type: "checkbox",
         checked: layout.compact,
-      }),
-      item("Bookmarks bar", () => this.Layout.set({ bookmarks: !layout.bookmarks }), {
-        type: "checkbox",
-        checked: layout.bookmarks,
       }),
       document.createXULElement("menuseparator"),
       item("Undo layout change", () => this.Layout.undo(), {

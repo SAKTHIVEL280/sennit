@@ -30,9 +30,13 @@ _Avoid_: Widget (in the interface), tile
 The one color, blend and pattern behind every part of the window, except web pages.
 _Avoid_: Frame, background, tint
 
-**Bookmarks bar**:
-A row of saved pages above the page, off until the person turns it on.
-_Avoid_: Favorites bar, links toolbar
+**Shelf**:
+The bookmarks as tiles, opened from the ribbon beside the Spaces. Sennit has no bookmarks bar.
+_Avoid_: Bookmarks bar, favorites, library
+
+**Ribbon**:
+The button with a bookmark on it that opens the shelf and saves a tab dropped on it.
+_Avoid_: Bookmark button
 
 **One column**:
 The layout where the address, its buttons and the tabs share one column at the side.

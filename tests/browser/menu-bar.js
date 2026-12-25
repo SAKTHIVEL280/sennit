@@ -2,7 +2,7 @@
 await until("Spaces are ready", () => S.row);
 const bar = document.getElementById("toolbar-menubar"), box = e => e.getBoundingClientRect(), tabs = document.getElementById("sidebar-container");
 gBrowser.selectedTab = await open("One");
-for (const how of [{ edge: "top" }, { edge: "bottom" }, { edge: "left" }, { edge: "right" }, { edge: "left", address: "column" }, { edge: "right", address: "column" }, { edge: "left", address: "column", bookmarks: true }, { edge: "left", address: "column", compact: true }]) {
+for (const how of [{ edge: "top" }, { edge: "bottom" }, { edge: "left" }, { edge: "right" }, { edge: "left", address: "column" }, { edge: "right", address: "column" }, { edge: "left", address: "column", compact: true }]) {
   const name = Object.values(how).join(" ");
   await layout(how, 1280, 800); await wait(how.compact ? 1500 : 400);
   const before = box(gBrowser.selectedBrowser).top;
@@ -16,7 +16,7 @@ for (const how of [{ edge: "top" }, { edge: "bottom" }, { edge: "left" }, { edge
     if (how.address && !how.compact) is(`${name}, always ${always}: the column too`, [box(document.getElementById("nav-bar")).top >= Math.round(box(bar).bottom), Math.round(box(tabs).bottom)], [true, innerHeight]);
     const middle = b => (b.top + b.bottom) / 2, text = bar.querySelector("menu > label.menubar-text, menu > .menu-text, menu > label") ?? bar.querySelector("menu");
     is(`${name}, always ${always}: the menus stand in the middle of the bar`, Math.abs(middle(first) - middle(box(bar))) <= 0.5, true);
-    const below = how.edge == "top" ? document.querySelector("#TabsToolbar .sennit-space-button .sennit-tile") : how.address && !how.compact && how.edge == "left" && !how.bookmarks ? document.querySelector("#PanelUI-menu-button .toolbarbutton-icon") : null;
+    const below = how.edge == "top" ? document.querySelector("#TabsToolbar .sennit-space-button .sennit-tile") : how.address && !how.compact && how.edge == "left" ? document.querySelector("#PanelUI-menu-button .toolbarbutton-icon") : null;
     if (below) is(`${name}, always ${always}: the first menu starts where the icons below it do`, Math.round(box(text).left), Math.round(box(below).left));
     if (!always) await picture(`menu-${name}`);
   }

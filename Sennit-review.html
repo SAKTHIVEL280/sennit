@@ -592,8 +592,8 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>LAY-11</td>
-<td><a href="#layouts">Bookmarks bar</a></td>
-<td>It shows in every layout that has room, what does not fit is in its menu, and turning it off deletes nothing</td>
+<td><a href="#layouts">Shelf of bookmarks</a></td>
+<td>One click or Ctrl+Shift+B opens it in every layout, it works by keyboard alone, and a dropped tab is saved</td>
 <td>In progress</td>
 </tr>
 <tr>
@@ -1421,8 +1421,8 @@ python3 checks/review.py
 <td>Proposed</td>
 </tr>
 <tr>
-<td>The bookmarks bar is off until the person turns it on</td>
-<td>Proposed</td>
+<td>Bookmarks open as a shelf of tiles from a ribbon beside the Spaces</td>
+<td>Proposed, built on 25 December 2026</td>
 </tr>
 <tr>
 <td>Firefox’s bookmarks and screens never overlap with Sennit’s. There is one of each.</td>
@@ -2281,11 +2281,6 @@ python3 checks/review.py
 <td>The address, its buttons, warnings and Ctrl+L</td>
 </tr>
 <tr>
-<td>Bookmarks bar</td>
-<td>Off, on</td>
-<td>The bookmarks themselves</td>
-</tr>
-<tr>
 <td>Compact mode</td>
 <td>Off, on, and what it hides</td>
 <td>Pointer target preference, page zoom, account, pins and shortcuts</td>
@@ -2332,29 +2327,9 @@ python3 checks/review.py
 <li>The icon rail has one fixed width. The chosen width returns when the titles do.</li>
 </ul>
 <h2>One column: only a vertical bar</h2>
-<p><strong>Owner decision, 24 December 2026.</strong> One layout puts everything in the tab column, as in Zen. Only bookmarks stay on top. Zen calls this its single toolbar.</p>
+<p><strong>Owner decision, 24 December 2026.</strong> One layout puts everything in the tab column, as in Zen. Zen calls this its single toolbar.</p>
 <p><strong>Proposed.</strong> From top to bottom the column holds the navigation buttons and menu, the address, the Essentials, the Space’s name, its tabs and the row of Spaces.</p>
-<div><table>
-<thead>
-<tr>
-<th>Bookmarks bar</th>
-<th>Top of the window</th>
-<th>Window buttons</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>On</td>
-<td>Only the bookmarks bar</td>
-<td>At the end of the bookmarks bar</td>
-</tr>
-<tr>
-<td>Off</td>
-<td>A thin strip, as high as a button</td>
-<td>At the end of the strip</td>
-</tr>
-</tbody>
-</table></div>
+<p>A thin strip on top of the page, as high as a button, holds the window buttons at its end.</p>
 <ul>
 <li><strong>The address in the column (owner decision, 25 December 2026).</strong> It shows only the site, as in Zen: <code>example.org</code> in place of <code>https://www.example.org/letters/2026?page=3</code>. A click, Ctrl+L or typing brings all of it, and resting the pointer on it shows it too. <code>http://</code> stays in front of a site that is not protected. Zen shows the whole address there. An address that is no website, such as <code>about:config</code>, stays whole.</li>
 <li>If the site’s name alone is too long, its start is cut and its end stays, because the end says whose site it is.</li>
@@ -2368,7 +2343,7 @@ python3 checks/review.py
 <li>With the column on the right, the strip goes over it, and the same holds for the top bar when the address stands there.</li>
 </ul>
 <p><strong>The X is in the corner (owner decision, 25 December 2026).</strong> In every layout the window buttons end exactly where the window ends, so a pointer thrown into the corner closes the window. The menu, the buttons and the address share one flow, so none can cover another one.</p>
-<p><strong>Bookmarks bar.</strong> It is off at first and works in every layout. With the address on top it is a second line below the address, in the same color, and its first icon stands under the Back button. Bookmarks that do not fit move into a menu at its end. An empty bar says what it is for. The single short row of horizontal tabs with hidden titles has no room for it, so it is not drawn there.</p>
+<p><strong>No bookmarks bar (owner decision, 25 December 2026).</strong> The owner does not want bookmarks to look like a bar across the top. A <strong>ribbon</strong> beside the Spaces opens the <strong>shelf</strong> instead: every bookmark as a tile in the color of its site, with a field that searches titles, addresses, reasons and tags, and one button for each collection. With tabs on top or at the bottom the ribbon stands beside the button of the Space, so it has one place in every layout. <strong>Ctrl+Shift+B</strong> opens the shelf too, also while everything is hidden. Enter opens the first tile found, the arrow keys move between the tiles, and Esc or a click elsewhere closes it. A tab dropped on the ribbon is saved. A right click keeps a bookmark in front, edits or deletes it. What stood in the bar of another browser comes first. A closed shelf takes no room. The shape of the shelf is <strong>Proposed</strong>.</p>
 <h3>The floating address bar</h3>
 <p><strong>Owner decision, 24 December 2026.</strong> In one column, clicking the address opens it large in the middle of the window. The column is too narrow to read or edit a long address.</p>
 <p><strong>Confirmed by the owner on 25 December 2026.</strong> For an hour a click widened the address where it stands, as Zen 1.26 does with its first settings (<code>UrlbarInputBase.mjs</code>, <code>floating-on-type</code>). The owner tried it and wants the bar in the middle, for a click as well as for Ctrl+L.</p>
@@ -2445,7 +2420,7 @@ python3 checks/review.py
 </tr>
 </tbody>
 </table></div>
-<p>With everything in one column the choices are the column, the bookmarks bar, or both. Hiding tab titles is not offered, because the address needs the width.</p>
+<p>With everything in one column the choices are the column, the strip with the window buttons, or both. Hiding tab titles is not offered, because the address needs the width.</p>
 <p><strong>Bringing a bar back.</strong> It slides over the page, which never moves or resizes.</p>
 <ul>
 <li><strong>Order.</strong> A tab column slides in below a top bar that stays. If both are hidden and both come, the top bar lies over the column, so nothing ever covers the address.</li>
@@ -2584,8 +2559,8 @@ python3 checks/review.py
 <td>The whole layout changes. <a href="#layouts">One column</a> also takes the address.</td>
 </tr>
 <tr>
-<td>What should stay on screen? Also offers a bookmarks bar</td>
-<td>Everything, without a bookmarks bar</td>
+<td>What should stay on screen?</td>
+<td>Everything</td>
 <td>The chosen bars hide or appear</td>
 </tr>
 <tr>
@@ -2632,7 +2607,7 @@ python3 checks/review.py
 </table></div>
 <ul>
 <li>Every question has a safe answer selected, so accepting all ten as they are is fine. <strong>Back</strong> keeps every answer.</li>
-<li><strong>Skip setup</strong> starts the browser at once. Answers already given are kept and the rest use the selected answer above. Skipping on the first question without choosing gives tabs on top, nothing hidden, no bookmarks bar and no extension.</li>
+<li><strong>Skip setup</strong> starts the browser at once. Answers already given are kept and the rest use the selected answer above. Skipping on the first question without choosing gives tabs on top, nothing hidden and no extension.</li>
 <li>The answers use the room of the window. Layouts, hidden bars and links are chosen from large pictures.</li>
 <li>Ten is long for a setup. The owner wants every layout choice asked, so each question fits on one screen, needs at most one click and can be skipped. Watch in M8 where testers stop reading.</li>
 <li>Setup never opens by itself again, including after its window is closed halfway. The menu item <strong>Set up Sennit again</strong> and Settings hold every choice.</li>
@@ -2875,7 +2850,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <li>For new navigation use explicit user choice, then a confirmed site rule, then the shortcut’s saved container, then the Space default. When identities disagree, show both names before navigation. Cancel leaves the original page alone.</li>
 <li>Links opened from a page inherit its container. When a site rule conflicts, offer to reopen the destination in the other container. Never transfer a submitted form, session token or cookies between contexts. Stop redirect loops and let the person decide.</li>
 <li>Moving a live tab between Spaces keeps its login and visible badge. Changing identity opens a fresh tab. Never imply that moving a page logs the person out.</li>
-<li>External links open in the selected profile. Offer a chooser for ambiguous work and personal destinations. Private sessions cannot leave persistent widget history or reminders. Keep saving from private windows unavailable in the first build. A private window therefore has no bookmarks bar, no star and no menus for bookmarks and history, and its address bar suggests neither.</li>
+<li>External links open in the selected profile. Offer a chooser for ambiguous work and personal destinations. Private sessions cannot leave persistent widget history or reminders. Keep saving from private windows unavailable in the first build. A private window therefore has no shelf of bookmarks, no star and no menus for bookmarks and history, and its address bar suggests neither.</li>
 <li>Closing the final open page in this Space reveals local Home by default. Sleeping pages still count. Shortcuts alone do not. No placeholder enters tab history. Ctrl+Shift+T restores only an eligible tab in its original context. If the original Space or container is missing, stop and ask before opening a fresh page. Deleted profiles and closed private sessions have no recovery path through normal undo. Ctrl+W on an empty view does nothing, on a Home overlay dismisses it, and on a real new tab requests a normal close. Follow the <a href="#home">Home decision table</a> for each case. Alt+F4 requests a window close. Last-tab exit is optional and requires every Space in this window to be empty, reflecting <a href="https://connect.mozilla.org/t5/ideas/when-closing-the-last-open-tab-firefox-could-default-to-a-home/idi-p/116">last-tab feedback</a>.</li>
 </ul>
 <h3>Tab groups</h3>
@@ -2941,7 +2916,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 </tr>
 <tr>
 <td>Window</td>
-<td>Tab position, address in the tab column, <a href="#layouts">floating address bar</a>, bookmarks bar, compact mode and what it hides, spacing, corners, width of the tab column, Essentials look and names, close button, Home and Pick up here buttons</td>
+<td>Tab position, address in the tab column, <a href="#layouts">floating address bar</a>, compact mode and what it hides, spacing, corners, width of the tab column, Essentials look and names, close button, Home and Pick up here buttons</td>
 </tr>
 <tr>
 <td>Home</td>

@@ -299,7 +299,7 @@ export const Bookmarks = {
   /** Every folder with its depth, in the order Firefox shows them. */
   async folders() {
     const { toolbarGuid, menuGuid, unfiledGuid } = lazy.PlacesUtils.bookmarks;
-    const own = { [toolbarGuid]: "Bookmarks bar", [menuGuid]: "Bookmarks menu", [unfiledGuid]: "Other bookmarks" };
+    const own = { [toolbarGuid]: "In front on the shelf", [menuGuid]: "Bookmarks menu", [unfiledGuid]: "Other bookmarks" };
     const db = await lazy.PlacesUtils.promiseDBConnection();
     const rows = await db.executeCached(
       `WITH RECURSIVE folder(id, guid, title, depth, position) AS (

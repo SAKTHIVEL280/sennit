@@ -11,8 +11,10 @@
   const { Bookmarks } = ChromeUtils.importESModule("resource:///modules/sennit/Bookmarks.sys.mjs");
   const { BookmarkFiles } = ChromeUtils.importESModule("resource:///modules/sennit/BookmarkFiles.sys.mjs");
   const { Containers } = ChromeUtils.importESModule("resource:///modules/sennit/Containers.sys.mjs");
-  const { h, button, library, spaces } = gSennit;
+  const { h, icon, button, library, spaces } = gSennit;
 
+  const TAB = "application/x-moz-tabbrowser-tab";
+  const ACROSS = 4; // tiles in one row of the shelf, as in spaces.css
   const AT_ONCE = 100; // rows drawn before "Show more"
   const LARGEST_FILE = 100 * 1024 * 1024;
 
@@ -113,6 +115,178 @@
           ["Add to a collection", () => this.edit(bookmark, { focus: "collection" })],
         ]
       );
+    },
+
+    // The shelf: bookmarks as tiles, one click away in every layout. It takes no room while it is closed.
+
+    /** The button that opens it. A tab dropped on it is saved. A private window has none. */
+    ribbon() {
+      if (gSennit.private.isOn) {
+        return [];
+      }
+      const one = h(
+        "button",
+        { class: "sennit-ribbon", title: "Bookmarks (Ctrl+Shift+B)", "aria-label": "Bookmarks", "aria-expanded": "false", onclick: () => this.toggleShelf() },
+        icon("bookmark", 18)
+      );
+      const dragged = event => event.dataTransfer.mozGetDataAt(TAB, 0);
+      one.addEventListener("dragover", event => {
+        if (dragged(event)) {
+          event.preventDefault();
+          event.stopPropagation();
+          one.classList.add("over");
+        }
+      });
+      one.addEventListener("dragleave", () => one.classList.remove("over"));
+      one.addEventListener("drop", event => {
+        one.classList.remove("over");
+        if (dragged(event)) {
+          event.preventDefault();
+          event.stopPropagation();
+          this.saveTabs([dragged(event)]);
+        }
+      });
+      return [one];
+    },
+
+    toggleShelf() {
+      return this.shelf ? this.closeShelf() : this.openShelf();
+    },
+
+    closeShelf() {
+      this.shelf?.remove();
+      this.shelf = null;
+      document.querySelectorAll(".sennit-ribbon").forEach(one => one.setAttribute("aria-expanded", "false"));
+    },
+
+    async openShelf(show = "all") {
+      await Bookmarks.start();
+      const all = await collections();
+      this.closeShelf();
+      gSennit.customize.close();
+      const front = PlacesUtils.bookmarks.toolbarGuid; // Firefox's bar. What stood there in another browser comes first here.
+      const find = h("input", { class: "sennit-field", type: "search", placeholder: "Find a bookmark", "aria-label": "Find a bookmark" });
+      const results = h("div", { class: "tiles" });
+      const none = h("p", { class: "note", role: "status" });
+      const kinds = h(
+        "div",
+        { class: "kinds" },
+        ...[["all", "All"], ["unread", "Read later"], ...all.map(c => [c.id, c.title])].map(([id, name]) =>
+          h("button", { type: "button", dir: "auto", "aria-pressed": String(id == show), onclick: event => ((show = id), [...kinds.children].forEach(k => k.setAttribute("aria-pressed", String(k == event.target))), draw()) }, name)
+        )
+      );
+      const go = (bookmark, event) => {
+        this.closeShelf();
+        this.visit(bookmark, event);
+      };
+      const menu = (bookmark, event) => {
+        const kept = bookmark.folder == front;
+        const change = async (text, wanted) => {
+          await library.did(text, Bookmarks.change(bookmark, wanted));
+          draw();
+        };
+        spaces.openPopup(
+          [
+            kept
+              ? gSennit.item("Do not keep in front", () => change("No longer in front", { folder: PlacesUtils.bookmarks.unfiledGuid }))
+              : gSennit.item("Keep in front", () => change("It stays in front now", { folder: front })),
+            gSennit.item("Edit bookmark", () => (this.closeShelf(), this.edit(bookmark))),
+            gSennit.item("Delete bookmark", () => (this.closeShelf(), this.remove(bookmark, () => {}))),
+          ],
+          event.currentTarget,
+          event
+        );
+      };
+      const tileOf = bookmark => {
+        const { url, title, reason } = bookmark;
+        const name = title || hostOf(url);
+        const element = h(
+          "button",
+          {
+            type: "button",
+            title: [name, url, reason].filter(Boolean).join("\n"),
+            onclick: event => go(bookmark, event),
+            onauxclick: event => event.button == 1 && go(bookmark, event),
+            oncontextmenu: event => menu(bookmark, event),
+          },
+          h("img", { src: `page-icon:${url}`, alt: "" }),
+          h("span", { dir: "auto" }, name)
+        );
+        gSennit.colorTile(element, `page-icon:${url}`);
+        return element;
+      };
+      let turn = 0;
+      const draw = async () => {
+        const mine = ++turn;
+        const found = await Bookmarks.list({ search: find.value, ...(show == "unread" ? { unread: true } : show != "all" && { collection: show }) });
+        if (mine != turn) {
+          return; // Someone typed on.
+        }
+        const sorted = [...found.filter(b => b.folder == front), ...found.filter(b => b.folder != front)];
+        results.replaceChildren(...sorted.slice(0, AT_ONCE).map(tileOf));
+        results.hidden = !found.length;
+        none.hidden = !!found.length;
+        none.textContent = find.value.trim() ? "Nothing found." : show == "all" ? "Drag a tab onto the ribbon, or press Ctrl+D on a page. It stands here from then on." : "Nothing here yet.";
+      };
+      find.addEventListener("input", draw);
+      const tab = gBrowser.selectedTab;
+      this.shelf = h(
+        "div",
+        { id: "sennit-shelf", popover: "manual", role: "dialog", "aria-label": "Bookmarks", onkeydown: event => this.moveOnShelf(event, find, results) },
+        find,
+        kinds,
+        results,
+        none,
+        h(
+          "div",
+          { class: "foot" },
+          button("Save this page", () => (this.closeShelf(), this.savePage()), { disabled: !isWeb(tab.linkedBrowser.currentURI.spec) }),
+          button("All bookmarks", () => (this.closeShelf(), this.open()))
+        )
+      );
+      const { shelf } = this;
+      await draw();
+      if (this.shelf != shelf) {
+        return; // It was closed while the bookmarks were read.
+      }
+      document.body.append(shelf);
+      shelf.showPopover();
+      shelf.style.minHeight = `${shelf.offsetHeight}px`; // Its field stays where it is while someone types.
+      gSennit.fade(shelf);
+      document.querySelectorAll(".sennit-ribbon").forEach(one => one.setAttribute("aria-expanded", "true"));
+      find.focus();
+      // A click anywhere else closes it. A click on its own button does so by itself, and its menu belongs to it.
+      const away = event => {
+        if (!shelf.isConnected) {
+          window.removeEventListener("mousedown", away, true);
+        } else if (!shelf.contains(event.target) && !event.target.closest?.(".sennit-ribbon, menupopup")) {
+          this.closeShelf();
+        }
+      };
+      window.addEventListener("mousedown", away, true);
+    },
+
+    /** Down leads from the field to the tiles, the arrows move between them, Enter opens the first one found. */
+    moveOnShelf(event, find, results) {
+      const tiles = [...results.children];
+      const at = tiles.indexOf(document.activeElement);
+      const side = gSennit.root.matches(":-moz-locale-dir(rtl)") ? -1 : 1;
+      if (event.key == "Escape") {
+        event.preventDefault();
+        this.closeShelf();
+        document.querySelectorAll(".sennit-ribbon").forEach(one => one.checkVisibility() && one.focus());
+      } else if (document.activeElement == find && event.key == "Enter" && !event.isComposing) {
+        tiles[0]?.click();
+      } else if (document.activeElement == find && event.key == "ArrowDown") {
+        event.preventDefault();
+        tiles[0]?.focus();
+      } else if (at >= 0) {
+        const step = { ArrowLeft: -side, ArrowRight: side, ArrowUp: -ACROSS, ArrowDown: ACROSS }[event.key];
+        if (step) {
+          event.preventDefault();
+          (tiles[at + step] ?? (step < 0 ? find : tiles.at(-1))).focus();
+        }
+      }
     },
 
     // The list

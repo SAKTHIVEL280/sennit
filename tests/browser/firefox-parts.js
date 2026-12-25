@@ -1,6 +1,6 @@
 // DSN-01: where a person can end up in Firefox's own way to do what Sennit does, they meet Sennit's instead.
 const byId = id => document.getElementById(id), shown = id => { const e = byId(id); return !!e && getComputedStyle(e).display != "none"; };
-await layout({ edge: "right", bookmarks: true }, 1280, 800);
+await layout({ edge: "right" }, 1280, 800);
 
 // The panel "Customize sidebar" and the way to it
 const strip = byId("toolbar-context-customize-sidebar");
@@ -26,7 +26,7 @@ is("no spacing, bars or themes of Firefox", ["customization-uidensity-button", "
 is("no sidebars, library or bookmarks menu of Firefox", ["sidebar-button", "library-button", "bookmarks-menu-button"].filter(id => shown(`wrapper-${id}`)), []);
 is("other buttons are there", ["print-button", "screenshot-button"].every(id => shown(`wrapper-${id}`)), true);
 await gCustomizeMode.reset(); await wait(500); gCustomizeMode.exit(); await until("it closes", () => !document.documentElement.hasAttribute("customizing")); await wait(800);
-is("Restore Defaults leaves the layout", [gSennit.now.edge, gSennit.now.bookmarks, Services.prefs.getBoolPref("sidebar.position_start"), byId("PersonalToolbar").collapsed], ["right", true, false, false]);
+is("Restore Defaults leaves the layout", [gSennit.now.edge, Services.prefs.getBoolPref("sidebar.position_start"), byId("PersonalToolbar").getBoundingClientRect().height], ["right", false, 0]);
 const column = byId("sidebar-container").getBoundingClientRect(); is("on the screen too", Math.round(column.right), 1280);
 is("and the Home button", !!byId("home-button")?.getBoundingClientRect().width, true); await picture("after");
 

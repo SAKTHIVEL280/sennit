@@ -17,7 +17,7 @@ Use the [layout specification](layouts.md) for the required combinations. Compac
 | Part | What can be changed |
 | --- | --- |
 | Space | Name, icon, logins, up to three theme colors with direction and strength, pattern, light or dark |
-| Window | Tab position, address in the tab column, [floating address bar](layouts.md), bookmarks bar, compact mode and what it hides, spacing, corners, width of the tab column, Essentials look and names, close button, Home and Pick up here buttons |
+| Window | Tab position, address in the tab column, [floating address bar](layouts.md), compact mode and what it hides, spacing, corners, width of the tab column, Essentials look and names, close button, Home and Pick up here buttons |
 | Home | [Background, pattern, lettering, spacing and width](home.md), and every card with its style, size and color |
 | Links | Whether links open in [Peek](product.md), and where Peek appears |
 

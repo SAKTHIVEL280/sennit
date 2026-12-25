@@ -1,15 +1,15 @@
 // CUS-09, CUS-10: Essentials, the close button, the Home button, and light or dark for one Space.
 // The sections of Sennit Settings, drawn in the window itself, so that a tab can stay in front. customize.js opens the real page.
 let stop = null;
-const section = async part => {
+const section = async (...parts) => {
   stop?.(); document.getElementById("test-section")?.remove();
   const inside = gSennit.h("div", {}), box = gSennit.h("div", { id: "test-section", style: "position: fixed; inset: 0 0 auto auto; width: 0; height: 0; overflow: hidden" }, gSennit.undoButton(), inside);
   document.getElementById("tabbrowser-tabbox").append(box);
-  stop = gSennit.keepDrawn(inside, () => gSennit.choices[part](window)); await wait(300);
+  stop = gSennit.keepDrawn(inside, () => parts.flatMap(part => gSennit.choices[part](window))); await wait(300);
 };
 const body = () => document.getElementById("test-section");
 const pick = async (key, words) => {
-  const one = [...body().querySelectorAll("label")].find(l => l.textContent.trim() == words && l.querySelector(`input[data-key^="${key}"]`));
+  const one = [...body().querySelectorAll("label")].find(l => l.querySelector("input + span")?.firstChild.data == words && l.querySelector(`input[data-key^="${key}"]`));
   one ? one.querySelector("input").click() : bad.push(`no choice ${words} in ${key}`);
   await wait(300);
 };
@@ -19,7 +19,7 @@ const css = (e, name) => getComputedStyle(e)[name], back = tab => tab.querySelec
 await layout({ edge: "left" }, 1280, 800);
 const first = await open("Reading"), second = await open("Desk"), other = await open("Notes"); gBrowser.selectedTab = other; await wait(300);
 gBrowser.pinTab(first); await wait(400);
-await section("window");
+await section("tabs", "address");
 const plain = css(back(first), "backgroundColor");
 await pick("essentials", "Site color");
 await until("the Essential takes the color of its site", () => css(back(first), "backgroundColor") != plain); await picture("site-color");
@@ -34,7 +34,7 @@ await undo(); await undo(); is("undo twice brings the gray back", css(back(first
 
 const label = first.querySelector(".tab-label-container"), seen = e => e.getBoundingClientRect().width > 4 && css(e, "display") != "none";
 is("one Essential shows its icon only", seen(label), false);
-await pick("names", "Show names of one or two Essentials"); is("and its name when asked", [seen(label), first.querySelector(".tab-label").textContent], [true, "Reading"]); await picture("names");
+await pick("names", "Names of Essentials"); is("and its name when asked", [seen(label), first.querySelector(".tab-label").textContent], [true, "Reading"]); await picture("names");
 const [icon, name, box] = [first.querySelector(".tab-icon-image"), first.querySelector(".tab-label"), back(first)].map(e => e.getBoundingClientRect());
 is("8 px beside its icon", Math.round(name.left - icon.right), 8); is("both in the middle", Math.abs(icon.left + name.right - box.left - box.right) <= 2, true);
 first.label = "A very long name of a website that has no room here"; await wait(200); await picture("long-name");
@@ -69,5 +69,4 @@ is("another Space follows Windows", [S.now.name, isDark(window), frame() > 200],
 S.switchTo(personal); await wait(600); is("and back it is dark again", isDark(window), true);
 const extra = OpenBrowserWindow(); await wait(2500); is("a second window in this Space is dark too", [extra.gSennit.spaces.now.id == personal.id, isDark(extra)], [true, true]); extra.close();
 await section("look"); await pick("light", "Like Windows"); await wait(300); is("Like Windows ends it", isDark(window), false); await undo(); is("Undo brings it back", isDark(window), true);
-document.querySelector('#test-section [data-key="edit-space"]').click(); await wait(400); is("name, icon and logins are one click away", [!!document.getElementById("sennit-sheet"), document.getElementById("sennit-name")?.value], [true, personal.name]);
 await layout({}, 1280, 800);

@@ -17,7 +17,6 @@
   #toolbar-menubar,
   #TabsToolbar,
   #nav-bar,
-  #PersonalToolbar,
   #tabbrowser-tabbox,
   #sennit-home,
   #sennit-sheet
@@ -55,7 +54,6 @@
 #toolbar-menubar,
 #TabsToolbar,
 #nav-bar,
-#PersonalToolbar,
 #sennit-home,
 #sennit-sheet {
   --sennit-color-hover: var(--sennit-color-frame-hover);
@@ -108,6 +106,7 @@
 .sennit-space-button,
 .sennit-space,
 .sennit-more,
+.sennit-ribbon,
 .sennit-add {
   appearance: none;
   border: 0;
@@ -187,8 +186,180 @@
       }
     }
 
-    > :not(.sennit-space-button) {
+    flex-direction: column;
+
+    > :not(.sennit-space-button, .sennit-ribbon) {
       display: none;
+    }
+  }
+}
+
+/* The way to the shelf of bookmarks. It takes a dragged tab, too. */
+.sennit-ribbon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--sennit-control-height);
+  height: var(--sennit-control-height);
+
+  &.over,
+  &[aria-expanded="true"],
+  &[aria-expanded="true"]:hover {
+    background-color: var(--sennit-color-text);
+    color: var(--sennit-color-frame);
+  }
+
+  #tabbrowser-tabs > & {
+    align-self: center;
+    margin-inline-end: var(--sennit-space-1);
+  }
+
+  #tabbrowser-tabs:not([orient="horizontal"]) > & {
+    display: none;
+  }
+}
+
+/* The shelf: bookmarks as tiles in the colors of their sites, just beside the button that opens it */
+#sennit-shelf {
+  position: fixed;
+  inset: auto auto 52px var(--sennit-space-2);
+  box-sizing: border-box;
+  width: 376px;
+  max-width: calc(100vw - 16px);
+  max-height: min(520px, 100vh - 68px);
+  margin: 0;
+  padding: var(--sennit-space-3);
+  border: 0;
+  border-radius: calc(var(--sennit-radius-card) * 1.5);
+  background: var(--sennit-color-surface);
+  color: var(--sennit-color-text);
+  box-shadow: var(--sennit-shadow-raised);
+  --sennit-color-hover: var(--sennit-lifted-hover);
+  font: var(--sennit-weight-regular) var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
+
+  &:popover-open {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sennit-space-3);
+  }
+
+  :root[sennit-edge="right"] & {
+    inset: auto var(--sennit-space-2) 52px auto;
+  }
+
+  :root[sennit-edge="top"] & {
+    inset: 44px auto auto var(--sennit-space-2);
+  }
+
+  .kinds {
+    flex: none;
+    display: flex;
+    gap: var(--sennit-space-1);
+    overflow: auto hidden;
+    scrollbar-width: none;
+
+    > button {
+      appearance: none;
+      flex: none;
+      max-width: 180px;
+      height: 28px;
+      margin: 0;
+      padding: 0 10px;
+      border: 0;
+      border-radius: var(--sennit-radius-control);
+      background: none;
+      color: inherit;
+      font: inherit;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+
+      &:hover {
+        background: var(--sennit-color-hover);
+      }
+
+      &[aria-pressed="true"] {
+        background: var(--sennit-color-text);
+        color: var(--sennit-color-surface);
+      }
+    }
+  }
+
+  .tiles {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: 84px;
+    align-content: start;
+    gap: var(--sennit-space-2);
+    margin: 0;
+    padding: 2px;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sennit-color-control-border) transparent;
+
+    > button {
+      appearance: none;
+      min-width: 0;
+      display: grid;
+      grid-template-rows: 1fr auto;
+      justify-items: center;
+      align-items: center;
+      gap: var(--sennit-space-1);
+      margin: 0;
+      padding: var(--sennit-space-3) 6px var(--sennit-space-2);
+      border: 0;
+      border-radius: var(--sennit-radius-card);
+      background: var(--sennit-site-frame, var(--sennit-color-hover));
+      color: var(--sennit-site-text, inherit);
+      font: inherit;
+      font-size: var(--sennit-text-small);
+      line-height: var(--sennit-line-small);
+
+      &:hover {
+        background: var(--sennit-site-hover, var(--sennit-color-divider));
+      }
+
+      > img {
+        width: 24px;
+        height: 24px;
+        -moz-context-properties: fill; /* The globe of a site without an icon */
+        fill: currentColor;
+      }
+
+      > span {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+  }
+
+  :is(.kinds, .tiles) > button:focus-visible {
+    outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
+    outline-offset: 0;
+  }
+
+  .note {
+    flex: 1;
+    margin: 0;
+    color: var(--sennit-color-text-muted);
+  }
+
+  .foot {
+    flex: none;
+    display: flex;
+    justify-content: space-between;
+    gap: var(--sennit-space-2);
+  }
+
+  @media (forced-colors) {
+    border: 1px solid CanvasText;
+
+    .tiles > button {
+      border: 1px solid ButtonBorder;
     }
   }
 }

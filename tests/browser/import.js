@@ -1,6 +1,6 @@
 // CUS-10: every way to bring data from another browser opens the same window, over the section it belongs to.
 const { MigrationUtils } = ChromeUtils.importESModule("resource:///modules/MigrationUtils.sys.mjs");
-await layout({ bookmarks: true }, 1280, 800);
+await layout({}, 1280, 800);
 is("the test sees no browser of this computer", Services.dirsvc.get("Home", Ci.nsIFile).path.endsWith("-home"), true);
 const page = () => gBrowser.contentDocument, dialog = () => page()?.getElementById("migrationWizardDialog");
 const look = async from => {
@@ -12,7 +12,7 @@ const look = async from => {
   dialog().close(); await wait(200);
 };
 MigrationUtils.showMigrationWizard(window, { entrypoint: MigrationUtils.MIGRATION_ENTRYPOINTS.BOOKMARKS_TOOLBAR }); await look("bar");
-[...page().querySelectorAll("button, moz-button")].find(b => b.textContent == "Import from another browser").click(); await look("settings");
+[...page().querySelectorAll("button, moz-button")].find(b => b.textContent == "Import").click(); await look("settings");
 
 // Without a key for Google's list there are no warnings, so no switch may promise them.
 openPreferences("privacy"); const said = await until("Settings says what is missing", () => page().querySelector("#sennitNoWarnings")); await wait(600);

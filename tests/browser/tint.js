@@ -11,7 +11,7 @@ const token = name => { probe.style.color = `var(--sennit-color-${name})`; retur
 const menuBar = by("toolbar-menubar"); is("the menu bar is hidden at first", menuBar.hasAttribute("autohide"), true);
 const tab = await open("One"); gBrowser.selectedTab = tab;
 const inner = () => { const page = by("tabbrowser-tabpanels").getBoundingClientRect(), b = gBrowser.selectedBrowser.getBoundingClientRect(); return [b.left - page.left, b.top - page.top, page.right - b.right, page.bottom - b.bottom]; };
-const LAYOUTS = { top: { edge: "top" }, bottom: { edge: "bottom" }, left: { edge: "left" }, right: { edge: "right" }, column: { edge: "left", address: "column", bookmarks: true } };
+const LAYOUTS = { top: { edge: "top" }, bottom: { edge: "bottom" }, left: { edge: "left" }, right: { edge: "right" }, column: { edge: "left", address: "column" } };
 const THEMES = { blue: { color: "blue", theme: {} }, none: { theme: { strength: 0 } }, strong: { theme: { colors: ["#b3261e"], strength: 88 } }, blend: { theme: { colors: BLENDS.Dawn, strength: 60, pattern: "dots" } } };
 /** The same styles can still be drawn from another corner. So this looks at the pixels on both sides of every edge. */
 const seams = async (name, pairs) => {
@@ -24,7 +24,7 @@ for (const [edge, saved] of Object.entries(LAYOUTS)) for (const dark of [0, 1]) 
   for (const [name, change] of Object.entries(THEMES)) {
     await theme(change); const at = `${edge} ${dark ? "dark" : "light"} ${name}`;
     menuBar.removeAttribute("inactive"); await wait(80);
-    const parts = ["toolbar-menubar", "nav-bar", "tabbrowser-tabbox", ["top", "bottom"].includes(edge) ? "TabsToolbar" : "sidebar-container", ...(saved.bookmarks ? ["PersonalToolbar"] : [])];
+    const parts = ["toolbar-menubar", "nav-bar", "tabbrowser-tabbox", ["top", "bottom"].includes(edge) ? "TabsToolbar" : "sidebar-container"];
     const first = ground(by("nav-bar"));
     for (const part of parts) { is(`${at}: ${part} is a part of the one ground`, ground(by(part)), first); }
     menuBar.setAttribute("inactive", "true");

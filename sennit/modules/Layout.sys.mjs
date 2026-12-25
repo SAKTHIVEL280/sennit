@@ -10,7 +10,6 @@ const PREF = "sennit.layout";
 const CHOICES = {
   edge: ["top", "bottom", "left", "right"],
   address: ["bar", "column"],
-  bookmarks: [false, true],
   compact: [false, true],
   hide: ["both", "tabs", "bar", "titles"],
   spacing: ["comfortable", "dense", "touch"],

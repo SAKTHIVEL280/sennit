@@ -331,6 +331,7 @@
   gSennit.customize = {
     open() {
       this.close();
+      gSennit.bookmarks.closeShelf();
       const { root, spaces } = gSennit;
       spaces.closeForm();
       gSennit.home.edit(false);

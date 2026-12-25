@@ -92,7 +92,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | LAY-02 | Compact mode with any edge | Every hidden command has a visible route | In progress |
 | LAY-09 | [Hidden tabs and top bar that come back on hover](layouts.md) | Every choice works by pointer, keyboard and touch, and no prompt, warning or recording sign is ever hidden | In progress |
 | LAY-10 | [Address and buttons in the tab column](layouts.md) | Every command, prompt and warning of the top bar works from the column, the end of a long site name stays visible, and the window buttons are always reachable | In progress |
-| LAY-11 | [Bookmarks bar](layouts.md) | It shows in every layout that has room, what does not fit is in its menu, and turning it off deletes nothing | In progress |
+| LAY-11 | [Shelf of bookmarks](layouts.md) | One click or Ctrl+Shift+B opens it in every layout, it works by keyboard alone, and a dropped tab is saved | In progress |
 | LAY-12 | [Floating address bar](layouts.md) | It opens by click, Ctrl+L and typing without losing a letter, also with an input method such as Japanese. The tabs darken behind it, every row works by keyboard, and no key meant for it can answer a permission prompt. | In progress |
 | LAY-03 | Comfortable, dense and touch spacing | Works independently of compact mode | In progress |
 | LAY-04 | Overflow and all-tabs search | 100 tabs stay reachable and the selected tab stays visible | In progress |
@@ -281,7 +281,7 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | In one column they stay visible in a thin strip on top, unlike in Zen | Proposed |
 | With the floating address bar a new tab begins with its address and comes into being with Enter, as in Zen | Decided by the owner on 25 December 2026 |
 | The floating address bar is used only in one column unless the person chooses otherwise | Proposed |
-| The bookmarks bar is off until the person turns it on | Proposed |
+| Bookmarks open as a shelf of tiles from a ribbon beside the Spaces | Proposed, built on 25 December 2026 |
 | Firefox’s bookmarks and screens never overlap with Sennit’s. There is [one of each](engineering/architecture.md). | Decided by the owner |
 | Firefox keeps the bookmarks and Sennit’s library adds the reason, collections and next step | Chosen by the agent to meet the row above |
 | M1 to M9 are built one after another and tested in batches of about four milestones. Windows results count only from those tests. | Decided by the owner |

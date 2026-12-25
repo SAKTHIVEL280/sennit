@@ -10,7 +10,7 @@ await PlacesUtils.history.insert({ url: url(`${WORD} visit`), title: `${WORD} vi
 gBrowser.removeTab(await open(`${WORD} closed`)); await wait(300);
 const { FormHistory } = ChromeUtils.importESModule("resource://gre/modules/FormHistory.sys.mjs");
 await FormHistory.update({ op: "bump", source: (await (ChromeUtils.importESModule("moz-src:///toolkit/components/search/SearchService.sys.mjs").SearchService).getDefault()).name, fieldname: "searchbar-history", value: `${WORD} search` });
-Services.prefs.setStringPref("sennit.layout", JSON.stringify({ edge: "left", bookmarks: true }));
+Services.prefs.setStringPref("sennit.layout", JSON.stringify({ edge: "left" }));
 
 const secret = OpenBrowserWindow({ private: true }); await wait(3000);
 const text = () => {
@@ -53,7 +53,7 @@ is("and says why", secret.document.querySelector("#sennit-message span")?.textCo
 is("there is no star", !!secret.document.getElementById("star-button-box")?.checkVisibility(), false);
 secret.gBrowser.removeTab(tab); await wait(300);
 const closed = SessionStore.getClosedWindowCount();
-is("the normal window keeps its bookmarks bar", [document.documentElement.hasAttribute("sennit-bookmarks"), document.getElementById("PersonalToolbar").checkVisibility()], [true, true]);
+is("only the normal window has the shelf", [secret.document.querySelectorAll(".sennit-ribbon").length, document.querySelector("#sennit-spaces .sennit-ribbon").checkVisibility()], [0, true]);
 gURLBar.search(WORD); await wait(1200);
 is("and its suggestions", [...document.querySelectorAll(".urlbarView-row")].filter(row => row.textContent.includes(WORD)).length > 3, true);
 gURLBar.search("marigold s"); await wait(1200);

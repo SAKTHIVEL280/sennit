@@ -14,7 +14,6 @@ Five choices keep the menus short. The first one limits the second, the rest are
 | --- | --- | --- |
 | Tab position | Top, bottom, left, right | Open pages, group hierarchy, active item and reading order |
 | Address | In a bar on top, or in the tab column when tabs are on the left or right | The address, its buttons, warnings and Ctrl+L |
-| Bookmarks bar | Off, on | The bookmarks themselves |
 | Compact mode | Off, on, and what it hides | Pointer target preference, page zoom, account, pins and shortcuts |
 | Spacing | Comfortable, dense, touch | Which controls exist and what they do |
 
@@ -42,14 +41,11 @@ These are the numbers of the approved [clickable design](../design/screens.html)
 
 ## One column: only a vertical bar
 
-**Owner decision, 24 December 2026.** One layout puts everything in the tab column, as in Zen. Only bookmarks stay on top. Zen calls this its single toolbar.
+**Owner decision, 24 December 2026.** One layout puts everything in the tab column, as in Zen. Zen calls this its single toolbar.
 
 **Proposed.** From top to bottom the column holds the navigation buttons and menu, the address, the Essentials, the Space’s name, its tabs and the row of Spaces.
 
-| Bookmarks bar | Top of the window | Window buttons |
-| --- | --- | --- |
-| On | Only the bookmarks bar | At the end of the bookmarks bar |
-| Off | A thin strip, as high as a button | At the end of the strip |
+A thin strip on top of the page, as high as a button, holds the window buttons at its end.
 
 - **The address in the column (owner decision, 25 December 2026).** It shows only the site, as in Zen: `example.org` in place of `https://www.example.org/letters/2026?page=3`. A click, Ctrl+L or typing brings all of it, and resting the pointer on it shows it too. `http://` stays in front of a site that is not protected. Zen shows the whole address there. An address that is no website, such as `about:config`, stays whole.
 - If the site’s name alone is too long, its start is cut and its end stays, because the end says whose site it is.
@@ -64,7 +60,7 @@ These are the numbers of the approved [clickable design](../design/screens.html)
 
 **The X is in the corner (owner decision, 25 December 2026).** In every layout the window buttons end exactly where the window ends, so a pointer thrown into the corner closes the window. The menu, the buttons and the address share one flow, so none can cover another one.
 
-**Bookmarks bar.** It is off at first and works in every layout. With the address on top it is a second line below the address, in the same color, and its first icon stands under the Back button. Bookmarks that do not fit move into a menu at its end. An empty bar says what it is for. The single short row of horizontal tabs with hidden titles has no room for it, so it is not drawn there.
+**No bookmarks bar (owner decision, 25 December 2026).** The owner does not want bookmarks to look like a bar across the top. A **ribbon** beside the Spaces opens the **shelf** instead: every bookmark as a tile in the color of its site, with a field that searches titles, addresses, reasons and tags, and one button for each collection. With tabs on top or at the bottom the ribbon stands beside the button of the Space, so it has one place in every layout. **Ctrl+Shift+B** opens the shelf too, also while everything is hidden. Enter opens the first tile found, the arrow keys move between the tiles, and Esc or a click elsewhere closes it. A tab dropped on the ribbon is saved. A right click keeps a bookmark in front, edits or deletes it. What stood in the bar of another browser comes first. A closed shelf takes no room. The shape of the shelf is **Proposed**.
 
 ### The floating address bar
 
@@ -104,7 +100,7 @@ Compact mode gives the space to the page. The person chooses what hides, as in [
 | Top bar | The tabs |
 | Tab titles | An icon rail on the side, or one short row on top |
 
-With everything in one column the choices are the column, the bookmarks bar, or both. Hiding tab titles is not offered, because the address needs the width.
+With everything in one column the choices are the column, the strip with the window buttons, or both. Hiding tab titles is not offered, because the address needs the width.
 
 **Bringing a bar back.** It slides over the page, which never moves or resizes.
 

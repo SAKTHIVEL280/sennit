@@ -6,6 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- A ribbon beside the Spaces opens the shelf: bookmarks as tiles in the colors of their sites, with search and collections. It replaces the bookmarks bar. Seen in Firefox for Linux, not yet in Windows. (LAY-11)
 - Customize is a small window above the Spaces with a field of colors to drag in. Seen in Firefox for Linux, not yet in Windows. (CUS-10)
 - Sennit Settings shows the browser as a small picture. A click on a part opens its settings beside it. Seen in Firefox for Linux, not yet in Windows. (CUS-10)
 - Three designs for Home to choose from: Tiles, Open and Joined. Seen in Firefox for Linux, not yet in Windows. (HOM-15)

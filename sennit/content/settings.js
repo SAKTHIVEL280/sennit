@@ -176,8 +176,10 @@
       }
     };
     show("sennit");
+    let searching = false;
     document.addEventListener("paneshown", ({ detail: { category } }) => {
-      if (category != "paneSearchResults") {
+      searching = category == "paneSearchResults";
+      if (!searching) {
         shown = category;
         show(isOurs(category) ? "sennit" : "engine");
       }
@@ -186,7 +188,7 @@
     const { gotoPref } = window;
     const field = document.getElementById("searchInput");
     window.gotoPref = (category, reason) => {
-      const cleared = category == "paneSync" && !field.value;
+      const cleared = searching && category == "paneSync" && !field.value;
       return gotoPref(cleared ? shown : category, reason ?? (category ? "Click" : "Initial"));
     };
   };

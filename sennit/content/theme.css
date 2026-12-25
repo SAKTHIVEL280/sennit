@@ -98,15 +98,6 @@ body {
   border-block-end: var(--sennit-border-width) solid transparent;
 }
 
-#PersonalToolbar {
-  border-block-end: var(--sennit-border-width) solid transparent;
-
-  :root[sennit] & {
-    --bookmark-block-padding: calc((var(--sennit-control-height) - var(--sennit-line-body)) / 2);
-    padding-inline-start: calc(var(--sennit-control-height) / 2); /* The first icon is under the one of Back. */
-  }
-}
-
 .tab-background,
 .tabbrowser-tab .tab-label-container {
   transition: background-color var(--sennit-duration-fast) var(--sennit-ease-fade);
@@ -535,11 +526,12 @@ body {
 }
 
 /* Firefox's own ways to change what View → Layout and Customize change, its list of open pages, its buttons for the
-   sidebar and bookmarks that Sennit has itself, and the help, forms and offers on Mozilla's websites. */
+   sidebar and bookmarks that Sennit has itself, its bookmarks bar, and the help, forms and offers on Mozilla's websites. */
 #toolbar-context-toggle-vertical-tabs,
 #toolbar-context-turn-on-vertical-tabs,
 #sidebarRevampSeparator,
 #toggle_PersonalToolbar,
+#PersonalToolbar,
 #firefox-view-button,
 #wrapper-firefox-view-button,
 :root[customizing] #personal-toolbar-empty,
@@ -686,10 +678,6 @@ body {
     grid-area: 2 / 1 / 3 / -1;
   }
 
-  #PersonalToolbar {
-    grid-area: 3 / 1 / 4 / -1;
-  }
-
   #TabsToolbar {
     grid-area: 5 / 1 / 6 / -1;
   }
@@ -711,14 +699,9 @@ body {
   margin-inline-end: calc(2px - var(--sennit-space-2));
 }
 
-/* One column: the address and its buttons stand above the tabs. A strip on top holds the window buttons, or the bookmarks
-   with the window buttons at their end. */
+/* One column: the address and its buttons stand above the tabs. A strip on top holds the window buttons. */
 :root[sennit][sennit-column] {
   --strip-height: var(--sennit-control-height);
-
-  &[sennit-bookmarks] {
-    --strip-height: calc(var(--sennit-control-height) + var(--sennit-space-3));
-  }
 
   body {
     grid-template-rows: var(--strip-height) auto minmax(0, 1fr);
@@ -736,8 +719,7 @@ body {
     }
   }
 
-  #TabsToolbar,
-  #PersonalToolbar {
+  #TabsToolbar {
     grid-area: 1 / 2 / 2 / -1;
     box-sizing: border-box;
     min-height: var(--strip-height);
@@ -752,28 +734,12 @@ body {
     }
   }
 
-  /* A menu bar that is always open has the window buttons itself. */
-  &:not([inFullscreen]) #toolbar-menubar:not([autohide], [collapsed]) ~ #PersonalToolbar > .titlebar-buttonbox-container {
-    display: none;
-  }
-
-  &:not([sennit-bookmarks], [inFullscreen]) body:has(#toolbar-menubar:not([autohide], [collapsed])) {
+  &:not([inFullscreen]) body:has(#toolbar-menubar:not([autohide], [collapsed])) {
     --strip-height: 0px;
   }
 
-  &[sennit-bookmarks] #TabsToolbar,
   #nav-bar > .titlebar-buttonbox-container {
     display: none;
-  }
-
-  #PersonalToolbar {
-    padding: 0;
-    padding-inline-start: calc(var(--sennit-control-height) / 2);
-  }
-
-  #PersonalToolbar > .titlebar-buttonbox-container {
-    margin-inline-start: auto;
-    align-self: stretch;
   }
 
   /* The menus stand above the column and the page, which move down for them. */
@@ -882,8 +848,7 @@ body {
   }
 
   &[sennit-edge="right"] {
-    #TabsToolbar,
-    #PersonalToolbar {
+    #TabsToolbar {
       grid-column: 1 / -1;
     }
 
@@ -1028,17 +993,17 @@ body {
     grid-row: 1 / -1;
   }
 
-  :is(#TabsToolbar, #PersonalToolbar) {
+  #TabsToolbar {
     position: relative;
     z-index: 4;
     transition: var(--bar-move);
   }
 
-  &:not([sennit-show-bar]) :is(#TabsToolbar, #PersonalToolbar) {
+  &:not([sennit-show-bar]) #TabsToolbar {
     transform: translateY(-100%);
   }
 
-  &[sennit-show-bar] :is(#TabsToolbar, #PersonalToolbar) {
+  &[sennit-show-bar] #TabsToolbar {
     box-shadow: var(--sennit-shadow-raised);
   }
 }
@@ -1105,19 +1070,14 @@ body {
     z-index: 1;
   }
 
-  #nav-bar,
-  #PersonalToolbar {
+  #nav-bar {
     position: absolute;
     inset-inline: 0;
     inset-block-start: 100%;
     transition: var(--bar-move);
   }
 
-  #PersonalToolbar {
-    margin-block-start: var(--bar-height);
-  }
-
-  &:not([sennit-show-bar]) :is(#nav-bar, #PersonalToolbar) {
+  &:not([sennit-show-bar]) #nav-bar {
     transform: translateY(calc(-100% - var(--bar-height)));
   }
 }
@@ -1125,7 +1085,7 @@ body {
 /* Tabs at the bottom: every bar is a part of the window's grid by itself, so each one moves by itself. */
 :root[sennit][sennit-edge="bottom"] {
   &[sennit-hide-tabs] #TabsToolbar,
-  &[sennit-hide-bar] :is(#nav-bar, #PersonalToolbar) {
+  &[sennit-hide-bar] #nav-bar {
     position: absolute;
     inset-inline: 0;
     z-index: 4;
@@ -1144,16 +1104,12 @@ body {
     inset-block-start: 0;
   }
 
-  &[sennit-hide-bar] #PersonalToolbar {
-    inset-block-start: var(--bar-height);
-  }
-
-  &[sennit-hide-bar]:not([sennit-show-bar]) :is(#nav-bar, #PersonalToolbar) {
+  &[sennit-hide-bar]:not([sennit-show-bar]) #nav-bar {
     transform: translateY(calc(-100% - var(--bar-height)));
   }
 
   &[sennit-show-tabs] #TabsToolbar,
-  &[sennit-show-bar] :is(#nav-bar, #PersonalToolbar) {
+  &[sennit-show-bar] #nav-bar {
     box-shadow: var(--sennit-shadow-raised);
   }
 }
@@ -1282,7 +1238,6 @@ body {
 
 /* What a private window does not offer, see private.js */
 :root[sennit][sennit-private] :is(
-  #PersonalToolbar,
   #star-button-box,
   #bookmarks-menu-button,
   #bookmarksMenu,

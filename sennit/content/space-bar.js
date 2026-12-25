@@ -43,6 +43,7 @@
     return element;
   };
   const separator = () => document.createXULElement("menuseparator");
+  gSennit.item = item;
 
   // The message at the bottom, with Undo
 
@@ -106,7 +107,7 @@
       this.name = h("button", { id: "sennit-space-name", "aria-haspopup": "menu", onclick: e => this.openMenu(this.now, e.currentTarget) });
       byId("tabbrowser-arrowscrollbox").before(this.name);
       this.button = h("button", { class: "sennit-space-button", "aria-haspopup": "menu", onclick: list, oncontextmenu: list });
-      tabs.prepend(this.button);
+      tabs.prepend(this.button, ...gSennit.bookmarks.ribbon());
       this.dock = h("div", { class: "sennit-dock", role: "group", "aria-label": "Spaces", onkeydown: e => this.arrows(e) });
       this.railButton = h("button", { class: "sennit-space-button", "aria-haspopup": "menu", onclick: list, oncontextmenu: list });
       this.more = h("button", { class: "sennit-more", "aria-haspopup": "menu", "aria-label": "All Spaces", title: "All Spaces", onclick: list });
@@ -116,6 +117,7 @@
         this.railButton,
         this.dock,
         this.more,
+        ...gSennit.bookmarks.ribbon(),
         h("button", { class: "sennit-add", "aria-label": "New Space", title: "New Space", onclick: () => this.openForm() })
       );
       byId("sidebar-container").append(this.row);

@@ -10,7 +10,7 @@ const place = () => {
   return [x, y, width, height];
 };
 for (const edge of ["left", "right", "top", "bottom"]) {
-  for (const more of [{}, { compact: true }, { address: "column" }, { address: "column", bookmarks: true }, { address: "column", compact: true, bookmarks: true }, { hide: "titles", compact: true }, { bookmarks: true }]) {
+  for (const more of [{}, { compact: true }, { address: "column" }, { address: "column", compact: true }, { hide: "titles", compact: true }]) {
     const name = JSON.stringify({ edge, ...more });
     await layout({ edge, ...more }, 1280, 800);
     const before = place();

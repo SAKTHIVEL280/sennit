@@ -15,7 +15,7 @@
 | Question | Already selected | What the small browser shows |
 | --- | --- | --- |
 | Where do you want your tabs? On the left, all in one column, or on top | On top | The whole layout changes. [One column](layouts.md) also takes the address. |
-| What should stay on screen? Also offers a bookmarks bar | Everything, without a bookmarks bar | The chosen bars hide or appear |
+| What should stay on screen? | Everything | The chosen bars hide or appear |
 | What color should your browser be? 24 colors, 12 blends or none, also for Home, and light, dark or like Windows | A soft color, like Windows | The tabs, and Home if chosen, take the color |
 | Bring your things along? | Start fresh | Nothing changes. Copying starts when Sennit opens. |
 | Which sites do you open every day? | None | Each chosen site becomes an Essential |
@@ -26,7 +26,7 @@
 | What do you want to do first? Also which of 12 cards Home shows | Empty, with clock, tasks and notes | The words appear as a task on Home, and cards come and go |
 
 - Every question has a safe answer selected, so accepting all ten as they are is fine. **Back** keeps every answer.
-- **Skip setup** starts the browser at once. Answers already given are kept and the rest use the selected answer above. Skipping on the first question without choosing gives tabs on top, nothing hidden, no bookmarks bar and no extension.
+- **Skip setup** starts the browser at once. Answers already given are kept and the rest use the selected answer above. Skipping on the first question without choosing gives tabs on top, nothing hidden and no extension.
 - The answers use the room of the window. Layouts, hidden bars and links are chosen from large pictures.
 - Ten is long for a setup. The owner wants every layout choice asked, so each question fits on one screen, needs at most one click and can be skipped. Watch in M8 where testers stop reading.
 - Setup never opens by itself again, including after its window is closed halfway. The menu item **Set up Sennit again** and Settings hold every choice.
@@ -146,7 +146,7 @@ Switch from Personal to Study. The chosen container opens the university site. C
 - For new navigation use explicit user choice, then a confirmed site rule, then the shortcut’s saved container, then the Space default. When identities disagree, show both names before navigation. Cancel leaves the original page alone.
 - Links opened from a page inherit its container. When a site rule conflicts, offer to reopen the destination in the other container. Never transfer a submitted form, session token or cookies between contexts. Stop redirect loops and let the person decide.
 - Moving a live tab between Spaces keeps its login and visible badge. Changing identity opens a fresh tab. Never imply that moving a page logs the person out.
-- External links open in the selected profile. Offer a chooser for ambiguous work and personal destinations. Private sessions cannot leave persistent widget history or reminders. Keep saving from private windows unavailable in the first build. A private window therefore has no bookmarks bar, no star and no menus for bookmarks and history, and its address bar suggests neither.
+- External links open in the selected profile. Offer a chooser for ambiguous work and personal destinations. Private sessions cannot leave persistent widget history or reminders. Keep saving from private windows unavailable in the first build. A private window therefore has no shelf of bookmarks, no star and no menus for bookmarks and history, and its address bar suggests neither.
 - Closing the final open page in this Space reveals local Home by default. Sleeping pages still count. Shortcuts alone do not. No placeholder enters tab history. Ctrl+Shift+T restores only an eligible tab in its original context. If the original Space or container is missing, stop and ask before opening a fresh page. Deleted profiles and closed private sessions have no recovery path through normal undo. Ctrl+W on an empty view does nothing, on a Home overlay dismisses it, and on a real new tab requests a normal close. Follow the [Home decision table](home.md) for each case. Alt+F4 requests a window close. Last-tab exit is optional and requires every Space in this window to be empty, reflecting [last-tab feedback](https://connect.mozilla.org/t5/ideas/when-closing-the-last-open-tab-firefox-could-default-to-a-home/idi-p/116).
 
 ### Tab groups
