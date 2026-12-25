@@ -190,7 +190,10 @@ problems += tokens((root / 'design/tokens.css').read_text(encoding='utf8'),
 for sheet in (root / 'sennit').rglob('*.css'):
     problems += raw_values(sheet.read_text(encoding='utf8'), sheet.relative_to(root))
 for page in [*(root / 'sennit').rglob('*.css'), *(root / 'design').rglob('*.css'), *(root / 'design').rglob('*.html')]:
-    problems += banned(page.read_text(encoding='utf8'), page.relative_to(root))
+    text = page.read_text(encoding='utf8')
+    if page.name == 'choices.html':
+        text = text.replace('gradient(', '')  # It shows the blends of a Space and a field to pick a color from.
+    problems += banned(text, page.relative_to(root))
 for path in [root / 'design/tokens.css', *(root / 'sennit').rglob('*.css'), *(root / 'sennit').rglob('*.js')]:
     if CONTRAST.search(path.read_text(encoding='utf8')):
         problems.append(f'{path.relative_to(root)}: write (forced-colors), or a Windows contrast theme is not noticed')

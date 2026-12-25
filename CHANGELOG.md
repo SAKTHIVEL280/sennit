@@ -6,6 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- A page with three clickable designs each for Home, settings and Customize, for the owner to choose from: `design/choices.html`. Nothing of it is built yet.
 - New Space offers every color, blend and pattern that Customize has, and the whole window shows the choice before the Space is made. Seen in Firefox for Linux, not yet in Windows.
 - The width of the tab column can be dragged from the whole room beside the tabs, 8 pixels wide, and no line stays behind. In Windows only 2 pixels worked. (LAY-01)
 - The buttons in the tab column stay in one row. In a narrow column the last ones wait behind a », which opens a small popup. Used by hand in Windows on 25 December 2026 (LAY-10).
