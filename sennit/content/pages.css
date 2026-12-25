@@ -68,6 +68,11 @@ img[src*="illustrations/shield-"],
   width: min(100%, 720px) !important;
 }
 
+/* The field keeps its size where a section has two columns. */
+#searchInput {
+  max-width: 720px !important;
+}
+
 /* The same room under the search field in every section */
 #mainPrefPane {
   padding-block-start: var(--sennit-space-3) !important;
