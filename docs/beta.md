@@ -286,6 +286,9 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | How [separate profiles](product.md) look: doors, a name on the window, or a stack of windows in Settings. See the [clickable page](../design/profiles.html). | Waits for the owner. Recommended: the name on the window |
 | How a next step comes back when two pages are compared, a check is reopened or a question is taken up again: one line above the page, a note beside it, or the pages on a table of Sennit’s own. See the [clickable page](../design/coming-back.html). | Waits for the owner. Recommended: one line |
 | How Sennit asks which tabs to close after saving: on the tabs, in a small list, or as pictures. Same page, “Close tabs”. | Waits for the owner. Recommended: the small list |
+| How a reminder is set: ready times with one click, one typed sentence, or a place on the hours of a day. See the [clickable page](../design/reminders.html). | Waits for the owner. Recommended: ready times. The sentence must be taught every language of the interface. |
+| How the day and the week look: a list with what is next in large letters, a list beside the page, or a board of hours. Same page, “Your day”. | Waits for the owner. Recommended: the board, because two things at once are seen without reading |
+| Where missed reminders wait: in the tab column, on Home, or in a small list under the bell. Same page, “Missed”. | Waits for the owner. Recommended: the small list, because it works with tabs on every side |
 | Bookmarks open as a shelf of tiles from a ribbon beside the Spaces | Proposed, built on 25 December 2026 |
 | Firefox’s bookmarks and screens never overlap with Sennit’s. There is [one of each](engineering/architecture.md). | Decided by the owner |
 | Firefox keeps the bookmarks and Sennit’s library adds the reason, collections and next step | Chosen by the agent to meet the row above |
