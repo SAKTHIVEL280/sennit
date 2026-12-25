@@ -2,8 +2,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/* What a person can change about the look and the layout. The browser window shows it in a panel beside the page, the
-   settings page as sections. Every change shows at once and can be undone (docs/customization.md). */
+/* What a person can change about the look and the layout. Sennit Settings shows all of it in sections. Customize, a panel
+   beside the page, has the four things people change most (owner decision, 25 December 2026). Every change shows at once and can be undone (docs/customization.md). */
 
 "use strict";
 
@@ -66,50 +66,68 @@
 
   let preview = null; // the way back to before a slider moved
 
-  /** The four parts. `win` is the browser window they belong to. */
+  /** The name of a Space and its look. `more` adds what stands only in Sennit Settings. */
+  const lookOf = (win, more) => {
+    const { spaces, token } = win.gSennit;
+    const space = spaces.now;
+    const { theme } = space;
+    const color = token.call(win.gSennit, `mark-${space.color}`);
+    const set = change => act(setTheme([space.id], { ...spaces.now.theme, ...change }));
+    const acts = {
+      set,
+      preview: change => {
+        const back = setTheme([space.id], { ...spaces.now.theme, ...change });
+        preview ??= back;
+      },
+      keep: () => {
+        act(preview);
+        preview = null;
+      },
+    };
+    return [
+      h("h3", {}, tile(space, true), h("span", { dir: "auto" }, space.name)),
+      more && button("edit-space", "Edit name, icon and logins", () => spaces.openForm(space)),
+      ...spaceLook(theme, color, acts, win.gSennit.weaker, more),
+      more && h(
+        "div",
+        { class: "sennit-row" },
+        Spaces.all.length > 1 && button("everywhere", "Use in every Space", () => act(setTheme(Spaces.all.map(s => s.id), { ...theme, colors: theme.colors?.length ? theme.colors : [color] }))),
+        button("reset-theme", "Reset colors", () => act(setTheme([space.id], theme.look ? { look: theme.look } : {})))
+      ),
+    ];
+  };
+
+  /** One choice of the layout. */
+  const one = (name, note, leave = () => false) => {
+    const [, legend, values] = Layout.MENU.find(entry => entry[0] == name);
+    return choice(name, legend, pairs(values).filter(([value]) => !leave(value)), Layout.get()[name], value => setLayout({ [name]: value }), note);
+  };
+  const atSide = () => ["left", "right"].includes(Layout.get().edge);
+
+  /** The parts. `win` is the browser window they belong to. */
   gSennit.choices = {
-    look(win) {
-      const { spaces, token } = win.gSennit;
-      const space = spaces.now;
-      const { theme } = space;
-      const color = token.call(win.gSennit, `mark-${space.color}`);
-      const set = change => act(setTheme([space.id], { ...spaces.now.theme, ...change }));
-      const acts = {
-        set,
-        preview: change => {
-          const back = setTheme([space.id], { ...spaces.now.theme, ...change });
-          preview ??= back;
-        },
-        keep: () => {
-          act(preview);
-          preview = null;
-        },
-      };
-      return [
-        h("h3", {}, tile(space, true), h("span", { dir: "auto" }, space.name)),
-        button("edit-space", "Edit name, icon and logins", () => {
+    /** Customize */
+    most: win => [
+      ...lookOf(win, false),
+      one("edge"),
+      atSide() && one("address"),
+      h(
+        "div",
+        { class: "sennit-row" },
+        button("settings", "Sennit Settings", () => win.openPreferences("sennitLook")),
+        button("edit-home", "Edit Home", () => {
           win.gSennit.customize.close();
-          spaces.openForm(space);
-        }),
-        ...spaceLook(theme, color, acts, win.gSennit.weaker),
-        h(
-          "div",
-          { class: "sennit-row" },
-          Spaces.all.length > 1 && button("everywhere", "Use in every Space", () => act(setTheme(Spaces.all.map(s => s.id), { ...theme, colors: theme.colors?.length ? theme.colors : [color] }))),
-          button("reset-theme", "Reset colors", () => act(setTheme([space.id], theme.look ? { look: theme.look } : {})))
-        ),
-      ];
-    },
+          win.gSennit.home.customize();
+        })
+      ),
+    ],
+
+    look: win => lookOf(win, true),
 
     window() {
       const layout = Layout.get();
-      const side = ["left", "right"].includes(layout.edge);
+      const side = atSide();
       const column = side && layout.address == "column";
-      const words = Object.fromEntries(Layout.MENU.map(([name, legend, values]) => [name, [legend, values]]));
-      const one = (name, note, leave = () => false) => {
-        const [legend, values] = words[name];
-        return choice(name, legend, pairs(values).filter(([value]) => !leave(value)), layout[name], value => setLayout({ [name]: value }), note);
-      };
       const { min, max } = Layout.WIDTH;
       const width = layout.width;
       return [
@@ -130,10 +148,7 @@
         h(
           "div",
           { class: "sennit-row" },
-          button("toolbar", "Other toolbar buttons", () => {
-            win().gSennit.customize.close();
-            win().gCustomizeMode.enter();
-          }),
+          button("toolbar", "Other toolbar buttons", () => win().gCustomizeMode.enter()),
           button("reset-layout", "Reset the window", () => act(win().gSennit.resetLayout()))
         ),
       ];
@@ -190,59 +205,23 @@
 
   // The panel in the browser window
 
-  const TABS = { look: "Look", window: "Window", home: "Home", links: "Links" };
-
-  /** The row of sections. Home draws its own panel beside its cards and shows the same row. */
-  gSennit.customizeTabs = part => {
-    const show = to => {
-      if (to == "home") {
-        gSennit.customize.close();
-        gSennit.home.customize();
-      } else {
-        gSennit.customize.open(to);
-      }
-      document.querySelector(":is(#sennit-customize, #sennit-home > aside) [role=tab][aria-selected=true]").focus();
-    };
-    const step = event => {
-      const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-      if (by) {
-        event.preventDefault();
-        const all = [...event.currentTarget.children];
-        all.at((all.indexOf(document.activeElement) + by) % all.length).focus();
-      }
-    };
-    return h(
-      "div",
-      { role: "tablist", onkeydown: step },
-      ...Object.entries(TABS).map(([name, text]) =>
-        h(
-          "button",
-          { type: "button", role: "tab", class: "sennit-button", "aria-selected": String(name == part), tabindex: name == part ? 0 : -1, onclick: () => name != part && show(name) },
-          text
-        )
-      )
-    );
-  };
-
   gSennit.customize = {
-    /** @param {string} part "look", "window" or "links" */
-    open(part = "look") {
+    open() {
       this.close();
       const { root, spaces } = gSennit;
       spaces.closeForm();
       gSennit.home.edit(false);
-      const body = h("div", { class: "body", role: "tabpanel", "aria-label": TABS[part] });
+      const body = h("div", { class: "body" });
       const close = h("button", { type: "button", class: "sennit-button close", title: "Close", "aria-label": "Close Customize", onclick: () => this.close() });
       this.panel = h(
         "aside",
         { id: "sennit-customize", "aria-label": "Customize", onkeydown: event => event.key == "Escape" && this.close() },
         h("header", {}, h("h2", {}, "Customize"), gSennit.undoButton(), close),
-        gSennit.customizeTabs(part),
         body
       );
       document.getElementById("tabbrowser-tabbox").append(this.panel);
       root.toggleAttribute("sennit-customize", true);
-      this.stop = gSennit.keepDrawn(body, () => gSennit.choices[part](window));
+      this.stop = gSennit.keepDrawn(body, () => gSennit.choices.most(window));
       gSennit.fade(this.panel);
       close.focus();
     },

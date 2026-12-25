@@ -57,6 +57,60 @@ moz-page-nav-button {
   --page-nav-button-background-color-selected: var(--sennit-color-surface) !important;
 }
 
+/* Each of the two pages lists its own sections, and leads to the other below them. */
+:root[sennit-page="sennit"] #categories > :is(moz-page-nav-button:not([view^="paneSennit"], [slot]), hr),
+:root[sennit-page="engine"] #categories > [view^="paneSennit"] {
+  display: none !important;
+}
+
+.sennit-other {
+  display: flex;
+  align-items: center;
+  gap: var(--sennit-space-2);
+  margin: var(--sennit-space-4) 0 0 !important;
+  padding: var(--sennit-space-2) var(--sennit-space-3) !important;
+  background: none !important;
+  border: 0 !important;
+  border-block-start: 0 !important;
+  border-radius: var(--sennit-radius-control) !important;
+  color: var(--sennit-color-text) !important;
+  font: inherit !important;
+  text-align: start;
+
+  &:hover {
+    background: var(--sennit-color-hover) !important;
+  }
+
+  &:focus-visible {
+    outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring) !important;
+  }
+
+  &::after {
+    content: "";
+    flex: none;
+    width: var(--sennit-icon-size);
+    height: var(--sennit-icon-size);
+    margin-inline-start: auto;
+    background: url("chrome://global/skin/icons/arrow-right.svg") center / contain no-repeat;
+    -moz-context-properties: fill;
+    fill: currentColor;
+  }
+
+  &:-moz-locale-dir(rtl)::after {
+    scale: -1 1;
+  }
+
+  span {
+    display: grid;
+    gap: 2px;
+
+    > span {
+      color: var(--sennit-color-text-muted);
+      font-size: 0.85em;
+    }
+  }
+}
+
 /* Firefox's drawings, and the help pages about Firefox at Mozilla */
 .image-container:has(img[src*="illustrations/kit-"]),
 img[src*="illustrations/shield-"],

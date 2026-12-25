@@ -1,17 +1,25 @@
 // CUS-09, CUS-10: Essentials, the close button, the Home button, and light or dark for one Space.
-const body = () => document.querySelector("#sennit-customize .body");
+// The sections of Sennit Settings, drawn in the window itself, so that a tab can stay in front. customize.js opens the real page.
+let stop = null;
+const section = async part => {
+  stop?.(); document.getElementById("test-section")?.remove();
+  const inside = gSennit.h("div", {}), box = gSennit.h("div", { id: "test-section", style: "position: fixed; inset: 0 0 auto auto; width: 0; height: 0; overflow: hidden" }, gSennit.undoButton(), inside);
+  document.getElementById("tabbrowser-tabbox").append(box);
+  stop = gSennit.keepDrawn(inside, () => gSennit.choices[part](window)); await wait(300);
+};
+const body = () => document.getElementById("test-section");
 const pick = async (key, words) => {
   const one = [...body().querySelectorAll("label")].find(l => l.textContent.trim() == words && l.querySelector(`input[data-key^="${key}"]`));
   one ? one.querySelector("input").click() : bad.push(`no choice ${words} in ${key}`);
   await wait(300);
 };
-const undo = async () => { document.querySelector('#sennit-customize [data-key="undo"]').click(); await wait(300); };
+const undo = async () => { document.querySelector('#test-section [data-key="undo"]').click(); await wait(300); };
 const css = (e, name) => getComputedStyle(e)[name], back = tab => tab.querySelector(".tab-background");
 
 await layout({ edge: "left" }, 1280, 800);
 const first = await open("Reading"), second = await open("Desk"), other = await open("Notes"); gBrowser.selectedTab = other; await wait(300);
 gBrowser.pinTab(first); await wait(400);
-gSennit.customize.open("window"); await wait(300);
+await section("window");
 const plain = css(back(first), "backgroundColor");
 await pick("essentials", "Site color");
 await until("the Essential takes the color of its site", () => css(back(first), "backgroundColor") != plain); await picture("site-color");
@@ -41,12 +49,12 @@ await picture("close"); await layout({ edge: "left" }, 1280, 800);
 
 const home = () => !!document.getElementById("home-button")?.getBoundingClientRect().width;
 is("the Home button is there", home(), true); const before = CustomizableUI.getPlacementOfWidget("home-button");
-const reset = async () => { document.querySelector('#sennit-customize [data-key="reset-layout"]').click(); await wait(400); };
-CustomizableUI.removeWidgetFromArea("home-button"); await wait(300); await reset(); const ticked = () => document.querySelector('#sennit-customize [data-key="home"]').checked; is("a reset brings it back", [home(), ticked()], [true, true]); await undo(); is("and Undo takes it away again", [home(), ticked()], [false, false]); CustomizableUI.addWidgetToArea("home-button", before.area, before.position); await layout({ edge: "left" }, 1280, 800);
+const reset = async () => { document.querySelector('#test-section [data-key="reset-layout"]').click(); await wait(400); };
+CustomizableUI.removeWidgetFromArea("home-button"); await wait(300); await reset(); const ticked = () => document.querySelector('#test-section [data-key="home"]').checked; is("a reset brings it back", [home(), ticked()], [true, true]); await undo(); is("and Undo takes it away again", [home(), ticked()], [false, false]); CustomizableUI.addWidgetToArea("home-button", before.area, before.position); await layout({ edge: "left" }, 1280, 800);
 await pick("home", "Home button"); is("and gone", home(), false); await undo(); is("back in its old place", [home(), CustomizableUI.getPlacementOfWidget("home-button")], [true, before]);
 
 // Light or dark belongs to a Space: its window and its pages, and to no other Space.
-gSennit.customize.open("look"); await wait(300);
+await section("look");
 const isDark = win => win.matchMedia("(prefers-color-scheme: dark)").matches;
 const page = "data:text/html,<script>document.title = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; matchMedia('(prefers-color-scheme: dark)').onchange = e => document.title = e.matches ? 'dark' : 'light'</script>";
 const tab = gBrowser.addTrustedTab(page); gBrowser.selectedTab = tab; await until("the page is light at first", () => tab.label == "light");
@@ -60,6 +68,6 @@ S.create({ name: "Study", icon: "book", color: "teal", container: 0 }); await wa
 is("another Space follows Windows", [S.now.name, isDark(window), frame() > 200], ["Study", false, true]);
 S.switchTo(personal); await wait(600); is("and back it is dark again", isDark(window), true);
 const extra = OpenBrowserWindow(); await wait(2500); is("a second window in this Space is dark too", [extra.gSennit.spaces.now.id == personal.id, isDark(extra)], [true, true]); extra.close();
-gSennit.customize.open("look"); await wait(300); await pick("light", "Like Windows"); await wait(300); is("Like Windows ends it", isDark(window), false); await undo(); is("Undo brings it back", isDark(window), true);
-document.querySelector('#sennit-customize [data-key="edit-space"]').click(); await wait(400); is("name, icon and logins are one click away", [!!document.getElementById("sennit-sheet"), document.getElementById("sennit-name")?.value], [true, personal.name]);
+await section("look"); await pick("light", "Like Windows"); await wait(300); is("Like Windows ends it", isDark(window), false); await undo(); is("Undo brings it back", isDark(window), true);
+document.querySelector('#test-section [data-key="edit-space"]').click(); await wait(400); is("name, icon and logins are one click away", [!!document.getElementById("sennit-sheet"), document.getElementById("sennit-name")?.value], [true, personal.name]);
 await layout({}, 1280, 800);

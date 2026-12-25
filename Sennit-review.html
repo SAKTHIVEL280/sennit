@@ -333,7 +333,7 @@ python3 checks/review.py
 <tr>
 <td>LAY-09 to LAY-12, their settings</td>
 <td>A plain <strong>View → Layout</strong> menu</td>
-<td>M8, in the Customize panel</td>
+<td>M8, in Sennit Settings</td>
 </tr>
 <tr>
 <td>LAY-12 Floating address bar</td>
@@ -1370,7 +1370,7 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>Customize keeps color, light or dark, the side of the tabs and the place of the address. Everything else moves to Sennit Settings.</td>
-<td>Decided by the owner on 25 December 2026</td>
+<td>Decided by the owner on 25 December 2026, built the same day. Its new look waits for the owner’s choice.</td>
 </tr>
 <tr>
 <td>New Space offers the same colors, blends and patterns as Customize</td>
@@ -1394,7 +1394,7 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>Two settings pages with a link between them: Sennit Settings for look, tabs, Spaces and Home, and Engine Settings for privacy, passwords, downloads and search. Nothing in them overlaps. This replaces the one page decided earlier the same day.</td>
-<td>Decided by the owner on 25 December 2026</td>
+<td>Decided by the owner on 25 December 2026, built the same day. Its new look waits for the owner’s choice.</td>
 </tr>
 <tr>
 <td>Setup’s ten questions, their order and first answers, beside a small live picture of the browser</td>
@@ -1756,7 +1756,7 @@ python3 checks/review.py
 <li><strong>Commands run from the keyboard.</strong> The result appears at once.</li>
 <li><strong>Permission prompts, certificate warnings and recording indicators.</strong> A security signal must never be delayed or half visible.</li>
 <li><strong>Clock and timer digits, rings and bars.</strong> They step once a second without sliding. A display that moves every second is a distraction.</li>
-<li><strong>Theme, spacing and corner changes in Customize.</strong> The person is comparing, so the result must be there at once.</li>
+<li><strong>Theme, spacing and corner changes in Customize and Sennit Settings.</strong> The person is comparing, so the result must be there at once.</li>
 </ul>
 <h2>Rules for building an animation</h2>
 <ol>
@@ -2368,7 +2368,7 @@ python3 checks/review.py
 <h3>The floating address bar</h3>
 <p><strong>Owner decision, 24 December 2026.</strong> In one column, clicking the address opens it large in the middle of the window. The column is too narrow to read or edit a long address.</p>
 <p><strong>Confirmed by the owner on 25 December 2026.</strong> For an hour a click widened the address where it stands, as Zen 1.26 does with its first settings (<code>UrlbarInputBase.mjs</code>, <code>floating-on-type</code>). The owner tried it and wants the bar in the middle, for a click as well as for Ctrl+L.</p>
-<p><strong>Proposed.</strong> Zen offers <a href="https://docs.zen-browser.app/user-manual/urlbar">three choices</a> for this. Sennit offers them under <strong>Customize → Window</strong>: in one column (already selected), always, or never. With <strong>Never</strong>, the address is edited where it stands.</p>
+<p><strong>Proposed.</strong> Zen offers <a href="https://docs.zen-browser.app/user-manual/urlbar">three choices</a> for this. Sennit offers them under <strong>Sennit Settings → Window</strong>: in one column (already selected), always, or never. With <strong>Never</strong>, the address is edited where it stands.</p>
 <div><table>
 <thead>
 <tr>
@@ -2922,7 +2922,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <p>Use the <a href="#layouts">layout specification</a> for the required combinations. Compact mode controls what stays visible. Density controls spacing independently.</p>
 <h2>One place to change things</h2>
 <p><strong>Owner decision, 24 December 2026.</strong> Sennit offers plenty of customization, and each Space can have its own theme.</p>
-<p><strong>Proposed.</strong> <strong>Customize</strong> in the main menu opens one panel beside the page, in the color of the Space. Its sections are Look, Window, Home and Links, and they stay in view in each of them. <strong>Edit Home</strong> opens the same panel at Home. Every change shows at once in the real browser, and each part can be reset with Undo.</p>
+<p><strong>Owner decision, 25 December 2026.</strong> <strong>Customize</strong> in the main menu opens a small panel beside the page. It has the color of the Space with blends and strength, light or dark, the side of the tabs and the place of the address. Two buttons lead on to <strong>Sennit Settings</strong>, which has everything, and to <strong>Edit Home</strong>, which is a panel of its own in the same place. Every change shows at once in the real browser, and each can be taken back with Undo.</p>
 <div><table>
 <thead>
 <tr>
@@ -2949,9 +2949,9 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 </tr>
 </tbody>
 </table></div>
-<p><strong>Settings.</strong> On 25 December 2026 the owner decided on two pages with a link between them, Sennit Settings and Engine Settings, and on a smaller Customize panel. Both are not built yet, so this describes one page: Settings is Sennit’s own page. Its first sections are Look, Window, Links, Spaces and Home, and Your data, and they use the same controls as the panel. Below them stand Firefox’s sections for search, privacy, passwords, downloads, languages and permissions in Sennit’s colors. Firefox’s own choices for things that Sennit already offers are taken out, see One of each.</p>
+<p><strong>Two settings pages (owner decision, 25 December 2026).</strong> <strong>Settings</strong> in the main menu opens <strong>Sennit Settings</strong> with Look, Window, Links, Spaces and Home, and Your data. Below its list a link leads to <strong>Engine Settings</strong> with Firefox’s sections for search, privacy, passwords, downloads, languages and permissions in Sennit’s colors, and from there a link leads back. Nothing stands in both: Firefox’s own choices for things that Sennit already offers are taken out, see One of each. Both are one document inside, so the search field finds the settings of both, and a command that leads to a section opens the right page (<code>settings.js</code>).</p>
 <p>In a window at least 1500 pixels wide, Look and Window stand in two columns. Undo is beside the heading.</p>
-<p><strong>Built so far.</strong> Everything in the table but the Pick up here button, which comes with its feature. In the panel and in Settings the first tab is called Look. The name, icon and logins of a Space open in the form for that Space, and the Home tab opens Edit Home. Other toolbar buttons are moved on Firefox’s own screen for that, without its choices for things Sennit has itself.</p>
+<p><strong>Built so far.</strong> Everything in the table but the Pick up here button, which comes with its feature. The name, icon and logins of a Space open in the form for that Space. Other toolbar buttons are moved on Firefox’s own screen for that, without its choices for things Sennit has itself.</p>
 <ul>
 <li><strong>Essentials</strong> are gray, take the color of their site’s icon, or have no fill. One or two can show their names, three or more have no room for them. The color of a site is drawn weaker if its name would be hard to read. A site with an icon in black, white and gray keeps the gray tile.</li>
 <li><strong>The close button</strong> is on the open tab and on the one under the pointer, or always on every tab. Tabs too narrow for it show it on the open one only.</li>

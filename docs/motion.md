@@ -76,7 +76,7 @@ These stay instant:
 - **Commands run from the keyboard.** The result appears at once.
 - **Permission prompts, certificate warnings and recording indicators.** A security signal must never be delayed or half visible.
 - **Clock and timer digits, rings and bars.** They step once a second without sliding. A display that moves every second is a distraction.
-- **Theme, spacing and corner changes in Customize.** The person is comparing, so the result must be there at once.
+- **Theme, spacing and corner changes in Customize and Sennit Settings.** The person is comparing, so the result must be there at once.
 
 ## Rules for building an animation
 

@@ -565,7 +565,7 @@ var gSennit = {
     strip.setAttribute("label", "Customize");
     const { show } = SidebarController;
     SidebarController.show = function (id, ...rest) {
-      return id == "viewCustomizeSidebar" ? gSennit.customize.open("window") : show.call(this, id, ...rest);
+      return id == "viewCustomizeSidebar" ? gSennit.customize.open() : show.call(this, id, ...rest);
     };
     document.getElementById("navigator-toolbox").addEventListener("aftercustomization", () => {
       this.applied = null;

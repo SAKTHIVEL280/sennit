@@ -52,11 +52,10 @@
         h(
           "header",
           {},
-          h("h2", {}, "Customize"),
+          h("h2", {}, "Edit Home"),
           this.undoButton,
           h("button", { class: "plain tool close", title: "Close", "aria-label": "Close Edit Home", onclick: () => this.edit(false) })
         ),
-        gSennit.customizeTabs("home"),
         this.panelBody
       );
       this.element.append(this.panel);

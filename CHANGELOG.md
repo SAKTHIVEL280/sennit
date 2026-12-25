@@ -6,6 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- Two settings pages with a link between them: Sennit Settings and Engine Settings. Customize is small now and has only color, light or dark, the side of the tabs and the place of the address. Edit Home is a panel of its own. Seen in Firefox for Linux, not yet in Windows. (CUS-10)
 - Cards on Home go anywhere: drag one by its name or its handle, use the arrow keys on the handle, or the buttons in its menu. Gaps stay, cards never overlap, and a dashed outline shows where a card will land. Seen in Firefox for Linux, not yet in Windows. (HOM-02)
 - The top bar is a touch lighter than the tab column and Home a little lighter still, in a rounded card as a web page has. In the dark they are a little darker. The color, blend and pattern run through all of them. Seen in Firefox for Linux, not yet in Windows.
 - A page with three clickable designs each for Home, settings and Customize, for the owner to choose from: `design/choices.html`. Nothing of it is built yet.

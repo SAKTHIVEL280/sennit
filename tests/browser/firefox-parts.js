@@ -7,7 +7,7 @@ const strip = byId("toolbar-context-customize-sidebar");
 is("the free space of the column offers Customize", strip.getAttribute("label"), "Customize");
 strip.doCommand(); await until("Sennit's panel opens", () => byId("sennit-customize"));
 is("and not Firefox's", SidebarController.isOpen, false);
-is("at the tabs", byId("sennit-customize").querySelector("[aria-selected=true]").textContent, "Window");
+is("with the side of the tabs", !!byId("sennit-customize").querySelector("[data-key=edge-left]"), true);
 gSennit.customize.close();
 
 // Help has nothing of Mozilla's help center, feedback pages or offers

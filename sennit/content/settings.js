@@ -2,9 +2,9 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/* Sennit's part of the settings page. There is one settings page: Sennit's sections come first, and what Firefox offers
-   for the same things is taken out, so two switches never change one thing (docs/engineering/architecture.md, "One of
-   each"). Loaded after Firefox's preferences.js and before it builds the page. */
+/* Sennit's part of the settings. There are two pages with a link between them: Sennit Settings with Sennit's sections and
+   Engine Settings with Firefox's. What Firefox offers for the same things is taken out, so two switches never change one
+   thing (docs/engineering/architecture.md, "One of each"). Loaded after Firefox's preferences.js and before it builds the page. */
 
 "use strict";
 
@@ -81,6 +81,12 @@
       ],
     ],
   };
+  /** Its name, the other page, and what is there. */
+  const PAGES = {
+    sennit: ["Sennit Settings", "engine", "Privacy, passwords, downloads and search"],
+    engine: ["Engine Settings", "sennit", "Look, tabs, links, Spaces and Home"],
+  };
+  const isOurs = view => view.startsWith("paneSennit");
   const paneOf = id => `paneSennit${id[0].toUpperCase()}${id.slice(1)}`;
 
   const icon = id => `chrome://browser/content/sennit/settings-${id}.svg`;
@@ -101,7 +107,23 @@
       panes.append(pane);
       window.register_module(paneOf(id), { init: () => keepDrawn(body, draw) });
     }
-    nav.insertBefore(h("hr"), first);
+    const text = h("b");
+    const note = h("span");
+    const other = h("button", { type: "button", class: "sennit-other" }, h("span", {}, text, note));
+    nav.append(other);
+    nav.removeAttribute("data-l10n-id");
+    document.querySelector("title").removeAttribute("data-l10n-id");
+    // Both pages are one document, so a search finds everything. The section that opens decides which one shows.
+    const show = page => {
+      const [name, there, about] = PAGES[page];
+      document.documentElement.setAttribute("sennit-page", page);
+      nav.heading = document.title = name;
+      text.textContent = PAGES[there][0];
+      note.textContent = about;
+      other.onclick = () => window.gotoPref([...nav.querySelectorAll("moz-page-nav-button")].find(b => !b.hidden && isOurs(b.view) == (there == "sennit")).view);
+    };
+    show("sennit");
+    document.addEventListener("paneshown", ({ detail: { category } }) => category != "paneSearchResults" && show(isOurs(category) ? "sennit" : "engine"));
   };
   // Firefox's commands for an import come here, see LegacyPaneMappings.mjs. Its own section did this before.
   document.addEventListener("paneshown", ({ detail }) => {

@@ -303,22 +303,6 @@
   }
 }
 
-:is(#sennit-customize, #sennit-home > aside) > [role="tablist"] {
-  display: flex;
-  gap: var(--sennit-space-1);
-  padding: 0 var(--sennit-space-4) var(--sennit-space-2) 6px; /* The first word starts on the line of the title. */
-
-  > button {
-    padding-inline: 10px;
-    border-color: transparent;
-
-    &[aria-selected="true"] {
-      background: var(--sennit-color-hover);
-      font-weight: var(--sennit-weight-strong);
-    }
-  }
-}
-
 :is(#sennit-customize > .body, .sennit-settings) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

@@ -12,7 +12,7 @@ Use the [layout specification](layouts.md) for the required combinations. Compac
 
 **Owner decision, 24 December 2026.** Sennit offers plenty of customization, and each Space can have its own theme.
 
-**Proposed.** **Customize** in the main menu opens one panel beside the page, in the color of the Space. Its sections are Look, Window, Home and Links, and they stay in view in each of them. **Edit Home** opens the same panel at Home. Every change shows at once in the real browser, and each part can be reset with Undo.
+**Owner decision, 25 December 2026.** **Customize** in the main menu opens a small panel beside the page. It has the color of the Space with blends and strength, light or dark, the side of the tabs and the place of the address. Two buttons lead on to **Sennit Settings**, which has everything, and to **Edit Home**, which is a panel of its own in the same place. Every change shows at once in the real browser, and each can be taken back with Undo.
 
 | Part | What can be changed |
 | --- | --- |
@@ -21,11 +21,11 @@ Use the [layout specification](layouts.md) for the required combinations. Compac
 | Home | [Background, pattern, lettering, spacing and width](home.md), and every card with its style, size and color |
 | Links | Whether links open in [Peek](product.md), and where Peek appears |
 
-**Settings.** On 25 December 2026 the owner decided on two pages with a link between them, Sennit Settings and Engine Settings, and on a smaller Customize panel. Both are not built yet, so this describes one page: Settings is Sennit’s own page. Its first sections are Look, Window, Links, Spaces and Home, and Your data, and they use the same controls as the panel. Below them stand Firefox’s sections for search, privacy, passwords, downloads, languages and permissions in Sennit’s colors. Firefox’s own choices for things that Sennit already offers are taken out, see [One of each](engineering/architecture.md).
+**Two settings pages (owner decision, 25 December 2026).** **Settings** in the main menu opens **Sennit Settings** with Look, Window, Links, Spaces and Home, and Your data. Below its list a link leads to **Engine Settings** with Firefox’s sections for search, privacy, passwords, downloads, languages and permissions in Sennit’s colors, and from there a link leads back. Nothing stands in both: Firefox’s own choices for things that Sennit already offers are taken out, see [One of each](engineering/architecture.md). Both are one document inside, so the search field finds the settings of both, and a command that leads to a section opens the right page (`settings.js`).
 
 In a window at least 1500 pixels wide, Look and Window stand in two columns. Undo is beside the heading.
 
-**Built so far.** Everything in the table but the Pick up here button, which comes with its feature. In the panel and in Settings the first tab is called Look. The name, icon and logins of a Space open in the form for that Space, and the Home tab opens Edit Home. Other toolbar buttons are moved on Firefox’s own screen for that, without its choices for things Sennit has itself.
+**Built so far.** Everything in the table but the Pick up here button, which comes with its feature. The name, icon and logins of a Space open in the form for that Space. Other toolbar buttons are moved on Firefox’s own screen for that, without its choices for things Sennit has itself.
 
 - **Essentials** are gray, take the color of their site’s icon, or have no fill. One or two can show their names, three or more have no room for them. The color of a site is drawn weaker if its name would be hard to read. A site with an icon in black, white and gray keeps the gray tile.
 - **The close button** is on the open tab and on the one under the pointer, or always on every tab. Tabs too narrow for it show it on the open one only.

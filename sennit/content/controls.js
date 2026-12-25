@@ -222,7 +222,7 @@ var gSennit = window.gSennit ?? {};
    * @param {string} first the color in place of a chosen one
    * @param {object} acts as for colorControls
    */
-  const spaceLook = (theme, first, acts, weaker) => {
+  const spaceLook = (theme, first, acts, weaker, withPattern = true) => {
     const { set } = acts;
     const look = { shape: "line", angle: 160, strength: 16, pattern: "", ink: 9, ...theme, colors: theme.colors?.length ? theme.colors : [first] };
     return [
@@ -236,8 +236,8 @@ var gSennit = window.gSennit ?? {};
       ),
       ...colorControls(look, acts),
       weaker && h("p", { class: "small muted" }, "Drawn weaker than chosen, so that text stays easy to read."),
-      choice("pattern", "Pattern", pairs(PATTERNS), look.pattern, pattern => set({ pattern })),
-      look.pattern && choice("ink", "Pattern shows", [[5, "Faint"], [9, "Clear"], [16, "Strong"]], look.ink, ink => set({ ink })),
+      withPattern && choice("pattern", "Pattern", pairs(PATTERNS), look.pattern, pattern => set({ pattern })),
+      withPattern && look.pattern && choice("ink", "Pattern shows", [[5, "Faint"], [9, "Clear"], [16, "Strong"]], look.ink, ink => set({ ink })),
     ].filter(Boolean);
   };
 

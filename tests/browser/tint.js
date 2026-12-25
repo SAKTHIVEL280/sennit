@@ -49,10 +49,10 @@ for (const [edge, saved] of Object.entries({ left: LAYOUTS.left, right: LAYOUTS.
   await layout(saved, 1280, 800); await wait(400);
   const c = by("sidebar-container").getBoundingClientRect(), h = by("sennit-home").getBoundingClientRect(), x = edge == "right" ? c.left : c.right;
   await seams(edge, [["the column, in the middle", [x - 4, 400], [x + 4, 400]], ["the column, below", [x - 4, 760], [x + 4, 760]], ["the bar", [700, h.top - 3], [700, h.top + 3]]]);
-  if (edge == "left") { gSennit.customize.open("look"); await wait(500); const p = by("sennit-customize").getBoundingClientRect(); await seams("Customize", [["its edge", [p.left - 4, 500], [p.left + 4, 500]]]); gSennit.customize.close(); }
+  if (edge == "left") { gSennit.customize.open(); await wait(500); const p = by("sennit-customize").getBoundingClientRect(); await seams("Customize", [["its edge", [p.left - 4, 500], [p.left + 4, 500]]]); gSennit.customize.close(); }
 }
 await layout({ edge: "left" }, 1280, 800); await theme(THEMES.blend); await wait(300);
-gSennit.customize.open("look"); await wait(500); is("so is Customize", ground(by("sennit-customize")), ground(by("nav-bar"))); await picture("tint-customize"); gSennit.customize.close();
+gSennit.customize.open(); await wait(500); is("so is Customize", ground(by("sennit-customize")), ground(by("nav-bar"))); await picture("tint-customize"); gSennit.customize.close();
 S.openForm(); await wait(400); is("and the form of a Space", ground(by("sennit-sheet")), ground(by("nav-bar"))); await picture("tint-form"); S.closeForm();
 await PanelUI.show(); await wait(500); is("the main menu is lifted", color(by("appMenu-popup").shadowRoot.querySelector("[part=content]")), token("surface")); PanelUI.hide();
 openPreferences(); const settings = await until("settings open", () => gBrowser.currentURI.spec.startsWith("about:preferences") && gBrowser.selectedTab); const inside = settings.linkedBrowser.contentWindow;
