@@ -99,9 +99,20 @@
     display: grid;
   }
 
-  /* A lone button starts where the cards start. */
+  /* A lone button starts where the cards start. It stays in view however long Home is. */
   .foot {
-    position: relative;
+    position: sticky;
+    inset-block-end: var(--sennit-space-4);
+    z-index: 2;
+    pointer-events: none;
+
+    > button {
+      pointer-events: auto;
+    }
+
+    > .sennit-button {
+      background-color: var(--sennit-color-surface);
+    }
 
     > .plain {
       display: flex;
@@ -111,6 +122,18 @@
       padding-inline: var(--sennit-space-2);
       margin-inline-start: calc(-1 * var(--sennit-space-2));
       color: var(--sennit-color-text-muted);
+    }
+  }
+
+  /* The icon alone has room in the margin, so it covers no card. */
+  .page[more] > .foot > .plain {
+    width: var(--sennit-control-height);
+    padding: 0;
+    justify-content: center;
+    margin-inline-start: calc(var(--sennit-space-2) - 48px);
+
+    > span {
+      display: none;
     }
   }
 
@@ -216,6 +239,13 @@
 @container home (width < 680px) {
   #sennit-home .page {
     padding: var(--sennit-space-6) var(--sennit-space-4);
+
+    /* The margin is too small for it here, so it lies over the cards. */
+    &[more] > .foot > .plain {
+      margin-inline-start: 0;
+      background-color: var(--sennit-color-surface);
+      box-shadow: var(--sennit-shadow-raised);
+    }
   }
 }
 
@@ -330,7 +360,7 @@
     }
   }
 
-  /* Its corner. It shows when the pointer or the keyboard is there. */
+  /* Its corner, while Home is edited. */
   > .size {
     position: absolute;
     inset-inline-end: -10px;
@@ -340,7 +370,6 @@
     height: 28px;
     cursor: nwse-resize;
     touch-action: none;
-    opacity: 0;
 
     &::after {
       content: "";
@@ -360,13 +389,7 @@
     }
   }
 
-  &:hover > .size,
-  &.held > .size,
-  > .size:focus-visible,
-  #sennit-home[editing] & > .size {
-    opacity: 1;
-  }
-
+  #sennit-home:not([editing]) & > .size,
   .cards:not([wide]) > & > .size {
     display: none;
   }

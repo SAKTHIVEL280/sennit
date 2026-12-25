@@ -155,7 +155,7 @@ spaces.create({ name: "Lab", icon: "flask", color: "leaf", container: 0 }); awai
 is("another Space ends editing", !!home.editing, false);
 S.edit(spaces.now, { home: structuredClone(home.saved) }); await wait(200);
 const lab = spaces.now;
-await press(card("clock").querySelector(".size"), "ArrowRight", 39);
+home.edit(true); await wait(200); await press(card("clock").querySelector(".size"), "ArrowRight", 39);
 S.switchTo(Spaces.all[0]); await wait(300);
 await undo();
 is("Undo works from another Space and says nothing wrong", [Spaces.get(lab.id).home.cards[0].w, document.getElementById("sennit-message")?.textContent ?? ""], [4, ""]);

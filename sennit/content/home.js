@@ -76,6 +76,11 @@
       this.addShortcutItem();
       HomePictures.dropOld();
       new ResizeObserver(() => this.place()).observe(this.scroller);
+      // While there is more of Home below, the way to edit it is an icon beside the cards.
+      const more = () => this.page.toggleAttribute("more", this.scroller.scrollHeight - this.scroller.clientHeight - this.scroller.scrollTop > 8);
+      this.scroller.addEventListener("scroll", more, { passive: true });
+      const sizes = new ResizeObserver(more);
+      [this.scroller, this.page].forEach(element => sizes.observe(element));
       const refresh = () => this.refresh();
       window.addEventListener("activate", refresh);
       matchMedia(DARK).addEventListener("change", () => this.drawCards());

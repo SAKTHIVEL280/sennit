@@ -70,7 +70,8 @@
 
     drawEditButton() {
       this.editButton.className = this.editing ? "sennit-button" : "plain";
-      this.editButton.replaceChildren(...(this.editing ? ["Finish editing"] : [icon("adjustments"), "Edit Home"]));
+      this.editButton.title = this.editing ? "" : "Edit Home";
+      this.editButton.replaceChildren(...(this.editing ? ["Finish editing"] : [icon("adjustments"), h("span", {}, "Edit Home")]));
     },
 
     /** Changes Home and remembers the way back. With a text, a message offers Undo as well. */
@@ -190,7 +191,7 @@
       element.append(box.sizer);
       inside.inert = !!this.editing;
       element.addEventListener("contextmenu", event => {
-        if (!event.target.closest("input, textarea")) {
+        if (this.editing && !event.target.closest("input, textarea")) {
           event.preventDefault();
           this.openMenu(id, box.sizer, event);
         }
@@ -210,7 +211,7 @@
       const { grid } = this;
       const boxOf = element => [...this.boxes.values()].find(box => box.element == element.closest(".card"));
       grid.addEventListener("pointerdown", event => {
-        const corner = event.target.closest(".size");
+        const corner = event.target.closest(".size"); // Only there while Home is edited.
         const heading = this.editing && !event.target.closest("button") && event.target.closest(".card > header");
         if (event.button || this.dragging || (!corner && !heading)) {
           return;
