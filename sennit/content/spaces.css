@@ -15,6 +15,15 @@
   --sennit-color-hover: var(--sennit-color-frame-hover);
 }
 
+/* A Windows contrast theme has its own text for what is selected. */
+@media (forced-colors) {
+  :root[sennit] .tabbrowser-tab:is([selected], [multiselected]) {
+    --sennit-color-text: HighlightText;
+    --tab-selected-textcolor: HighlightText;
+    color: HighlightText;
+  }
+}
+
 :root[sennit][sennit-tint] {
   #nav-bar,
   #PersonalToolbar,

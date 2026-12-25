@@ -24,3 +24,11 @@ for (const edge of ["top", "left"]) for (const dark of [0, 1]) {
 BrowserCommands.openTab(); await wait(700);
 is("Home too", color(document.getElementById("sennit-home")), color(document.getElementById("nav-bar")));
 await picture("tint-home");
+
+// A Windows contrast theme owns every color
+window.browsingContext.forcedColorsOverride = "active"; await wait(700);
+const chosen = gBrowser.selectedTab; gBrowser.selectedTab = gBrowser.tabs[0]; await wait(500);
+const system = name => { const e = document.createElement("i"); e.style.cssText = `color: ${name}; forced-color-adjust: none`; document.documentElement.append(e); const c = getComputedStyle(e).color; e.remove(); return c; };
+is("no color of the Space is left", [document.documentElement.hasAttribute("sennit-tint"), getComputedStyle(document.getElementById("sidebar-container")).backgroundImage], [false, "none"]);
+is("the selected tab has the system's pair of colors", ["--sennit-color-selected", "--tab-selected-textcolor"].map(v => getComputedStyle(gBrowser.selectedTab).getPropertyValue(v).trim()).map(system), ["Highlight", "HighlightText"].map(system));
+await picture("contrast"); window.browsingContext.forcedColorsOverride = "none"; gBrowser.selectedTab = chosen;
