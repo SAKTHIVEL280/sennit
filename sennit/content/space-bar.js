@@ -188,7 +188,6 @@
           open.set(what.space, (open.get(what.space) ?? 0) + 1);
         }
         tab.toggleAttribute("sennit-pin", what.pin);
-        tab.toggleAttribute("sennit-last-pin", false);
         tab.toggleAttribute("sennit-idle", !what.live);
         this.showSleep(tab, what.live);
         // Firefox then opens a link to another site beside the tab. Peek takes it from there.
@@ -198,7 +197,9 @@
           page.isAppTab = stays;
         }
       }
-      gBrowser.visibleTabs.findLast(tab => tab.hasAttribute("sennit-pin"))?.toggleAttribute("sennit-last-pin", true);
+      gBrowser.tabContainer.querySelectorAll("[sennit-last-pin]").forEach(one => one.removeAttribute("sennit-last-pin"));
+      const last = gBrowser.visibleTabs.findLast(tab => tab.hasAttribute("sennit-pin"));
+      (last?.splitview ?? last)?.setAttribute("sennit-last-pin", ""); // The line goes under both halves of a split view.
       this.showLogin(gBrowser.selectedTab.userContextId);
       this.drawName();
       const focused = this.dock.contains(document.activeElement) && document.activeElement.dataset.space;
@@ -378,8 +379,21 @@
       );
     },
 
+    /** Split view needs a page and another tab for the second half. Firefox would show an empty half. */
+    canSplit(tab) {
+      return !this.isEmptyPage(tab) && gBrowser.visibleTabs.some(t => t != tab && !t.pinned && !t.splitview && !this.isEmptyPage(t));
+    },
+
     /** Firefox's menu of a tab, with Sennit's words and what belongs to Spaces. */
     addTabMenu() {
+      for (const [owner, name] of [[BrowserCommands, "addTabSplitView"], [TabContextMenu, "moveTabsToSplitView"]]) {
+        const split = owner[name];
+        owner[name] = (...args) => {
+          const several = owner == TabContextMenu && owner.contextTabs.length > 1;
+          const tab = owner == TabContextMenu ? owner.contextTabs[0] : gBrowser.selectedTab;
+          return several || this.canSplit(tab) ? split.apply(owner, args) : gSennit.say("Open a page in a second tab first, then both can stand side by side");
+        };
+      }
       const menu = byId("tabContextMenu");
       const essential = byId("context_pinTab");
       const loose = byId("context_unpinTab");

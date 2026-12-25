@@ -88,6 +88,11 @@ body {
   padding-inline: calc(var(--sennit-space-2) - 2px);
 }
 
+#urlbar#urlbar {
+  --urlbar-border-radius: var(--sennit-radius-card);
+  --urlbar-background-border-radius: var(--sennit-radius-card);
+}
+
 /* Rule 1: the window is one piece. No line stands between its parts, see "one piece" in spaces.css. */
 #navigator-toolbox {
   border: 0;
@@ -419,6 +424,10 @@ body {
 }
 
 #tabbrowser-tabs[orient="vertical"] {
+  .tab-group-label-container.tab-group-label-container {
+    padding-block: 0 !important; /* Firefox leaves room for a line below an open group, and its name would jump. */
+  }
+
   .tab-group-label-container {
     padding: 0;
     margin-block: 0;
@@ -450,10 +459,14 @@ body {
     padding: 0 var(--sennit-space-2);
     background: url("chrome://global/skin/icons/arrow-down.svg") no-repeat left var(--sennit-space-2) center / var(--sennit-icon-size);
     -moz-context-properties: fill;
-    fill: var(--sennit-color-text);
+    fill: color-mix(in srgb, light-dark(var(--tab-group-color), var(--tab-group-color-invert)) 80%, var(--sennit-color-text)); /* The arrow has the color of the group. */
     color: var(--sennit-color-text);
     font-weight: var(--sennit-weight-regular);
     text-align: start;
+
+    &:not(.tablist-keyboard-focus) {
+      outline-color: transparent;
+    }
 
     &:-moz-locale-dir(ltr) {
       padding-left: calc(var(--sennit-space-4) + var(--sennit-icon-size));
@@ -556,6 +569,92 @@ body {
   background-image: none; /* a drawing of Mozilla's */
 }
 
+/* The shadow of menus and panels needs 20 px. Firefox leaves 4 and would cut it off in a straight line. */
+@media not (forced-colors) {
+  :root[sennit] :is(menupopup, panel) {
+    --panel-box-shadow: var(--sennit-shadow-raised);
+    --panel-box-shadow-margin: 20px;
+  }
+}
+
+/* The shield's panel, with the shield in place of Firefox's fox */
+#trustpanel-graphic-section#trustpanel-graphic-section {
+  background: var(--sennit-color-hover);
+}
+
+#trustpanel-graphic-image-legacy#trustpanel-graphic-image-legacy {
+  width: 32px;
+  height: 32px;
+  margin-inline: var(--sennit-space-1);
+  align-self: center;
+  background-image: url("chrome://browser/skin/trust-icon-active.svg");
+  fill: currentColor;
+
+  #trustpanel-popup:is([tracking-protection="warning"], [connection="not-secure"], [connection="cert-error-page"]) & {
+    background-image: url("chrome://browser/skin/trust-icon-warning.svg");
+  }
+
+  #trustpanel-popup[tracking-protection="disabled"] & {
+    background-image: url("chrome://browser/skin/trust-icon-disabled.svg");
+  }
+}
+
+#trustpanel-clear-cookies-button > .toolbarbutton-text {
+  flex: 1; /* The arrow stands at the end, as in every other row. */
+}
+
+/* Firefox takes its yellow away with a timer, which ends when the bar closes. */
+:root[sennit] findbar .findbar-textbox[flash="true"]:not([status="notfound"]) {
+  background-color: var(--sennit-color-surface);
+}
+
+/* Buttons for the bar: the screen stands in the place of the page, so bar and column stay where they are. */
+:root[sennit][customizing] body {
+  > #browser > :not(#sidebar-container) {
+    display: none;
+  }
+
+  > #customization-container {
+    grid-area: 3 / 2 / 4 / 5;
+    margin: var(--page-top) var(--page-end) var(--page-bottom) var(--page-start);
+    border-radius: var(--sennit-radius-card);
+    overflow: clip;
+    background: var(--sennit-color-surface);
+    color: var(--sennit-color-text);
+  }
+}
+
+:root[sennit][customizing][sennit-column] body > #customization-container {
+  grid-row: 2 / -1;
+}
+
+#customization-panel-container {
+  max-width: 50%;
+}
+
+#customization-palette {
+  scrollbar-color: var(--sennit-color-control-border) transparent;
+}
+
+#customization-panelWrapper > .panel-arrowcontent {
+  background: var(--sennit-color-frame);
+  border-radius: var(--sennit-radius-card);
+  box-shadow: none !important;
+}
+
+#customization-footer {
+  border-color: var(--sennit-color-divider);
+}
+
+#customization-panelWrapper > .panel-arrowbox {
+  visibility: hidden; /* Its arrow points to a button that stands somewhere else here. */
+}
+
+/* Questions of a page and printing stand below the bar with their round corners, not cut off by its edge. */
+:root[sennit] #tabbrowser-tabpanels .dialogOverlay > .dialogBox:not(.spotlightBox) {
+  margin-top: var(--sennit-space-4);
+}
+
 /* The menus that Alt brings stand on the strip, whatever layout it has. */
 :root[sennit] #toolbar-menubar {
   /* The first menu starts above the icons below it. All of them share the center line of the window buttons. */
@@ -606,7 +705,7 @@ body {
 
     #alltabs-button,
     .titlebar-button {
-      padding-block-start: var(--sennit-space-1);
+      padding-block: var(--sennit-space-1) 0;
       box-sizing: border-box;
     }
   }
@@ -734,6 +833,12 @@ body {
     }
   }
 
+  /* on the line of the buttons in the column */
+  #TabsToolbar .titlebar-button {
+    padding-block: var(--sennit-space-2) 0;
+    box-sizing: border-box;
+  }
+
   &:not([inFullscreen]) body:has(#toolbar-menubar:not([autohide], [collapsed])) {
     --strip-height: 0px;
   }
@@ -793,6 +898,11 @@ body {
     justify-content: center;
     margin-inline: 0 !important;
     padding-inline: 0 !important;
+
+    > .toolbarbutton-icon {
+      width: min(var(--button), var(--sennit-control-height)); /* No wider than its place, also in the spacing for touch. */
+      padding-inline: calc((min(var(--button), var(--sennit-control-height)) - 16px) / 2);
+    }
   }
 
   /* At rest the field shows the site and its logins. The star comes with the pointer or the keyboard. */
@@ -838,13 +948,18 @@ body {
 
   /* The address has the second row for itself and is as wide as a tab. Firefox adds up the widths of the row above and
      leaves out what is not static or relative (CustomizableUI, getOverflowInfo). */
-  #nav-bar-customization-target > #urlbar-container {
+  #nav-bar-customization-target > :is(#urlbar-container, #wrapper-urlbar-container) {
     --width: calc(var(--sennit-side) - 2 * var(--sennit-space-2));
     position: sticky;
     grid-area: 2 / 1;
     width: var(--width) !important;
     margin: 0;
     margin-inline: calc(var(--sennit-space-2) - var(--edge)) calc(var(--edge) - var(--sennit-space-2) - var(--width));
+  }
+
+  #wrapper-urlbar-container > #urlbar-container {
+    width: 100% !important;
+    margin: 0;
   }
 
   &[sennit-edge="right"] {
@@ -1161,6 +1276,11 @@ body {
   cursor: ew-resize;
   width: var(--sennit-space-2) !important; /* The free room beside the tabs. In Windows the page keeps the last 2 px of it. */
 
+  &:hover,
+  &[state="dragging"] {
+    background: none; /* Only the pointer tells. Firefox fills it with the color of its focus line. */
+  }
+
   &:focus-visible {
     box-sizing: border-box;
     padding-inline: calc((var(--sennit-space-2) - var(--sennit-focus-width)) / 2); /* a thin line in the middle */
@@ -1197,8 +1317,6 @@ body {
 
   #urlbar[breakout] {
     --urlbar-height: 56px !important;
-    --urlbar-border-radius: var(--sennit-radius-card);
-    --urlbar-background-border-radius: var(--sennit-radius-card);
     pointer-events: auto;
     top: round(18vh, 1px) !important;
     inset-inline: 0;

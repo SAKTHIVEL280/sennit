@@ -552,3 +552,24 @@ moz-card.date-card {
   border: none !important;
   background: none !important;
 }
+
+/* The passwords page without its fox, and without steps that lead to an account Sennit does not have */
+.illustration,
+.illustration ~ section > :is(ul, .description:not(.intro-import-text)) {
+  display: none !important;
+}
+
+/* The colors come from the Space, so Firefox's themes would change nothing. */
+@-moz-document url-prefix("about:addons") {
+  #categories [viewid="addons://list/theme"] {
+    display: none !important;
+  }
+}
+
+/* The page that asks for the second half of a split view */
+@-moz-document url-prefix("about:opentabs") {
+  :root,
+  .sticky-header {
+    background: var(--sennit-color-frame) !important;
+  }
+}

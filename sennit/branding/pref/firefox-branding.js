@@ -66,6 +66,7 @@ pref("browser.settings-redesign.promo.dismissed", true);
 pref("browser.tabs.splitview.hasUsed", true); // No "New" beside it.
 
 // Menus are drawn in Sennit's colors, so Windows does not put its own material behind them.
+pref("browser.netError.illustration.enabled", false); // Firefox's fox
 pref("widget.windows.mica.popups", 0);
 pref("browser.vpn_promo.enabled", false);
 pref("browser.promo.focus.enabled", false);

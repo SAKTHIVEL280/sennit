@@ -337,10 +337,12 @@ var gSennit = {
 
   /** @returns {string} the bar whose edge the pointer touches, or an empty text */
   edgeAt(x, y) {
+    // Around a window that is not maximized Windows takes the pointer for changing its size, 8 px deep at the top.
+    const loose = window.windowState == window.STATE_NORMAL;
     const near = {
-      top: y <= 1,
+      top: y <= (loose ? 12 : 1),
       bottom: y >= window.innerHeight - 2,
-      left: x <= 1,
+      left: x <= (loose ? 5 : 1),
       right: x >= window.innerWidth - 2,
     };
     if (this.now.hideTabs && near[this.tabsEdge]) {
@@ -371,7 +373,10 @@ var gSennit = {
     };
     window.addEventListener("mousemove", e => open(e.clientX, e.clientY), true);
     window.addEventListener("dragover", e => open(e.clientX, e.clientY), true);
-    this.root.addEventListener("mouseleave", () => open(-9, -9));
+    this.root.addEventListener("mouseleave", ({ clientX, clientY }) => {
+      const inside = clientX >= 0 && clientY >= 0 && clientX < window.innerWidth && clientY < window.innerHeight; // on the edge that Windows takes
+      inside ? open(clientX, clientY) : open(-9, -9);
+    });
     // Alt opens the menus, which are part of the hidden bar when everything is on top. They take no focus.
     window.addEventListener("DOMMenuBarActive", () => {
       for (const side of ["tabs", "bar"]) {

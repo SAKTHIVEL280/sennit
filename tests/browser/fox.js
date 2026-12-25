@@ -1,0 +1,13 @@
+// Nothing of Firefox's fox, and every screen that Firefox draws has Sennit's color
+const a = await open("Reading"); gBrowser.selectedTab = a; const out = {};
+await layout({ edge: "left" }, 1280, 800);
+document.getElementById("trust-icon-container").click(); const trust = await until("the shield's panel", () => { const p = document.getElementById("trustpanel-popup"); return p?.state == "open" && p; }); await wait(500);
+out.trust = [...trust.querySelectorAll("#trustpanel-popup-host, #trustpanel-graphic-section, #trustpanel-etp-label, #trustpanel-clear-cookies-button, #trustpanel-clear-cookies-button > .toolbarbutton-text, #trustpanel-privacy-link > .toolbarbutton-text, toolbarseparator")].map(e => { const r = e.getBoundingClientRect(); return [e.id || e.localName, r.x, r.right]; });
+out.shot = [trust.getOuterScreenRect().width, trust.screenX]; await picture("fox-shield"); trust.hidePopup(); await wait(300);
+const menu = document.getElementById("tabContextMenu"); menu.openPopup(a, "after_start"); await wait(500); out.menu = [getComputedStyle(menu).margin, menu.getOuterScreenRect().x, a.screenX]; await picture("fox-menu"); menu.hidePopup();
+for (const [name, address] of [["passwords", "about:logins"], ["error", "http://nothing.invalid/"], ["addons", "about:addons"], ["downloads", "about:downloads"]]) { const t = gBrowser.addTrustedTab(address); gBrowser.selectedTab = t; await wait(2500); await picture(`fox-${name}`); gBrowser.removeTab(t); }
+gBrowser.selectedTab = a; await wait(300); await gFindBarPromise; gFindBar.open(); gFindBar._findField.focus(); await wait(400); gFindBar._findField.setAttribute("flash", "true"); await wait(300); await picture("fox-find"); gFindBar.close();
+document.getElementById("cmd_print").doCommand(); await wait(3500); await picture("fox-print"); document.querySelector(".printSettingsBrowser")?.contentWindow?.document.querySelector("button[name=cancel], #cancel-button")?.click(); await wait(500); PrintUtils.getTabDialogBox?.(a.linkedBrowser)?.getTabDialogManager?.()?.abortDialogs?.(); await wait(500);
+const b = await open("Desk"); gBrowser.selectedTab = a; await wait(300);
+for (const [name, l] of Object.entries({ left: { edge: "left" }, column: { edge: "left", address: "column" }, top: { edge: "top" }, right: { edge: "right" } })) { await layout(l, 1280, 800); await wait(300); gCustomizeMode.enter(); await until("the screen", () => document.documentElement.hasAttribute("customizing")); await wait(1200); await picture(`fox-toolbar-${name}`); gCustomizeMode.exit(); await until("it closes", () => !document.documentElement.hasAttribute("customizing")); await wait(800); is(`${name}: back on the page before`, gBrowser.selectedTab.label, "Reading"); }
+

@@ -7,8 +7,8 @@
 import { clearTimeout, setTimeout } from "resource://gre/modules/Timer.sys.mjs";
 
 const FILES = ["tokens.css", "pages.css"].map(name => `chrome://browser/content/sennit/${name}`);
-const PAGES = ["preferences", "addons", "downloads", "logins", "protections", "sessionrestore", "neterror", "certerror", "support", "privatebrowsing"].map(name => `about:${name}`);
-const PANELS = "chrome://browser/content/sidebar/"; // history beside the page
+const PAGES = ["preferences", "addons", "downloads", "logins", "protections", "sessionrestore", "neterror", "certerror", "support", "privatebrowsing", "opentabs"].map(name => `about:${name}`);
+const PARTS = ["browser/content/sidebar/", "global/content/print.html"].map(name => `chrome://${name}`); // history beside the page, and printing
 
 let started = false;
 let painted = null;
@@ -16,7 +16,7 @@ let wanted = "";
 let timer = 0;
 
 const service = Cc["@mozilla.org/content/style-sheet-service;1"].getService(Ci.nsIStyleSheetService);
-const only = text => `@-moz-document ${[...PAGES, PANELS].map(start => `url-prefix("${start}")`).join()} {${text}}`;
+const only = text => `@-moz-document ${[...PAGES, ...PARTS].map(start => `url-prefix("${start}")`).join()} {${text}}`;
 const load = text => {
   const uri = Services.io.newURI(`data:text/css;charset=utf-8,${encodeURIComponent(only(text))}`);
   service.loadAndRegisterSheet(uri, service.USER_SHEET);
