@@ -544,6 +544,17 @@ body {
   background-image: none; /* a drawing of Mozilla's */
 }
 
+/* The menus that Alt brings stand on the strip, whatever layout it has. */
+:root[sennit] #toolbar-menubar {
+  background-color: var(--sennit-color-frame);
+  color: var(--sennit-color-text);
+
+  #main-menubar > menu[_moz-menuactive]:not([disabled]) {
+    background-color: var(--sennit-color-hover);
+    color: inherit;
+  }
+}
+
 /* Tabs on top or at the bottom: one strip across the window. */
 :root[sennit]:is([sennit-edge="top"], [sennit-edge="bottom"]) {
   #sidebar-container.chrome-block,
@@ -553,6 +564,7 @@ body {
 
   #TabsToolbar {
     background-color: var(--sennit-color-frame);
+    color: var(--sennit-color-text);
     /* The icon of the Space stands exactly above the Back button, in every spacing. */
     padding-inline-start: calc(var(--sennit-control-height) / 2 - 9px);
 

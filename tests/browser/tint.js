@@ -2,6 +2,7 @@
 const { rgb, ratio } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs");
 const color = (e, what = "backgroundColor") => getComputedStyle(e)[what].match(/[\d.]+/g).slice(0, 3).map(Number);
 const colorful = c => Math.max(...c) - Math.min(...c);
+const menuBar = document.getElementById("toolbar-menubar"); is("the menu bar is hidden at first", menuBar.hasAttribute("autohide"), true);
 const tab = await open("One"); gBrowser.selectedTab = tab;
 for (const edge of ["top", "left"]) for (const dark of [0, 1]) {
   Services.prefs.setIntPref("ui.systemUsesDarkTheme", dark); await layout({ edge }); await wait(500);
@@ -12,6 +13,11 @@ for (const edge of ["top", "left"]) for (const dark of [0, 1]) {
     is(`${name}: the tab is one piece with it`, color(back), color(bar));
     if (dark) is(`${name}: the open tab stands out`, ratio(color(bar), color(document.getElementById(edge == "top" ? "TabsToolbar" : "sidebar-container"))) >= 1.25, true);
     is(`${name}: text can be read`, [ratio(color(bar, "color"), color(bar)) >= 4.5, ratio(color(tab.querySelector(".tab-label"), "color"), color(back)) >= 4.5], [true, true]);
+    menuBar.removeAttribute("inactive"); await wait(100);
+    const strip = document.getElementById(edge == "top" ? "TabsToolbar" : "sidebar-container"), look = e => { const s = getComputedStyle(e); return [s.backgroundColor, s.backgroundImage, s.color]; };
+    is(`${name}: the menu bar after Alt is a part of the strip`, look(menuBar), look(strip));
+    if (mark == "violet") await picture(`tint-menu-${edge}-${dark ? "dark" : "light"}`);
+    menuBar.setAttribute("inactive", "true"); await wait(50);
     if (mark == "violet") await picture(`tint-${edge}-${dark ? "dark" : "light"}`);
   }
 }

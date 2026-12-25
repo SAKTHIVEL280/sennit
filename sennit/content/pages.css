@@ -60,6 +60,7 @@ moz-page-nav-button {
 /* Firefox's drawings, and the help pages about Firefox at Mozilla */
 .image-container:has(img[src*="illustrations/kit-"]),
 img[src*="illustrations/shield-"],
+[data-l10n-id="sidebar-help-button-title"],
 #helpButton {
   display: none !important;
 }
@@ -118,6 +119,29 @@ img[src*="illustrations/shield-"],
     margin: 0 0 var(--sennit-space-4);
     color: var(--sennit-color-text-muted);
   }
+}
+
+/* The page about blocked trackers: the colors of Spaces for its five kinds, and the plain shield */
+
+:root {
+  --social-color: var(--sennit-mark-violet) !important;
+  --cookie-color: var(--sennit-mark-blue) !important;
+  --tracker-color: var(--sennit-mark-teal) !important;
+  --fingerprinter-color: var(--sennit-mark-orange) !important;
+  --cryptominer-color: var(--sennit-mark-ochre) !important;
+  --social-highlight-color: var(--sennit-color-text) !important;
+  --cookie-highlight-color: var(--sennit-color-text) !important;
+  --tracker-highlight-color: var(--sennit-color-text) !important;
+  --fingerprinter-highlight-color: var(--sennit-color-text) !important;
+  --cryptominer-highlight-color: var(--sennit-color-text) !important;
+}
+
+.etp-card img.icon {
+  width: 32px !important;
+  height: 32px !important;
+  content: url("chrome://browser/skin/tracking-protection.svg") !important;
+  -moz-context-properties: fill;
+  fill: var(--sennit-color-accent);
 }
 
 /* The downloads page: a heading like the one in Settings, and plain rows */

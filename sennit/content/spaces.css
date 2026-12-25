@@ -10,6 +10,7 @@
 
 #sidebar-container,
 #TabsToolbar,
+#toolbar-menubar,
 :root[sennit-column] #nav-bar {
   --sennit-color-hover: var(--sennit-color-frame-hover);
 }
@@ -40,6 +41,7 @@
 
   #sidebar-container,
   #TabsToolbar,
+  #toolbar-menubar,
   &[sennit-column] #nav-bar {
     --sennit-color-frame: var(--sennit-strip-frame);
     --sennit-color-text: var(--sennit-strip-text);
