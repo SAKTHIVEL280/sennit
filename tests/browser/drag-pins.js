@@ -1,0 +1,21 @@
+// SPC-05: a tab dropped among the pins becomes a pin, and a pin dropped among the tabs is one no longer. Firefox tells a drop from other moves.
+await layout({ edge: "left" }, 1280, 800);
+const labels = () => gBrowser.visibleTabs.map(t => t.label), pins = () => S.now.pins.map(p => p.title), said = () => document.getElementById("sennit-message")?.textContent ?? "";
+const undo = async () => { document.querySelector("#sennit-message button").click(); await wait(500); };
+const drop = async (tab, how, other) => { gBrowser[how]([tab], other, gBrowser.TabMetrics.userTriggeredContext(gBrowser.TabMetrics.METRIC_SOURCE.DRAG_AND_DROP)); await wait(500); };
+gBrowser.selectedTab = await open("Start"); gBrowser.removeTab(gBrowser.tabs[0]);
+const ash = await open("Ash"), beech = await open("Beech"), cedar = await open("Cedar"), start = gBrowser.selectedTab;
+S.pin(ash); await wait(300); S.pin(beech); await wait(300);
+is("two pins, two tabs", [labels(), pins()], [["Ash", "Beech", "Start", "Cedar"], ["Ash", "Beech"]]);
+await drop(cedar, "moveTabsBefore", beech);
+is("dropped between the pins it is one, in that place", [labels(), pins(), said().includes("Pinned to Personal")], [["Ash", "Cedar", "Beech", "Start"], ["Ash", "Cedar", "Beech"], true]);
+await undo(); is("Undo takes it back", [labels(), pins()], [["Ash", "Beech", "Cedar", "Start"], ["Ash", "Beech"]]);
+await drop(start, "moveTabsAfter", beech);
+is("right under the pins it stays a tab", [labels(), pins()], [["Ash", "Beech", "Start", "Cedar"], ["Ash", "Beech"]]);
+await drop(ash, "moveTabsAfter", beech);
+is("a pin moves among the pins", [labels(), pins()], [["Beech", "Ash", "Start", "Cedar"], ["Beech", "Ash"]]);
+await drop(beech, "moveTabsAfter", start);
+is("a pin dropped below a tab is unpinned and stays there", [labels(), pins(), said().includes("Unpinned")], [["Ash", "Start", "Beech", "Cedar"], ["Ash"], true]);
+await undo(); is("Undo pins it again", pins(), ["Beech", "Ash"]);
+gBrowser.moveTabTo(cedar, { tabIndex: 0 }); await wait(500);
+is("a tab moved by anything else is not pinned", pins(), ["Beech", "Ash"]);

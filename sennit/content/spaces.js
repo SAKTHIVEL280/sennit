@@ -68,7 +68,11 @@
       on("TabClose", e => this.closed(e.detail.adoptedBy));
       on("TabPinned", e => this.pinned(e.target));
       on("TabUnpinned", e => this.unpinned(e.target));
-      on("TabMove", () => this.saveOrder());
+      on("TabMove", e => {
+        const isDrop = e.detail.telemetrySource == gBrowser.TabMetrics.METRIC_SOURCE.DRAG_AND_DROP;
+        const change = isDrop && !this.sorting && !this.adding && this.dropped(e.target);
+        change ? setTimeout(change) : this.saveOrder(); // Firefox is still moving it now.
+      });
       on("SSTabRestoring", e => this.restored(e.target));
       on("TabBrowserDiscarded", e => this.showSleep(e.target));
       on("TabBrowserInserted", e => this.showSleep(e.target));
@@ -517,7 +521,22 @@
       });
     },
 
-    pin(tab) {
+    /** A tab dropped above a pin becomes one, and a pin dropped below a tab is one no longer. @returns {?Function} makes that change */
+    dropped(tab) {
+      if (tab.pinned || this.isEmptyPage(tab)) {
+        return null;
+      }
+      const others = this.tabsShown.filter(other => other != tab && !other.pinned && !this.isEmptyPage(other));
+      const isPin = other => this.describe(other).pin;
+      const above = others.filter(other => other._tPos < tab._tPos);
+      if (isPin(tab)) {
+        return above.some(other => !isPin(other)) ? () => this.unpin(tab) : null;
+      }
+      const index = above.filter(isPin).length;
+      return others.filter(isPin).length > index ? () => this.pin(tab, index) : null;
+    },
+
+    pin(tab, index) {
       const url = this.addressOf(tab);
       if (!SpaceRules.canKeep(url)) {
         gSennit.say("Only web pages can be pinned");
@@ -527,7 +546,7 @@
       const space = read(tab, SPACE);
       write(tab, ANCHOR, anchor.id);
       const rejoin = this.leaveGroup(tab);
-      const undo = Spaces.change(data => SpaceRules.addAnchor(data, { space }, anchor));
+      const undo = Spaces.change(data => SpaceRules.addAnchor(data, { space }, anchor, index));
       gSennit.say(`Pinned to ${Spaces.get(space).name}`, () => {
         undo();
         rejoin();
