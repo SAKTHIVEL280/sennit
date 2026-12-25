@@ -1067,8 +1067,13 @@ menuseparator[sennit-double] {
   }
 
   #overflowMenu-customize-button {
-    list-style-image: url("chrome://browser/skin/customize.svg");
+    list-style-image: url("chrome://global/skin/icons/edit-outline.svg"); /* The brush of Firefox is much heavier than the icons above it. */
   }
+}
+
+/* Only as wide as its words. Lists that open from it keep Firefox's width. */
+#widget-overflow #widget-overflow-mainView {
+  min-width: 208px;
 }
 
 /* Beside the tabs stands Sennit's own search of all tabs. */

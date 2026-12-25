@@ -126,11 +126,16 @@ gSennit.address = {
         resized = setTimeout(() => requestAnimationFrame(toEnd), 150); // Firefox moves the text 100 ms after the last one.
       }
     });
-    // "Search with Google or enter address" does not fit there, so the column leaves the name out.
+    // Neither "Search with Google or enter address" nor Firefox's shorter hint fits in a narrow column.
     const hint = gURLBar._setPlaceholder;
     gURLBar._setPlaceholder = engine => {
       this.engine = engine;
-      hint.call(gURLBar, gSennit.now?.column ? null : engine);
+      hint.call(gURLBar, engine);
+      if (gSennit.now?.column) {
+        field.removeAttribute("data-l10n-id");
+        field.removeAttribute("data-l10n-args");
+        field.setAttribute("placeholder", "Search or address");
+      }
     };
     // Firefox set the name before this window had its layout.
     this.engine = Services.prefs.getStringPref(`browser.urlbar.placeholderName${gSennit.private.isOn ? ".private" : ""}`, "") || null;

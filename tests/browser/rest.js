@@ -14,7 +14,7 @@ is("the arrow of a group stands over the icons of its tabs", middle(group.queryS
 
 // The hint
 const hint = () => document.l10n.getAttributes(gURLBar.inputField).id;
-await layout({ edge: "left", address: "column", compact: false }, 1280, 800); await wait(400); is("column: the short hint", hint(), "urlbar-placeholder");
+await layout({ edge: "left", address: "column", compact: false }, 1280, 800); await wait(400); is("column: a short hint", gURLBar.inputField.placeholder, "Search or address"); for (const width of [200, 256]) { await layout({ edge: "left", address: "column", width }, 1280, 800); gSennit.home.command(); await wait(600); const f = gURLBar.inputField, pen = document.createElementNS("http://www.w3.org/1999/xhtml", "canvas").getContext("2d"); pen.font = getComputedStyle(f).font; is(`${width}: it is not cut`, pen.measureText(f.placeholder).width <= f.clientWidth, true); gBrowser.selectedTab = page; await wait(300); }
 await layout({ address: "bar" }, 1280, 800); await wait(300); is("the bar on top names the engine again", hint(), "urlbar-placeholder-with-name");
 
 // The site panel

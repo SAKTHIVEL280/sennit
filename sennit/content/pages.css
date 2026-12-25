@@ -277,11 +277,14 @@ moz-page-nav-button {
   .chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: var(--sennit-space-1);
 
     > button {
       appearance: none;
+      flex: 1 1 auto; /* One full row ends where the picture ends, */
+      max-width: 144px; /* and a last one alone does not fill a whole row. */
       display: flex;
+      justify-content: center;
       align-items: center;
       gap: var(--sennit-space-2);
       min-width: 0 !important;
@@ -590,7 +593,7 @@ moz-message-bar:not([type="warning"], [type="error"], [type="critical"], [type="
 
 /* The colors come from the Space, so Firefox's themes would change nothing. */
 @-moz-document url-prefix("about:addons") {
-  #categories [viewid="addons://list/theme"] {
+  #category-theme {
     display: none !important;
   }
 }

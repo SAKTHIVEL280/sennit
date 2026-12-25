@@ -1,0 +1,69 @@
+Purpose: Menus, settings and the add-ons page speak of extensions only. The colors of a window come from its Space, so a
+         theme of Firefox would change nothing, and Sennit hides the list of themes in sennit/content/pages.css.
+Feature: CUS-10
+Remove:  when Sennit supports themes of others.
+
+--- a/browser/locales/en-US/browser/appmenu.ftl
++++ b/browser/locales/en-US/browser/appmenu.ftl
+@@ -34,7 +34,7 @@
+ appmenuitem-passwords =
+     .label = Passwords
+ appmenuitem-extensions-and-themes =
+-    .label = Extensions and Themes
++    .label = Extensions
+ appmenuitem-extensions =
+     .label = Extensions
+ appmenuitem-print =
+--- a/browser/locales/en-US/browser/menubar.ftl
++++ b/browser/locales/en-US/browser/menubar.ftl
+@@ -280,7 +280,7 @@
+     .label = Downloads
+     .accesskey = D
+ menu-tools-extensions-and-themes =
+-    .label = Extensions and Themes
++    .label = Extensions
+     .accesskey = E
+ menu-tools-fxa-sign-in2 =
+     .label = Sign In
+--- a/browser/locales/en-US/browser/preferences/preferences.ftl
++++ b/browser/locales/en-US/browser/preferences/preferences.ftl
+@@ -110,8 +110,8 @@
+ 
+ help-button-label2 = { -brand-short-name } support
+   .title = { -brand-short-name } support
+-addons-button-label2 = Extensions and themes
+-  .title = Extensions and themes
++addons-button-label2 = Extensions
++  .title = Extensions
+ 
+ focus-search =
+     .key = f
+@@ -165,7 +165,7 @@
+ # <img data-l10n-name="menu-icon"/> will be replaced with Menu icon
+ extension-controlled-enable = To enable the extension go to <img data-l10n-name="addons-icon"/> Add-ons in the <img data-l10n-name="menu-icon"/> menu.
+ 
+-extension-controlled-enable-2 = To re-enable this extension visit <a data-l10n-name="addons-link">Extensions and themes</a>.
++extension-controlled-enable-2 = To re-enable this extension visit <a data-l10n-name="addons-link">Extensions</a>.
+ # This string is shown to notify the user that their home page or new tab preferences
+ # are being controlled by an extension.
+ extension-controlling-homepage = { $name } controls some of your homepage settings.
+@@ -1185,7 +1185,7 @@
+ search-enable-engine =
+     .title = Enable search engine
+ search-outlink-to-extensions-page =
+-    .title = Manage in extensions and themes
++    .title = Manage in extensions
+ 
+ search-choose-engine-column =
+     .label = Search Engine
+--- a/toolkit/locales/en-US/toolkit/about/aboutAddons.ftl
++++ b/toolkit/locales/en-US/toolkit/about/aboutAddons.ftl
+@@ -12,7 +12,7 @@
+ ##   $domain - Domain name where add-ons are available (e.g. addons.mozilla.org)
+ 
+ list-empty-get-extensions-message =
+-    Get extensions and themes on <a data-l10n-name="get-extensions">{ $domain }</a>
++    Get extensions on <a data-l10n-name="get-extensions">{ $domain }</a>
+ 
+ list-empty-get-dictionaries-message =
+     Get dictionaries on <a data-l10n-name="get-extensions">{ $domain }</a>

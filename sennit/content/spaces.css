@@ -104,7 +104,7 @@
 }
 
 /* Buttons of the strip share one look. */
-#sennit-space-name,
+:where(#sennit-space-name), /* Its ID would beat every rule for a pressed button below. */
 .sennit-space-button,
 .sennit-space,
 .sennit-more,

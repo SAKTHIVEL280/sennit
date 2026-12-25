@@ -171,14 +171,16 @@ var gSennit = {
       return;
     }
     const names = /^(Sennit|Firefox|Mozilla|Google|Windows|Chrome|Bing|Wikipedia|Essentials|Spaces?|Home|Settings|I)$/;
-    for (const entry of part.querySelectorAll("[data-l10n-id], #tabContextMenu > [id^=context_], #toolbar-context-menu > *")) {
+    for (const entry of part.querySelectorAll("[data-l10n-id], #tabContextMenu > [id^=context_], #toolbar-context-menu > *, #paste-and-go, #customization-palette > toolbarpaletteitem")) {
       const filled = entry.getAttribute("data-l10n-args") ?? "";
       const tidy = text =>
         text
           .replace(/Overflow Menu/i, "» menu")
           .replace(/(?<=\S\s+)\p{Lu}\p{Ll}+/gu, word => (names.test(word) || filled.includes(word) ? word : word.toLowerCase()));
       const label = entry.getAttribute("label");
-      if (label) {
+      if (entry.localName == "toolbarpaletteitem") {
+        entry.setAttribute("title", tidy(entry.getAttribute("title") ?? "").replace(/ Space$/, " space")); // the name below a button to drag. Here a space is only a gap.
+      } else if (label) {
         tidy(label) != label && entry.setAttribute("label", tidy(label));
         const letter = entry.getAttribute("accesskey");
         letter && !label.toLowerCase().includes(letter.toLowerCase()) && entry.removeAttribute("accesskey"); // Windows would write “(Q)” behind it.
