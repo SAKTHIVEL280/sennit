@@ -152,14 +152,17 @@ body {
     box-shadow: none;
   }
 
-  /* A Home with colors or a picture of its own stands apart in the same way. */
-  #sennit-home[apart] {
+  /* Home and Sennit's forms stand in the same place in the same way. */
+  :is(#sennit-home, #sennit-sheet) {
     inset: var(--page-top) var(--page-end) var(--page-bottom) var(--page-start);
     border-radius: var(--sennit-radius-card);
-    overflow: clip;
   }
 
-  &:is([inFullscreen], [inDOMFullscreen]) :is(#tabbrowser-tabpanels, #sennit-home[apart]) {
+  #sennit-home {
+    overflow: clip; /* The forms scroll. */
+  }
+
+  &:is([inFullscreen], [inDOMFullscreen]) :is(#tabbrowser-tabpanels, #sennit-home, #sennit-sheet) {
     margin: 0;
     inset: 0;
     border-radius: 0;
@@ -842,8 +845,7 @@ body {
     padding: 0 var(--sennit-space-1);
   }
 
-  &:not([sennit-seek]) #urlbar,
-  &[sennit-seek="here"] #urlbar {
+  &:not([sennit-seek]) #urlbar {
     --urlbar-input-gap: 2px; /* The site begins where the titles of the tabs do. */
 
     &:not([searchmode]) .searchmode-switcher {
@@ -893,6 +895,11 @@ body {
       grid-column: 5 / 6;
     }
   }
+}
+
+/* A narrow column ends the hint with dots. */
+.urlbar-input::placeholder {
+  text-overflow: ellipsis;
 }
 
 #sennit-copy-address {
@@ -1228,37 +1235,8 @@ body {
     transition: opacity var(--sennit-duration-base) var(--sennit-ease-out);
   }
 
-  &:not([sennit-seek="here"]) #urlbar::backdrop {
+  #urlbar::backdrop {
     opacity: 1;
-  }
-
-  /* A click in the tab column widens the field where it stands, as in Zen. Its icon and its words stay on their lines. */
-  &[sennit-seek="here"] #urlbar[breakout] {
-    --urlbar-height: 40px !important;
-    --urlbar-input-gap: 2px;
-    inset: var(--sennit-here) !important;
-    margin: 0 !important;
-    width: min(640px, 100vw - 2 * var(--sennit-space-2));
-    font-size: inherit;
-
-    > .urlbar-input-container {
-      height: 40px;
-      padding-inline: 1px;
-    }
-
-    > .urlbarView {
-      max-height: calc(82vh - 40px - var(--sennit-space-4));
-      width: auto;
-      margin-inline: var(--sennit-space-1);
-
-      .urlbarView-row-inner {
-        padding-inline: var(--sennit-space-1);
-      }
-
-      .urlbarView-favicon {
-        margin-inline: 0 var(--sennit-space-2);
-      }
-    }
   }
 
   #urlbar[breakout] {

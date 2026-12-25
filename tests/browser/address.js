@@ -27,8 +27,8 @@ await layout({ edge: "left", address: "column" }, 1280, 800);
 gBrowser.selectedBrowser.focus(); await wait(300);
 const small = box(gURLBar);
 
-A.open(); await wait(300);
-is("Ctrl+L opens it", [isOpen(), gURLBar.focused], [true, true]);
+await mouse(...centre(field));
+is("a click opens it", [isOpen(), gURLBar.focused], [true, true]);
 is("in the middle, 720 wide", box(gURLBar), [(window.innerWidth - 720) / 2, Math.round(window.innerHeight * 0.18), 720]);
 is("with the whole address selected", [field.value, field.selectionStart, field.selectionEnd == field.value.length && field.value.length > 0], ["http://127.0.0.1:8765/Reading?teal", 0, true]);
 is("and the whole window dark", [shade().opacity, parseFloat(shade().width), parseFloat(shade().height)], ["1", window.innerWidth, window.innerHeight]);

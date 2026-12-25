@@ -68,23 +68,22 @@ These are the numbers of the approved [clickable design](../design/screens.html)
 
 ### The floating address bar
 
-**Owner decision, 24 December 2026, made exact on 25 December 2026: it works as in Zen.** The column is too narrow to read or edit a long address. Zen 1.x with its first settings does two things (`UrlbarInputBase.mjs`, `floating-on-type`), and so does Sennit:
+**Owner decision, 24 December 2026.** In one column, clicking the address opens it large in the middle of the window. The column is too narrow to read or edit a long address.
 
-- **A click** on the address in the column widens it where it stands, over the page, up to 640 pixels. Its icon and its words stay on the lines of the tabs, and nothing gets dark. A page cannot copy this, because the field lies over the column.
-- **Ctrl+L and a new tab** open it large in the middle of the darkened window.
+**Confirmed by the owner on 25 December 2026.** For an hour a click widened the address where it stands, as Zen 1.26 does with its first settings (`UrlbarInputBase.mjs`, `floating-on-type`). The owner tried it and wants the bar in the middle, for a click as well as for Ctrl+L.
 
 **Proposed.** Zen offers [three choices](https://docs.zen-browser.app/user-manual/urlbar) for this. Sennit offers them under **Customize → Window**: in one column (already selected), always, or never. With **Never**, the address is edited where it stands.
 
 | Action | Result |
 | --- | --- |
-| Click the address, or press Ctrl+L | The bar opens in the place named above, with the whole address selected |
+| Click the address, or press Ctrl+L | The bar opens with the whole address selected |
 | Nothing typed yet | It lists Essentials, open tabs of this Space and bookmarks |
 | Typing | The first row searches, or goes to the address if it looks like one. Below it are matching tabs from every Space, bookmarks and visited pages. |
 | Arrow keys or Tab, then Enter | Opens the marked row. An open tab is shown again, never opened twice. |
 | Escape | Closes the bar and forgets what was typed |
 | Click outside | Closes the bar and keeps the typed words for that tab until the window closes. Words for a new tab are forgotten. |
 
-- **A page cannot copy it while the tabs are visible.** In the middle, the whole window darkens behind it, tabs included. A web page can only darken itself. With the tabs hidden this sign is missing, which [ADR 5](adr/0005-compact-mode-may-hide-the-address.md) lists as a case to test.
+- **A page cannot copy it while the tabs are visible.** The whole window darkens behind it, tabs included. A web page can only darken itself. With the tabs hidden this sign is missing, which [ADR 5](adr/0005-compact-mode-may-hide-the-address.md) lists as a case to test.
 - The field stays in the same place while the list below it grows and shrinks.
 - It shows the container whose logins the next page will use, by icon and name.
 - **A new tab begins with its address (owner decision, 25 December 2026), as in Zen.** Ctrl+T or the plus opens the empty bar over the page. Enter opens the tab, with the logins of the Space, which the bar names. Escape, a click outside or Ctrl+T once more leaves no tab behind. Where the bar does not float, a new tab shows Home.

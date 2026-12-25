@@ -590,7 +590,7 @@
         show(change);
         changed();
       };
-      draw();
+      form.drawTheme = draw; // once the window shows this look, and knows whether it had to draw it weaker
       return part;
     },
 
@@ -794,6 +794,7 @@
       ];
       this.closeForm();
       this.openSheet(parts, name.input, save, space ? null : form);
+      form.drawTheme?.();
     },
   });
 

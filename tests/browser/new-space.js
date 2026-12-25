@@ -18,4 +18,7 @@ is("the new Space has it", [S.now.name, S.now.theme.colors.length > 1, S.now.the
 S.openForm(S.now); await wait(300); is("Edit Space keeps the color of the icon", sheet().querySelectorAll(".sennit-dots input").length > 5, true); S.closeForm(); await wait(200);
 S.openForm(); await wait(300); S.switchTo(old); await wait(400); is("another Space has its own colors", ground(), sheet() ? ground() : before); S.closeForm(); await wait(300); is("in the end the first Space looks as before", ground(), before);
 S.openForm(); await wait(300); const groups = [...sheet().querySelectorAll(".choices > *")].map(e => e.getBoundingClientRect()).filter(r => r.height); is("the same room between all groups", [...new Set(groups.slice(1).map((r, i) => Math.round(r.top - groups[i].bottom)))], [24]);
-sheet().scrollTop = 1e6; await wait(200); await picture("new-space-end"); S.closeForm();
+sheet().scrollTop = 1e6; await wait(200); is("it scrolls to its end", sheet().querySelector(".main").getBoundingClientRect().bottom < innerHeight, true); await picture("new-space-end"); S.closeForm();
+// Whether a color was drawn weaker is said about the new Space, not about the one before it.
+S.edit(S.now, { theme: { colors: ["#1d9a88", "#2f78cf"], strength: 100, pattern: "dots", ink: 16 } }); await wait(400); is("the Space before is drawn weaker", gSennit.weaker, true);
+S.openForm(); await wait(300); is("the new one is not, and says so", [gSennit.weaker, sheet().textContent.includes("Drawn weaker")], [false, false]); S.closeForm();

@@ -58,19 +58,9 @@ is("a star under the pointer", seen(star), true); is("and a way to copy", seen(d
 is("the star on the line of the close buttons", Math.abs(box(star).x + box(star).width / 2 - (box(tab.querySelector(".tab-close-button")).x + box(tab.querySelector(".tab-close-button")).width / 2)) < 0.6, true); await picture("address-column-hover");
 InspectorUtils.removePseudoClassLock(bar, ":hover"); await wait(200);
 
-// A click widens it where it stands, on both sides, and neither its icon nor its words move
-for (const edge of ["right", "left"]) {
-  await layout({ edge, address: "column", width: 248 }, 1280, 800); const text = document.querySelector("#urlbar .urlbar-input"), shield = document.getElementById("trust-icon");
-  const at = () => [text, shield].map(e => [edge == "left" ? box(e).x : 0, box(e).y + box(e).height / 2]), rest = at(), old = box(gURLBar);
-  await click(field); const now = box(gURLBar); is(`${edge}: nothing in it moves`, at(), rest);
-  is(`${edge}: it grows over the page`, [now.width, now.height, edge == "left" ? now.x == old.x : now.right == old.right, getComputedStyle(gURLBar, "::backdrop").opacity], [640, 40, true, "0"]); await picture(`address-column-click-${edge}`);
-  gURLBar.inputField.setUserInput("read"); await wait(600); const head = q => box([...gURLBar.querySelectorAll(q)].find(e => e.checkVisibility())).x; is(`${edge}: the list stands on the same lines`, [head(".urlbarView-favicon"), head(".urlbarView-title")], [now.x + 8, now.x + 32]); const plate = box([...gURLBar.querySelectorAll(".urlbarView-row-inner")].find(e => e.checkVisibility())); is(`${edge}: and has the same room on both sides`, plate.x - now.x, now.right - plate.right); is(`${edge}: typed words too`, head(".urlbar-input"), now.x + 32);
-  is(`${edge}: typing does not move it`, [box(gURLBar).x, box(gURLBar).y], [now.x, now.y]); await picture(`address-column-typed-${edge}`);
-  gURLBar.handleRevert(); await A.leave(new Event("x", { cancelable: true })); await wait(300);
-}
-
 // All of it with a click
 await click(field);
+is("large in the middle", [box(gURLBar).x, box(gURLBar).width, getComputedStyle(gURLBar, "::backdrop").opacity], [(innerWidth - 720) / 2, 720, "1"]);
 is("a click opens the whole address", [document.documentElement.hasAttribute("sennit-seek"), field.value, field.selectionStart, field.selectionEnd], [true, long, 0, long.length]); await picture("address-column-open");
 await A.leave(new Event("x", { cancelable: true })); await wait(300);
 is("and the site is back", field.value, "http://127.0.0.1:8765");

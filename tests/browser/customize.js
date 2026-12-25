@@ -53,7 +53,7 @@ Services.prefs.setIntPref("ui.systemUsesDarkTheme", 1); await go("paneSennitLook
 const site = await open("A website"); gBrowser.selectedTab = site; await wait(300);
 const { Pages } = ChromeUtils.importESModule("resource:///modules/sennit/Pages.sys.mjs"); is("the page style is on", typeof Pages.start, "function");
 // After making a Space a person types an address at once.
-S.openForm(); await wait(300); document.getElementById("sennit-name").value = "Garden"; document.getElementById("sennit-name").dispatchEvent(new Event("input", { bubbles: true })); mouse(document.querySelector("#sennit-sheet .sennit-button.main")); await wait(500);
+S.openForm(); await wait(300); document.getElementById("sennit-name").value = "Garden"; document.getElementById("sennit-name").dispatchEvent(new Event("input", { bubbles: true })); { const main = document.querySelector("#sennit-sheet .sennit-button.main"); main.scrollIntoView(); await wait(200); mouse(main); } await wait(500);
 is("a new Space is ready for typing", [S.now.name, gURLBar.focused, !!document.getElementById("sennit-sheet")], ["Garden", true, false]);
 // Nothing of Firefox's changes the same things from its menus or shortcuts.
 await layout({ edge: "top" }, 1280, 800);

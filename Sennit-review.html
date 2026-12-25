@@ -1353,6 +1353,10 @@ python3 checks/review.py
 <td>Decided by the owner on 25 December 2026</td>
 </tr>
 <tr>
+<td>The tab column, the top bar and Home differ a little, so that each part can be seen. The color, blend and pattern still run through all of them.</td>
+<td>Decided by the owner on 25 December 2026</td>
+</tr>
+<tr>
 <td>A color is weakened when text would be hard to read</td>
 <td>Decided by the owner on 25 December 2026</td>
 </tr>
@@ -1373,7 +1377,7 @@ python3 checks/review.py
 <td>Decided by the owner on 25 December 2026</td>
 </tr>
 <tr>
-<td>The address in the tab column works as in Zen: only the site at rest, wider where it stands with a click, in the middle with Ctrl+L</td>
+<td>The address in the tab column shows only the site, as in Zen. A click or Ctrl+L opens it large in the middle of the window.</td>
 <td>Decided by the owner on 25 December 2026</td>
 </tr>
 <tr>
@@ -2362,11 +2366,8 @@ python3 checks/review.py
 <p><strong>The X is in the corner (owner decision, 25 December 2026).</strong> In every layout the window buttons end exactly where the window ends, so a pointer thrown into the corner closes the window. The menu, the buttons and the address share one flow, so none can cover another one.</p>
 <p><strong>Bookmarks bar.</strong> It is off at first and works in every layout. With the address on top it is a second line below the address, in the same color, and its first icon stands under the Back button. Bookmarks that do not fit move into a menu at its end. An empty bar says what it is for. The single short row of horizontal tabs with hidden titles has no room for it, so it is not drawn there.</p>
 <h3>The floating address bar</h3>
-<p><strong>Owner decision, 24 December 2026, made exact on 25 December 2026: it works as in Zen.</strong> The column is too narrow to read or edit a long address. Zen 1.x with its first settings does two things (<code>UrlbarInputBase.mjs</code>, <code>floating-on-type</code>), and so does Sennit:</p>
-<ul>
-<li><strong>A click</strong> on the address in the column widens it where it stands, over the page, up to 640 pixels. Its icon and its words stay on the lines of the tabs, and nothing gets dark. A page cannot copy this, because the field lies over the column.</li>
-<li><strong>Ctrl+L and a new tab</strong> open it large in the middle of the darkened window.</li>
-</ul>
+<p><strong>Owner decision, 24 December 2026.</strong> In one column, clicking the address opens it large in the middle of the window. The column is too narrow to read or edit a long address.</p>
+<p><strong>Confirmed by the owner on 25 December 2026.</strong> For an hour a click widened the address where it stands, as Zen 1.26 does with its first settings (<code>UrlbarInputBase.mjs</code>, <code>floating-on-type</code>). The owner tried it and wants the bar in the middle, for a click as well as for Ctrl+L.</p>
 <p><strong>Proposed.</strong> Zen offers <a href="https://docs.zen-browser.app/user-manual/urlbar">three choices</a> for this. Sennit offers them under <strong>Customize → Window</strong>: in one column (already selected), always, or never. With <strong>Never</strong>, the address is edited where it stands.</p>
 <div><table>
 <thead>
@@ -2378,7 +2379,7 @@ python3 checks/review.py
 <tbody>
 <tr>
 <td>Click the address, or press Ctrl+L</td>
-<td>The bar opens in the place named above, with the whole address selected</td>
+<td>The bar opens with the whole address selected</td>
 </tr>
 <tr>
 <td>Nothing typed yet</td>
@@ -2403,7 +2404,7 @@ python3 checks/review.py
 </tbody>
 </table></div>
 <ul>
-<li><strong>A page cannot copy it while the tabs are visible.</strong> In the middle, the whole window darkens behind it, tabs included. A web page can only darken itself. With the tabs hidden this sign is missing, which ADR 5 lists as a case to test.</li>
+<li><strong>A page cannot copy it while the tabs are visible.</strong> The whole window darkens behind it, tabs included. A web page can only darken itself. With the tabs hidden this sign is missing, which ADR 5 lists as a case to test.</li>
 <li>The field stays in the same place while the list below it grows and shrinks.</li>
 <li>It shows the container whose logins the next page will use, by icon and name.</li>
 <li><strong>A new tab begins with its address (owner decision, 25 December 2026), as in Zen.</strong> Ctrl+T or the plus opens the empty bar over the page. Enter opens the tab, with the logins of the Space, which the bar names. Escape, a click outside or Ctrl+T once more leaves no tab behind. Where the bar does not float, a new tab shows Home.</li>
@@ -2958,7 +2959,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <p>The fuller toolbar editor, shortcuts, side panels and shared layouts come later in M8.</p>
 <h3>A theme for each Space</h3>
 <ul>
-<li><strong>One piece (owner decision, 25 December 2026).</strong> The color is mixed into white in light mode and into near-black in dark mode. Tab column, bars, Home, Customize and Sennit’s forms draw this one ground without a line or a seam between them. The open tab, cards, fields and menus lie one step above it. Only web pages stay out. Permission prompts and warnings follow the same colors. What protects them is that their words always keep their contrast, and that a theme can change nothing about them but the color.</li>
+<li><strong>One piece (owner decision, 25 December 2026).</strong> The color is mixed into white in light mode and into near-black in dark mode. Tab column, bars, Home, Customize and Sennit’s forms draw this one ground, and its blend and pattern run through all of them. A thin veil lets the parts differ a little (owner decision, later the same day): the top bar has a contrast of about 1.035 to the tab column, and Home and the forms about 1.08. The veil goes away from the color of the text, so nothing gets harder to read (<code>Color.sys.mjs</code>, <code>veil</code>). Home stands in a rounded card as a web page does. The open tab, cards, fields and menus lie one step above it. Only web pages stay out. Permission prompts and warnings follow the same colors. What protects them is that their words always keep their contrast, and that a theme can change nothing about them but the color.</li>
 <li><strong>Color.</strong> One of 24, or any color the person picks. The first seven also color the Space’s icon and its container.</li>
 <li><strong>Blends.</strong> Up to three colors can be mixed into each other, straight in any direction or outward from a corner. Twelve blends are ready-made. A blend is always the person’s choice. Sennit’s own controls stay flat.</li>
 <li><strong>Strength.</strong> 0 to 100%, starting at a soft 16% for one color and 60% for a blend.</li>

@@ -79,7 +79,7 @@
     display: grid;
     align-content: space-between;
     gap: var(--sennit-space-6);
-    padding: var(--sennit-space-8) 48px var(--sennit-space-6);
+    padding: var(--sennit-space-8) 40px var(--sennit-space-6); /* 48 from the edge of the window */
   }
 
   .cards {

@@ -26,7 +26,7 @@ gSennit.address = {
         event.preventDefault();
         event.stopPropagation();
         if (event.type == "click") {
-          this.open(gSennit.now.column ? "here" : "mouse");
+          this.open("mouse");
         }
       }
     };
@@ -148,7 +148,7 @@ gSennit.address = {
     }
   },
 
-  /** @param {string} by "mouse" fades, "here" widens the field where it stands, and with the keyboard it is there at once. */
+  /** @param {string} by "mouse" fades. With the keyboard it is there at once. */
   open(by = "keyboard") {
     if (gSennit.now.floating && !this.isOpen) {
       this.show(by);
@@ -185,13 +185,8 @@ gSennit.address = {
 
   show(by = "keyboard") {
     if (gSennit.now.floating && !this.isOpen) {
-      if (by == "here") {
-        const { top, bottom, left, right } = gURLBar.getBoundingClientRect();
-        const sides = left < innerWidth - right ? `auto auto ${left}px` : `${innerWidth - right}px auto auto`;
-        gSennit.root.style.setProperty("--sennit-here", `${(top + bottom) / 2 - 20}px ${sides}`); // 40 pixels high around the same line
-      }
       gSennit.root.setAttribute("sennit-seek", by);
-      if (by != "keyboard") {
+      if (by == "mouse") {
         gSennit.animate(gURLBar, [{ opacity: 0 }, { opacity: 1 }], "base", "out");
       }
     }

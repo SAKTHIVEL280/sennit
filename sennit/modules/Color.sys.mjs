@@ -80,6 +80,22 @@ function raise(frame, text) {
 }
 
 /**
+ * A thin veil over the ground, so that one part of the window differs a little from the next. It goes away from the
+ * color of the text, which only gets easier to read. A ground that is almost white takes a trace of the text instead.
+ */
+function veil(frame, text, least) {
+  const away = text == DARK ? WHITE : [0, 0, 0];
+  for (const [color, most] of [[away, 0.6], [text, 0.09]]) {
+    for (let part = 0.02; part <= most; part += 0.01) {
+      if (ratio(mix(frame, color, part), frame) >= least) {
+        return `rgb(${color.join(" ")} / ${part.toFixed(2)})`;
+      }
+    }
+  }
+  return "transparent";
+}
+
+/**
  * All colors of a window from the ones a person chose. One ground, and one step up from it.
  *
  * @param {number[]} base white, or near-black in the dark
@@ -119,5 +135,7 @@ export function palette(base, colors, strength, ink, signs) {
     danger: clear(signs.danger, 4.6),
     warning: clear(signs.warning, 4.6),
   };
-  return { ...mixed, tokens: Object.fromEntries(Object.entries(tokens).map(([name, color]) => [name, css(color)])), surface, weaker: mixed.strength < strength - 0.005 };
+  const veils = { "veil-bar": veil(frame, text, 1.035), "veil-home": veil(frame, text, 1.08) };
+  const card = text == DARK && light(surface) < light(frame) ? WHITE : surface; // Home is a little darker than an almost white ground.
+  return { ...mixed, tokens: { ...Object.fromEntries(Object.entries(tokens).map(([name, color]) => [name, css(color)])), ...veils, "surface-home": css(card) }, surface, weaker: mixed.strength < strength - 0.005 };
 }

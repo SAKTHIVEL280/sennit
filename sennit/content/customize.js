@@ -117,7 +117,7 @@
         side && one("address"),
         side &&
           slider("width", "Width of the tab column", { min, max, step: 8, unit: " px" }, width, value => win().gSennit.showWidth(value), value => setLayout({ width: value })),
-        one("floating", "In one column a click on the address widens it over the page. Ctrl+L opens it in the middle."),
+        one("floating", "Click the address and it opens large in the middle of the window."),
         tick("bookmarks", "Bookmarks bar", layout.bookmarks, on => setLayout({ bookmarks: on })),
         tick("compact", "Compact mode", layout.compact, on => setLayout({ compact: on })),
         one("hide", "Move to the window edge to bring them back.", value => value == "titles" && column),

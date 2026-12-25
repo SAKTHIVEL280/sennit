@@ -259,8 +259,8 @@
 /* Customize stands beside the page, which gives it the room, so every change shows at once. */
 #sennit-customize {
   position: absolute;
-  inset-block: 0;
-  inset-inline-end: 0;
+  inset: var(--page-top) var(--page-end) var(--page-bottom) auto; /* a card beside the page */
+  border-radius: var(--sennit-radius-card);
   z-index: 4;
   box-sizing: border-box;
   width: 336px;
@@ -345,11 +345,11 @@
 @media (width >= 900px) {
   :root[sennit-customize] {
     #tabbrowser-tabpanels {
-      margin-inline-end: 336px;
+      margin-inline-end: calc(336px + var(--page-end) + var(--sennit-space-2));
     }
 
     :is(#sennit-home, #sennit-sheet) {
-      inset-inline-end: 336px;
+      inset-inline-end: calc(336px + var(--page-end) + var(--sennit-space-2));
     }
   }
 }

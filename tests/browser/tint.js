@@ -17,7 +17,7 @@ const THEMES = { blue: { color: "blue", theme: {} }, none: { theme: { strength: 
 const seams = async (name, pairs) => {
   const canvas = await capture.canvas(window, window.browsingContext, 0, 0, innerWidth, innerHeight), draw = canvas.getContext("2d");
   const at = ([x, y]) => [...draw.getImageData(Math.round(x), Math.round(y), 1, 1).data].slice(0, 3);
-  for (const [what, a, b] of pairs) { const [p, q] = [at(a), at(b)]; if (p.some((v, i) => Math.abs(v - q[i]) > 3)) bad.push(`${name}: a seam at ${what}, ${p} beside ${q}`); }
+  for (const [what, a, b] of pairs) { const [p, q] = [at(a), at(b)]; const step = ratio(p, q); if (step > 1.2) bad.push(`${name}: more than a slight step at ${what}, ${p} beside ${q}`); }
 };
 for (const [edge, saved] of Object.entries(LAYOUTS)) for (const dark of [0, 1]) {
   Services.prefs.setIntPref("ui.systemUsesDarkTheme", dark); await layout(saved, 1280, 800); await wait(400);
