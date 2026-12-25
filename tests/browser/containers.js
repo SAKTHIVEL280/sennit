@@ -88,6 +88,8 @@ is("that Space shows Home", gSennit.home.surface, "empty-local");
 // In the Space that is on show, from Home, where only the hidden page has the container.
 const last = Firefox.getPublicIdentities()[0].userContextId;
 S.edit(S.now, { container: last }); await wait(300);
+const unused = Firefox.create("Orchard", "tree", "green"); S.openForm(); await wait(200);
+is("a container without a Space shows its name only", [...sheet().querySelectorAll(".sennit-choice")].map(n => n.innerText).filter(text => text.startsWith("Orchard")), ["Orchard"]); Firefox.remove(unused.userContextId);
 S.openContainers(); await wait(200); await press("Delete Bakery"); await press("Delete container");
 await until("the last container goes", () => !names().length); await wait(300);
 is("the window lives on without it", [gBrowser.tabs.filter(t => t.userContextId == last).length, S.now.container, gBrowser.tabs.length > 0], [0, 0, true]);

@@ -669,7 +669,7 @@
       const usedBy = id => Spaces.all.filter(s => s.container == id && s.id != space?.id).map(s => s.name);
       const note = id => {
         const names = usedBy(id);
-        return names.length && `Shared with ${names.slice(0, 3).join(", ")}${names.length > 3 ? ` and ${names.length - 3} more` : ""}`;
+        return names.length > 0 && `Shared with ${names.slice(0, 3).join(", ")}${names.length > 3 ? ` and ${names.length - 3} more` : ""}`;
       };
       const newName = h("input", { class: "sennit-field", id: "sennit-container-name", maxlength: 40, dir: "auto" });
       const newBox = h("div", { hidden: true }, h("label", { class: "name", for: "sennit-container-name" }, "Container name"), newName);

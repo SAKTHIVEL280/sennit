@@ -6,6 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- With a Windows contrast theme the whole window uses the colors of Windows, and the selected tab, the open Home button and the cards of Home can be told apart. Used by hand in Windows on 25 December 2026 with one of the four contrast themes (DSN-01).
 - More to choose in Customize and Settings: light or dark for each Space, three looks for Essentials and their names, the close button on tabs, and the Home and other toolbar buttons. Used by hand in Windows on 25 December 2026 (CUS-09, CUS-10).
 - Customize in the main menu: a panel beside the page that changes colors, blends, patterns, light or dark, corners, spacing, the place of tabs and address, and Peek. Each change shows at once and can be undone. Used by hand in Windows on 25 December 2026 (CUS-09, CUS-10).
 - Move before, Move after and Move to another open window in the menu of a tab, so nothing needs dragging. The menu holds the same commands in all five modes. The menu was seen in Windows on 25 December 2026, moving to another window only in Firefox for Linux (LAY-05).
