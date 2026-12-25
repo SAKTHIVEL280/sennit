@@ -157,4 +157,4 @@ Read on 25 December 2026 in the pinned source and in the finished build (`AppCon
 
 ## Not run yet
 
-ENG-03 waits for the Firefox release expected on 12 January 2027. These need a real Windows PC: an alert while the PC sleeps (ENG-06), the icon at 150% and 200% (ENG-08) and every frame rate, which belongs to M1.
+ENG-03 waits for the Firefox release expected on 12 January 2027. On 25 December 2026 no ESR newer than 153.9.0 was published. As a small trial all 11 patches were applied to the source of 153.8.0, and each fitted. That says little, because none of the 41 files they change differs between 153.8.0 and 153.9.0, and nothing was built from it. These need a real Windows PC: an alert while the PC sleeps (ENG-06), the icon at 150% and 200% (ENG-08) and every frame rate, which belongs to M1.
