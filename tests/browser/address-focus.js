@@ -1,0 +1,18 @@
+// LAY-12: with the address in the column, nothing leaves the field open in its small place, and it always looks the same.
+await layout({ edge: "left", address: "column" }, 1280, 800);
+const A = gSennit.address, field = gURLBar.inputField, one = await open("Sample sizes"), two = await open("Field trials"); gBrowser.selectedTab = one; await wait(500);
+const press = async (name, code, more = {}) => { const key = new KeyboardEvent("", { key: name, code: name, keyCode: code, ...more }), tip = Cc["@mozilla.org/text-input-processor;1"].createInstance(Ci.nsITextInputProcessor); tip.beginInputTransactionForTests(window); tip.keydown(key); tip.keyup(key); await wait(300); };
+const mouse = (el, button) => { const r = el.getBoundingClientRect(); for (const type of ["mousemove", "mousedown", "mouseup", ...(button == 2 ? ["contextmenu"] : [])]) window.synthesizeMouseEvent(type, r.x + r.width / 2, r.y + r.height / 2, { button, clickCount: 1, inputSource: MouseEvent.MOZ_SOURCE_MOUSE }, { isDOMEventSynthesized: false }); };
+const colors = () => { const c = gURLBar.editor.selectionController; return ["SELECTION_URLSECONDARY", "SELECTION_URLSTRIKEOUT"].reduce((n, s) => n + c.getSelection(Ci.nsISelectionController[s]).rangeCount, 0); };
+const rest = () => ({ open: A.isOpen, list: gURLBar.view.isOpen, focus: gURLBar.focused, shows: gURLBar.value == A.site, gray: colors(), end: Math.abs(field.scrollLeft - field.scrollLeftMax) < 1 });
+const calm = { open: false, list: false, focus: false, shows: true, gray: 0, end: true };
+is("at rest", rest(), calm); await picture("focus-rest");
+gSennit.address.ask(); await wait(300); field.setUserInput("bread"); await wait(500); gSennit.address.ask(); await wait(600); is("Ctrl+T, words, Ctrl+T: everything is closed", rest(), calm); await picture("focus-again");
+gSennit.address.ask(); await wait(300); await press("Escape", 27); await press("Escape", 27); is("Ctrl+T and Escape", rest(), calm);
+mouse(gURLBar.querySelector(".urlbar-input-box"), 2); await until("the menu of the address", () => gURLBar.querySelector(".textbox-contextmenu")?.state == "open"); is("a right click opens only its menu", A.isOpen, false); gURLBar.querySelector(".textbox-contextmenu").hidePopup(); await wait(500); is("a right click and Escape", rest(), calm);
+A.open(); await wait(300); gBrowser.selectedTab = two; await wait(500); is("another tab", rest(), calm); gBrowser.selectedTab = one; await wait(600); is("and back", rest(), calm);
+gBrowser.selectedTab = two; await wait(400); const old = S.now; S.create({ name: "Study", icon: "book", color: "teal", container: 0 }); await wait(800); S.moveTo(one, S.now); await wait(300); gBrowser.selectedTab = one; await wait(600); is("in another Space", rest(), calm); S.switchTo(old); await wait(600); is("and in the first", rest(), calm);
+for (const edge of ["right", "left"]) { await layout({ edge, address: "bar" }, 1280, 800); await wait(200); await layout({ edge, address: "column" }, 1280, 800); await wait(500); is(`after a change of the layout, ${edge}`, rest(), calm); }
+gURLBar.focus(); await wait(300); is("what leads into the address opens it", [A.isOpen, gURLBar.value.includes("Field")], [true, true]); await press("Escape", 27); await press("Escape", 27); is("and Escape closes it", rest(), calm);
+const lost = gBrowser.addTrustedTab("http://127.0.0.1:1/nothing"); gBrowser.selectedTab = lost; await wait(1500); is("an error page", rest(), calm); await picture("focus-error");
+gBrowser.selectedTab = one; await wait(500); await layout({ edge: "left", address: "column" }, 1100, 760); await wait(600); is("after a change of the window's size", rest(), calm);

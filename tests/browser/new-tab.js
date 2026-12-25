@@ -22,7 +22,7 @@ await picture("new-tab");
 await keys("x", "y"); await keys("Escape");
 is("Escape leaves no tab behind and brings the address back", [A.isOpen, count(), gURLBar.untrimmedValue], [false, 1, address]);
 await newTab(); await newTab();
-is("Ctrl+T once more closes it", [A.isOpen, count(), field.value], [false, 1, address]);
+is("Ctrl+T once more closes it", [A.isOpen, count(), gURLBar.untrimmedValue, gURLBar.view.isOpen, gURLBar.focused], [false, 1, address, false, false]);
 
 await newTab(); gURLBar.value = url("Garden"); await keys("Enter");
 await until("the page opens in a tab of its own", () => gBrowser.selectedTab.label == "Garden");

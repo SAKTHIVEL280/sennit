@@ -48,14 +48,37 @@ gSennit.address = {
 
     this.shorten();
     this.addCopy();
-    field.addEventListener("focus", () => this.full());
+    field.addEventListener("focus", () => {
+      this.full();
+      // In its small place nobody could read what they edit. So whatever leads into a full address, such as F6, opens it.
+      if (gSennit.now?.floating && !this.isOpen && !this.menu && !gSennit.spaces.isEmptyPage(gBrowser.selectedTab)) {
+        this.open();
+      }
+    });
+    // A right click opens only its menu, and afterwards the page has the focus again.
+    gURLBar.parentNode.addEventListener("mousedown", event => (this.menu = event.button == 2 && !this.isOpen), true);
+    window.addEventListener("popuphidden", event => {
+      if (this.menu && event.target.localName == "menupopup") {
+        setTimeout(() => {
+          this.menu = false;
+          if (gURLBar.focused && !this.isOpen) {
+            gBrowser.selectedBrowser.focus(); // Pasting opens the field, and then it stays.
+          }
+        }, 200);
+      }
+    });
     field.addEventListener("blur", () => {
       if (document.activeElement != field) {
         this.close();
         this.renew();
       }
     });
-    gBrowser.tabContainer.addEventListener("TabSelect", () => this.close());
+    gBrowser.tabContainer.addEventListener("TabSelect", ({ target }) => {
+      this.close();
+      if (gSennit.now?.floating && !gSennit.spaces.isEmptyPage(target)) {
+        gURLBar.getBrowserState(target.linkedBrowser).urlbarFocused = false; // Firefox would edit where someone left off.
+      }
+    });
     // Only the field takes clicks while it is open. Every other one ends here and closes it.
     window.addEventListener("mousedown", e => this.isOpen && !gURLBar.contains(e.target) && this.leave(e, "mouse"), true);
     window.addEventListener("keydown", e => this.key(e), true);
@@ -84,13 +107,25 @@ gSennit.address = {
         format.call(gURLBar);
         return;
       }
-      requestAnimationFrame(() => {
-        if (field.value == this.site) {
-          field.scrollLeft = field.scrollLeftMax; // The end of a long name says whose site it is.
-          gURLBar.updateTextOverflow();
-        }
-      });
+      requestAnimationFrame(toEnd); // after Firefox has grayed parts of the address before, which it does in the next frame
     };
+    const toEnd = () => {
+      if (this.site && field.value == this.site) {
+        for (const gray of ["SELECTION_URLSECONDARY", "SELECTION_URLSTRIKEOUT"]) {
+          gURLBar.editor?.selectionController.getSelection(Ci.nsISelectionController[gray]).removeAllRanges();
+        }
+        field.scrollLeft = field.scrollLeftMax; // The end of a long name says whose site it is.
+        gURLBar.updateTextOverflow();
+      }
+    };
+    new ResizeObserver(toEnd).observe(field);
+    let resized;
+    window.addEventListener("resize", ({ target }) => {
+      if (target == window) {
+        clearTimeout(resized);
+        resized = setTimeout(() => requestAnimationFrame(toEnd), 150); // Firefox moves the text 100 ms after the last one.
+      }
+    });
     // "Search with Google or enter address" does not fit there, so the column leaves the name out.
     const hint = gURLBar._setPlaceholder;
     gURLBar._setPlaceholder = engine => {
@@ -167,11 +202,11 @@ gSennit.address = {
   /** Opens the empty bar. The tab comes with Enter, in the logins of the Space. Asking again closes the bar. */
   ask(event) {
     const { selectedTab } = gBrowser;
-    const again = this.askedOn;
-    this.close();
-    if (again) {
+    if (this.askedOn) {
+      this.finish();
       return;
     }
+    this.close();
     this.show(event?.detail ? "mouse" : "keyboard");
     if (!gSennit.spaces.isEmptyPage(selectedTab)) {
       this.askedOn = selectedTab; // Behind Home is an empty page that takes the address itself.
@@ -209,6 +244,10 @@ gSennit.address = {
   leave(event) {
     event.preventDefault();
     event.stopPropagation();
+    this.finish();
+  },
+
+  finish() {
     gURLBar.view.close();
     this.close();
     if (gSennit.spaces.isEmptyPage(gBrowser.selectedTab)) {

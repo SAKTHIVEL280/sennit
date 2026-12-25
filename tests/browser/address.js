@@ -62,9 +62,9 @@ document.getElementById("Browser:OpenLocation").doCommand(); await wait(300);
 is("Ctrl+L opens it", [isOpen(), field.selectionEnd - field.selectionStart == field.value.length], [true, true]);
 await keys("Escape");
 
-// The focus alone does not open it, typing does.
+// Whatever leads into the address of a page opens it, because nobody could edit it in its small place.
 gURLBar.focus(); await wait(300);
-is("focus alone leaves it in its place", [isOpen(), box(gURLBar)], [false, small]);
+is("the focus opens it", [isOpen(), field.value.length > 10], [true, true]);
 gURLBar.select(); await keys("G", "a", "r", "d", "e", "n");
 is("the first letter opens it and none is lost", [isOpen(), field.value.slice(0, 6)], [true, "Garden"]);
 await until("the open tab is in the list", () => [...document.querySelectorAll(".urlbarView-row[type=switchtab]")].length);
@@ -75,12 +75,12 @@ for (let i = 0; i < rows().length && !gURLBar.view.selectedElement?.closest("[ty
 await keys("Enter"); await wait(500);
 is("Enter shows the open tab again", [gBrowser.selectedTab.label, gBrowser.visibleTabs.length, isOpen()], ["Garden", 2, false]);
 
-// An input method: the field moves only once the word is finished.
+// An input method: the field moves before the word begins and never in the middle.
 gBrowser.selectedTab = first; await wait(300); gURLBar.focus(); gURLBar.select();
 tip.beginInputTransactionForTests(window);
 tip.setPendingCompositionString("にほ"); tip.appendClauseToPendingComposition(2, tip.ATTR_RAW_CLAUSE); tip.flushPendingComposition();
 await wait(300);
-is("half a word does not move it", [isOpen(), field.value], [false, "にほ"]);
+is("half a word stays", [isOpen(), field.value], [true, "にほ"]);
 tip.commitCompositionWith("日本"); await wait(300);
 is("a whole one opens it", [isOpen(), field.value], [true, "日本"]);
 await keys("Escape");
