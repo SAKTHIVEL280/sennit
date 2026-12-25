@@ -140,7 +140,8 @@ body {
 }
 
 :root[sennit] {
-  --page-top: 0px;
+  --page-edge: 0px;
+  --page-top: calc(var(--page-edge) + var(--sennit-notice, 0px)); /* window.js measures the notices above the page. */
   --page-start: var(--sennit-space-2);
   --page-end: var(--sennit-space-2);
   --page-bottom: var(--sennit-space-2);
@@ -155,7 +156,7 @@ body {
 
   /* No bar is left above the page. */
   &[sennit-hide-bar]:is([sennit-edge="left"], [sennit-edge="right"], [sennit-edge="bottom"], [sennit-hide-tabs]) {
-    --page-top: var(--sennit-space-2);
+    --page-edge: var(--sennit-space-2);
   }
 
   #tabbrowser-tabpanels {
@@ -179,6 +180,43 @@ body {
     margin: 0;
     inset: 0;
     border-radius: 0;
+  }
+
+  &[inFullscreen]:not([inDOMFullscreen]) {
+    --page-edge: 0px;
+
+    #tabbrowser-tabpanels {
+      margin-block-start: var(--sennit-notice, 0px);
+    }
+
+    :is(#sennit-home, #sennit-sheet) {
+      inset-block-start: var(--sennit-notice, 0px);
+    }
+  }
+}
+
+/* Notices, such as "this page wanted to open a new window". Firefox keeps them in its toolbar, which can be hidden here
+   or be as narrow as the tab column. window.js puts them above the page. */
+#tabbrowser-tabbox > #notifications-toolbar {
+  position: absolute;
+  inset: var(--page-edge) var(--page-end) auto var(--page-start);
+  padding: 0;
+
+  :root[inDOMFullscreen] & {
+    display: none;
+  }
+}
+
+:root[sennit] #notifications-toolbar notification-message {
+  margin: 0 0 var(--sennit-space-2);
+  /* infobar.css counts the room around the words from the first, and hangs the X from the top. So all share one middle. */
+  line-height: 17px;
+  --button-size-icon-small: 27px;
+  background-color: var(--sennit-color-surface);
+  color: var(--sennit-color-text);
+
+  &::before {
+    display: none; /* Firefox's stripe in its own colors */
   }
 }
 

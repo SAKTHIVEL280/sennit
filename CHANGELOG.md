@@ -99,6 +99,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- Notices such as “this page wanted to open a new window” can be read in every layout. Before, compact mode hid them with the bar, the tab column squeezed them between the tabs, and with the tabs below they were 2 pixels wide. They are as wide as the page now and have Sennit’s colors. Seen in Firefox for Linux, not yet in Windows. (LAY-05, LAY-09)
 - The questions of websites show their text again. A margin above the box hid one line of it, so a short alert was empty and only its buttons were left. Compared with Firefox without Sennit. Seen in Firefox for Linux, not yet in Windows. (DSN-02)
 - The questions of websites, Clear history and the small windows of the settings have Sennit’s colors, buttons and corners. Before, they were white with a bright blue button. Seen in Firefox for Linux, not yet in Windows. (DSN-01, DSN-02)
 - The second button of a question, the signs for the size of the page and the find bar have Sennit’s grays and corners, as the settings have. Before, they kept Firefox’s. Seen in Firefox for Linux, not yet in Windows. (DSN-01, DSN-02)

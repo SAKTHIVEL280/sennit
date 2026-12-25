@@ -51,6 +51,7 @@ var gSennit = {
     this.watchEdges();
     this.watchEssentials();
     this.watchTabs();
+    this.watchNotices();
     delayedStartupPromise.then(() => this.watchDownloads());
     this.watchAddress();
     this.address.init();
@@ -226,6 +227,13 @@ var gSennit = {
       bar.overflowable?.handleEvent({ type: "customizationstarting" });
       bar.overflowable?.handleEvent({ type: "aftercustomization" });
     }
+  },
+
+  /** Notices stand above the page in every layout, and the page makes room for them (theme.css). */
+  watchNotices() {
+    const notices = document.getElementById("notifications-toolbar");
+    document.getElementById("tabbrowser-tabbox").append(notices);
+    new ResizeObserver(() => this.root.style.setProperty("--sennit-notice", `${notices.getBoundingClientRect().height}px`)).observe(notices);
   },
 
   /**
