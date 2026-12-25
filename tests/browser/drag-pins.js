@@ -33,3 +33,19 @@ now().Cedar._dragData = { dropElement: now().Beech, dropBefore: true, movingTabs
 gBrowser.tabContainer.dispatchEvent(new DragEvent("dragover", { bubbles: true, cancelable: true, dataTransfer: drag, clientX: 90, clientY: 80 })); await wait(100);
 is("the words stand beside the pointer", [words.hidden, words.textContent, ...["x", "y"].map(k => Math.round(words.getBoundingClientRect()[k]))], [false, "Pin to Personal", 106, 96]); await picture("drag-words");
 delete now().Cedar._dragData; window.dispatchEvent(new DragEvent("dragend")); is("and go with the drag", words.hidden, true);
+
+// Both areas are outlined while a tab is dragged
+const areas = () => [...document.querySelectorAll(".sennit-drop")].map(a => (a.hidden ? null : a.getBoundingClientRect())), box2 = e => e.getBoundingClientRect(), name = document.getElementById("sennit-space-name");
+const fire = (type, on, more = {}) => on.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: drag, ...more }));
+is("no outline before", areas(), [null, null]);
+fire("dragstart", now().Cedar); is("the pins and the name of the Space, and no Essentials", [areas()[0], areas()[1].top == box2(name).top, areas()[1].bottom == box2(now().Ash).bottom], [null, true, true]); await picture("drag-areas");
+window.dispatchEvent(new DragEvent("dragend")); is("gone after it", areas(), [null, null]);
+gBrowser.pinTab(now().Start); await wait(400); fire("dragstart", now().Cedar); is("an Essential has its outline too", areas().map(a => !!a), [true, true]); await picture("drag-areas-essential"); window.dispatchEvent(new DragEvent("dragend"));
+// The first pin of a Space goes on its name
+S.unpin(now().Beech); await wait(300); S.unpin(now().Ash); await wait(400); is("no pins left", pins(), []);
+fire("dragstart", now().Cedar); is("the name alone is the area", [areas()[1].top, areas()[1].bottom], [box2(name).top, box2(name).bottom]);
+fire("dragover", name, { clientX: 60, clientY: 40 }); is("it says so", words.textContent, "Pin to Personal"); await picture("drag-first-pin"); fire("drop", name); await wait(500);
+is("and does so", [pins(), areas()], [["Cedar"], [null, null]]);
+is("the area for the first Essential has Sennit's word", document.getElementById("pinned-drop-indicator-text").textContent, "Add to Essentials");
+// Both outlines end where the ground of a tab ends
+{ const ground = box2(now().Cedar.querySelector(".tab-background")); fire("dragstart", now().Cedar); is("both stand on the edges of the tabs", areas().map(a => [a.left, a.right]), [[ground.left, ground.right], [ground.left, ground.right]]); window.dispatchEvent(new DragEvent("dragend")); }

@@ -97,24 +97,84 @@
       }
     },
 
-    /** While a tab is dragged, words beside the pointer say what letting go will do. */
+    /** While a tab is dragged, both areas are outlined, and words beside the pointer say what letting go will do. */
     watchDrags() {
+      const strip = gBrowser.tabContainer;
       const words = h("div", { id: "sennit-drag", "aria-hidden": "true", hidden: true });
-      document.body.append(words);
-      const hide = () => (words.hidden = true);
-      gBrowser.tabContainer.addEventListener("dragover", event => {
-        const tab = event.dataTransfer.mozGetDataAt("application/x-moz-tabbrowser-tab", 0);
-        const known = this.on && gBrowser.isTab(tab) && tab.ownerDocument == document && tab._dragData;
-        words.textContent = known ? this.willDo(tab, known, event.target) : "";
-        words.hidden = !words.textContent;
-        if (!words.hidden) {
+      const areas = [0, 1].map(() => h("div", { class: "sennit-drop", "aria-hidden": "true", hidden: true }));
+      document.body.append(...areas, words);
+      const text = byId("pinned-drop-indicator-text"); // Firefox's area for the first one. A pin is something else here.
+      text.removeAttribute("data-l10n-id");
+      text.textContent = "Add to Essentials";
+      const dragged = event => {
+        const tab = this.on && event.dataTransfer.mozGetDataAt("application/x-moz-tabbrowser-tab", 0);
+        return gBrowser.isTab(tab) && tab.ownerDocument == document && !this.isEmptyPage(tab) ? tab : null;
+      };
+      const say = (event, what) => {
+        words.textContent = what;
+        words.hidden = !what;
+        if (what) {
           const { width, height } = words.getBoundingClientRect();
           const gap = 16; // room for the pointer
           const x = event.clientX + gap + width > innerWidth ? event.clientX - gap - width : event.clientX + gap;
           words.style.translate = `${Math.max(0, x)}px ${Math.min(event.clientY + gap, innerHeight - height)}px`;
         }
+      };
+      const hide = () => [words, ...areas].forEach(one => (one.hidden = true));
+
+      // Measured before Firefox moves the tabs apart.
+      strip.addEventListener("dragstart", event => {
+        if (!dragged(event)) {
+          return;
+        }
+        const shown = this.tabsShown.filter(tab => !this.isEmptyPage(tab));
+        const pins = shown.filter(tab => this.describe(tab).pin);
+        const parts = [shown.filter(tab => tab.pinned), [this.name, ...pins]];
+        const { bottom, right } = strip.arrowScrollbox.getBoundingClientRect();
+        for (const [n, area] of areas.entries()) {
+          const boxes = parts[n].map(part => part.getBoundingClientRect()).filter(box => box.width && box.height);
+          area.hidden = !boxes.length;
+          const edge = (side, pick) => pick(...boxes.map(box => box[side]));
+          const box = { x: edge("left", Math.min), y: edge("top", Math.min), right: edge("right", Math.max), bottom: edge("bottom", Math.max) };
+          if (strip.verticalMode) {
+            const inset = parseFloat(gSennit.token("space-2")); // A tab is as wide as the column, and what is seen of it is not.
+            const column = strip.getBoundingClientRect();
+            box.x = column.left + inset;
+            box.right = column.right - inset;
+          }
+          if (n && pins.length) {
+            box.right = Math.min(box.right, right); // Long rows of pins scroll away under the end of the strip.
+            box.bottom = Math.min(box.bottom, bottom);
+          }
+          Object.assign(area.style, { left: `${box.x}px`, top: `${box.y}px`, width: `${box.right - box.x}px`, height: `${box.bottom - box.y}px` });
+        }
       });
-      gBrowser.tabContainer.addEventListener("dragleave", event => gBrowser.tabContainer.contains(event.relatedTarget) || hide());
+      strip.addEventListener("dragover", event => {
+        const tab = dragged(event);
+        say(event, (tab?._dragData && this.willDo(tab, tab._dragData, event.target)) || "");
+      });
+      strip.addEventListener("dragleave", event => strip.contains(event.relatedTarget) || say(event, ""));
+
+      // The name of the Space is the place for the first pin.
+      const canPin = event => {
+        const tab = dragged(event);
+        return tab && !tab.pinned && !this.describe(tab).pin ? tab : null;
+      };
+      this.name.addEventListener("dragover", event => {
+        if (canPin(event)) {
+          event.preventDefault();
+          event.stopPropagation();
+          say(event, `Pin to ${this.now.name}`);
+        }
+      });
+      this.name.addEventListener("drop", event => {
+        const tab = canPin(event);
+        if (tab) {
+          event.preventDefault();
+          event.stopPropagation();
+          this.pin(tab, 0);
+        }
+      });
       window.addEventListener("dragend", hide, true);
       window.addEventListener("drop", hide, true);
     },

@@ -552,7 +552,7 @@
       if (tab.pinned) {
         return arrowScrollbox.contains(over) ? "Remove from Essentials" : "";
       }
-      if (pinnedTabsContainer.contains(over)) {
+      if (pinnedTabsContainer.contains(over) || document.getElementById("pinned-drop-indicator").hasAttribute("interactive")) {
         return "Add to Essentials";
       }
       const mark = dropElement?.tabs?.at(dropBefore ? 0 : -1) ?? dropElement;

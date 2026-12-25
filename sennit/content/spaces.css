@@ -543,6 +543,16 @@
 }
 
 /* The message with Undo */
+/* Where a dragged tab can become an Essential or a pin */
+.sennit-drop {
+  position: fixed;
+  z-index: 8;
+  box-sizing: border-box;
+  border: var(--sennit-border-width) dashed var(--sennit-color-control-border);
+  border-radius: var(--sennit-radius-control);
+  pointer-events: none;
+}
+
 /* What letting go of a dragged tab will do, beside the pointer */
 #sennit-drag {
   position: fixed;
