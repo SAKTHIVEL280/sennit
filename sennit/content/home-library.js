@@ -12,6 +12,7 @@ if (gSennit.library.store) {
   const { Bookmarks } = ChromeUtils.importESModule("resource:///modules/sennit/Bookmarks.sys.mjs");
   const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
+  const { OpenInTabsUtils } = ChromeUtils.importESModule("moz-src:///browser/components/tabbrowser/OpenInTabsUtils.sys.mjs");
   const { h, home, icon, library, spaces } = gSennit;
   const { button, choice, drops, tick } = gSennit.controls;
   const { count, cut, empty, format, list, row, siteIcon, firstDay } = gSennit.cardParts;
@@ -502,14 +503,14 @@ if (gSennit.library.store) {
     return days == 0 ? "Saved today" : days == -1 ? "Saved yesterday" : `Saved on ${format(day, { day: "numeric", month: "long", year })}`;
   };
 
-  /** Shows the pages that are open in this Space already, and opens the others beside them with their logins. */
+  /** Shows the pages that are open in this Space already with the same login, and opens the others beside them. */
   const pickUp = pages => {
-    const tabs = pages.map(
-      page =>
-        gBrowser.visibleTabs.find(tab => tab.linkedBrowser.currentURI.spec == page.url) ??
-        gBrowser.addTrustedTab(page.url, { userContextId: gSennit.bookmarks.loginsOf(page) })
-    );
-    gBrowser.selectedTab = tabs[0];
+    const all = pages.map(({ url, ...page }) => ({ url, userContextId: gSennit.bookmarks.loginsOf(page) }));
+    const find = ({ url, userContextId }) => gBrowser.visibleTabs.find(tab => tab.linkedBrowser.currentURI.spec == url && tab.userContextId == userContextId);
+    if (OpenInTabsUtils.confirmOpenInTabs(all.filter(page => !find(page)).length, window)) {
+      const tabs = all.map(page => find(page) ?? gBrowser.addTrustedTab(page.url, { userContextId: page.userContextId }));
+      gBrowser.selectedTab = tabs[0];
+    }
   };
 
   Object.assign(gSennit.cards, {

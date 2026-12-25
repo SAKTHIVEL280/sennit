@@ -590,10 +590,103 @@ body {
   scrollbar-color: var(--sennit-color-control-border) transparent !important;
 }
 
+/* Passwords: the list is a lifted card with rows, as everywhere else. */
 @-moz-document url-prefix("about:logins") {
   header {
     background: none !important;
   }
+
+  login-list {
+    margin: var(--sennit-space-4) 0 var(--sennit-space-4) var(--sennit-space-4) !important;
+    border: 1px solid transparent !important; /* A contrast theme draws it. */
+    border-radius: var(--card-border-radius) !important;
+    box-shadow: var(--sennit-shadow-soft) !important;
+
+    &:-moz-locale-dir(rtl) {
+      margin: var(--sennit-space-4) var(--sennit-space-4) var(--sennit-space-4) 0 !important;
+    }
+  }
+
+  .meta,
+  .intro,
+  .login-list-header {
+    border: none !important;
+  }
+
+  li.list-item {
+    margin-inline: var(--sennit-space-2) !important;
+    padding-inline: var(--sennit-space-2) !important;
+    border: none !important;
+    border-radius: var(--sennit-radius-control) !important;
+
+    &:is(.selected, .keyboard-selected) {
+      background-color: var(--sennit-color-hover) !important;
+
+      @media (forced-colors) {
+        outline: var(--sennit-focus-width) solid Highlight;
+        outline-offset: calc(-1 * var(--sennit-focus-width));
+      }
+    }
+  }
+
+  h1.heading,
+  h1.title,
+  h2.title {
+    min-width: 0;
+    font: var(--sennit-weight-statement) var(--sennit-text-statement) / var(--sennit-line-statement) var(--sennit-font-display) !important;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  @media (width < 830px) {
+    h1.heading,
+    h1.title,
+    h2.title {
+      font-size: var(--sennit-text-title) !important;
+      line-height: 1.4 !important;
+    }
+
+    /* Firefox keeps 240 pixels for the name and the password, and Copy would leave the window. */
+    .detail-grid {
+      grid-template-columns: minmax(0, 1fr) !important;
+
+      &:has([name="username"]:read-only) {
+        grid-template-columns: minmax(0, 1fr) auto !important;
+      }
+    }
+
+    .detail-cell,
+    .detail-cell input {
+      max-width: 100% !important;
+    }
+
+    form:has([name="username"]:not(:read-only)) :is(.action-buttons, .form-actions-row) {
+      flex-wrap: wrap !important;
+      justify-content: start !important;
+      gap: var(--sennit-space-2) !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+
+      > button {
+        flex: 1 !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+      }
+    }
+  }
+
+  /* In a small window the buttons go below the name, instead of out of the window. */
+  .header:has(> .title) {
+    flex-wrap: wrap;
+
+    > .title {
+      flex: 1 1 160px;
+    }
+  }
+}
+
+#search-query-header {
+  font: var(--sennit-weight-statement) var(--sennit-text-statement) / var(--sennit-line-statement) var(--sennit-font-display) !important;
 }
 
 /* Printing and the panel beside the page are small, so they stay flat. */

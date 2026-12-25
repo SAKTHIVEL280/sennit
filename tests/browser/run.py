@@ -84,8 +84,8 @@ PACKAGES = {'browser': 'browser/omni.ja', 'toolkit': 'omni.ja'}
 
 
 def packaged(plain, path):
-    """Where a script or window ends up in the packages. None for everything else, which only a real build shows."""
-    if not path.endswith(('.js', '.mjs', '.xhtml')):
+    """Where a script, window or page ends up in the packages. None for everything else, which only a real build shows."""
+    if not path.endswith(('.js', '.mjs', '.xhtml', 'aboutLogins.html')):
         return None
     name = path.rpartition('/')[2]
     found = [(package, file) for package in PACKAGES for file in (plain / package).rglob(name)]

@@ -6,7 +6,9 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- The page for passwords and the search in Engine Settings look like the rest: a lifted card without lines, rounded rows and Sennit's lettering. In a small window every button of a password stays in view, which Firefox does not manage. Seen in Firefox for Linux, not yet in Windows. (CUS-10)
 - Pick up here in the menu of a tab saves all chosen tabs as one next step. No tab is closed. Seen in Firefox for Linux, not yet in Windows. (PUH-04)
+- Pick up here opens a page with the login it was saved with, also when the same address is open with another one, and asks before it opens fifteen pages or more. (PUH-01)
 - Pick up here: save a page with what you will do next, alone or with other pages of its tab group. Home shows the step with its pages, also after a restart, and opens them again. Deleting a bookmark says which next steps belong to it. Seen in Firefox for Linux, not yet in Windows. (PUH-01, PUH-03)
 - Three clickable designs for separate profiles, for the owner to choose from. Nothing in the browser changed. (SPC-07)
 - Every control answers the pointer, a press and the keyboard in the same way on every screen, also in a contrast theme. A bookmark no longer turns into an empty white box there, fields show the keyboard again, and the globe of a site without an icon can be seen in the dark. Tested in Firefox for Linux, not yet in Windows. (DSN-02)

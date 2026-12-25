@@ -29,3 +29,25 @@ is("one step with three pages, in this order", [step.text, step.bookmarks.map(id
 
 // Nothing to save
 gBrowser.clearMultiSelectedTabs(); await right(inner); is("a page of the browser itself has no entry", entry().hidden, true); menu.hidePopup();
+
+// It opens with the login it was saved with, also when the same address is open with another one
+const { Containers } = ChromeUtils.importESModule("resource:///modules/sennit/Containers.sys.mjs");
+await L.clear(); await PlacesUtils.bookmarks.eraseEverything();
+const { ContextualIdentityService: Ids } = ChromeUtils.importESModule("resource://gre/modules/ContextualIdentityService.sys.mjs");
+const work = Ids.create("Work", "briefcase", "blue").userContextId; await wait(300);
+const signed = gBrowser.addTrustedTab(url("Rota"), { userContextId: work }), plain = gBrowser.addTrustedTab(url("Rota")); await wait(900);
+gBrowser.selectedTab = signed; await wait(300); gSennit.pickUp.open(); form().querySelector("textarea").value = "Swap Tuesday"; form().requestSubmit(); await until("saved", () => !form());
+gBrowser.removeTab(signed); BrowserCommands.home(); const next = () => document.querySelector('#sennit-home .card[data-kind="next"]');
+const press = async text => { const b = await until(text, () => [...(next()?.querySelectorAll("button") ?? [])].find(b => b.textContent.startsWith(text))); b.click(); await wait(500); };
+await press("Open the page"); is("its own login, not that of the other tab", [gBrowser.selectedTab.userContextId, gBrowser.selectedTab == plain], [work, false]);
+
+// Another Space, also an empty one, closes the form. It would save there otherwise.
+gSennit.pickUp.open(); is("open", !!form(), true); const here = S.now; S.create({ name: "Garden", icon: "leaf", color: "green" }); S.switchTo(Spaces.all.at(-1)); await wait(500); is("another Space closes it", form(), null); S.switchTo(here); await wait(400);
+gSennit.pickUp.open(); BrowserCommands.home(); await wait(400); is("so does Home", form(), null);
+
+// Many pages are not opened without a question
+const { Bookmarks: B } = ChromeUtils.importESModule("resource:///modules/sennit/Bookmarks.sys.mjs"), many = []; for (let i = 0; i < 20; i++) many.push((await B.save({ url: url(`Paper ${i}`), title: `Paper ${i}` })).bookmark.id);
+await L.add("step", { text: "Read them all", bookmarks: many, space: S.now.id }); await wait(500);
+const asks = Services.prompt; let asked = 0; Services.prompt = { ...asks, BUTTON_POS_0: 1, BUTTON_TITLE_IS_STRING: 127, BUTTON_TITLE_CANCEL: 2, BUTTON_POS_1: 256, confirmEx: () => { asked++; return 1; } };
+const tabs = gBrowser.tabs.length; if (!gSennit.home.isOver) { BrowserCommands.home(); await wait(300); } await picture("pick-up-many"); await press("Open all 20 pages"); Services.prompt = asks;
+is("it asks first, and No opens nothing", [asked, gBrowser.tabs.length], [1, tabs]);
