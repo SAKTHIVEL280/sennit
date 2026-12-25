@@ -36,6 +36,7 @@
         [
           h("h1", {}, "Your data"),
           h("p", {}, "This is what Sennit itself keeps, only on this computer. Tabs, logins, history and bookmarks are in the other files of your browser profile."),
+          !kinds.length && h("p", {}, "You have written nothing down yet."),
           h(
             "ul",
             { class: "sennit-list" },
@@ -47,13 +48,18 @@
                 button("Delete all", () => this.askToClear(kind, n), { "aria-label": `Delete all ${WORDS[kind][1]}` })
               )
             ),
-            line(`${Spaces.all.length} ${Spaces.all.length == 1 ? "Space" : "Spaces"}`, "With their pins and Homes. Delete one in its own menu."),
+            Spaces.all.length == 1
+              ? line("1 Space", "With its pins and its Home.")
+              : line(`${Spaces.all.length} Spaces`, "With their pins and Homes. Delete one in its own menu."),
             line("Layout", "", button("Reset", () => gSennit.say("The layout is reset", gSennit.resetLayout()), { "aria-label": "Reset the layout" }))
           ),
-          !kinds.length && h("p", { class: "note" }, "You have written nothing down yet."),
-          h("h3", {}, "Files"),
-          h("p", { class: "note", dir: "ltr" }, folder),
-          h("ul", { class: "sennit-list" }, ...files.map(file => line(file.what, `${file.name}, ${size(file.size)}`))),
+          h(
+            "section",
+            {},
+            h("h3", {}, "Files"),
+            h("p", { class: "note", dir: "ltr" }, folder),
+            h("ul", { class: "sennit-list" }, ...files.map(file => line(file.what, `${file.name}, ${size(file.size)}`)))
+          ),
           h(
             "div",
             { class: "sennit-row" },
@@ -104,9 +110,9 @@
       spaces.openSheet(
         [
           h("h1", {}, kind ? `Delete ${counted(kind, n)}?` : "Delete everything you wrote?"),
-          h("p", {}, "This also deletes them from Sennit’s own copy. It cannot be undone."),
+          h("p", {}, "Sennit’s own copy goes too. This cannot be undone."),
           (!kind || kind == "bookmark" || kind == "collection") && h("p", {}, "The bookmarks themselves stay."),
-          h("div", { class: "sennit-row" }, cancel, button("Delete for good", clear, { class: "sennit-button danger" })),
+          h("div", { class: "sennit-row" }, button("Delete for good", clear, { class: "sennit-button danger" }), cancel),
         ],
         cancel
       );

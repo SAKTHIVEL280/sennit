@@ -15,6 +15,7 @@ const { record: done } = await L.add("task", { title: "Finished one" }); await L
 await IOUtils.writeUTF8(PathUtils.join(folder, "spaces.json.corrupt"), "{}");
 await D.open();
 is("no kind goes without words", /undefined|NaN/.test(sheet().innerText), false);
+is("one Space has its own words", lines().some(l => l.startsWith("With its pins and its Home")), true);
 is("each is counted", ["1 note", "2 tasks", "1 habit", "1 countdown", "1 collection of bookmarks", "1 record of a bookmark"].filter(w => !lines().some(l => l.startsWith(w))), []);
 { const names = (await ChromeUtils.importESModule("resource:///modules/sennit/Stored.sys.mjs").Stored.list()).files.map(f => f.name); is("the file itself stands before its copy", names.indexOf("library.sqlite") < (names.indexOf("library-copy.sqlite") + 1 || 99), true); }
 await wait(400); await picture("data");
@@ -23,6 +24,7 @@ is("finished ones are listed too", [heading(), lines().filter(l => l != "Delete"
 await press("Delete Finished one"); is("one can be deleted", [heading(), said()], ["1 task", "Deleted the task"]);
 await press("Back"); await press("Delete all notes");
 is("deleting many asks first", [heading(), document.activeElement.textContent, (await L.list("note")).length], ["Delete 1 note?", "Cancel", 1]); await picture("ask");
+is("in words for one or many, with the same order of buttons as elsewhere", [sheet().querySelector("p").textContent, [...sheet().querySelectorAll(".sennit-row button")].map(b => b.textContent)], ["Sennit’s own copy goes too. This cannot be undone.", ["Delete for good", "Cancel"]]);
 await press("Delete for good"); is("then they are gone", [(await L.list("note")).length, said(), heading()], [0, "Deleted all notes", "Your data"]);
 const file = PathUtils.join(PathUtils.tempDir, `sennit-data-${Date.now()}.json`);
 await D.export(file); const out = JSON.parse(await IOUtils.readUTF8(file)); await IOUtils.remove(file);

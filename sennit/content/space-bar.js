@@ -497,6 +497,25 @@
       }
     },
 
+    /** The name of a Space or a container. `read` writes it into the form, or says that it is missing. */
+    nameField(form, what, maxlength) {
+      const wrong = h("p", { class: "sennit-wrong", role: "alert", hidden: true }, `Give the ${what} a name.`);
+      const mark = missing => {
+        wrong.hidden = !missing;
+        name.setAttribute("aria-invalid", missing);
+      };
+      const name = h("input", { class: "sennit-field", id: "sennit-name", maxlength, dir: "auto", value: form.name, oninput: () => name.value.trim() && mark(false) });
+      const read = () => {
+        form.name = name.value.trim();
+        mark(!form.name);
+        if (!form.name) {
+          name.focus();
+        }
+        return form.name;
+      };
+      return { part: h("div", {}, h("label", { class: "name", for: "sennit-name" }, "Name"), name, wrong), input: name, read };
+    },
+
     /** Icon and color, for a Space or a container. Writes what is chosen into the form. */
     lookField(form) {
       const look = h("span", { class: "sennit-look" });
@@ -629,15 +648,10 @@
           newName.focus();
         }
       };
-      const name = h("input", { class: "sennit-field", id: "sennit-name", maxlength: 80, dir: "auto", value: form.name });
-      const wrong = h("p", { class: "sennit-wrong", role: "alert", hidden: true }, "Give the Space a name.");
+      const name = this.nameField(form, "Space", 80);
       const save = event => {
         event.preventDefault();
-        form.name = name.value.trim();
-        wrong.hidden = !!form.name;
-        name.toggleAttribute("aria-invalid", !form.name);
-        if (!form.name) {
-          name.focus();
+        if (!name.read()) {
           return;
         }
         if (form.container == "new") {
@@ -662,7 +676,7 @@
       };
       const parts = [
         h("h1", {}, space ? "Edit Space" : "New Space"),
-        h("div", {}, h("label", { class: "name", for: "sennit-name" }, "Name"), name, wrong),
+        name.part,
         this.lookField(form),
         h(
           "fieldset",
@@ -690,7 +704,7 @@
         ),
       ];
       this.closeForm();
-      this.openSheet(parts, name, save);
+      this.openSheet(parts, name.input, save);
     },
   });
 

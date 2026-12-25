@@ -415,6 +415,10 @@
     font-size: var(--sennit-text-small);
     line-height: var(--sennit-line-small);
   }
+
+  section > .note {
+    margin-block-end: var(--sennit-space-4);
+  }
 }
 
 .sennit-row {

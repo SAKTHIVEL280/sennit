@@ -50,15 +50,10 @@
 
     openContainer(one = null) {
       const form = one ? { ...one } : { name: "", icon: "user", color: "blue" };
-      const name = h("input", { class: "sennit-field", id: "sennit-name", maxlength: 40, dir: "auto", value: form.name });
-      const wrong = h("p", { class: "sennit-wrong", role: "alert", hidden: true }, "Give the container a name.");
+      const name = this.nameField(form, "container", 40);
       const save = event => {
         event.preventDefault();
-        form.name = name.value.trim();
-        wrong.hidden = !!form.name;
-        name.toggleAttribute("aria-invalid", !form.name);
-        if (!form.name) {
-          name.focus();
+        if (!name.read()) {
           return;
         }
         Containers.save(one?.id, form);
@@ -67,7 +62,7 @@
       this.openSheet(
         [
           h("h1", {}, one ? "Edit container" : "New container"),
-          h("div", {}, h("label", { class: "name", for: "sennit-name" }, "Name"), name, wrong),
+          name.part,
           this.lookField(form),
           h(
             "div",
@@ -76,7 +71,7 @@
             button("Cancel", () => this.openContainers(one && `Edit ${one.name}`))
           ),
         ],
-        name,
+        name.input,
         save
       );
     },
