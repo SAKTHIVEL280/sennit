@@ -94,7 +94,8 @@
           return [h("time", { class: `num big ${card.style}` }, text), day];
         }
         const line = (d, turn, more = {}) => draw("path", { d, transform: `rotate(${turn} 50 50)`, ...more });
-        return [
+        const face = h("div", { class: "face" }, day);
+        face.prepend(
           draw(
             "svg",
             { class: "dial", viewBox: "3 3 94 94", role: "img", "aria-label": text },
@@ -102,9 +103,9 @@
             ...[0, 90, 180, 270].map(turn => line("M50 8v5", turn)),
             line("M50 50V28", (hours % 12) * 30 + minutes / 2, { class: "hand" }),
             line("M50 50V15", minutes * 6, { class: "hand" })
-          ),
-          day,
-        ];
+          )
+        );
+        return [face];
       },
     },
 

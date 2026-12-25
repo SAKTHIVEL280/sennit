@@ -93,6 +93,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - Settings, Extensions and Downloads show the blend of a Space instead of one flat color. Tested in Firefox for Linux, not yet in Windows. (CUS-10)
 - When two windows wrote in one note at the same moment, the field in one of them could change to the other window’s copy while someone was typing. The note under a cursor now stays. Tested with two windows in Firefox for Linux, not yet in Windows. (HOM-05)
 - World clock shows a city and its time on one line where both fit, and a new one is high enough for its three cities. Tested in Firefox for Linux, not yet in Windows. (HOM-12)
+- The dial of the clock stays inside a card of one row, with the date beside it. A test now looks at every style of every card at up to six sizes in all three designs for cut words. Firefox for Linux, not yet in Windows. (HOM-11)
 - Escape on an unused new note brings the note before it back. Tested in Firefox for Linux, not yet in Windows. (HOM-05)
 - Ctrl+Shift+T brings back the group of a tab too when the group had closed with it, with its last name and color. Used by hand in Windows on 25 December 2026. (SPC-06)
 - Peek and split view no longer call a page of this computer not secure, as the shield never did. Every other page keeps its warning. Tested in Firefox for Linux. (SPC-13)

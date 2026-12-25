@@ -591,6 +591,7 @@
   }
 
   .dial {
+    display: block;
     width: clamp(72px, min(100cqw, 100cqh - 28px), 420px);
     aspect-ratio: 1;
     margin-block-end: var(--sennit-space-2);
@@ -603,6 +604,21 @@
   .hand {
     stroke: var(--sennit-color-text);
     stroke-width: 4;
+  }
+
+  /* In a low card the dial is as high as the card, and the date stands beside it. */
+  @container (height < 100px) {
+    .face {
+      display: flex;
+      align-items: center;
+      gap: var(--sennit-space-3);
+    }
+
+    .dial {
+      flex: none;
+      width: 100cqh;
+      margin: 0;
+    }
   }
 }
 
