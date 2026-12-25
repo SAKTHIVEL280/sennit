@@ -224,7 +224,8 @@ if (gSennit.library.store) {
     async show(id) {
       const now = this.#draft?.note.id ?? "";
       // A note that was just made is not in the list yet, so the draft knows better than the list.
-      const holds = now && now == this.#box.card.record && this.#draft.state != "gone";
+      // A window that splits off its own copy points the shared card to it. That never changes the note under a cursor.
+      const holds = now && (now == this.#box.card.record || document.activeElement == this.field) && this.#draft.state != "gone";
       if (this.#fresh || this.#adding || id == now || id == this.#wanted || holds) {
         return;
       }
@@ -266,11 +267,13 @@ if (gSennit.library.store) {
       }
     }
 
-    /** An empty page that stayed empty gives its place back to the note before. */
+    /** After writing, the card shows its own note again, also if the page stayed empty or another window chose one. */
     #leave() {
       if (this.#isUnused) {
         this.#fresh = false;
         this.status.textContent = "";
+      }
+      if (!this.#closed) {
         this.show(gSennit.cards.notes.read(this.#box.card).id);
       }
     }
