@@ -548,10 +548,28 @@ body {
 :root[sennit] #toolbar-menubar {
   background-color: var(--sennit-color-frame);
   color: var(--sennit-color-text);
+  /* The first menu starts above the icons below it. All of them share the center line of the window buttons. */
+  padding-inline-start: calc(var(--sennit-control-height) / 2 - var(--sennit-space-1));
 
-  #main-menubar > menu[_moz-menuactive]:not([disabled]) {
-    background-color: var(--sennit-color-hover);
-    color: inherit;
+  :root[sennit-column] & {
+    padding-inline-start: calc(var(--sennit-control-height) / 2 - var(--sennit-space-2));
+  }
+
+  #menubar-items {
+    align-self: center;
+    margin: 0;
+  }
+
+  #main-menubar > menu {
+    margin: 0;
+    padding: var(--sennit-space-1) var(--sennit-space-2);
+    border: 0;
+    border-radius: var(--sennit-radius-control);
+
+    &[_moz-menuactive]:not([disabled]) {
+      background-color: var(--sennit-color-hover);
+      color: inherit;
+    }
   }
 }
 
@@ -566,7 +584,7 @@ body {
     background-color: var(--sennit-color-frame);
     color: var(--sennit-color-text);
     /* The icon of the Space stands exactly above the Back button, in every spacing. */
-    padding-inline-start: calc(var(--sennit-control-height) / 2 - 9px);
+    padding-inline-start: calc(var(--sennit-control-height) / 2 - var(--sennit-space-1));
 
     /* The window is dragged by the free strip after the tabs. */
     > .titlebar-spacer[type="pre-tabs"] {
@@ -588,6 +606,11 @@ body {
   #tabbrowser-tabs {
     min-height: calc(var(--sennit-tab-height) + var(--sennit-space-1));
     align-items: end;
+
+    /* Firefox's divider takes 5 px, but only while some button stands before the tabs. */
+    &::before {
+      display: none !important;
+    }
 
     .tab-background {
       border-end-start-radius: 0;

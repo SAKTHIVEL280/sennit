@@ -627,10 +627,11 @@
     },
 
     openForm(space = null) {
-      const first = Spaces.all.length;
+      const { COLORS } = SpaceRules;
+      const color = COLORS.find(c => !Spaces.all.some(s => s.color == c)) ?? COLORS[Spaces.all.length % COLORS.length];
       const form = space
         ? { ...space }
-        : { name: "", icon: "folder", color: SpaceRules.COLORS[first % 7], container: this.now.container, home: null };
+        : { name: "", icon: "folder", color, container: this.now.container, home: null };
       const choice = (name, value, on, text, note, act) =>
         h(
           "label",

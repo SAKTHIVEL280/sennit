@@ -56,6 +56,9 @@ strip.forEach(e => near(`strip on top: ${e.closest("[id]")?.id || e.className}`,
 is("the window is not maximized", window.windowState, window.STATE_NORMAL);
 document.documentElement.toggleAttribute("customtitlebar", true); await wait(300);
 near("the Space above the Back button", box("#TabsToolbar .sennit-space-button .sennit-tile").x, box("#back-button .toolbarbutton-icon").x);
+// "Reset layout" takes Firefox's own button from before the tabs. The strip stays where it was.
+CustomizableUI.reset(); await wait(300);
+near("also after the layout was reset", box("#TabsToolbar .sennit-space-button .sennit-tile").x, box("#back-button .toolbarbutton-icon").x);
 await picture("top");
 // The window buttons are in the top bar when the tabs are at the bottom, and nowhere twice.
 const buttons = () => [...document.querySelectorAll(".titlebar-close")].filter(e => e.getBoundingClientRect().width && e.checkVisibility({ visibilityProperty: true }) && e.closest("toolbar").getBoundingClientRect().height > 10).map(e => e.closest("toolbar").id);

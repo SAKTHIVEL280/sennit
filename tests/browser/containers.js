@@ -8,6 +8,7 @@ const cookies = id => Services.cookies.cookies.filter(c => c.originAttributes.us
 
 // A new container takes the look of the Space it is made with.
 S.openForm(); await wait(200);
+is("it starts in a color no Space has", sheet().querySelector('[name="color"]:checked').value, "violet");
 sheet().querySelector("#sennit-name").value = "Thesis";
 sheet().querySelector('[name="color"][value="leaf"]').click();
 sheet().querySelector('[name="container"][value="new"]').click();
