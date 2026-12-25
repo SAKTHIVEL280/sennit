@@ -74,6 +74,8 @@ pref("browser.contentblocking.report.lockwise.enabled", false);
 pref("browser.contentblocking.report.show_mobile_app", false);
 pref("browser.contentblocking.report.hide_vpn_banner", true);
 pref("extensions.getAddons.showPane", false);
+// "Build your own theme with Firefox Color" on the page of themes.
+pref("extensions.recommendations.themeRecommendationUrl", "");
 pref("extensions.htmlaboutaddons.recommendations.enabled", false);
 
 // Sennit draws the tab column. Firefox's tips and rounded page for it stay away (docs/engineering/architecture.md).

@@ -87,7 +87,7 @@ A sennit is braided cord. The mark is four strands, plaited, with the right side
 | --- | --- |
 | `logo-light.svg`, `logo-dark.svg` | Mark and name together, on light or dark backgrounds |
 | `mark-light.svg`, `mark-dark.svg` | The mark alone at 24 pixels and above |
-| `mark-16-light.svg`, `mark-16-dark.svg` | The mark at 16 pixels, drawn to that grid |
+| `mark-16-light.svg`, `mark-16-dark.svg` | The mark at 16 and 32 pixels, drawn to that grid |
 | `mark-mono.svg` | One color, such as print. Recolor the whole mark. |
 
 - Keep clear space of a quarter of the mark’s width on every side.

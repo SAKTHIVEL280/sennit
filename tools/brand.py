@@ -34,7 +34,7 @@ def fill(width, height, color, radius=0):
 
 
 APP = svg(48, 48, shapes('mark-light'))
-SMALL = svg(48, 48, shapes('mark-16-light'))  # drawn to the 16 pixel grid
+SMALL = svg(48, 48, shapes('mark-16-light'))  # drawn to the 16 pixel grid, which 32 pixels share
 PRIVATE = svg(48, 48, fill(48, 48, TEXT, 10), mark(9, 9, 30, 'mark-dark'))
 PAGE = svg(48, 48, f'<path d="M9 3h20l10 10v32H9z" fill="{SURFACE}" stroke="{LINE}" stroke-width="2" stroke-linejoin="round"/>',
            f'<path d="M29 3v10h10" fill="none" stroke="{LINE}" stroke-width="2"/>', mark(14, 19, 20))
@@ -49,7 +49,7 @@ vectors = {'about-logo': APP, 'about-wordmark': NAME, 'firefox-wordmark': NAME, 
 def picture(name, width, height):
     """The drawing for a bitmap of this name and shape."""
     if name.startswith('default'):
-        return SMALL if width == 16 else APP
+        return SMALL if width in (16, 32) else APP
     if name.startswith('PrivateBrowsing') or 'logo-private' in name:
         return PRIVATE
     if name.startswith('wizHeader'):
@@ -74,7 +74,7 @@ def icon(drawing, output):
         sizes = [Path(folder) / f'{size}.png' for size in (256, 64, 48, 40, 32, 24, 20, 16)]
         for file in sizes:
             size = int(file.stem)
-            render(SMALL if drawing is APP and size == 16 else drawing, size, size, file)
+            render(SMALL if drawing is APP and size in (16, 32) else drawing, size, size, file)
         subprocess.run(['convert', *sizes, output], check=True)
 
 
