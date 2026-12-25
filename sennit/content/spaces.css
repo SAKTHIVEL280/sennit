@@ -15,15 +15,6 @@
   --sennit-color-hover: var(--sennit-color-frame-hover);
 }
 
-/* A Windows contrast theme has its own text for what is selected. */
-@media (forced-colors) {
-  :root[sennit] .tabbrowser-tab:is([selected], [multiselected]) {
-    --sennit-color-text: HighlightText;
-    --tab-selected-textcolor: HighlightText;
-    color: HighlightText;
-  }
-}
-
 :root[sennit][sennit-tint] {
   #nav-bar,
   #PersonalToolbar,
@@ -742,6 +733,44 @@ textarea.sennit-field {
 
     &[aria-pressed="true"] {
       background: var(--sennit-color-divider);
+    }
+  }
+}
+
+/* A Windows contrast theme has one pair of colors for what is chosen. Its lines have the color of its text, so a fill
+   in the color of a line would hide what stands on it. */
+@media (forced-colors) {
+  :root[sennit] {
+    .tabbrowser-tab:is([selected], [multiselected]) {
+      --sennit-color-text: HighlightText;
+      --tab-selected-textcolor: HighlightText;
+      color: HighlightText;
+    }
+
+    #home-button[aria-pressed="true"] > .toolbarbutton-icon,
+    .sennit-space.over,
+    .grid button[aria-pressed="true"] {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
+    #tabbrowser-tabs[expanded] .tabbrowser-tab[pinned]:hover:not([selected], [multiselected]) .tab-background {
+      background-color: Canvas;
+    }
+
+    #sennit-home {
+      .card:is(.in-fill, .in-color, .in-solid) {
+        box-shadow: inset 0 0 0 1px CanvasText;
+      }
+
+      .gauge {
+        background: Canvas;
+        outline: 1px solid CanvasText;
+      }
+
+      .hours > i:not(.light, .here) {
+        background: GrayText;
+      }
     }
   }
 }
