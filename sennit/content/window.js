@@ -59,7 +59,7 @@ var gSennit = {
     this.addCustomize();
     // The lower edge of a split page calls 127.0.0.1 "Not Secure", while the shield calls it secure.
     gBrowser.addTabsProgressListener({
-      onSecurityChange: browser => browser.closest(".browserContainer")?.toggleAttribute("sennit-local", browser.securityUI?.isSecureContext ?? false),
+      onSecurityChange: browser => browser.closest(".browserContainer")?.toggleAttribute("sennit-local", this.isLocal(browser)),
     });
     window.addEventListener("popupshowing", ({ target }) => target.localName == "menupopup" && this.tidyMenu(target));
     window.addEventListener("popupshowing", ({ target }) => {
@@ -164,6 +164,11 @@ var gSennit = {
   },
 
   tidied: new WeakSet(),
+
+  /** A page of this computer, as Firefox's shield sees it. A https page with broken protection is a "secure context" too, but no local page. */
+  isLocal({ securityUI, currentURI }) {
+    return currentURI.schemeIs("http") && !!securityUI?.isSecureContext && !(securityUI.state & Ci.nsIWebProgressListener.STATE_IS_BROKEN);
+  },
 
   /** “Open Link in New Tab” becomes “Open link in new tab”. Names keep their capitals, also those Firefox fills in. */
   tidyWords(part) {

@@ -17,6 +17,8 @@ This page is the only place that records feature status. Other chapters explain 
 
 Status values are **Not started**, **In progress**, **In test**, **Accepted** and **Blocked**. Only the owner’s test moves a feature to Accepted.
 
+**In test, 25 December 2026.** These features were used with real clicks and typing in Windows, and the browser tests cover their “Accepted when” line in Firefox for Linux. Features stay In progress while a part of that line has not been seen in Windows: touch (LAY-09), an input method such as Japanese (LAY-12), dense and touch spacing (LAY-03), 100 tabs (LAY-04), the full parity list (LAY-05), 40 Spaces (SPC-12), calls and uploads that keep a tab awake (SPC-09), frame rates (SPC-11), and the import and export of bookmarks (BKM-04), among others.
+
 **Checks that reach into a later milestone.** Accept the feature on what exists, then run the remaining part when its other half arrives.
 
 | Feature | Accepted first on | Finished in |
@@ -88,11 +90,11 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
-| LAY-01 | [Tabs on top, bottom, left or right](layouts.md) | Changing edge never reloads a page | In progress |
-| LAY-02 | Compact mode with any edge | Every hidden command has a visible route | In progress |
+| LAY-01 | [Tabs on top, bottom, left or right](layouts.md) | Changing edge never reloads a page | In test |
+| LAY-02 | Compact mode with any edge | Every hidden command has a visible route | In test |
 | LAY-09 | [Hidden tabs and top bar that come back on hover](layouts.md) | Every choice works by pointer, keyboard and touch, and no prompt, warning or recording sign is ever hidden | In progress |
-| LAY-10 | [Address and buttons in the tab column](layouts.md) | Every command, prompt and warning of the top bar works from the column, the end of a long site name stays visible, and the window buttons are always reachable | In progress |
-| LAY-11 | [Shelf of bookmarks](layouts.md) | One click or Ctrl+Shift+B opens it in every layout, it works by keyboard alone, and a dropped tab is saved | In progress |
+| LAY-10 | [Address and buttons in the tab column](layouts.md) | Every command, prompt and warning of the top bar works from the column, the end of a long site name stays visible, and the window buttons are always reachable | In test |
+| LAY-11 | [Shelf of bookmarks](layouts.md) | One click or Ctrl+Shift+B opens it in every layout, it works by keyboard alone, and a dropped tab is saved | In test |
 | LAY-12 | [Floating address bar](layouts.md) | It opens by click, Ctrl+L and typing without losing a letter, also with an input method such as Japanese. The tabs darken behind it, every row works by keyboard, and no key meant for it can answer a permission prompt. | In progress |
 | LAY-03 | Comfortable, dense and touch spacing | Works independently of compact mode | In progress |
 | LAY-04 | Overflow and all-tabs search | 100 tabs stay reachable and the selected tab stays visible | In progress |
@@ -104,46 +106,46 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
-| SPC-01 | [Spaces](product.md) | Returning to a Space restores its tabs, layout and Home | In progress |
+| SPC-01 | [Spaces](product.md) | Returning to a Space restores its tabs, layout and Home | In test |
 | LAY-06 | Profile, Space and single-window layouts | The worked example in [field tests](field-tests.md) passes | Not started |
 | SPC-02 | Containers people create, name, color and delete | A link opens in the container the rules predict and its label is visible | In progress |
 | SPC-03 | Destination and account rules | No case in the routing tests opens another account silently | In progress |
 | SPC-04 | [Essentials that work as in Zen](product.md) | Every rule in the Essentials section passes, including full rows and separate sets per container | In progress |
-| SPC-05 | [Pinned tabs](product.md) | A tab can be pinned by menu, keyboard and dragging. Unpinning, closing and changing the address stay separate actions | In progress |
+| SPC-05 | [Pinned tabs](product.md) | A tab can be pinned by menu, keyboard and dragging. Unpinning, closing and changing the address stay separate actions | In test |
 | SPC-06 | [Tab groups](product.md) | Groups survive layout changes and restart | In progress |
 | SPC-07 | Separate profiles | One profile cannot see another’s titles, notes or logins | Not started |
 | SPC-08 | Close, undo and session restore | The [Home decision table](home.md) passes in the real browser | In progress |
 | SPC-09 | [Sleeping tabs](product.md) | Calls, uploads and unsaved forms are never put to sleep | In progress |
-| SPC-10 | Private windows | Nothing personal is shown in them or saved from them | In progress |
+| SPC-10 | Private windows | Nothing personal is shown in them or saved from them | In test |
 | SPC-11 | Icon collection for containers and Spaces | Any icon is found by search or keyboard, offline, and scrolling holds 60 FPS | In progress |
 | SPC-12 | [Spaces as a row of icons](product.md) | With 40 Spaces every one is reachable by pointer and keyboard, each icon is at least 24 pixels and names appear on hover and focus | In progress |
-| SPC-13 | [Peek](product.md) | Every row of the Peek tables passes, and the address shown is always that of the page in Peek | In progress |
+| SPC-13 | [Peek](product.md) | Every row of the Peek tables passes, and the address shown is always that of the page in Peek | In test |
 
 ### M4 Home
 
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
-| HOM-01 | [Home when no tab is open](home.md) | It appears without creating a tab or taking focus from the address bar | In progress |
+| HOM-01 | [Home when no tab is open](home.md) | It appears without creating a tab or taking focus from the address bar | In test |
 | HOM-02 | Card grid with add, move, resize and remove | Everything works by keyboard and pointer | In progress |
 | HOM-03 | Blank Home | No update or suggestion ever refills it | In progress |
-| HOM-04 | Clock | Follows system time and 12 or 24-hour choice | In progress |
+| HOM-04 | Clock | Follows system time and 12 or 24-hour choice | In test |
 | HOM-05 | Notes | Two windows editing one note never lose text | In progress |
-| HOM-06 | Tasks | Removing the card keeps the tasks | In progress |
+| HOM-06 | Tasks | Removing the card keeps the tasks | In test |
 | HOM-07 | Local library | Storage passes every drill in [resilience](resilience.md) | In progress |
-| HOM-08 | Data manager | Lists, exports and clears everything Sennit stores | In progress |
+| HOM-08 | Data manager | Lists, exports and clears everything Sennit stores | In test |
 | HOM-09 | Quick tools | Calculator, pinned sites, saved tasks and reading list open on demand | In progress |
 | HOM-10 | Shared Home or own Home, chosen when creating a Space | Changing the choice can be undone and never deletes notes or tasks | In progress |
 | HOM-11 | [Card styles, sizes and backgrounds](home.md) | Every style of every card fits at every size, a card keeps the size it was given, and a card’s data never depends on its style | In progress |
 | HOM-14 | [Resizing a card](home.md) by its corner, the arrow keys or its menu | The content grows with the card, words are never cut and Undo restores the size | In progress |
-| HOM-15 | [The look of Home](home.md): colors, blends, picture, lettering, spacing | Text passes its contrast on every choice, and a picture never leaves the computer | In progress |
+| HOM-15 | [The look of Home](home.md): colors, blends, picture, lettering, spacing | Text passes its contrast on every choice, and a picture never leaves the computer | In test |
 | HOM-12 | [More cards](home.md): world clock, countdown, calendar, shortcuts, other Spaces, recently closed and habits | Each works offline, and its records can be listed, exported and cleared | In progress |
-| HOM-13 | Home button | It follows the Home decision table and can be hidden | In progress |
+| HOM-13 | Home button | It follows the Home decision table and can be hidden | In test |
 
 ### M5 Pick up here
 
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
-| BKM-01 | [Bookmarks with a reason](product.md) | Ctrl+D saves in one step and the reason stays optional | In progress |
+| BKM-01 | [Bookmarks with a reason](product.md) | Ctrl+D saves in one step and the reason stays optional | In test |
 | BKM-02 | Collections, folders and tags | Deleting a collection keeps its bookmarks | In progress |
 | BKM-03 | Local search across titles, notes and tags | No search text leaves the computer | In progress |
 | BKM-04 | Duplicate handling, import and export | A round trip preserves folders, order and notes | In progress |
@@ -182,8 +184,8 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | CUS-05 | [Side panels](customization.md) | Bookmarks, history, downloads, notes and reading list work on either side | Not started |
 | CUS-06 | Saved, shared and imported layouts | Import previews changes and never runs code | Not started |
 | CUS-07 | [First launch](product.md) in its own window, before the browser starts | All ten questions work by mouse and keyboard, Back keeps every answer, skipping keeps the answers already given, and setup never returns by itself | Not started |
-| CUS-09 | [A theme for each Space](customization.md) | No color, blend, strength or pattern makes text fail its contrast at any point, and contrast themes win | In progress |
-| CUS-10 | [Customize panel](customization.md) | Every change shows at once, works by keyboard and can be undone | In progress |
+| CUS-09 | [A theme for each Space](customization.md) | No color, blend, strength or pattern makes text fail its contrast at any point, and contrast themes win | In test |
+| CUS-10 | [Customize panel](customization.md) | Every change shows at once, works by keyboard and can be undone | In test |
 | CUS-08 | [Role and interest suggestions](personalization.md) from Settings | Nothing changes until the person accepts a suggestion | Not started |
 
 ### M9 Daily use

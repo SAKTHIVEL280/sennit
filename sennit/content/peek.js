@@ -218,7 +218,7 @@
       }
       const uri = gBrowser.currentURI;
       const state = gBrowser.securityUI?.state ?? 0;
-      const isSafe = !!(state & Ci.nsIWebProgressListener.STATE_IS_SECURE);
+      const isSafe = !!(state & Ci.nsIWebProgressListener.STATE_IS_SECURE) || gSennit.isLocal(gBrowser.selectedBrowser);
       this.lock.toggleAttribute("safe", isSafe);
       this.lock.setAttribute("aria-label", isSafe ? "Secure connection" : "Connection is not secure");
       this.lock.hidden = uri.spec == "about:blank";

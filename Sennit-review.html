@@ -315,6 +315,7 @@ python3 checks/review.py
 <li>Fix what the owner finds. After the owner accepts the milestone, merge <code>develop</code> into <code>main</code> and start the next one.</li>
 </ol>
 <p>Status values are <strong>Not started</strong>, <strong>In progress</strong>, <strong>In test</strong>, <strong>Accepted</strong> and <strong>Blocked</strong>. Only the owner’s test moves a feature to Accepted.</p>
+<p><strong>In test, 25 December 2026.</strong> These features were used with real clicks and typing in Windows, and the browser tests cover their “Accepted when” line in Firefox for Linux. Features stay In progress while a part of that line has not been seen in Windows: touch (LAY-09), an input method such as Japanese (LAY-12), dense and touch spacing (LAY-03), 100 tabs (LAY-04), the full parity list (LAY-05), 40 Spaces (SPC-12), calls and uploads that keep a tab awake (SPC-09), frame rates (SPC-11), and the import and export of bookmarks (BKM-04), among others.</p>
 <p><strong>Checks that reach into a later milestone.</strong> Accept the feature on what exists, then run the remaining part when its other half arrives.</p>
 <div><table>
 <thead>
@@ -570,13 +571,13 @@ python3 checks/review.py
 <td>LAY-01</td>
 <td><a href="#layouts">Tabs on top, bottom, left or right</a></td>
 <td>Changing edge never reloads a page</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>LAY-02</td>
 <td>Compact mode with any edge</td>
 <td>Every hidden command has a visible route</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>LAY-09</td>
@@ -588,13 +589,13 @@ python3 checks/review.py
 <td>LAY-10</td>
 <td><a href="#layouts">Address and buttons in the tab column</a></td>
 <td>Every command, prompt and warning of the top bar works from the column, the end of a long site name stays visible, and the window buttons are always reachable</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>LAY-11</td>
 <td><a href="#layouts">Shelf of bookmarks</a></td>
 <td>One click or Ctrl+Shift+B opens it in every layout, it works by keyboard alone, and a dropped tab is saved</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>LAY-12</td>
@@ -649,7 +650,7 @@ python3 checks/review.py
 <td>SPC-01</td>
 <td><a href="#product">Spaces</a></td>
 <td>Returning to a Space restores its tabs, layout and Home</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>LAY-06</td>
@@ -679,7 +680,7 @@ python3 checks/review.py
 <td>SPC-05</td>
 <td><a href="#product">Pinned tabs</a></td>
 <td>A tab can be pinned by menu, keyboard and dragging. Unpinning, closing and changing the address stay separate actions</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>SPC-06</td>
@@ -709,7 +710,7 @@ python3 checks/review.py
 <td>SPC-10</td>
 <td>Private windows</td>
 <td>Nothing personal is shown in them or saved from them</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>SPC-11</td>
@@ -727,7 +728,7 @@ python3 checks/review.py
 <td>SPC-13</td>
 <td><a href="#product">Peek</a></td>
 <td>Every row of the Peek tables passes, and the address shown is always that of the page in Peek</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 </tbody>
 </table></div>
@@ -746,7 +747,7 @@ python3 checks/review.py
 <td>HOM-01</td>
 <td><a href="#home">Home when no tab is open</a></td>
 <td>It appears without creating a tab or taking focus from the address bar</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>HOM-02</td>
@@ -764,7 +765,7 @@ python3 checks/review.py
 <td>HOM-04</td>
 <td>Clock</td>
 <td>Follows system time and 12 or 24-hour choice</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>HOM-05</td>
@@ -776,7 +777,7 @@ python3 checks/review.py
 <td>HOM-06</td>
 <td>Tasks</td>
 <td>Removing the card keeps the tasks</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>HOM-07</td>
@@ -788,7 +789,7 @@ python3 checks/review.py
 <td>HOM-08</td>
 <td>Data manager</td>
 <td>Lists, exports and clears everything Sennit stores</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>HOM-09</td>
@@ -818,7 +819,7 @@ python3 checks/review.py
 <td>HOM-15</td>
 <td><a href="#home">The look of Home</a>: colors, blends, picture, lettering, spacing</td>
 <td>Text passes its contrast on every choice, and a picture never leaves the computer</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>HOM-12</td>
@@ -830,7 +831,7 @@ python3 checks/review.py
 <td>HOM-13</td>
 <td>Home button</td>
 <td>It follows the Home decision table and can be hidden</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 </tbody>
 </table></div>
@@ -849,7 +850,7 @@ python3 checks/review.py
 <td>BKM-01</td>
 <td><a href="#product">Bookmarks with a reason</a></td>
 <td>Ctrl+D saves in one step and the reason stays optional</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>BKM-02</td>
@@ -1032,13 +1033,13 @@ python3 checks/review.py
 <td>CUS-09</td>
 <td><a href="#customization">A theme for each Space</a></td>
 <td>No color, blend, strength or pattern makes text fail its contrast at any point, and contrast themes win</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>CUS-10</td>
 <td><a href="#customization">Customize panel</a></td>
 <td>Every change shows at once, works by keyboard and can be undone</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>CUS-08</td>

@@ -33,3 +33,6 @@ const icons = [page, other, next, plain].map(t => Math.round(middle(t.querySelec
 is("no line between the halves, and no fill that runs into the page", [getComputedStyle(other).borderBottomWidth, r(other.splitview).x, r(other.splitview).width], ["0px", 8, 36]); await picture("rest-rail-split");
 gBrowser.selectedTab = other; await wait(400); await picture("rest-rail-split-on");
 await layout({ edge: "top" }, 660, 800); gSennit.home.command(); await wait(500); is("a narrow window has the short hint", gURLBar.inputField.placeholder, "Search or address");
+// Only a page of this computer is spared the warning.
+const L = Ci.nsIWebProgressListener, seen = (address, isSecureContext, state) => gSennit.isLocal({ currentURI: Services.io.newURI(address), securityUI: { isSecureContext, state } });
+is("a page of this computer, a page on the web, a broken https page, a broken local page", [seen("http://127.0.0.1/", true, L.STATE_IS_INSECURE), seen("http://garden.example/", false, L.STATE_IS_INSECURE), seen("https://garden.example/", true, L.STATE_IS_BROKEN), seen("http://127.0.0.1/", true, L.STATE_IS_BROKEN)], [true, false, false, false]);

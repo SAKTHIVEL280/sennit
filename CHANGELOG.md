@@ -6,10 +6,10 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
-- A ribbon beside the Spaces opens the shelf: bookmarks as tiles in the colors of their sites, with search and collections. It replaces the bookmarks bar. Seen in Firefox for Linux, not yet in Windows. (LAY-11)
-- Customize is a small window above the Spaces with a field of colors to drag in. Seen in Firefox for Linux, not yet in Windows. (CUS-10)
-- Sennit Settings shows the browser as a small picture. A click on a part opens its settings beside it. Seen in Firefox for Linux, not yet in Windows. (CUS-10)
-- Three designs for Home to choose from: Tiles, Open and Joined. Seen in Firefox for Linux, not yet in Windows. (HOM-15)
+- A ribbon beside the Spaces opens the shelf: bookmarks as tiles in the colors of their sites, with search and collections. It replaces the bookmarks bar. Used by hand in Windows on 25 December 2026. (LAY-11)
+- Customize is a small window above the Spaces with a field of colors to drag in. Used by hand in Windows on 25 December 2026. (CUS-10)
+- Sennit Settings shows the browser as a small picture. A click on a part opens its settings beside it. Used by hand in Windows on 25 December 2026. (CUS-10)
+- Three designs for Home to choose from: Tiles, Open and Joined. Used by hand in Windows on 25 December 2026. (HOM-15)
 - Two settings pages with a link between them: Sennit Settings and Engine Settings. Customize is small now and has only color, light or dark, the side of the tabs and the place of the address. Edit Home is a panel of its own. Seen in Firefox for Linux, not yet in Windows. (CUS-10)
 - Cards on Home go anywhere: drag one by its name or its handle, use the arrow keys on the handle, or the buttons in its menu. Gaps stay, cards never overlap, and a dashed outline shows where a card will land. Seen in Firefox for Linux, not yet in Windows. (HOM-02)
 - Tab column and top bar look the same, and Home is a little lighter, in a rounded card as a web page has. In the dark it is a little darker. The color, blend and pattern run through all of them. (CUS-10)
@@ -84,11 +84,12 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
-- Faults that a careful test by hand in Windows found on 25 December 2026. Tested in Firefox for Linux, not yet seen again in Windows. Among them: the address in the column never stays open, gray or cut. Split view no longer opens an empty half. The screen for toolbar buttons stands in the place of the page. Firefox's fox is gone from the shield, the passwords page and error pages. Menus have one size, one way of writing and an uncut shadow. (LAY-09, LAY-12, HOM-15, CUS-10)
+- Faults that a careful test by hand in Windows found on 25 December 2026. Tested in Firefox for Linux, and most of them seen right in Windows on the same day. Among them: the address in the column never stays open, gray or cut. Split view no longer opens an empty half. The screen for toolbar buttons stands in the place of the page. Firefox's fox is gone from the shield, the passwords page and error pages. Menus have one size, one way of writing and an uncut shadow. (LAY-09, LAY-12, HOM-15, CUS-10)
 - Settings no longer scroll sideways, and found words are marked in the colors of the page, not in yellow. Tested in Firefox for Linux.
-- Buttons without room stand behind the » as equal rows, and an open Home no longer has a square behind its icon. (LAY-12)
+- Buttons without room stand behind the » as equal rows, and an open Home no longer has a square behind its icon. Seen in Windows on 25 December 2026. (LAY-12)
+- Peek and split view no longer call a page of this computer not secure, as the shield never did. Every other page keeps its warning. Tested in Firefox for Linux. (SPC-13)
 - Two pages beside each other share one ground in the icon rail, without Firefox’s dark line, and all icons stand over each other. A narrow window has the short hint too. Tested in Firefox for Linux. (LAY-02, LAY-12)
-- The popup behind the » is only as wide as its words. The bookmark ribbon stays dark while its shelf is open, also under the mouse. The column has the short hint “Search or address”, which is never cut. Themes of Firefox, which would change nothing, are gone from the add-ons page and from every menu. Tested in Firefox for Linux.
+- The popup behind the » is only as wide as its words. The bookmark ribbon stays dark while its shelf is open, also under the mouse. The column has the short hint “Search or address”, which is never cut. Themes of Firefox, which would change nothing, are gone from the add-ons page and from every menu. Seen in Windows on 25 December 2026.
 - A slider in Customize or Settings no longer stops the panel from showing later changes. (CUS-10)
 - Undo after “Reset the window” brings everything back in one step and never the reset itself. (CUS-10)
 - The button that changes a task shows three dots instead of a person.
