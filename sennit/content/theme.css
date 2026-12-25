@@ -694,10 +694,23 @@ body {
     }
   }
 
-  /* Left alone, the grid gives each of these a sliver of width beside the column. */
-  #toolbar-menubar,
+  /* Left alone, the grid gives this a sliver of width beside the column. */
   #TabsToolbar {
     grid-area: 1 / 4 / 2 / 5;
+  }
+
+  /* The menus stand above the column and the page, which move down for them. */
+  #toolbar-menubar {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 4;
+    box-sizing: border-box;
+    height: var(--sennit-control-height);
+  }
+
+  &:not([inFullscreen]) body:has(#toolbar-menubar:not([autohide][inactive], [collapsed])) {
+    box-sizing: border-box;
+    padding-block-start: var(--sennit-control-height);
   }
 
   #nav-bar {
