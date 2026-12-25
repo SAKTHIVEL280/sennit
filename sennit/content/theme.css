@@ -1146,7 +1146,10 @@ menuseparator[sennit-double] {
   }
 
   @media (prefers-reduced-motion: reduce) {
-    --bar-move: none;
+    &,
+    &:is([sennit-show-tabs], [sennit-show-bar]) {
+      --bar-move: none;
+    }
   }
 }
 
@@ -1435,6 +1438,10 @@ menuseparator[sennit-double] {
 
   &[sennit-seek="mouse"] #urlbar::backdrop {
     transition: opacity var(--sennit-duration-base) var(--sennit-ease-out);
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-duration: var(--sennit-duration-fast);
+    }
   }
 
   #urlbar::backdrop {

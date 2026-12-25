@@ -546,7 +546,7 @@ python3 checks/review.py
 <td>DSN-04</td>
 <td>Reduced motion</td>
 <td>Movement disappears and every action still completes</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 <tr>
 <td>DSN-05</td>
@@ -1773,7 +1773,7 @@ python3 checks/review.py
 <li><strong>Separate reading from writing.</strong> Measure layout with <code>promiseDocumentFlushed</code> before the animation, then write in <code>requestAnimationFrame</code>.</li>
 </ol>
 <h2>Reduced motion</h2>
-<p>Follow the Windows animation setting and offer the same choice inside Sennit. Remove all movement. Keep fades of 100 ms or less so changes are still noticeable. Every action must finish with the same result. A custom theme can shorten or remove motion. It cannot add curves or exceed 320 ms.</p>
+<p>Follow the Windows animation setting and offer the same choice inside Sennit: <strong>Movement</strong> under Sennit Settings → Look and under View → Layout, with <strong>Like Windows</strong> and <strong>Less</strong>. Less also tells websites that the person wants less movement. Remove all movement. Keep fades of 100 ms or less so changes are still noticeable. Every action must finish with the same result. A custom theme can shorten or remove motion. It cannot add curves or exceed 320 ms.</p>
 <h2>How to prove it</h2>
 <div><table>
 <thead>
@@ -1798,6 +1798,11 @@ python3 checks/review.py
 <td>No repeated layout</td>
 <td>Browser test counts reflows, following Mozilla’s tab-open and window-open reflow tests</td>
 <td>Every change once the harness exists</td>
+</tr>
+<tr>
+<td>Less movement</td>
+<td><code>tests/browser/reduced-motion.js</code> does the everyday actions twice, records every animation in the window, and compares how each action ended</td>
+<td>Every change</td>
 </tr>
 <tr>
 <td>Real frame rate and evenness</td>
@@ -1832,7 +1837,8 @@ python3 checks/review.py
 </table></div>
 <p>The modest setup is a stand-in. Its processor is still faster than a budget laptop’s, so a borrowed 8 GB PC must pass before the beta, plugged in and on battery, tested by the owner. A virtual machine never counts.</p>
 <p>Run the frame-rate check on both setups. Repeat it with 1, 20 and 100 tabs, while a video plays and on the first run after launch.</p>
-<p><strong>Status.</strong> No animation has been built or measured. The curves and durations are engineering proposals that meet the requirement on paper. The test harness is feature DSN-05 in the <a href="#beta">beta scope</a>.</p>
+<p><strong>Status, 26 December 2026.</strong> Built: hover and press colors, Home, the message, Customize, Edit Home and its cards, Peek, the floating address bar, and hidden tabs and top bar. No frame rate has been measured on Windows. The curves and durations are engineering proposals that meet the requirement on paper. The test harness is feature DSN-05 in the <a href="#beta">beta scope</a>.</p>
+<p><strong>Known differences from the catalog</strong>, recorded in Firefox for Linux on 26 December 2026 and still to be solved in DSN-03. In the row layout Firefox opens and closes a tab by its width, which lays out the row on every frame. When the side of the tabs changes, Firefox slides its sidebar over 200 ms. When the Space changes, Firefox fades the color of the window over 200 ms, and the tab list does not slide yet.</p>
 </article><article id="audit"><small>Chapter 3</small><h1>What broke when we challenged Sennit</h1>
 <p><a href="#README">Review index</a> · Review of the design and offline demos</p>
 <p><strong>Update, 24 December 2026.</strong> The product was called Skein when this review was written. The owner has since chosen Gecko and a full-featured first beta built in <a href="#beta">milestones</a>. The findings below still apply to it.</p>
@@ -2917,7 +2923,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 </tr>
 <tr>
 <td>Window</td>
-<td>Tab position, address in the tab column, <a href="#layouts">floating address bar</a>, compact mode and what it hides, spacing, corners, width of the tab column, Essentials look and names, close button, Home and Pick up here buttons</td>
+<td>Tab position, address in the tab column, <a href="#layouts">floating address bar</a>, compact mode and what it hides, spacing, corners, less movement, width of the tab column, Essentials look and names, close button, Home and Pick up here buttons</td>
 </tr>
 <tr>
 <td>Home</td>

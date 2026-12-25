@@ -227,7 +227,7 @@
           button("reset-theme", "Reset colors", () => act(setTheme([space.id], theme.look ? { look: theme.look } : {})))
         ),
         h("h3", {}, "The whole window"),
-        group(drawnOne("corners", [""]), drawnOne("spacing", { comfortable: ["", "", ""], dense: ["", "", "", ""], touch: ["", ""] })),
+        group(drawnOne("corners", [""]), drawnOne("spacing", { comfortable: ["", "", ""], dense: ["", "", "", ""], touch: ["", ""] }), one("motion", "Less leaves only short fades, also on websites that offer it.")),
       ];
     },
 

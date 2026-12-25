@@ -784,6 +784,10 @@
   /* It gives a little under the finger. At once, so there is nothing to animate. */
   &:active:enabled {
     scale: 0.97;
+
+    @media (prefers-reduced-motion: reduce) {
+      scale: none;
+    }
   }
 
   &.main {

@@ -89,7 +89,7 @@ These stay instant:
 
 ## Reduced motion
 
-Follow the Windows animation setting and offer the same choice inside Sennit. Remove all movement. Keep fades of 100 ms or less so changes are still noticeable. Every action must finish with the same result. A custom theme can shorten or remove motion. It cannot add curves or exceed 320 ms.
+Follow the Windows animation setting and offer the same choice inside Sennit: **Movement** under Sennit Settings → Look and under View → Layout, with **Like Windows** and **Less**. Less also tells websites that the person wants less movement. Remove all movement. Keep fades of 100 ms or less so changes are still noticeable. Every action must finish with the same result. A custom theme can shorten or remove motion. It cannot add curves or exceed 320 ms.
 
 ## How to prove it
 
@@ -98,6 +98,7 @@ Follow the Windows animation setting and offer the same choice inside Sennit. Re
 | Correct values | `checks/repo.py` rejects unnamed curves and durations | Every change |
 | Runs on the compositor | Browser test asserts each catalog animation reports compositor playback, except where the catalog records an exception | Every change once the harness exists |
 | No repeated layout | Browser test counts reflows, following Mozilla’s tab-open and window-open reflow tests | Every change once the harness exists |
+| Less movement | `tests/browser/reduced-motion.js` does the everyday actions twice, records every animation in the window, and compares how each action ended | Every change |
 | Real frame rate and evenness | Record presented frames, the time each one stays on screen and a Gecko profile on Windows for each catalog row | Each milestone and release |
 | Feel | Slow playback, interruption, reduced motion and a second person’s review | Each new animation |
 
@@ -112,4 +113,6 @@ The modest setup is a stand-in. Its processor is still faster than a budget lapt
 
 Run the frame-rate check on both setups. Repeat it with 1, 20 and 100 tabs, while a video plays and on the first run after launch.
 
-**Status.** No animation has been built or measured. The curves and durations are engineering proposals that meet the requirement on paper. The test harness is feature DSN-05 in the [beta scope](beta.md).
+**Status, 26 December 2026.** Built: hover and press colors, Home, the message, Customize, Edit Home and its cards, Peek, the floating address bar, and hidden tabs and top bar. No frame rate has been measured on Windows. The curves and durations are engineering proposals that meet the requirement on paper. The test harness is feature DSN-05 in the [beta scope](beta.md).
+
+**Known differences from the catalog**, recorded in Firefox for Linux on 26 December 2026 and still to be solved in DSN-03. In the row layout Firefox opens and closes a tab by its width, which lays out the row on every frame. When the side of the tabs changes, Firefox slides its sidebar over 200 ms. When the Space changes, Firefox fades the color of the window over 200 ms, and the tab list does not slide yet.
