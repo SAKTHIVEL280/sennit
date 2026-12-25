@@ -311,8 +311,13 @@
     margin-inline: var(--sennit-space-1);
   }
 
-  /* The close button takes the place of the mark. The icon rail and narrow tabs have no room for it. */
-  &:hover .tab-content::after,
+  /* Close buttons that always show stay in one line, with the mark before them. */
+  :root[sennit-close] & .tab-close-button {
+    order: 1;
+  }
+
+  /* Otherwise the close button takes the place of the mark. The icon rail and narrow tabs have no room for it. */
+  :root:not([sennit-close]) &:hover .tab-content::after,
   #tabbrowser-tabs[orient="horizontal"][closebuttons="activetab"] & .tab-content::after,
   :root[sennit-rail] & .tab-content::after {
     display: none;

@@ -65,3 +65,11 @@ const buttons = () => [...document.querySelectorAll(".titlebar-close")].filter(e
 is("window buttons with tabs on top", buttons(), ["TabsToolbar"]);
 await layout({ edge: "bottom" }); is("and at the bottom", buttons(), ["nav-bar"]); near("on the line of the top bar", box("#nav-bar .titlebar-close").y, box(bar[0]).y); await picture("bottom");
 document.getElementById("toolbar-menubar").removeAttribute("autohide"); await wait(200); is("a menu bar that is always open has them", buttons(), ["toolbar-menubar"]); document.getElementById("toolbar-menubar").setAttribute("autohide", ""); await layout({ edge: "left" }); is("and at the left", buttons(), ["nav-bar"]);
+
+// The close buttons, also beside the mark of a sleeping tab.
+{
+  const a = await open("Awake"), b = await open("Asleep"); gBrowser.selectedTab = a; await wait(300); gBrowser.discardBrowser(b, true); await wait(300);
+  for (const how of [{ edge: "left" }, { edge: "top" }]) { await layout({ ...how, close: "always" }, 1280, 800); await wait(300);
+    const end = t => Math.round(t.getBoundingClientRect().right - t.querySelector(".tab-close-button").getBoundingClientRect().right);
+    is(`${how.edge}: asleep`, b.hasAttribute("sennit-asleep"), true); is(`${how.edge}: the close buttons stand in one line`, end(b), end(a)); await picture("close-" + how.edge); }
+}
