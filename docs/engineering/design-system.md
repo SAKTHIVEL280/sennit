@@ -157,6 +157,8 @@ Build from these. A new component needs a reason the existing ones cannot serve.
 
 **Required states.** Default, hover, pressed, keyboard focus, disabled, selected, loading, empty, error and long content. If a state cannot occur, say so in the pull request.
 
+Under the pointer a control gets a stronger ground, or a ring when its own color is what it shows. A press puts a veil of the text color over it, and a button also shrinks a little unless the person wants less movement. In a contrast theme a line in the highlight color answers the pointer and a wider one the press. `tests/browser/states.js` forces hover, press and keyboard focus on every kind of control on every screen of Sennit, in light, dark and a contrast theme, and fails when nothing changes or words fall under 4.5:1.
+
 **Signature mark.** “Pick up here” uses a continuous line with two open endpoints: the source and the next action. Use it only for that feature and always beside its text label. See [identity](../identity.md).
 
 ## Icons

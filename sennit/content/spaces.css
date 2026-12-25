@@ -371,8 +371,11 @@
   @media (forced-colors) {
     border: 1px solid CanvasText;
 
-    .tiles > button {
+    .tiles > button,
+    .tiles > button:hover {
       border: 1px solid ButtonBorder;
+      background: ButtonFace;
+      color: ButtonText;
     }
   }
 }
@@ -830,9 +833,13 @@
     border-radius: 50%;
     background: var(--mark) padding-box;
 
+    &:hover {
+      box-shadow: 0 0 0 2px var(--sennit-color-control-border);
+    }
+
     &:checked {
       border-width: 3px;
-      box-shadow: 0 0 0 2px var(--mark);
+      box-shadow: 0 0 0 2px var(--sennit-color-text);
     }
   }
 }
@@ -856,14 +863,15 @@
 
   &:hover {
     background: var(--sennit-color-raised);
+    --sennit-color-text-muted: var(--sennit-color-text); /* Its note stays readable on the stronger ground. */
   }
 
   &:has(:checked) {
     background: var(--sennit-color-action-soft);
+    --sennit-color-text-muted: var(--sennit-color-text);
     font-weight: var(--sennit-weight-strong);
 
     .note {
-      color: var(--sennit-color-text);
       font-weight: var(--sennit-weight-regular);
     }
   }
@@ -919,6 +927,8 @@
 
     > .sennit-sign {
       margin-inline-end: var(--sennit-space-1);
+      -moz-context-properties: fill; /* The globe of a site without an icon */
+      fill: currentColor;
 
       /* A picture has its own colors. */
       &:has(img, .sennit-tile) {
@@ -965,8 +975,9 @@
   button.text {
     appearance: none;
     min-height: var(--sennit-control-height);
-    margin: 0;
-    padding: 0;
+    margin: calc(-1 * var(--sennit-space-1)) 0;
+    margin-inline-start: calc(-1 * var(--sennit-space-2)); /* Air for the ring, and the words stay on their line. */
+    padding: var(--sennit-space-1) var(--sennit-space-2);
     border: 0;
     border-radius: var(--sennit-radius-control);
     background: none;

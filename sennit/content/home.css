@@ -103,7 +103,7 @@
       position: static;
     }
 
-    > .sennit-button {
+    > .sennit-button:not(:hover) {
       background-color: var(--sennit-color-surface);
     }
 
@@ -162,7 +162,7 @@
     position: relative;
 
     .card:not(.in-color),
-    .foot > button {
+    .foot > button:not(:hover) {
       background-color: var(--sennit-color-surface);
     }
 

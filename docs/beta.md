@@ -81,7 +81,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
 | DSN-01 | Design tokens for light, dark and Windows contrast themes | All interface colors, sizes and type come from tokens | In progress |
-| DSN-02 | Shared controls | Buttons, fields, menus, tabs, cards, panels and dialogs show every required state | Not started |
+| DSN-02 | Shared controls | Buttons, fields, menus, tabs, cards, panels and dialogs show every required state | In progress |
 | DSN-03 | [60 FPS motion with smooth curves](motion.md) | Every animation built so far passes on both reference setups. Repeated at each later milestone. | In progress |
 | DSN-04 | Reduced motion | Movement disappears and every action still completes | In progress |
 | DSN-05 | Frame-rate test harness | It catches a deliberately slow animation | In progress |

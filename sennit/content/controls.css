@@ -530,6 +530,10 @@
           background: var(--sennit-color-on-action);
           box-shadow: var(--sennit-shadow-soft);
         }
+
+        &:hover::-moz-range-thumb {
+          box-shadow: 0 0 0 4px var(--sennit-color-sink-hover);
+        }
       }
     }
   }
@@ -563,6 +567,10 @@
       border: 4px solid transparent;
       border-radius: 50%;
       background: var(--mark) padding-box;
+
+      &:hover {
+        box-shadow: 0 0 0 2px var(--sennit-color-control-border);
+      }
 
       &:checked {
         border-width: 3px;
@@ -611,8 +619,16 @@
       border-radius: var(--sennit-radius-control);
       background: var(--mark);
 
+      &:hover {
+        box-shadow: 0 0 0 2px var(--sennit-color-control-border);
+      }
+
       &[aria-pressed="true"] {
         box-shadow: inset 0 0 0 2px var(--sennit-color-text), inset 0 0 0 5px var(--sennit-color-frame);
+      }
+
+      &:active {
+        opacity: 0.8; /* Its color is what it shows, so nothing lies on it. */
       }
     }
   }
@@ -645,6 +661,7 @@
       margin: 0;
       padding: 0;
       border: 0;
+      border-radius: var(--sennit-radius-control);
       background: none;
       color: inherit;
       font: inherit;
@@ -755,7 +772,10 @@
     width: var(--sennit-control-height);
     padding: 0;
     justify-content: center;
-    background: none;
+
+    &:not(:hover) {
+      background: none;
+    }
   }
 
   .pad {
@@ -778,6 +798,10 @@
       background: var(--mark);
       box-shadow: 0 0 0 1px var(--sennit-color-control-border);
       cursor: grab;
+
+      &:hover {
+        box-shadow: 0 0 0 2px var(--sennit-color-text);
+      }
 
       &:focus-visible {
         outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
@@ -841,6 +865,12 @@
     gap: var(--sennit-space-2);
     margin: 0;
   }
+}
+
+/* A press darkens what is under it, or lightens it on a dark ground. The shrinking of a button alone would not show
+   when the person wants less movement. */
+:is(#sennit-home, #sennit-sheet, #sennit-shelf, #sennit-customize, #sennit-message, #sennit-spaces, #sennit-peek-bar, .sennit-settings) button:active:enabled {
+  box-shadow: inset 0 0 0 100vmax color-mix(in srgb, currentColor 12%, transparent);
 }
 
 /* The 24 colors and 12 blends always fill their rows. */
@@ -1006,7 +1036,7 @@
 @media (forced-colors) {
   .sennit-list,
   .sennit-choice,
-  :is(#sennit-home, #sennit-customize, .sennit-settings, #sennit-sheet, .sennit-map) :is(.card, .group, .menu, .stage, .chips, .drawing, .choice > div, .sennit-field) {
+  :is(#sennit-home, #sennit-customize, .sennit-settings, #sennit-sheet, .sennit-map) :is(.card, .group, .menu, .stage, .chips, .drawing, .choice > div, .sennit-field:not(:focus-visible)) {
     outline: 1px solid CanvasText;
     outline-offset: -1px;
   }
@@ -1015,6 +1045,23 @@
   .sennit-map .chips > [aria-current] {
     outline: 3px solid Highlight;
     outline-offset: -3px;
+  }
+
+  /* The ground under the pointer has no color of its own here, so a line answers it, and a wider one answers a press. */
+  :is(#sennit-home, #sennit-sheet, #sennit-shelf, #sennit-customize, #sennit-message, #sennit-spaces, #sennit-peek-bar, .sennit-settings) :is(button, input):hover:enabled:not(:focus-visible, .sennit-field),
+  :is(#sennit-home, #sennit-sheet, #sennit-shelf, #sennit-customize, #sennit-message, #sennit-spaces, #sennit-peek-bar, .sennit-settings) label:hover > :is(input:not(:checked) + span, input:not(:checked) + .drawing) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .sennit-settings .sennit-button:hover:enabled {
+    background: ButtonFace; /* Firefox's settings page has its own pair here, and only one half of it would hold. */
+    color: ButtonText;
+  }
+
+  :is(#sennit-home, #sennit-sheet, #sennit-shelf, #sennit-customize, #sennit-message, #sennit-spaces, #sennit-peek-bar, .sennit-settings) button:active:enabled:not(.sennit-field) {
+    outline: 4px solid Highlight;
+    outline-offset: -4px;
   }
 
   /* Choosing a color needs the colors. */
