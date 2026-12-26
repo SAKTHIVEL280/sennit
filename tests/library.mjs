@@ -33,6 +33,11 @@ for (const [wrong, why] of [[{ at: "2027-02-30T09:00" }, "a day that does not ex
   bad("task", { title: "a", remind: { ...remind, ...wrong } }, why);
 }
 bad("task", { title: "a", remind: "tomorrow" }, "words instead of a rule");
+const block = { title: "Seminar", day: "2027-01-06", from: 660, to: 750 };
+assert.deepEqual(R.check("block", block), { ...block, space: null });
+for (const wrong of [{ to: 660 }, { from: 750.5 }, { to: 1441 }, { day: "2027-02-30" }, { title: " " }]) {
+  bad("block", { ...block, ...wrong }, JSON.stringify(wrong));
+}
 bad("step", { text: "a", width: -1 }, "a width below nothing");
 bad("step", { text: "a", width: "390" }, "a width that is a word");
 bad("step", { text: "a", points: ["Price"] }, "a point that is only a word");

@@ -30,6 +30,8 @@ await click(tool(words().findIndex(([t]) => t == "Water the plots"), "Done for t
 is("a repeating one is only done for this time", (({ state, remind }) => [state, remind.repeat])((await L.list("task")).find(t => t.title == "Water the plots")), ["open", "day"]);
 await click(rows().find(l => l.textContent.includes("hut")).querySelector(".two")); await until("a line opens its page", () => gBrowser.selectedBrowser.currentURI.spec == url("Prices"));
 await click(tool(words().findIndex(([t]) => t.includes("hut")), "Done")); is("done ends the task", (await L.list("task")).find(t => t.title.includes("hut")).state, "done");
+await L.add("task", { title: "Ink", remind: remind(-2) }); await until("two again", () => rows().length == 2); tool(0, "Done").focus(); await L.change((await L.list("task")).find(t => t.title == "Ink"), { remind: null }); await until("one again", () => rows().length == 1);
+is("the keyboard stays in the list", !!document.activeElement.closest("#sennit-missed"), true); page.linkedBrowser.focus();
 for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9]) await L.add("task", { title: `Reading ${n} of the plots`, remind: remind(-n) });
 await until("ten are still one list", () => rows().length == 10); fits("ten"); await picture("missed-ten");
 
@@ -44,4 +46,4 @@ await layout({ edge: "top", address: "bar", compact: false }, 1280, 800); M.togg
 await click(float().querySelector(".close")); is("closed, the bell stays", [!!float(), bell().textContent], [false, "10"]); await picture("missed-bell");
 await click(bell()); is("and opens it", rows().length, 10);
 await click([...float().querySelectorAll("button")].find(b => b.textContent == "Dismiss all")); await until("dismissing all takes everything away", () => !float() && !bell());
-is("and the tasks stay open", (await L.list("task", { state: "open" })).length, 11);
+is("and the tasks stay open", (await L.list("task", { state: "open" })).length, 12);

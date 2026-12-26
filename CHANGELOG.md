@@ -6,11 +6,12 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- Your day: a board of hours for today and tomorrow or a week, with time blocks and reminders. Blocks move by mouse or arrow keys, and two at the same time say so. Seen in Firefox for Linux, not yet in Windows. (TIM-04)
 - Remind me: a task, a page or a bookmark comes back in 1 hour, this evening, tomorrow morning, next Monday or at any time, once or again and again. Seen in Firefox for Linux, not yet in Windows, where an alert should come too. (TIM-02, TIM-03)
 - What came due stands in one quiet list, in the tab column or beside a bell. Each line opens its page, waits until tomorrow or is done. Seen in Firefox for Linux, not yet in Windows. (TIM-05)
 - Opening a next step from Home shows its words in a note beside the page, with room for the answer. Two pages stand beside each other with a list of what to compare. Words that were marked are found again, and a page can come back at the width it was saved at. Seen in Firefox for Linux, not yet in Windows. (PUH-02)
 - The search of the settings also finds the buttons of the window. It says where one is, shows it, and puts back one that was taken out. Seen in Firefox for Linux, not yet in Windows. (CUS-02)
-- Three clickable designs each for setting a reminder, for the day and the week, and for missed reminders, in `design/reminders.html`. The board for the day is not built yet. (TIM-02, TIM-03, TIM-04, TIM-05)
+- Three clickable designs each for setting a reminder, for the day and the week, and for missed reminders, in `design/reminders.html`. (TIM-02, TIM-03, TIM-04, TIM-05)
 - The rules for when a reminder is due, over clock changes, journeys and a long sleep. (TIM-03)
 - A timer on Home, as digits, a ring or a bar. It is the same one in every window, goes on during sleep and after a restart, and tells once when it is over. Seen in Firefox for Linux, not yet in Windows, where an alert should come too. (TIM-01)
 - Three clickable designs for how a next step comes back and for closing tabs after saving, in `design/coming-back.html`. Nothing of it is built yet. (PUH-02, PUH-04)

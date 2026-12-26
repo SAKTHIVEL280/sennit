@@ -63,6 +63,7 @@ var gSennit = {
     this.note.init();
     this.remind.init();
     this.missed.init();
+    this.day.init();
     this.addCustomize();
     // The lower edge of a split page calls 127.0.0.1 "Not Secure", while the shield calls it secure.
     gBrowser.addTabsProgressListener({

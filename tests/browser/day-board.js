@@ -1,0 +1,50 @@
+// Your day: the board with blocks and reminders, by mouse and by keyboard. docs/home.md, design/reminders.html (plan, 3).
+const { Reminders } = ChromeUtils.importESModule("resource:///modules/sennit/Reminders.sys.mjs");
+const L = gSennit.library.store, D = gSennit.day, r = e => e.getBoundingClientRect();
+const iso = days => Temporal.Now.plainDateISO().add({ days }).toString(), sheet = () => document.querySelector("#sennit-sheet.sennit-day"), form = () => document.getElementById("sennit-block");
+const blocks = () => [...sheet().querySelectorAll(".block")], find = name => blocks().find(b => b.querySelector(".name").textContent.startsWith(name));
+const by = (root, text) => [...root.querySelectorAll("button")].find(b => b.textContent == text || b.getAttribute("aria-label") == text);
+const mouse = (type, x, y, more = {}) => window.synthesizeMouseEvent(type, x, y, { button: 0, clickCount: 1, inputSource: MouseEvent.MOZ_SOURCE_MOUSE, ...more }, { isDOMEventSynthesized: false });
+const click = async e => { const b = r(e), x = b.left + b.width / 2, y = b.top + b.height / 2; is(`"${e.getAttribute("aria-label") || e.textContent}" can be hit`, e.contains(document.elementFromPoint(x, y)), true); mouse("mousedown", x, y); mouse("mouseup", x, y); await wait(300); };
+const key = async (e, k, more) => { e.focus(); e.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...more })); await wait(250); };
+const saved = async title => (({ day, from, to }) => [day, from, to])((await L.list("block")).find(b => b.title.startsWith(title)));
+const over = () => { const all = [...sheet().querySelectorAll(".day")].flatMap(d => { const own = [...d.querySelectorAll(".block")]; return own.flatMap((a, i) => own.slice(i + 1).filter(b => r(a).left < r(b).right - 1 && r(b).left < r(a).right - 1 && r(a).top < r(b).bottom - 1 && r(b).top < r(a).bottom - 1).map(b => `${a.title} / ${b.title}`)); }); return all; };
+const fits = name => { const s = r(sheet()); is(`${name}: everything is on the page`, [...sheet().querySelectorAll("button, h1, h2, time")].filter(e => r(e).width && (r(e).left < s.left || r(e).right > s.right || r(e).top < s.top || r(e).bottom > s.bottom + (sheet().scrollHeight - sheet().clientHeight))).map(e => e.textContent), []); is(`${name}: no block lies over another`, over(), []); is(`${name}: columns begin on one line and end with the hours`, [new Set([...sheet().querySelectorAll(".day, .hours")].map(d => r(d).top)).size, new Set([...sheet().querySelectorAll(".day, .hours")].map(d => r(d).bottom)).size], [1, 1]); };
+
+await L.clear(); await layout({ edge: "left", address: "bar", compact: false }, 1280, 800);
+gBrowser.selectedTab = await open("Birch hut"); await wait(300);
+{ const { panel } = PanelUI; await PanelUI.show(); await wait(300); is("the menu leads to it", [...panel.querySelectorAll("#sennit-menu-pick-up, #sennit-menu-remind, #sennit-menu-day")].map(i => i.getAttribute("label")), ["Pick up here", "Remind me", "Your day"]); await picture("day-menu"); PanelUI.hide(); await wait(300); document.getElementById("sennit-menu-day").doCommand(); } await until("the menu opens it", sheet); await wait(300);
+is("two days, today first", [sheet().querySelector("h1").textContent, sheet().querySelectorAll(".day").length, sheet().querySelector("h2").getAttribute("aria-current")], ["Today and tomorrow", 2, "date"]); fits("empty"); await picture("day-empty");
+await click(by(sheet(), "Add to the day")); is("the window asks for a name first", document.activeElement == form().querySelector("input"), true); await picture("day-add");
+form().requestSubmit(); await wait(100); is("without a name nothing is saved", [form().querySelector(".sennit-wrong").textContent, (await L.list("block")).length], ["Write what it is about.", 0]);
+const [name, day, from, to] = form().querySelectorAll("input"); const set = (f, v) => { f.value = v; f.dispatchEvent(new Event("input", { bubbles: true })); f.dispatchEvent(new Event("change", { bubbles: true })); };
+set(name, "Seminar: sampling in practice"); set(day, iso(1)); set(from, "11:00"); is("the end goes with the beginning", to.value, "12:00"); set(to, "10:00"); form().requestSubmit(); await wait(100);
+is("an end before the beginning is refused", form()?.querySelector(".sennit-wrong").textContent, "It has to end after it begins."); set(to, "12:30"); form().requestSubmit();
+await until("it is on the board", () => sheet().querySelector(".block")); is("where it belongs", [await saved("Seminar"), find("Seminar").parentNode.dataset.day], [[iso(1), 660, 750], iso(1)]);
+is("the keyboard goes back to the button", document.activeElement?.dataset.key, "add");
+
+for (const [title, d, a, b] of [["Call Ines about plot 14", 1, 720, 780], ["Write the methods section with bartholomew.fitzgerald@northwind-industries-holdings.example.com", 0, 900, 990], ["Lunch", 0, 780, 795], ["Count plots 9 to 14", 1, 900, 960]]) await L.add("block", { title, day: iso(d), from: a, to: b });
+await L.add("task", { title: "Water the seedlings", remind: { at: `${iso(-3)}T09:00`, zone: null, repeat: "day", told: Date.now() } });
+await until("all are there", () => blocks().length == 5 && sheet().querySelector(".bell")); fits("full"); is("no letter is cut below", blocks().filter(b => r(b.querySelector(".name")).height < 19.5).map(b => b.title), []); is("the sentence for screen readers is not seen", r(sheet().querySelector("[role=status]")).width <= 1, true); is("every name can be read", blocks().filter(b => r(b.querySelector(".name")).bottom > r(b).bottom + 0.5 || r(b.querySelector(".name")).top < r(b).top - 0.5 || (r(b.querySelector(".note")).height && r(b.querySelector(".note")).bottom > r(b).bottom + 0.5)).map(b => b.title), []);
+is("a conflict is said and both stay beside each other", [/At the same time as Call Ines/.test(find("Seminar").getAttribute("aria-label")), /At the same time as Seminar/.test(find("Call").getAttribute("aria-label")), Math.round(r(find("Seminar")).right + 4) == Math.round(r(find("Call")).left)], [true, true, true]); await picture("day-full");
+
+await key(find("Seminar"), "ArrowDown"); await key(find("Seminar"), "ArrowDown"); await D.queue; is("arrow keys move it by a quarter of an hour, and it keeps the keyboard", [await saved("Seminar"), document.activeElement.title?.startsWith("Seminar")], [[iso(1), 690, 780], true]);
+await key(find("Seminar"), "ArrowUp", { shiftKey: true }); await D.queue; is("with Shift its end moves", await saved("Seminar"), [iso(1), 690, 765]);
+await key(find("Seminar"), "ArrowLeft"); await D.queue; is("left and right change the day", await saved("Seminar"), [iso(0), 690, 765]);
+is("and it is said aloud", /Seminar.*Today/.test(sheet().querySelector("[role=status]").textContent), true);
+{ const b = r(find("Lunch")), x = b.left + 40, y = b.top + 5, hour = r(sheet().querySelector(".day")).height / 14; mouse("mousedown", x, y); for (const n of [0.2, 0.6, 1]) { mouse("mousemove", x + (n == 1 ? r(sheet().querySelectorAll(".day")[1]).left - r(sheet().querySelector(".day")).left : 0), y + n * hour); await wait(40); } await picture("day-drag"); mouse("mouseup", x + r(sheet().querySelectorAll(".day")[1]).left - r(sheet().querySelector(".day")).left, y + hour); await wait(400); }
+is("the mouse moves it to another day and hour", [await saved("Lunch"), !!form()], [[iso(1), 840, 855], false]);
+await click(by(document.getElementById("sennit-message"), "Undo")); await wait(300); is("and Undo puts it back", await saved("Lunch"), [iso(0), 780, 795]);
+await click(find("Count")); is("a click opens it", form()?.querySelector("input").value, "Count plots 9 to 14"); await picture("day-change"); await click(by(form(), "Delete")); await until("deleted", () => blocks().length == 4);
+{ const d = sheet().querySelectorAll(".day")[1], b = r(d); for (const n of [1, 2]) { mouse("mousedown", b.left + 60, b.bottom - 60, { clickCount: n }); mouse("mouseup", b.left + 60, b.bottom - 60, { clickCount: n }); } await wait(300); is("a double click on a free hour asks what goes there", [form()?.querySelector("[type=date]").value, form()?.querySelector("[type=time]").value], [iso(1), "19:30"]); }
+await key(form(), "Escape"); is("Escape closes the window and the board stays", [!!form(), !!sheet()], [false, true]);
+await click(sheet().querySelector(".bell")); is("a reminder opens its own window", !!document.getElementById("sennit-remind"), true); gSennit.remind.close();
+
+await click(by(sheet(), "Week")); is("the week has seven days with today in it", [sheet().querySelectorAll(".day").length, !!sheet().querySelector('[aria-current="date"]')], [7, true]); fits("week"); await picture("day-week");
+await click(by(sheet(), "Later")); is("later shows the next one, with a way back", [!!sheet().querySelector('[aria-current="date"]'), !!by(sheet(), "Go to today")], [false, true]); await click(by(sheet(), "Go to today"));
+await L.add("block", { title: "Early train", day: iso(0), from: 280, to: 330 }); await until("more hours show when something needs them", () => D.range[0] == 240); fits("early");
+for (const [n, change, w, h] of [["small", { edge: "left", address: "column" }, 760, 480], ["bottom", { edge: "bottom", address: "bar" }, 1000, 620], ["wide", { edge: "top", address: "bar" }, 1900, 1000]]) { await layout(change, w, h); await wait(300); for (const week of [false, true]) { D.week = week; D.draw(); fits(`${n} ${week}`); await picture(`day-${n}-${week ? "week" : "two"}`); } }
+await layout({ edge: "left", address: "bar" }, 1280, 800); D.week = false; D.draw();
+Services.prefs.setIntPref("ui.systemUsesDarkTheme", 1); await wait(500); await picture("day-dark"); Services.prefs.clearUserPref("ui.systemUsesDarkTheme");
+window.browsingContext.forcedColorsOverride = "active"; await wait(400); await picture("day-contrast"); window.browsingContext.forcedColorsOverride = "none";
+Services.prefs.setStringPref("intl.l10n.pseudo", "bidi"); await wait(600); D.draw(); await wait(200); fits("right to left"); await picture("day-rtl"); Services.prefs.clearUserPref("intl.l10n.pseudo"); await wait(300);

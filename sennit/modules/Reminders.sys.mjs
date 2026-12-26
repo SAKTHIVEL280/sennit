@@ -38,6 +38,7 @@ let due = [];
 let timer = 0;
 let reads = 0;
 let given = "";
+let told = "";
 
 /** Other profiles have alerts at the same Windows, so each one only touches its own. */
 const own = () => {
@@ -84,7 +85,6 @@ const tellWindows = wanted => {
 const look = () => {
   lazy.clearTimeout(timer);
   const now = Date.now();
-  const before = JSON.stringify(due);
   due = records
     .map(record => ({ record, ...ReminderRules.missed(record.remind, record.remind.told, now) }))
     .filter(({ count }) => count)
@@ -95,7 +95,9 @@ const look = () => {
     // Once a minute at least, because the clock may have been set and the PC may be in another country.
     timer = lazy.setTimeout(look, Math.min(MINUTE, next[0].time - now));
   }
-  if (JSON.stringify(due) != before) {
+  const news = JSON.stringify([due, records]);
+  if (news != told) {
+    told = news;
     listeners.forEach(tell => tell());
   }
 };

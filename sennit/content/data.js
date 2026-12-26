@@ -19,12 +19,13 @@
     habit: ["habit", "habits"],
     countdown: ["countdown", "countdowns"],
     step: ["next step", "next steps"],
+    block: ["time block", "time blocks"],
     collection: ["collection of bookmarks", "collections of bookmarks"],
     bookmark: ["record of a bookmark", "records of bookmarks"],
   };
   const counted = (kind, n) => `${n} ${WORDS[kind][n == 1 ? 0 : 1]}`;
   const size = bytes => DownloadUtils.convertByteUnits(bytes).join(" ");
-  const SIGNS = { note: "notes", task: "receipt", habit: "leaf", countdown: "calendar", step: "pick-up", collection: "books", bookmark: "bookmark" };
+  const SIGNS = { note: "notes", task: "receipt", habit: "leaf", countdown: "calendar", step: "pick-up", block: "calendar-time", collection: "books", bookmark: "bookmark" };
 
   gSennit.data = {
     async open() {

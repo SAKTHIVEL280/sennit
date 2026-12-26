@@ -109,6 +109,10 @@ _Avoid_: Reminder
 A request to be alerted at a time. Dismissing it does not complete its task.
 _Avoid_: Task, alarm, notification
 
+**Time block**:
+A part of one day that is kept for something, with a beginning and an end. It creates no alert and completes no task.
+_Avoid_: Event, appointment, meeting
+
 ### Appearance
 
 **Layout**:

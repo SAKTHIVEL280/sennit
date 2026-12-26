@@ -8,7 +8,7 @@ const lines = () => [...sheet().querySelectorAll("ul")][0].innerText.split("\n")
 await L.clear();
 await D.open();
 is("nothing written yet", [heading(), sheet().innerText.includes("You have written nothing down yet"), sheet().innerText.includes("Delete everything")], ["Your data", true, false]);
-const samples = { note: { text: "Marigold note\nsecond line" }, task: { title: "Marigold task" }, habit: { title: "Marigold habit", days: [] }, countdown: { title: "Marigold day", date: "2027-01-08" }, collection: { title: "Marigold set" }, bookmark: { guid: "abcdefghijkl", url: "https://example.org/", title: "x", reason: "Marigold reason" }, step: { text: "Marigold step", bookmarks: [] } };
+const samples = { note: { text: "Marigold note\nsecond line" }, task: { title: "Marigold task" }, habit: { title: "Marigold habit", days: [] }, countdown: { title: "Marigold day", date: "2027-01-08" }, collection: { title: "Marigold set" }, bookmark: { guid: "abcdefghijkl", url: "https://example.org/", title: "x", reason: "Marigold reason" }, step: { text: "Marigold step", bookmarks: [] }, block: { title: "Marigold block", day: "2027-01-08", from: 540, to: 600 } };
 is("every kind of record is known here", Object.keys(samples).sort(), [...R.kinds].sort());
 for (const [kind, fields] of Object.entries(samples)) await L.add(kind, fields);
 const { record: done } = await L.add("task", { title: "Finished one" }); await L.change(done, { state: "done" });
@@ -16,7 +16,7 @@ await IOUtils.writeUTF8(PathUtils.join(folder, "spaces.json.corrupt"), "{}");
 await D.open();
 is("no kind goes without words", /undefined|NaN/.test(sheet().innerText), false);
 is("one Space has its own words", lines().some(l => l.startsWith("With its pins and its Home")), true);
-is("each is counted", ["1 note", "2 tasks", "1 habit", "1 countdown", "1 collection of bookmarks", "1 record of a bookmark", "1 next step"].filter(w => !lines().some(l => l.startsWith(w))), []);
+is("each is counted", ["1 note", "2 tasks", "1 habit", "1 countdown", "1 collection of bookmarks", "1 record of a bookmark", "1 next step", "1 time block"].filter(w => !lines().some(l => l.startsWith(w))), []);
 { const names = (await ChromeUtils.importESModule("resource:///modules/sennit/Stored.sys.mjs").Stored.list()).files.map(f => f.name); is("the file itself stands before its copy", names.indexOf("library.sqlite") < (names.indexOf("library-copy.sqlite") + 1 || 99), true); }
 await wait(400); await picture("data");
 await press("Show tasks");
@@ -28,7 +28,7 @@ is("in words for one or many, with the same order of buttons as elsewhere", [she
 await press("Delete for good"); is("then they are gone", [(await L.list("note")).length, said(), heading()], [0, "Deleted all notes", "Your data"]);
 const file = PathUtils.join(PathUtils.tempDir, `sennit-data-${Date.now()}.json`);
 await D.export(file); const out = JSON.parse(await IOUtils.readUTF8(file)); await IOUtils.remove(file);
-is("the export holds all of it", [out.library.records.map(r => r.kind).sort(), out.layout.edge, out.spaces.spaces?.length ?? out.spaces.length], [["bookmark", "collection", "countdown", "habit", "step", "task"], "left", Spaces.all.length]);
+is("the export holds all of it", [out.library.records.map(r => r.kind).sort(), out.layout.edge, out.spaces.spaces?.length ?? out.spaces.length], [["block", "bookmark", "collection", "countdown", "habit", "step", "task"], "left", Spaces.all.length]);
 await press("Delete old copies"); is("old copies go on request", await IOUtils.exists(PathUtils.join(folder, "spaces.json.corrupt")), false);
 await press("Reset the layout"); is("the layout goes back", gSennit.Layout.get().edge, gSennit.Layout.DEFAULTS.edge); gSennit.Layout.undo(); await wait(300);
 await press("Delete everything you wrote"); await press("Delete for good");

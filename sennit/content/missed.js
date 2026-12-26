@@ -66,14 +66,24 @@
     toggle(shown = !this.shown) {
       const had = [this.plate, this.float, ...this.bells].some(one => one?.contains(document.activeElement));
       this.shown = shown;
-      this.draw();
+      this.redraw();
       if (had) {
         const place = this.shown ? (this.float ?? this.plate) : (this.bells.find(bell => bell.checkVisibility()) ?? this.plate);
         (place.matches("button") ? place : place.querySelector("button"))?.focus();
       }
     },
 
+    /** After an answer the keyboard goes on with what took its place. */
     draw() {
+      const at = [...(this.float ?? this.plate).querySelectorAll("button")].indexOf(document.activeElement);
+      this.redraw();
+      if (at >= 0) {
+        const buttons = [...(this.float ?? this.plate).querySelectorAll("button")];
+        (buttons[at] ?? buttons.at(-1) ?? gBrowser.selectedBrowser).focus();
+      }
+    },
+
+    redraw() {
       const { due } = Reminders;
       const fresh = due.map(({ record, last }) => `${record.id} ${last.time}`).filter(one => !Reminders.announced.has(one));
       if (fresh.length && Services.focus.activeWindow == window && !document.fullscreenElement) {

@@ -762,8 +762,302 @@
   }
 }
 
-/* "Remind me": ready times first, each one click */
-#sennit-remind {
+/* Your day: hours down, days across. The board fills the page, and everything on it stays where its time is. */
+#sennit-sheet.sennit-day {
+  display: grid;
+  grid-template-rows: auto minmax(360px, 1fr);
+  align-content: stretch;
+  gap: var(--sennit-space-4);
+  padding: var(--sennit-space-6);
+  scrollbar-gutter: auto;
+
+  > .head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sennit-space-2);
+
+    > h1 {
+      flex: 1 1 auto;
+      margin-inline-end: var(--sennit-space-2);
+    }
+  }
+
+  /* What moved where, for people who hear it */
+  > .aloud {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .way,
+  .switch {
+    display: flex;
+    gap: var(--sennit-space-1);
+  }
+
+  .way .sennit-icon:dir(rtl) {
+    transform: scaleX(-1);
+  }
+
+  .tool,
+  .switch > button {
+    margin: 0;
+    border: 0;
+    border-radius: var(--sennit-radius-control);
+    background: none;
+    color: inherit;
+    font: inherit;
+    height: var(--sennit-control-height);
+
+    &:hover {
+      background: var(--sennit-color-hover);
+    }
+  }
+
+  .tool {
+    display: grid;
+    place-items: center;
+    width: var(--sennit-control-height);
+    padding: 0;
+  }
+
+  .switch > button {
+    padding: 0 var(--sennit-space-3);
+
+    &[aria-pressed="true"] {
+      background: var(--sennit-color-action-soft);
+      font-weight: var(--sennit-weight-strong);
+    }
+  }
+
+  .board {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / max-content repeat(var(--days), minmax(0, 1fr));
+    gap: var(--sennit-space-2);
+    min-height: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cut {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  h2 {
+    margin: 0;
+    padding-inline: var(--sennit-space-3);
+    font: var(--sennit-weight-regular) var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
+
+    &.now {
+      font-weight: var(--sennit-weight-strong);
+    }
+  }
+
+  .note {
+    color: var(--sennit-color-text-muted);
+    font-size: var(--sennit-text-small);
+    line-height: var(--sennit-line-small);
+  }
+
+  .hours {
+    position: relative;
+    min-width: 48px;
+
+    > time {
+      position: absolute;
+      inset-inline-end: 0;
+      translate: 0 -50%;
+      color: var(--sennit-color-text-muted);
+      font-size: var(--sennit-text-small);
+      line-height: var(--sennit-line-small);
+      white-space: nowrap;
+
+      &:first-child {
+        translate: 0;
+      }
+
+      &:last-child {
+        translate: 0 -100%;
+      }
+    }
+  }
+
+  .day {
+    position: relative;
+    border-radius: var(--sennit-radius-control);
+    background: color-mix(in srgb, var(--sennit-color-sink) 45%, transparent);
+  }
+
+  .rule {
+    position: absolute;
+    inset-inline: 0;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--sennit-color-action);
+    pointer-events: none;
+  }
+
+  .block,
+  .bell {
+    position: absolute;
+    box-sizing: border-box;
+    margin: 0;
+    border: 0;
+    border-radius: var(--sennit-radius-control);
+    color: inherit;
+    font: inherit;
+    text-align: start;
+  }
+
+  .block {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr); /* So that a long name ends in dots. */
+    align-content: start;
+    padding: 0;
+    padding-inline: 14px var(--sennit-space-2);
+    overflow: hidden;
+    background: var(--sennit-color-surface);
+    box-shadow: var(--sennit-shadow-soft);
+    touch-action: none;
+    container-type: size;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset-block: min(6px, 25%);
+      inset-inline-start: 5px;
+      width: 4px;
+      border-radius: 2px;
+      background: var(--mark);
+    }
+
+    &:hover {
+      background: var(--sennit-color-raised);
+    }
+
+    &.past {
+      color: var(--sennit-color-text-muted);
+    }
+
+    &.moving {
+      z-index: 2;
+      box-shadow: var(--sennit-shadow-raised);
+      cursor: grabbing;
+    }
+  }
+
+  .name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    margin-block: var(--sennit-space-1) 0;
+    text-align: match-parent; /* Words of the other direction begin where the time does. */
+    font-weight: var(--sennit-weight-strong);
+  }
+
+  .block > .note {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .block > .clash {
+    display: flex;
+    align-items: center;
+    gap: var(--sennit-space-1);
+  }
+
+  /* A short block has room for one line, and its name matters most. Pointing at it says the rest. */
+  @container (height < 80px) {
+    .name {
+      display: block;
+      -webkit-line-clamp: none; /* Firefox draws no dots at the end of a line while this is set. */
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .block > .clash {
+      display: none;
+    }
+  }
+
+  @container (height < 44px) {
+    .name {
+      margin-block-start: max(0px, (100cqh - var(--sennit-line-body) - var(--sennit-line-small)) / 2);
+    }
+  }
+
+  @container (height < 36px) {
+    .name {
+      margin-block-start: calc((100cqh - var(--sennit-line-body)) / 2);
+    }
+
+    .block > .note {
+      display: none;
+    }
+  }
+
+  .bell {
+    z-index: 1;
+    inset-inline-end: 2px;
+    display: flex;
+    align-items: center;
+    gap: var(--sennit-space-1);
+    max-width: calc(50% - 4px);
+    height: 24px;
+    padding: 0 var(--sennit-space-2);
+    translate: 0 -50%;
+    background: var(--sennit-color-action);
+    color: var(--sennit-color-on-action);
+    font-size: var(--sennit-text-small);
+  }
+}
+
+@media (width < 900px) {
+  /* A week on a small window: the bell alone, so that the names of the blocks can be read. */
+  #sennit-sheet.sennit-day[data-week] .board {
+    gap: var(--sennit-space-2) var(--sennit-space-1);
+
+    > h2 {
+      padding: 0;
+      text-align: center;
+
+      > span {
+        display: block;
+      }
+    }
+
+    .bell {
+      max-width: none;
+      padding: 0 5px;
+
+      > .cut {
+        display: none;
+      }
+    }
+
+    .block {
+      padding-inline: 12px 2px;
+
+      &::before {
+        inset-inline-start: 4px;
+      }
+    }
+  }
+}
+
+/* "Remind me": ready times first, each one click. The form for a time block is its sister. */
+:is(#sennit-remind, #sennit-block) {
   inset: auto;
   width: 360px;
   max-height: calc(100vh - 16px);
@@ -1086,7 +1380,7 @@
 .sennit-more,
 .sennit-add,
 #sennit-message > .close,
-:where(#sennit-note, #sennit-remind, #sennit-missed, #sennit-missed-list) .close {
+:where(#sennit-note, #sennit-remind, #sennit-block, #sennit-missed, #sennit-missed-list) .close {
   flex: none;
   width: var(--sennit-control-height);
   height: var(--sennit-control-height);
@@ -1249,7 +1543,8 @@
   display: flex;
   align-items: center;
   gap: var(--sennit-space-2);
-  padding: var(--sennit-space-1) var(--sennit-space-1) var(--sennit-space-1) var(--sennit-space-4);
+  padding: var(--sennit-space-1);
+  padding-inline-start: var(--sennit-space-4);
   border-radius: var(--sennit-radius-card);
   background: var(--sennit-color-text);
   color: var(--sennit-color-surface);
@@ -1797,7 +2092,8 @@ textarea.sennit-field {
     #home-button[aria-pressed="true"] > .toolbarbutton-icon,
     #sennit-pick-up:is(:hover:active, [open]):not([disabled]),
     .sennit-space.over,
-    .grid button[aria-pressed="true"] {
+    .grid button[aria-pressed="true"],
+    #sennit-sheet.sennit-day .switch > button[aria-pressed="true"] {
       background-color: Highlight;
       color: HighlightText;
       forced-color-adjust: none; /* Or a box in the color of the window stands behind the words. */
@@ -1807,8 +2103,15 @@ textarea.sennit-field {
       }
     }
 
-    .sennit-pop {
+    .sennit-pop,
+    #sennit-missed,
+    .sennit-day :is(.day, .block, .bell) {
       outline: 1px solid CanvasText;
+    }
+
+    .sennit-day :is(.rule, .block::before) {
+      forced-color-adjust: none;
+      background: CanvasText;
     }
 
     #tabbrowser-tabs[expanded] .tabbrowser-tab[pinned]:hover:not([selected], [multiselected]) .tab-background {

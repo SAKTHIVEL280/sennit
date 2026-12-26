@@ -183,6 +183,12 @@ What came due is one list, the oldest first, and one line for each reminder, how
 
 The reminder is a field of its record, so finishing, deleting, undoing, exporting and clearing always include it, and an alert cannot belong to something else. A finished task that is opened again has no reminder. Undo brings it back. After every change Sennit compares the alerts that Windows holds for this profile with the records, adds what is missing and takes back what does not belong there. Each says only “Reminder”. A repeating one is given to Windows seven times ahead, for when Sennit stays closed. If Windows does not allow alerts, the message after saving says that the reminder shows while Sennit is open.
 
-Tests cover this in Node.js and in Firefox for Linux, with an invented Windows. Real alerts, real sleep, a click on an alert and the removal of a profile are untested in Windows. Not built: the day and the week (TIM-04), choosing a city in the form, and hiding titles while presenting. The rules know cities already.
+Tests cover this in Node.js and in Firefox for Linux, with an invented Windows. Real alerts, real sleep, a click on an alert and the removal of a profile are untested in Windows. Not built: choosing a city in the form, and hiding titles while presenting. The rules know cities already.
+
+### Your day
+
+**Built so far.** “Your day” in the main menu opens a board: hours down, today and tomorrow or a whole week across. It shows time blocks and the times of reminders. A block has a name, a day, a start and an end, takes the color of its Space and shows what the clock on the wall shows, wherever the PC is. Blocks move with the pointer or the arrow keys in steps of 15 minutes. Left and right change the day, and Shift with up or down changes the length. A double click on a free hour or “Add to the day” makes a new one. Two blocks at the same time stand beside each other, their names say so, and the form warns before saving. Both may stay. The board shows 7 to 21 o’clock and more hours when something stands outside them.
+
+Seen in Firefox for Linux in five window sizes, in dark mode, with a contrast theme and from right to left. Untested in Windows, by touch and with a real screen reader. Not built: a card for Home, tasks that are due on a day, blocks past midnight or that repeat, and moving a reminder on the board.
 
 **Prototype boundary.** Build local tasks, notes, time blocks and a Windows scheduling experiment first. Account linking, shared calendars and background services need explicit decisions about operating cost, privacy and battery use.

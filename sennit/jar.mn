@@ -27,6 +27,7 @@ browser.jar:
     content/browser/sennit/pick-up.svg  (content/pick-up.svg)
     content/browser/sennit/remind.js    (content/remind.js)
     content/browser/sennit/missed.js    (content/missed.js)
+    content/browser/sennit/day.js       (content/day.js)
     content/browser/sennit/private.js   (content/private.js)
     content/browser/sennit/pages.css    (content/pages.css)
     content/browser/sennit/settings.js  (content/settings.js)

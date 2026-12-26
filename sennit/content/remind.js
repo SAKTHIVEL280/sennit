@@ -44,6 +44,7 @@
       item.setAttribute("label", "Remind me");
       item.addEventListener("command", () => this.page(gBrowser.selectedTab));
       gSennit.pickUp.entry.after(item);
+      this.item = item; // The menu is not in the document until it opens.
       window.addEventListener("resize", () => this.close());
       ChromeUtils.idleDispatch(() => !window.closed && Reminders.start().catch(console.error));
     },
