@@ -16,8 +16,12 @@ Questions asked and answered on 26 December 2026, in plain words. The [decision 
 | 10 | How does split view look? | Like Zen Browser | To build (FOC-04). Zen’s split view is studied first, then a clickable design comes. |
 | 11 | With all in one column, the empty part of the column and the frame move the window, and with tabs on the right the window buttons stand above the column. All right? | Yes, unless it is a big matter | It stays as it is built. See “Not clear yet”. |
 
+## Asked for later
+
+- **A curved line in place of the three dots.** It stands in the gap between the window and the page and follows the round corner of the page. It is drawn in [top-strip.html](../design/top-strip.html), number 2, where its thickness and length can be tried. The browser still shows the dots until the owner has looked at it.
+
 ## Not clear yet
 
 - **Branch protection on GitHub.** The answer was “no, I don’t think so” and also “I will turn it on”. Until that is clear, nothing changes there. It is a switch on GitHub that stops code with failed checks from being merged. Only the owner can turn it on.
-- **Window buttons with tabs on the right.** The owner took them to be there for a short time. That is so with tabs on the left, where they come when the pointer is in the corner. With tabs on the right they are always there, above the column. They take no room from the page.
+- **Window buttons with tabs on the right.** The owner took them to be there for a short time. That is so with tabs on the left, where they come when the pointer is in the corner. With tabs on the right they are always there, above the column. They take no room from the page. The owner has heard this and leaves it to the agent, so it stays.
 - **Pictures.** Some screenshots the owner wanted to send earlier never arrived. Is there still something in them that needs fixing?
