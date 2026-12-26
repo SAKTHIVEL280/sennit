@@ -105,6 +105,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- Ctrl+Alt+R no longer restarts Sennit without a question. It was an entry for people who build Firefox, also in the File menu. (DSN-01)
+- In the shelf and among Essentials, a site whose icon has several colors gets the plain tile. They added up to a dark gray that looked selected. (BKM-01, SPC-04)
 - A page that changes its own address keeps its icon when it is saved, in the shelf, on Home and in the reading list. (BKM-01, HOM-09)
 - "Add to shortcuts on Home" works for a page with a name and password in its address, and leaves both out. It said that it could not save. (HOM-09)
 - The calendar shows its week in columns, each number right under its letter, and cards beside each other start on the same line whatever their background is. (HOM-11)

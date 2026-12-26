@@ -18,6 +18,7 @@ var gSennit = {
   timers: {},
 
   init() {
+    window.DevelopmentHelpers = { init() {} }; // Else Firefox adds "Restart (Developer)", which restarts without a question on Ctrl+Alt+R.
     ({ Layout: this.Layout } = ChromeUtils.importESModule(
       "resource:///modules/sennit/Layout.sys.mjs"
     ));
@@ -694,7 +695,7 @@ var gSennit = {
     }
   },
 
-  /** @returns {Promise<?number[]>} the middle of an icon's colors. Null for one in black, white and gray. */
+  /** @returns {Promise<?number[]>} the middle of an icon's colors. Null for black, white and gray, and for colors that make gray together. */
   async siteColor(address) {
     const picture = new Image();
     picture.src = address ?? "";
@@ -708,16 +709,19 @@ var gSennit = {
     drawing.drawImage(picture, 0, 0, size, size);
     const { data } = drawing.getImageData(0, 0, size, size);
     const sum = [0, 0, 0];
-    let [all, drawn] = [0, 0];
+    let [all, drawn, strong] = [0, 0, 0];
+    const strength = dot => (Math.max(...dot) - Math.min(...dot)) / 255;
     for (let i = 0; i < data.length; i += 4) {
       const dot = [data[i], data[i + 1], data[i + 2]];
       const solid = data[i + 3] / 255;
-      const colorful = (solid * (Math.max(...dot) - Math.min(...dot))) / 255;
+      const colorful = solid * strength(dot);
       dot.forEach((value, n) => (sum[n] += value * colorful));
       all += colorful;
       drawn += solid;
+      strong += colorful * strength(dot);
     }
-    return all > drawn * 0.05 ? sum.map(value => value / all) : null;
+    const middle = sum.map(value => value / all);
+    return all > drawn * 0.05 && strength(middle) > (strong / all) * 0.5 ? middle : null;
   },
 
   watchEssentials() {

@@ -38,3 +38,6 @@ await layout({}, 1280, 800);
 // Firefox Relay would offer its email masks in sign-up forms
 const { FirefoxRelayUtils } = ChromeUtils.importESModule("resource://gre/modules/FirefoxRelayUtils.sys.mjs");
 is("no offer of Firefox Relay in email fields", FirefoxRelayUtils.relayIsAvailableOrEnabled(), false);
+
+// Firefox adds a restart without a question, for people who build it, to every build that is not Mozilla's own
+window.DevelopmentHelpers?.init(); is("no Restart (Developer) in the File menu, and no key for it", [typeof window.DevelopmentHelpers, byId("menu_FileRestartItem"), byId("key_quickRestart")], ["object", null, null]);

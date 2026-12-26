@@ -36,3 +36,10 @@ Services.prefs.setIntPref("ui.systemUsesDarkTheme", 1); await wait(300); mouse(r
 await F.eraseEverything();
 // The ribbon stays dark under the mouse, in both places it can stand.
 for (const edge of ["left", "top"]) { await layout({ edge }, 1280, 800); await wait(300); const ribbon = [...document.querySelectorAll(".sennit-ribbon")].find(e => e.checkVisibility()), dark = getComputedStyle(gSennit.root).getPropertyValue("--sennit-color-action"); InspectorUtils.addPseudoClassLock(ribbon, ":hover"); ribbon.click(); await wait(600); const now = [...document.querySelectorAll(".sennit-ribbon")].find(e => e.checkVisibility()); InspectorUtils.addPseudoClassLock(now, ":hover"); await wait(400); const probe = document.createElement("i"); probe.style.color = dark; document.body.append(probe); is(`${edge}: the open ribbon has the color of the Space, also under the mouse`, getComputedStyle(now).backgroundColor, getComputedStyle(probe).color); probe.remove(); InspectorUtils.clearPseudoClassLocks(now); now.click(); await wait(400); }
+
+// A tile takes the color of its icon. Several colors that cancel each other out leave it plain, not muddy gray.
+{ const icon = (...fills) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${fills.length} 1" width="16" height="16" preserveAspectRatio="none">${fills.map((fill, i) => `<rect x="${i}" width="1" height="1" fill="${fill}"/>`).join("")}</svg>`)}`;
+  const one = await gSennit.siteColor(icon("#0a66c2")); is("one color is taken", one?.map(Math.round), [10, 102, 194]);
+  is("two shades of one color are too", !!(await gSennit.siteColor(icon("#e2231a", "#8f1410"))), true);
+  is("red, blue and green give no color", await gSennit.siteColor(icon("#990000", "#006699", "#339966")), null);
+  is("neither do the four of a search engine", await gSennit.siteColor(icon("#4285f4", "#ea4335", "#fbbc05", "#34a853")), null); }
