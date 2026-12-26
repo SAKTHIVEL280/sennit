@@ -268,6 +268,10 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <td>Data, network, memory and repository leaks</td>
 </tr>
 <tr>
+<td><a href="#owner-answers">Answers of the owner</a></td>
+<td>What was asked, what was answered and what follows</td>
+</tr>
+<tr>
 <td><a href="#resilience">Reliability and recovery</a></td>
 <td>Failed saves, migration and release checks</td>
 </tr>
@@ -315,7 +319,7 @@ python3 checks/review.py
 <li>Fix what the owner finds. After the owner accepts the milestone, merge <code>develop</code> into <code>main</code> and start the next one.</li>
 </ol>
 <p>Status values are <strong>Not started</strong>, <strong>In progress</strong>, <strong>In test</strong>, <strong>Accepted</strong> and <strong>Blocked</strong>. Only the owner’s test moves a feature to Accepted.</p>
-<p><strong>In test, 25 December 2026.</strong> These features were used with real clicks and typing in Windows. Tests in Firefox for Linux check the main part of their “Accepted when” line, not every case of it. One is not finished and stays In progress: a Space does not keep a layout of its own yet (SPC-01). The words and outlines that show during a drag are newer than the last look in Windows (SPC-05). Others stay In progress while a part of their line has not been seen in Windows: touch (LAY-09), an input method such as Japanese (LAY-12) and frame rates (SPC-11), among others.</p>
+<p><strong>In test, 25 December 2026.</strong> These features were used with real clicks and typing in Windows. Tests in Firefox for Linux check the main part of their “Accepted when” line, not every case of it. A Space does not keep a layout of its own, by owner decision of 26 December 2026, so SPC-01 is among them since that day. The words and outlines that show during a drag are newer than the last look in Windows (SPC-05). Others stay In progress while a part of their line has not been seen in Windows: touch (LAY-09), an input method such as Japanese (LAY-12) and frame rates (SPC-11), among others.</p>
 <p><strong>In test, 26 December 2026.</strong> Separate profiles, Focus, reminders, your day, missed reminders, picking up a step and the search for a missing control were used with real clicks and typing in Windows too (SPC-07, FOC-01 to FOC-03, TIM-02, TIM-04, TIM-05, PUH-01, PUH-02, CUS-02). Focus was seen in Windows without a real call (FOC-02), and three missed reminders stood in one list there, seven only in a test (TIM-05). Still In progress: real sleep (TIM-01), and a repeating reminder and a change of the clock in Windows (TIM-03).</p>
 <p>Later the same day these were used in Windows too: the three spacings, 100 tabs, resetting the layout by keyboard, containers, a rule for a site, tab groups after a restart, closing and bringing back tabs, 41 Spaces in one row, bookmarks in and out, hiding the card for the next step, one note written in two windows and an empty Home (LAY-03, LAY-04, LAY-07, SPC-02, SPC-03, SPC-06, SPC-08, SPC-12, BKM-04, PUH-03, HOM-03, HOM-05). Touch spacing was used with a mouse, not a finger. A container was made and used there; its color and deleting it were tested in Linux only (SPC-02). Of the Home decision table the last tab, Home itself and bringing a tab back were tried there; the other rows ran in Firefox for Linux (SPC-08).</p>
 <p>A third round followed that day: Essentials, sleeping tabs, collections, search of bookmarks, the cards of Home and their sizes, the quick tools, and a Home of its own for a Space (SPC-04, SPC-09, BKM-02, BKM-03, HOM-02, HOM-09, HOM-10, HOM-12, HOM-14), then the looks of the cards and equal commands in every layout (HOM-11, LAY-05). A connected test call without a camera, a running upload and a form with typed words stayed awake while a plain page went to sleep (SPC-09). Moving a bookmark between folders was not tried there (BKM-02). That no search text leaves the computer was measured in Firefox for Linux, not in Windows (BKM-03). Of the cards, only tasks were cleared there, and the calculator, tasks and clocks were used without a connection (HOM-12). The menu of a tab was opened there with tabs on top, at the bottom, on the left, on the right and as icons, and a tab was moved, copied, closed and brought back from the row (LAY-05). Reader view, zoom, a PDF and the list of search engines worked with tabs on top. Translation was not tried, so DLY-05 stays In progress.</p>
@@ -653,12 +657,12 @@ python3 checks/review.py
 <tr>
 <td>SPC-01</td>
 <td><a href="#product">Spaces</a></td>
-<td>Returning to a Space restores its tabs, layout and Home</td>
-<td>In progress</td>
+<td>Returning to a Space restores its tabs and Home</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>LAY-06</td>
-<td>Profile, Space and single-window layouts</td>
+<td>Profile and single-window layouts</td>
 <td>The worked example in <a href="#field-tests">field tests</a> passes</td>
 <td>Not started</td>
 </tr>
@@ -1407,7 +1411,35 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>Setup’s ten questions, their order and first answers, beside a small live picture of the browser</td>
-<td>Proposed</td>
+<td>Left to the agent by the owner on 26 December 2026, as long as every major thing is asked. Not built yet.</td>
+</tr>
+<tr>
+<td>The side of the tabs and the rest of the layout count for every Space</td>
+<td>Decided by the owner on 26 December 2026. This replaces a layout for each Space.</td>
+</tr>
+<tr>
+<td>The darker green of the icon is <code>#127a57</code></td>
+<td>Decided by the owner on 26 December 2026. Not built yet.</td>
+</tr>
+<tr>
+<td>Home starts with the design Tiles</td>
+<td>Left to the agent by the owner on 26 December 2026</td>
+</tr>
+<tr>
+<td>Suggestions of the search engine while typing, and the search of addons.mozilla.org on the page for extensions, stay</td>
+<td>Decided by the owner on 26 December 2026</td>
+</tr>
+<tr>
+<td>No line at the end of a tab group when the tabs are on top</td>
+<td>Decided by the owner on 26 December 2026</td>
+</tr>
+<tr>
+<td>A timer can have lengths with a name, and its time left shows in the tab column while it runs</td>
+<td>Left to the agent by the owner on 26 December 2026. Not built yet.</td>
+</tr>
+<tr>
+<td>Split view looks like the one of Zen Browser</td>
+<td>Decided by the owner on 26 December 2026. Not designed yet.</td>
 </tr>
 <tr>
 <td>The window buttons end exactly in the corner of the window in every layout</td>
@@ -1435,7 +1467,7 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>How Sennit asks which tabs to close after saving: on the tabs, in a small list, or as pictures. Same page, “Close tabs”.</td>
-<td>Waits for the owner. Recommended: the small list</td>
+<td>Decided by the owner on 26 December 2026: the small list. Not built yet.</td>
 </tr>
 <tr>
 <td>How a reminder is set: ready times with one click, one typed sentence, or a place on the hours of a day. See the clickable page.</td>
@@ -1455,7 +1487,7 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>Bookmarks open as a shelf of tiles from a ribbon beside the Spaces</td>
-<td>Proposed, built on 25 December 2026</td>
+<td>Left to the agent by the owner on 26 December 2026: the shape built on 25 December stays</td>
 </tr>
 <tr>
 <td>Firefox’s bookmarks and screens never overlap with Sennit’s. There is one of each.</td>
@@ -1547,7 +1579,93 @@ python3 checks/review.py
 </tr>
 </tbody>
 </table></div>
-</article><article id="motion"><small>Chapter 2</small><h1>Motion that never stutters</h1>
+</article><article id="owner-answers"><small>Chapter 2</small><h1>Answers of the owner</h1>
+<p>Questions asked and answered on 26 December 2026, in plain words. The <a href="#beta">decision table</a> holds the same decisions in short form. Nothing in the column “What follows” that says “to build” is built yet.</p>
+<div><table>
+<thead>
+<tr>
+<th>Number</th>
+<th>Question</th>
+<th>Answer</th>
+<th>What follows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>When someone moves the tabs from left to top, right or bottom, does it change this Space only or every Space?</td>
+<td>Every Space</td>
+<td>It works like this already. A Space does not get a layout of its own.</td>
+</tr>
+<tr>
+<td>2</td>
+<td>How does Sennit ask which tabs to close after saving them?</td>
+<td>The small list, as recommended</td>
+<td>To build (PUH-04), after number 2 of “Close tabs” in the clickable page.</td>
+</tr>
+<tr>
+<td>3</td>
+<td>May the darker green of the icon become <code>#127a57</code>?</td>
+<td>Yes, and no need to ask about such things</td>
+<td>To build (ENG-08). It can be seen better on a dark taskbar.</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Which shape has the shelf of bookmarks, and which design does Home start with?</td>
+<td>Whichever is recommended, and it has to be good</td>
+<td>The shelf stays as it is built: a small window of tiles above its ribbon. Home starts with Tiles.</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Letters typed in the address bar go to Google for suggestions, before Enter is pressed. Keep that?</td>
+<td>Keep it</td>
+<td>Nothing changes.</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Keep the search of addons.mozilla.org on the page for extensions?</td>
+<td>Keep it, so that people find a blocker or whatever they want</td>
+<td>Nothing changes.</td>
+</tr>
+<tr>
+<td>7</td>
+<td>A thin line at the end of a group of tabs when the tabs are on top?</td>
+<td>No</td>
+<td>It is not built.</td>
+</tr>
+<tr>
+<td>8</td>
+<td>May a timer have lengths with a name, and should the time left show in the tab column?</td>
+<td>Whatever is recommended</td>
+<td>To build (TIM-01): both. Names such as “Tea, 4 min” that each person makes, and the time left in the column only while a timer runs.</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Which questions does the first launch ask?</td>
+<td>The recommended ones, and every major thing</td>
+<td>To build (CUS-07): the ten questions in the <a href="#product">product chapter</a>.</td>
+</tr>
+<tr>
+<td>10</td>
+<td>How does split view look?</td>
+<td>Like Zen Browser</td>
+<td>To build (FOC-04). Zen’s split view is studied first, then a clickable design comes.</td>
+</tr>
+<tr>
+<td>11</td>
+<td>With all in one column, the empty part of the column and the frame move the window, and with tabs on the right the window buttons stand above the column. All right?</td>
+<td>Yes, unless it is a big matter</td>
+<td>It stays as it is built. See “Not clear yet”.</td>
+</tr>
+</tbody>
+</table></div>
+<h2>Not clear yet</h2>
+<ul>
+<li><strong>Branch protection on GitHub.</strong> The answer was “no, I don’t think so” and also “I will turn it on”. Until that is clear, nothing changes there. It is a switch on GitHub that stops code with failed checks from being merged. Only the owner can turn it on.</li>
+<li><strong>Window buttons with tabs on the right.</strong> The owner took them to be there for a short time. That is so with tabs on the left, where they come when the pointer is in the corner. With tabs on the right they are always there, above the column. They take no room from the page.</li>
+<li><strong>Pictures.</strong> Some screenshots the owner wanted to send earlier never arrived. Is there still something in them that needs fixing?</li>
+</ul>
+</article><article id="motion"><small>Chapter 3</small><h1>Motion that never stutters</h1>
 <p><a href="#README">Review index</a> · Required behavior and how to prove it</p>
 <p><strong>Owner requirement, 24 December 2026.</strong> Every animation runs at 60 frames per second or better and follows a clean, smooth curve. On battery it may drop to a steady 30. It never flutters, on any supported PC, plugged in or not.</p>
 <p>This covers everything Sennit draws in its own interface: tabs, sidebar, menus, panels, Home, widgets and Focus. Websites control their own animations.</p>
@@ -1887,7 +2005,7 @@ python3 checks/review.py
 <p>Run the frame-rate check on both setups. Repeat it with 1, 20 and 100 tabs, while a video plays and on the first run after launch.</p>
 <p><strong>Status, 26 December 2026.</strong> Built: hover and press colors, Home, the message, Customize, Edit Home and its cards, Peek, the floating address bar, and hidden tabs and top bar. No frame rate has been measured on Windows. The curves and durations are engineering proposals that meet the requirement on paper. The frame check (DSN-05) uses Firefox’s own record of the frames that reached the screen. It runs in Firefox for Linux without a screen, where its frame rates say nothing about Windows. How to run it on the reference setups is still open. <code>python3 tests/browser/run.py --pictures &lt;folder&gt; frames</code> writes the numbers to <code>frames.txt</code>.</p>
 <p>Tabs, Spaces and the side of the tabs follow the catalog since 26 December 2026. Sennit turns Firefox’s own scripted motion off with <code>gReduceMotionOverride</code> and moves the tabs itself. Only while a tab is dragged does Firefox move the others, over 200 ms, and that has not been checked against the catalog.</p>
-</article><article id="audit"><small>Chapter 3</small><h1>What broke when we challenged Sennit</h1>
+</article><article id="audit"><small>Chapter 4</small><h1>What broke when we challenged Sennit</h1>
 <p><a href="#README">Review index</a> · Review of the design and offline demos</p>
 <p><strong>Update, 24 December 2026.</strong> The product was called Skein when this review was written. The owner has since chosen Gecko and a full-featured first beta built in <a href="#beta">milestones</a>. The findings below still apply to it.</p>
 <p><strong>Decision at the time of review. Proceed to a small Windows prototype. Hold a daily browser release.</strong> Repeated testing reproduced faults in the offline demos, the written rules and a working persistence prototype. The evidence below separates them. There is no production browser here to test.</p>
@@ -2026,7 +2144,7 @@ python3 checks/review.py
 <li><strong>The project cannot keep up with upstream.</strong> Rebuild across an actual engine update, recheck extension behavior, migrate a disposable profile and rehearse a failed signed update. Pause public distribution if this cannot be repeated safely.</li>
 </ol>
 <p>No study participants, Windows builds, OS alert deliveries or extension installations were tested here. Every future change to these rules should add a failing example first and keep it after the fix.</p>
-</article><article id="identity"><small>Chapter 4</small><h1>What should people remember about Sennit?</h1>
+</article><article id="identity"><small>Chapter 5</small><h1>What should people remember about Sennit?</h1>
 <p><a href="#README">Review index</a> · Product proposal and competitive research</p>
 <p><strong>“I can close this and come back knowing exactly what to do.”</strong> That is the sentence to test. A recognizable browser needs a repeated action people value even when the sidebar, colors and widgets look completely different.</p>
 <h2>The signature interaction</h2>
@@ -2077,7 +2195,7 @@ python3 checks/review.py
 <li>At four weeks ask users to find a forgotten item, clear stale items and export their work. Count accidental resurfacing and reminders ignored. Separate novelty from durable usefulness.</li>
 </ol>
 <p>Track each outcome by task and device. Treat these as directional tests until recruitment and sample size justify broader claims. No interviews, uniqueness audit, trademark review or performance benchmarks have been completed. For rollout and safety see <a href="#resilience">implementation checks</a>.</p>
-</article><article id="personalization"><small>Chapter 5</small><h1>Suggestions people can skip, change or combine</h1>
+</article><article id="personalization"><small>Chapter 6</small><h1>Suggestions people can skip, change or combine</h1>
 <p><a href="#README">Review index</a> · <a href="#setup">Try the suggestions example</a></p>
 <h2>From installation to a useful first page</h2>
 <p>The installer installs Sennit. A <a href="#product">setup window</a> then asks ten short questions and starts the browser. Its last question lets a person write a first task and choose what Home shows. Setup never returns by itself.</p>
@@ -2211,7 +2329,7 @@ python3 checks/review.py
 </ol>
 <h2>What to build first</h2>
 <p>Implement just three experiments sharing one record format. A developer can reopen a check, a reader can recover a question, and a planner can compare two sources. Test each against the person’s current method. Add another tool only when users demonstrate a repeated problem and the existing tools cannot express it simply.</p>
-</article><article id="resilience"><small>Chapter 6</small><h1>How to keep personalization from breaking the browser</h1>
+</article><article id="resilience"><small>Chapter 7</small><h1>How to keep personalization from breaking the browser</h1>
 <p><a href="#README">Review index</a> · Proposed implementation and release gates</p>
 <h2>One saved item, several ways to use it</h2>
 <p>Keep the <a href="#delivery">profile library</a> authoritative. A bookmark can have an optional follow-up containing a stable ID, bookmark reference, Space reference, action kind, validated action fields, ordered source references, next-step text, state, revision and optional task reference. Reuse existing task reminders. Store display preferences separately. Do not store a copy of personal content in layout files.</p>
@@ -2311,11 +2429,11 @@ python3 checks/review.py
 <li>Assign owners for browser patches, storage migration, accessibility and support. Record severity, affected build, last working build, reproduction using synthetic data, mitigation and regression test. Require a reviewed fix before resuming distribution.</li>
 </ol>
 <p>The <a href="#audit">audit</a> identifies the implemented SQLite subset. The offline demo exercises suggestion and layout logic only. The repository has no Windows browser implementation, production migration or operating-system notification service to certify.</p>
-</article><article id="layouts"><small>Chapter 7</small><h1>A layout you can change without starting over</h1>
+</article><article id="layouts"><small>Chapter 8</small><h1>A layout you can change without starting over</h1>
 <p><a href="#README">Review index</a> · Windows interaction specification</p>
 <p><strong>Required.</strong> Horizontal tabs, vertical tabs and compact mode all ship as core capabilities. Compact works with either orientation. Comfortable and touch spacing remain available. The owner decided on 24 December 2026 that both the tabs and the top bar can hide and come back on hover. They also decided on a layout with everything in one column, as in Zen, and that setup asks about all of it. Everything else below describes proposed behavior to test.</p>
 <h2>A ten-second change</h2>
-<p>A writer has a small screen and wants more room for a draft. They open <strong>View → Layout</strong>, select <strong>Compact</strong> and see the effect immediately. They can still find all their tabs. At a desk they move the strip to the right, widen the titles and choose <strong>Save for this Space</strong>. Back on the laptop, <strong>Use profile layout</strong> removes that override. Their open tabs, signed-in accounts, drafts and reading positions stay put.</p>
+<p>A writer has a small screen and wants more room for a draft. They open <strong>View → Layout</strong>, select <strong>Compact</strong> and see the effect immediately. They can still find all their tabs. At a desk they move the strip to the right, widen the titles and choose <strong>Save for this window</strong>. Back on the laptop, <strong>Use profile layout</strong> removes that override. Their open tabs, signed-in accounts, drafts and reading positions stay put.</p>
 <p>Five choices keep the menus short. The first one limits the second, the rest are independent.</p>
 <div><table>
 <thead>
@@ -2440,7 +2558,7 @@ python3 checks/review.py
 </li>
 </ul>
 <p><strong>The X is in the corner (owner decision, 25 December 2026).</strong> In every layout the window buttons end exactly where the window ends, so a pointer thrown into the corner closes the window. In one column they come there when the pointer does. The menu, the buttons and the address share one flow, so none can cover another one.</p>
-<p><strong>No bookmarks bar (owner decision, 25 December 2026).</strong> The owner does not want bookmarks to look like a bar across the top. A <strong>ribbon</strong> beside the Spaces opens the <strong>shelf</strong> instead: every bookmark as a tile in the color of its site, with a field that searches titles, addresses, reasons and tags, and one button for each collection. With tabs on top or at the bottom the ribbon stands beside the button of the Space, so it has one place in every layout. <strong>Ctrl+Shift+B</strong> opens the shelf too, also while everything is hidden. Enter opens the first tile found, the arrow keys move between the tiles, and Esc or a click elsewhere closes it. A tab dropped on the ribbon is saved. A right click keeps a bookmark in front, edits or deletes it. What stood in the bar of another browser comes first. A closed shelf takes no room. The shape of the shelf is <strong>Proposed</strong>.</p>
+<p><strong>No bookmarks bar (owner decision, 25 December 2026).</strong> The owner does not want bookmarks to look like a bar across the top. A <strong>ribbon</strong> beside the Spaces opens the <strong>shelf</strong> instead: every bookmark as a tile in the color of its site, with a field that searches titles, addresses, reasons and tags, and one button for each collection. With tabs on top or at the bottom the ribbon stands beside the button of the Space, so it has one place in every layout. <strong>Ctrl+Shift+B</strong> opens the shelf too, also while everything is hidden. Enter opens the first tile found, the arrow keys move between the tiles, and Esc or a click elsewhere closes it. A tab dropped on the ribbon is saved. A right click keeps a bookmark in front, edits or deletes it. What stood in the bar of another browser comes first. A closed shelf takes no room. The owner left its shape to the agent on 26 December 2026, so it stays.</p>
 <h3>The floating address bar</h3>
 <p><strong>Owner decision, 24 December 2026.</strong> In one column, clicking the address opens it large in the middle of the window. The column is too narrow to read or edit a long address.</p>
 <p><strong>Confirmed by the owner on 25 December 2026.</strong> For an hour a click widened the address where it stands, as Zen 1.26 does with its first settings (<code>UrlbarInputBase.mjs</code>, <code>floating-on-type</code>). The owner tried it and wants the bar in the middle, for a click as well as for Ctrl+L.</p>
@@ -2586,7 +2704,7 @@ python3 checks/review.py
 <strong>Built so far.</strong> The search field of both settings pages also knows 29 controls of the window, each with the words people use for it. A row says where the control is, also when compact mode hides it or it waits behind the ». <strong>Show</strong> gives it the keyboard focus, which brings a hidden bar. A gray button cannot take the focus and gets the same ring for three seconds. <strong>Add</strong> puts back a button that was taken out, and Undo takes it out again. The words are English only so far. The search and <strong>Show</strong> were seen in Windows on 26 December 2026, <strong>Add</strong> in Firefox for Linux only.</li>
 <li><strong>Borrow one thing.</strong> Someone likes a shared layout’s tab strip but wants to keep their colors, shortcuts and Home. Import only the strip. Preview the exact fields being replaced, flag unavailable buttons and offer undo. Start with local files.</li>
 <li><strong>Compare with my setup.</strong> Toggle between saved and proposed arrangements with the same sample tabs. Show a plain-language change list with scope. Apply, cancel or save a copy. A timeout must never erase an edit for someone reading slowly.</li>
-<li><strong>Get back home.</strong> Keep a stable menu entry for layout reset. Offer undo last change, reset one area, temporarily open with defaults, and restore a saved revision. Distinguish settings inherited from the profile from deliberate Space overrides.</li>
+<li><strong>Get back home.</strong> Keep a stable menu entry for layout reset. Offer undo last change, reset one area, temporarily open with defaults, and restore a saved revision. Distinguish settings inherited from the profile from deliberate overrides of one window. A Space has no layout of its own (owner decision, 26 December 2026).</li>
 </ol>
 <p>These are design hypotheses. Measure whether a person can recover a missing control without assistance and whether borrowing one change causes fewer unintended edits than applying a whole theme.</p>
 <h2>Control inventory</h2>
@@ -2639,7 +2757,7 @@ python3 checks/review.py
 <li><a href="https://www.sciencedirect.com/science/article/pii/S1071581909001566">Personalization research</a> describes the tension between reducing visual complexity and discovering features. Test with both newcomers and people returning to a heavily edited layout.</li>
 <li><a href="https://help.vivaldi.com/desktop/appearance-customization/edit-toolbars/">Vivaldi’s toolbar editor</a> establishes a useful comparison. Have participants move a command, recover it and then reuse only part of the layout in a second context.</li>
 </ul>
-</article><article id="product"><small>Chapter 8</small><h1>What happens when you open Sennit?</h1>
+</article><article id="product"><small>Chapter 9</small><h1>What happens when you open Sennit?</h1>
 <p><a href="#README">Review index</a> · Product specification for Windows</p>
 <p><strong>Owner requirements.</strong> Deep customization, a quiet interface, horizontal and vertical tabs, compact mode, separate Spaces, Focus mode, containers, Essentials, pinned tabs, a better way to use bookmarks and a homepage whenever there are no open tabs. Include clock, notes, timers, tasks, reminders and scheduling. Every animation runs at <a href="#motion">60 FPS or better with smooth curves</a>. The engine is Gecko and the <a href="#beta">first beta</a> contains the full feature list. Windows only for this phase. Revisit Linux and macOS after measuring adoption.</p>
 <p><strong>Proposed defaults.</strong> Everything below is a design recommendation for review. The owner has not prescribed exact shortcuts, widget placements or storage behavior.</p>
@@ -2740,7 +2858,7 @@ python3 checks/review.py
 <tr>
 <td>Space</td>
 <td>Named project view inside a profile</td>
-<td>Restore its tabs, layout and Home</td>
+<td>Restore its tabs and Home. The layout is the same in every Space (owner decision, 26 December 2026).</td>
 <td>Archive first. Moving or removing tabs must be explicit.</td>
 </tr>
 <tr>
@@ -3013,7 +3131,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <p>Seen in Firefox for Linux in both designs, in five window sizes, in dark mode, with a contrast theme and from right to left. Both designs, the question before a site, the end and going on after a restart were seen in Windows on 26 December 2026. Untested with a real call, a real screen reader and full-screen video. A page that a service worker answers without the network may open without the question: unproven. Not built: two pages chosen in the form without a split view (FOC-04), and Focus in private windows.</p>
 <h2>Decisions to prototype</h2>
 <p>Test Essentials with people who have never used Zen. Check whether they notice that a different container brings a different set. Ask participants to predict where a link opens, which account they will see and what closing it removes. If their predictions fail, simplify the model before adding commands.</p>
-</article><article id="customization"><small>Chapter 9</small><h1>A browser that fits different desks</h1>
+</article><article id="customization"><small>Chapter 10</small><h1>A browser that fits different desks</h1>
 <p><a href="#README">Review index</a> · Design proposals grounded in user reports and product documentation</p>
 <p>A student working on a small laptop, a researcher with 90 tabs and a person navigating by keyboard can all want a less crowded browser. Their preferred layouts may be completely different. Let users change one part without having to adopt an entire theme or workflow.</p>
 <p><strong>Beta scope.</strong> This chapter explores more than the first beta contains. Tree-style tabs, repeatable actions, websites in panels, sync, device tabs, and calendar, email, weather or feed cards are outside it. The <a href="#beta">feature list</a> decides.</p>
@@ -3229,7 +3347,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <li>On a wide screen, ask them to put tabs on the right, retain a visible bookmarks panel on the left and compare two listings. Observe whether the page remains usable.</li>
 <li>With keyboard only, ask them to recreate a favorite setup, export it, import it into a clean profile and undo it. Record lost settings, misclicks and surprises.</li>
 </ol>
-</article><article id="home"><small>Chapter 10</small><h1>Home, widgets and reminders</h1>
+</article><article id="home"><small>Chapter 11</small><h1>Home, widgets and reminders</h1>
 <p><a href="#README">Review index</a> · Proposed behavior and implementation tests</p>
 <h2>A useful empty window</h2>
 <p>An optional <strong>Pick up here</strong> card shows one chosen next step in this Space. A blank Home always wins. Hiding the card preserves the bookmark and leaves it accessible by local search.</p>
@@ -3714,7 +3832,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <p>Store widget placement separately from content. A second Tasks card can filter the same records by Space. Removing one card does not delete tasks or cancel reminders. A separate data manager lists hidden records, scheduled alerts and export options. A presentation switch hides sensitive content, including notification previews.</p>
 <h3>The timer</h3>
 <p><strong>Built so far.</strong> Home has one timer. Every Timer card in every window shows it, as digits, a ring or a bar. It offers 5, 25 and 50 minutes, and can be paused, resumed and reset. Sennit counts with a clock that includes sleep and that nobody can set, and saves the time of the end for a restart. When it is over, the window in use says so once. If Sennit was closed, it says when that was at the next start. On Windows it also schedules an alert with the words “Time is up”, which can show while Sennit is closed. After someone sets the clock of the PC back or forward, that alert can be wrong for up to a minute.</p>
-<p>Tests cover sleep and a changed clock with an invented clock, and windows and a restart in Firefox for Linux. When the timer ends while the person is in another program, the alert of Windows stays until Sennit has told it. In Windows the alert came once, at its time, behind another program (26 December 2026). Real sleep is untested. Not built, because neither has an approved design: lengths with a name of their own, and the time left in the tab column.</p>
+<p>Tests cover sleep and a changed clock with an invented clock, and windows and a restart in Firefox for Linux. When the timer ends while the person is in another program, the alert of Windows stays until Sennit has told it. In Windows the alert came once, at its time, behind another program (26 December 2026). Real sleep is untested. Not built yet, though approved on 26 December 2026: lengths with a name of their own, and the time left in the tab column.</p>
 <h3>How reminders should work</h3>
 <p><a href="https://learn.microsoft.com/en-us/windows/apps/develop/notifications/app-notifications/app-notifications-scheduled">Microsoft’s scheduling documentation</a> describes a five-minute delivery window for scheduled app notifications. A computer asleep beyond that can miss an alert. Do not promise guaranteed alarms. Make the difference between “saved”, “scheduled with Windows” and “visible in the app only” clear.</p>
 <ol>
@@ -3771,7 +3889,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <p><strong>Built so far.</strong> “Your day” in the main menu opens a board: hours down, today and tomorrow or a whole week across. It shows time blocks and the times of reminders. A block has a name, a day, a start and an end, takes the color of its Space and shows what the clock on the wall shows, wherever the PC is. Blocks move with the pointer or the arrow keys in steps of 15 minutes. Left and right change the day, and Shift with up or down changes the length. A double click on a free hour or “Add to the day” makes a new one. Two blocks at the same time stand beside each other, their names say so, and the form warns before saving. Both may stay. The board shows 7 to 21 o’clock and more hours when something stands outside them.</p>
 <p>Seen in Firefox for Linux in five window sizes, in dark mode, with a contrast theme and from right to left. A new block, dragging, Undo and the week were seen in Windows on 26 December 2026. Untested by touch and with a real screen reader. Not built: a card for Home, tasks that are due on a day, blocks past midnight or that repeat, and moving a reminder on the board.</p>
 <p><strong>Prototype boundary.</strong> Build local tasks, notes, time blocks and a Windows scheduling experiment first. Account linking, shared calendars and background services need explicit decisions about operating cost, privacy and battery use.</p>
-</article><article id="perspectives"><small>Chapter 11</small><h1>Other reasons people choose or leave a browser</h1>
+</article><article id="perspectives"><small>Chapter 12</small><h1>Other reasons people choose or leave a browser</h1>
 <p><a href="#README">Review index</a> · Evidence and candidate requirements</p>
 <p>The rows below describe situations to investigate. A community post establishes that someone experienced a problem. Vendor documentation establishes that an approach exists. Neither tells us how many people want it. Priorities here reflect consequences and dependencies, with no claim of market ranking.</p>
 <h2>At the moment of switching</h2>
@@ -3921,7 +4039,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 </table></div>
 <h2>What this research still misses</h2>
 <p>These sources lean toward English-speaking enthusiasts and vendors. Recruit Windows users who stayed with defaults, people who abandoned a switch, users of assistive technology, people with unreliable connections and those on shared or managed machines. Include non-English speakers and Windows users who rely heavily on phones. Ask participants to rank actual dealbreakers and demonstrate their last frustrating task with sample data. Record contrary evidence alongside enthusiastic requests.</p>
-</article><article id="privacy"><small>Chapter 12</small><h1>Privacy, extensions and engine choice</h1>
+</article><article id="privacy"><small>Chapter 13</small><h1>Privacy, extensions and engine choice</h1>
 <p><a href="#README">Review index</a> · Engine decided, extension tests still to run</p>
 <p><strong>Decision, 24 December 2026.</strong> Sennit is built on Gecko, the Firefox engine. The comparison below records why. Full uBlock Origin must still be proven in the actual build during M0. First-launch setup offers it with one click and explains its permissions. Sennit never adds it silently.</p>
 <h2>Decide what “supports uBlock Origin” means</h2>
@@ -4037,7 +4155,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <p>Use the maintained engine’s sandbox, certificate handling, credential storage and site protections. Keep secrets out of layout exports. Document local data paths, retention, backup contents, reset, export, uninstall and the difference between clearing history and deleting personal records. A private window does not conceal traffic from every network observer.</p>
 <p><a href="#product">Peek</a> loads a page exactly as a tab would, with the same protections, container and private state. It loads nothing before the click and never previews a link on hover.</p>
 <p>Before a public build, assign an update owner, test signed distribution and urgent patches, independently review isolation and notification handling, and publish known limitations. Stop the release for a cross-profile disclosure, a bypassable identity indicator, silent data loss or an unsupported engine. These are proposed requirements and still need verification.</p>
-</article><article id="delivery"><small>Chapter 13</small><h1>Windows build sequence and release checks</h1>
+</article><article id="delivery"><small>Chapter 14</small><h1>Windows build sequence and release checks</h1>
 <p><a href="#README">Review index</a> · Planning only</p>
 <h2>Sequence the work around the biggest uncertainties</h2>
 <p>The <a href="#beta">beta scope</a> now sets the working order, milestones M0 to M10. The stages below explain the evidence each step needs. The owner has decided that every listed feature ships in the first beta and that each part is tested before the next begins.</p>
@@ -4158,7 +4276,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <h2>Unresolved risks and release authority</h2>
 <p>Before distribution name the owners for engine updates, data migrations, accessibility, privacy review, installer signing and support. A solo maintainer may cover several roles. Record backup coverage and what happens if an update cannot ship. Do not launch with unresolved data loss, isolation failures, misleading security UI or an unmaintained engine.</p>
 <p>Define support lifetime, funding, diagnostics retention and a security reporting address before inviting public users. Verify third-party notices and branding requirements before distributing any build. Keep the encrypted sync service, third-party widget marketplace, autonomous agents and cross-platform ports outside the initial delivery commitment. Revisit each with observed demand, cost and a named maintainer.</p>
-</article><article id="field-tests"><small>Chapter 14</small><h1>Build one reliable path through the browser</h1>
+</article><article id="field-tests"><small>Chapter 15</small><h1>Build one reliable path through the browser</h1>
 <p><a href="#README">Review index</a> · Windows engineering plan and field checks</p>
 <h2>First engineering decision</h2>
 <p>The engine is Gecko. Start with a Windows Firefox-based build that proves full uBlock Origin and containers. Use a clean upstream version, document the exact tag and patch count, and repeat the build after an upstream update. Use <a href="#windows">Windows build guidance</a> and the <a href="#privacy">extension acceptance tests</a>. Neither a mockup nor an unpacked extension test establishes a shippable browser.</p>
@@ -4211,7 +4329,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 </ol>
 <p><strong>Two failures in a row.</strong> Start with top tabs. Window A tries left, then B tries right. Both renders fail. Saving the previous on-screen value would restore A’s failed left layout when B fails. Instead both submissions become ineligible and top stays confirmed. If B succeeds first, a late success from A cannot supersede it. Run <code>python3 checks/concept.py</code> for a two-connection SQLite exercise with these cases, reset and restart. It tests the order of writes to one field. Multi-field validation and actual engine rendering remain integration tests.</p>
 <p>On repeated startup failure bypass custom layouts and offer a known working revision. <a href="https://support.mozilla.org/en-US/kb/diagnose-firefox-issues-using-troubleshoot-mode">Firefox Troubleshoot Mode</a> is a useful recovery precedent. Never use profile deletion as a layout repair.</p>
-<p><strong>Worked example.</strong> The profile has left-side tabs. Study overrides them to top. A preview changes Study to right while Work remains left. Another window changes only theme. Canceling the preview keeps the new theme and restores top for Study. Removing the Space override then reveals left. If a window concurrently changed the Study position, present both values before saving.</p>
+<p><strong>Worked example.</strong> The profile has left-side tabs. One window overrides them to top. A preview changes that window to right while the other window remains left. Another window changes only theme. Canceling the preview keeps the new theme and restores top for that window. Removing its override then reveals left. If something else changed its position at the same time, present both values before saving.</p>
 <h2>Windows details that can break an attractive layout</h2>
 <ul>
 <li><a href="https://learn.microsoft.com/en-us/windows/apps/desktop/modernize/ui/apply-snap-layout-menu">Snap Layouts</a>. Preserve maximize-button behavior and Win+Z with custom title bars. Check drag regions, double-click maximize, window resizing and close targets. When space runs out, move optional controls to overflow before clipping origin or window buttons.</li>
@@ -4293,7 +4411,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <li>Keep anonymized findings with build, device, scenario, observed difficulty, impact, proposed fix, owner and retest result. No real URLs, private titles or recordings without explicit consent.</li>
 </ol>
 <p><strong>Proposed stop conditions.</strong> Any data loss, identity leak, inaccessible essential workflow, failed security update or unrecoverable layout stops expansion. If two people independently miss the same core action, revise and retest its placement. Report raw counts alongside times. This is a usability decision rule, not a population estimate. No participant tests or Windows runs have taken place.</p>
-</article><article id="research"><small>Chapter 15</small><h1>What people need from a browser</h1>
+</article><article id="research"><small>Chapter 16</small><h1>What people need from a browser</h1>
 <p><a href="#README">Overview</a> · Background for the <a href="#perspectives">broader Windows research</a></p>
 <p>See <a href="#layouts">layout research</a> for conflicting preferences about width and hover, and <a href="#field-tests">field tests</a> for how to evaluate them on Windows.</p>
 <p>For the new comparison of onboarding, specialist tools and task-centered browser studies see <a href="#identity">identity research</a>.</p>
@@ -4350,7 +4468,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <h2>Gaps to investigate</h2>
 <p>This review covers public English-language sources. No original interviews or Windows benchmarks have been conducted. Recruit beyond browser forums, including people with low bandwidth, shared computers, assistive technology, managed work accounts and multilingual workflows.</p>
 <p>Ask people to describe the last time they lost a page, abandoned a browser switch or recovered from an unexpected restart. Ask what they did next and what it cost them. Let them demonstrate with invented examples. Record whether the problem recurs, what already works and what would rule out Sennit. Avoid collecting personal URLs or screenshots.</p>
-</article><article id="design"><small>Chapter 16</small><h1>Three optional experiments</h1>
+</article><article id="design"><small>Chapter 17</small><h1>Three optional experiments</h1>
 <p><a href="#README">Overview</a> · Concepts to test</p>
 <p><strong>Beta scope.</strong> The first concept ships as part of Pick up here. The comparison table and recorded routines stay outside the <a href="#beta">first beta</a> unless the owner adds them.</p>
 <p>The <a href="#layouts">core layout editor</a> comes first. These experiments extend ordinary controls and remain optional.</p>
@@ -4389,7 +4507,7 @@ Open all 3      Edit      Mark done      Delete
 <p>Start with a short list of reversible interface actions. If users struggle to discover them, compare a searchable command list with an optional natural-language interface. Show every proposed change before applying it. Exclude account access, browsing data, permission changes, arbitrary scripts and actions on websites.</p>
 <h2>How to choose</h2>
 <p>After testing core customization, compare these ideas as additions to the browser. Show all three concepts in varied order during interviews. If participants consistently prefer another direction and can describe recent examples, raise it with the owner as a change to the <a href="#beta">beta scope</a>.</p>
-</article><article id="requirements"><small>Chapter 17</small><h1>Feature priorities</h1>
+</article><article id="requirements"><small>Chapter 18</small><h1>Feature priorities</h1>
 <p><a href="#README">Overview</a> · Checks for a daily browser</p>
 <p>The <a href="#beta">feature list</a> sets the scope. This checklist supplements the <a href="#product">product behavior</a>. The requirements below are proposed tests. They do not describe a working release.</p>
 <h2>Required layout behavior</h2>
@@ -4509,7 +4627,7 @@ Open all 3      Edit      Mark done      Delete
 <li><strong>Optional automation.</strong> Test whether saved routines reduce repeated setup. Collect no page content for model training. Require a separate review before introducing cloud processing.</li>
 </ul>
 <p>A single serious data-loss, isolation or accessibility failure can block release even when few participants encounter it. Use observed frequency, impact and maintenance cost to order the remaining work.</p>
-</article><article id="windows"><small>Chapter 18</small><h1>Windows development and testing</h1>
+</article><article id="windows"><small>Chapter 19</small><h1>Windows development and testing</h1>
 <p><a href="#README">Overview</a> · Proposed plan for a fresh start</p>
 <h2>Build on Linux, prove on Windows</h2>
 <p>Windows 11 x64 is the test environment, and only results from Windows count as evidence. Everything is downloaded and built on the owner’s Linux PC, by owner decision. Windows only installs and tests the finished app. GitHub’s free machines are too small for a browser build and run the repository checks only. See where each job runs. Keep dependencies pinned. Decide older Windows and ARM64 support separately.</p>

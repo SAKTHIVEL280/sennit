@@ -6,7 +6,7 @@
 
 ## A ten-second change
 
-A writer has a small screen and wants more room for a draft. They open **View → Layout**, select **Compact** and see the effect immediately. They can still find all their tabs. At a desk they move the strip to the right, widen the titles and choose **Save for this Space**. Back on the laptop, **Use profile layout** removes that override. Their open tabs, signed-in accounts, drafts and reading positions stay put.
+A writer has a small screen and wants more room for a draft. They open **View → Layout**, select **Compact** and see the effect immediately. They can still find all their tabs. At a desk they move the strip to the right, widen the titles and choose **Save for this window**. Back on the laptop, **Use profile layout** removes that override. Their open tabs, signed-in accounts, drafts and reading positions stay put.
 
 Five choices keep the menus short. The first one limits the second, the rest are independent.
 
@@ -68,7 +68,7 @@ These are the numbers of the approved [clickable design](../design/screens.html)
 
 **The X is in the corner (owner decision, 25 December 2026).** In every layout the window buttons end exactly where the window ends, so a pointer thrown into the corner closes the window. In one column they come there when the pointer does. The menu, the buttons and the address share one flow, so none can cover another one.
 
-**No bookmarks bar (owner decision, 25 December 2026).** The owner does not want bookmarks to look like a bar across the top. A **ribbon** beside the Spaces opens the **shelf** instead: every bookmark as a tile in the color of its site, with a field that searches titles, addresses, reasons and tags, and one button for each collection. With tabs on top or at the bottom the ribbon stands beside the button of the Space, so it has one place in every layout. **Ctrl+Shift+B** opens the shelf too, also while everything is hidden. Enter opens the first tile found, the arrow keys move between the tiles, and Esc or a click elsewhere closes it. A tab dropped on the ribbon is saved. A right click keeps a bookmark in front, edits or deletes it. What stood in the bar of another browser comes first. A closed shelf takes no room. The shape of the shelf is **Proposed**.
+**No bookmarks bar (owner decision, 25 December 2026).** The owner does not want bookmarks to look like a bar across the top. A **ribbon** beside the Spaces opens the **shelf** instead: every bookmark as a tile in the color of its site, with a field that searches titles, addresses, reasons and tags, and one button for each collection. With tabs on top or at the bottom the ribbon stands beside the button of the Space, so it has one place in every layout. **Ctrl+Shift+B** opens the shelf too, also while everything is hidden. Enter opens the first tile found, the arrow keys move between the tiles, and Esc or a click elsewhere closes it. A tab dropped on the ribbon is saved. A right click keeps a bookmark in front, edits or deletes it. What stood in the bar of another browser comes first. A closed shelf takes no room. The owner left its shape to the agent on 26 December 2026, so it stays.
 
 ### The floating address bar
 
@@ -155,7 +155,7 @@ A click or keyboard command always works. Hover has separate open and close dela
    **Built so far.** The search field of both settings pages also knows 29 controls of the window, each with the words people use for it. A row says where the control is, also when compact mode hides it or it waits behind the ». **Show** gives it the keyboard focus, which brings a hidden bar. A gray button cannot take the focus and gets the same ring for three seconds. **Add** puts back a button that was taken out, and Undo takes it out again. The words are English only so far. The search and **Show** were seen in Windows on 26 December 2026, **Add** in Firefox for Linux only.
 3. **Borrow one thing.** Someone likes a shared layout’s tab strip but wants to keep their colors, shortcuts and Home. Import only the strip. Preview the exact fields being replaced, flag unavailable buttons and offer undo. Start with local files.
 4. **Compare with my setup.** Toggle between saved and proposed arrangements with the same sample tabs. Show a plain-language change list with scope. Apply, cancel or save a copy. A timeout must never erase an edit for someone reading slowly.
-5. **Get back home.** Keep a stable menu entry for layout reset. Offer undo last change, reset one area, temporarily open with defaults, and restore a saved revision. Distinguish settings inherited from the profile from deliberate Space overrides.
+5. **Get back home.** Keep a stable menu entry for layout reset. Offer undo last change, reset one area, temporarily open with defaults, and restore a saved revision. Distinguish settings inherited from the profile from deliberate overrides of one window. A Space has no layout of its own (owner decision, 26 December 2026).
 
 These are design hypotheses. Measure whether a person can recover a missing control without assistance and whether borrowing one change causes fewer unintended edits than applying a whole theme.
 

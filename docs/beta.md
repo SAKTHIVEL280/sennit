@@ -17,7 +17,7 @@ This page is the only place that records feature status. Other chapters explain 
 
 Status values are **Not started**, **In progress**, **In test**, **Accepted** and **Blocked**. Only the owner’s test moves a feature to Accepted.
 
-**In test, 25 December 2026.** These features were used with real clicks and typing in Windows. Tests in Firefox for Linux check the main part of their “Accepted when” line, not every case of it. One is not finished and stays In progress: a Space does not keep a layout of its own yet (SPC-01). The words and outlines that show during a drag are newer than the last look in Windows (SPC-05). Others stay In progress while a part of their line has not been seen in Windows: touch (LAY-09), an input method such as Japanese (LAY-12) and frame rates (SPC-11), among others.
+**In test, 25 December 2026.** These features were used with real clicks and typing in Windows. Tests in Firefox for Linux check the main part of their “Accepted when” line, not every case of it. A Space does not keep a layout of its own, by owner decision of 26 December 2026, so SPC-01 is among them since that day. The words and outlines that show during a drag are newer than the last look in Windows (SPC-05). Others stay In progress while a part of their line has not been seen in Windows: touch (LAY-09), an input method such as Japanese (LAY-12) and frame rates (SPC-11), among others.
 
 **In test, 26 December 2026.** Separate profiles, Focus, reminders, your day, missed reminders, picking up a step and the search for a missing control were used with real clicks and typing in Windows too (SPC-07, FOC-01 to FOC-03, TIM-02, TIM-04, TIM-05, PUH-01, PUH-02, CUS-02). Focus was seen in Windows without a real call (FOC-02), and three missed reminders stood in one list there, seven only in a test (TIM-05). Still In progress: real sleep (TIM-01), and a repeating reminder and a change of the clock in Windows (TIM-03).
 
@@ -114,8 +114,8 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
-| SPC-01 | [Spaces](product.md) | Returning to a Space restores its tabs, layout and Home | In progress |
-| LAY-06 | Profile, Space and single-window layouts | The worked example in [field tests](field-tests.md) passes | Not started |
+| SPC-01 | [Spaces](product.md) | Returning to a Space restores its tabs and Home | In test |
+| LAY-06 | Profile and single-window layouts | The worked example in [field tests](field-tests.md) passes | Not started |
 | SPC-02 | Containers people create, name, color and delete | A link opens in the container the rules predict and its label is visible | In test |
 | SPC-03 | Destination and account rules | No case in the routing tests opens another account silently | In test |
 | SPC-04 | [Essentials that work as in Zen](product.md) | Every rule in the Essentials section passes, including full rows and separate sets per container | In test |
@@ -286,19 +286,26 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Home has all three designs of the [clickable page](../design/choices.html), and each person chooses one. Settings follow its third design, picture first. Customize follows its third design, the color field. | Decided by the owner on 25 December 2026 |
 | There is no bookmarks bar. Bookmarks get a place of Sennit’s own that is quick to reach. | Decided by the owner on 25 December 2026 |
 | Two settings pages with a link between them: Sennit Settings for look, tabs, Spaces and Home, and Engine Settings for privacy, passwords, downloads and search. Nothing in them overlaps. This replaces the one page decided earlier the same day. | Decided by the owner on 25 December 2026, built the same day. |
-| Setup’s ten questions, their order and first answers, beside a small live picture of the browser | Proposed |
+| Setup’s ten questions, their order and first answers, beside a small live picture of the browser | Left to the agent by the owner on 26 December 2026, as long as every major thing is asked. Not built yet. |
+| The side of the tabs and the rest of the layout count for every Space | Decided by the owner on 26 December 2026. This replaces a layout for each Space. |
+| The darker green of the icon is `#127a57` | Decided by the owner on 26 December 2026. Not built yet. |
+| Home starts with the design Tiles | Left to the agent by the owner on 26 December 2026 |
+| Suggestions of the search engine while typing, and the search of addons.mozilla.org on the page for extensions, stay | Decided by the owner on 26 December 2026 |
+| No line at the end of a tab group when the tabs are on top | Decided by the owner on 26 December 2026 |
+| A timer can have lengths with a name, and its time left shows in the tab column while it runs | Left to the agent by the owner on 26 December 2026. Not built yet. |
+| Split view looks like the one of Zen Browser | Decided by the owner on 26 December 2026. Not designed yet. |
 | The window buttons end exactly in the corner of the window in every layout | Decided by the owner on 25 December 2026 |
 | In one column they wait in the corner of the frame behind three dots, and the page reaches the top | Decided by the owner on 26 December 2026, with the place of every dot: 24 and 4, 6 and 6, 4 and 24 px from the corner. The corner is there from the start, a note tells of it the first time, **Always visible** brings the strip back, and with the spacing for touch the buttons are always visible. See [top-strip.html](../design/top-strip.html), number 2, and the [layout chapter](layouts.md). |
 | With the floating address bar a new tab begins with its address and comes into being with Enter, as in Zen | Decided by the owner on 25 December 2026 |
 | The floating address bar is used only in one column unless the person chooses otherwise | Proposed |
 | How [separate profiles](product.md) look: doors, a name on the window, or a stack of windows in Settings. See the [clickable page](../design/profiles.html). | Decided by the owner on 26 December 2026: the name on the window, with tabs on every side |
 | How a next step comes back when two pages are compared, a check is reopened or a question is taken up again: one line above the page, a note beside it, or the pages on a table of Sennit’s own. See the [clickable page](../design/coming-back.html). | Decided by the owner on 26 December 2026: the note beside the page |
-| How Sennit asks which tabs to close after saving: on the tabs, in a small list, or as pictures. Same page, “Close tabs”. | Waits for the owner. Recommended: the small list |
+| How Sennit asks which tabs to close after saving: on the tabs, in a small list, or as pictures. Same page, “Close tabs”. | Decided by the owner on 26 December 2026: the small list. Not built yet. |
 | How a reminder is set: ready times with one click, one typed sentence, or a place on the hours of a day. See the [clickable page](../design/reminders.html). | Left to the agent by the owner on 26 December 2026: ready times with one click |
 | How the day and the week look: a list with what is next in large letters, a list beside the page, or a board of hours. Same page, “Your day”. | Decided by the owner on 26 December 2026: the board |
 | Where missed reminders wait: in the tab column, on Home, or in a small list under the bell. Same page, “Missed”. | Decided by the owner on 26 December 2026: in the tab column with tabs on the left or right, and the small list with tabs on top or at the bottom |
 | How Focus mode looks: one line above the page, a tab column with only what belongs to the work, or a page whose surroundings fill as time passes. See the [clickable page](../design/focus.html), with the start, a distraction, a call and the end. | Decided by the owner on 26 December 2026: the short column with tabs on the left or right, and the surroundings that fill with tabs on top or at the bottom. The one line was refused. |
-| Bookmarks open as a shelf of tiles from a ribbon beside the Spaces | Proposed, built on 25 December 2026 |
+| Bookmarks open as a shelf of tiles from a ribbon beside the Spaces | Left to the agent by the owner on 26 December 2026: the shape built on 25 December stays |
 | Firefox’s bookmarks and screens never overlap with Sennit’s. There is [one of each](engineering/architecture.md). | Decided by the owner |
 | Firefox keeps the bookmarks and Sennit’s library adds the reason, collections and next step | Chosen by the agent to meet the row above |
 | M1 to M9 are built one after another and tested in batches of about four milestones. Windows results count only from those tests. | Decided by the owner |

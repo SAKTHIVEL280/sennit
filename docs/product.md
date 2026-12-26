@@ -46,7 +46,7 @@ Switch from Personal to Study. The chosen container opens the university site. C
 | Object | Scope and lifetime | Action on click | Closing and deletion |
 | --- | --- | --- | --- |
 | Profile | Separate local library, settings, credentials and browsing data | Switch to a clearly labeled window | Closing leaves data. Deleting requires a data preview and confirmation. |
-| Space | Named project view inside a profile | Restore its tabs, layout and Home | Archive first. Moving or removing tabs must be explicit. |
+| Space | Named project view inside a profile | Restore its tabs and Home. The layout is the same in every Space (owner decision, 26 December 2026). | Archive first. Moving or removing tabs must be explicit. |
 | Container | Engine-enforced site session within a profile | Open an isolated site session whose login may change | Deleting removes the local container and its session data. It cannot promise remote logout. List dependent shortcuts and open tabs first. |
 | Essential | A saved page tied to one container, visible in every Space that uses that container | Show its live page, or load it if it is not loaded | Closing resets it to its saved address and unloads it. The icon stays until the person removes it. |
 | Pin | Shortcut tied to one Space, with a remembered launch address | Focus its live tab or launch it | Close unloads the page. Unpin removes the anchor. Updating its launch address is explicit. |

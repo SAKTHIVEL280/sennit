@@ -38,6 +38,7 @@ Open [the interactive review](Sennit-review.html) in a browser, or go straight t
 | [M0 test steps](docs/engineering/m0-tests.md) and [results](docs/engineering/m0-results.md) | How the first milestone is proven, and what happened |
 | [Design system](docs/engineering/design-system.md) | Logo, tokens, components, accessibility and wording |
 | [Leak prevention](docs/engineering/leaks.md) | Data, network, memory and repository leaks |
+| [Answers of the owner](docs/owner-answers.md) | What was asked, what was answered and what follows |
 | [Reliability and recovery](docs/resilience.md) | Failed saves, migration and release checks |
 | [Releases](docs/engineering/releases.md) and [risks](docs/engineering/risks.md) | Versions, Firefox upgrades and what could go wrong |
 | [Delivery](docs/delivery.md), [field tests](docs/field-tests.md) and [Windows testing](docs/windows.md) | Technical boundaries, failure cases and measurements |

@@ -15,7 +15,7 @@ from markdown_it import MarkdownIt
 
 root = Path(__file__).resolve().parents[1]
 # Reading order. A new docs/*.md file must be added here.
-ORDER = ['README', 'beta', 'motion', 'audit', 'identity', 'personalization', 'resilience', 'layouts', 'product',
+ORDER = ['README', 'beta', 'owner-answers', 'motion', 'audit', 'identity', 'personalization', 'resilience', 'layouts', 'product',
          'customization', 'home', 'perspectives', 'privacy', 'delivery', 'field-tests',
          'research', 'design', 'requirements', 'windows']
 PACKAGE = ['*.md', 'LICENSE', 'engine.json', '.github/*.md', 'Sennit-review.html', 'docs/**/*.md', 'design/*.*', 'design/logo/*', 'checks/*.*',
