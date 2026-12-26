@@ -21,6 +21,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 });
 
 const LOOK = "sennit.profile."; // and its number: "school rose"
+const GONE = "gone"; // in place of its look, see deleteThis()
 const listeners = new Set();
 let all = [];
 let loading = null;
@@ -33,7 +34,8 @@ const look = id => {
 const read = async () => {
   const service = lazy.SelectableProfileService;
   const found = service.initialized ? await service.getAllProfiles() : [];
-  all = found.map(({ id, name }) => ({ id, name, here: id == service.currentProfile?.id, ...look(id) }));
+  const left = found.filter(({ id }) => Services.prefs.getStringPref(LOOK + id, "") != GONE);
+  all = left.map(({ id, name }) => ({ id, name, here: id == service.currentProfile?.id, ...look(id) }));
   listeners.forEach(listener => listener());
 };
 
@@ -134,12 +136,23 @@ export const Profiles = {
     }
     const { currentProfile } = service;
     await lazy.BackupService.maybeRemoveFromEnabledListPref();
-    Services.prefs.clearUserPref(LOOK + currentProfile.id);
-    await service.trackPref(LOOK + currentProfile.id); // Without a value it is taken out of the list.
+    // Firefox takes it out of the list only when it closes, and tells nobody then. This tells the others now.
+    const key = LOOK + currentProfile.id;
+    const was = Services.prefs.getStringPref(key, "");
+    const tell = async value => {
+      Services.prefs.setStringPref(key, value);
+      await service.trackPref(key);
+    };
+    await tell(GONE);
+    try {
+      await service.deleteCurrentProfile();
+    } catch (error) {
+      await tell(was);
+      throw error;
+    }
     if (currentProfile.hasCustomAvatar) {
       await IOUtils.remove(currentProfile.getAvatarPath(), { ignoreAbsent: true });
     }
-    await service.deleteCurrentProfile();
     await this.open(next.id);
     Services.startup.quit(Ci.nsIAppStartup.eAttemptQuit);
     return true;

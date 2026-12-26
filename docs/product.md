@@ -63,7 +63,7 @@ A profile shows only the name, icon and color of the others, never what they kee
 
 **Built so far.** “Profiles” stands in the main menu. With one profile it opens the form for a second one: a name, an icon and a color. From then on the name of its profile stands on every window, above the tab column or before the tabs, and ends the title of the window. A narrow column shows only the sign. A click opens a small list: this window’s profile, the others, “Edit this one” and “New profile”. Another one opens in its own window. Two profiles cannot have the same name, and a form that is closed half filled can be opened again.
 
-“Delete” first counts what will be gone: Spaces, open tabs, bookmarks, notes and tasks, and passwords. “Keep it” has the keyboard. After it, Sennit deletes the folder, opens another profile and closes this one. A page with unsaved text can stop that.
+“Delete” first counts what will be gone: Spaces, open tabs, bookmarks, notes and tasks, and passwords. “Keep it” has the keyboard. After it, Sennit deletes the folder, opens another profile and closes this one. The other windows stop offering it at once. A page with unsaved text can stop that.
 
 Private windows and Focus show no profile. Firefox’s own entries for profiles are hidden, and it does not ask for a profile at every start. Its pages, such as `about:profilemanager`, still open for someone who types their address. A Sennit started with a folder of its own, or where a policy forbids profiles, has no entry.
 

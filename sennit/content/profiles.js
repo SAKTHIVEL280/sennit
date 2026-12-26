@@ -200,7 +200,7 @@
     async askToDelete() {
       const { here } = Profiles;
       const [{ bookmarks, passwords }, { records }] = await Promise.all([Profiles.counts(), Stored.list()]);
-      const tabs = BrowserWindowTracker.orderedWindows.reduce((sum, win) => sum + win.gBrowser.openTabs.length, 0);
+      const tabs = BrowserWindowTracker.orderedWindows.reduce((sum, win) => sum + win.gBrowser.openTabs.filter(tab => !spaces.isEmptyPage(tab)).length, 0);
       const written = Object.entries(records).reduce((sum, [kind, n]) => sum + (kind == "bookmark" ? 0 : n), 0);
       const number = new Services.intl.NumberFormat();
       const wrong = h("p", { class: "sennit-wrong", role: "alert" });
