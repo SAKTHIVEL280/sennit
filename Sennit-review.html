@@ -1413,8 +1413,8 @@ python3 checks/review.py
 <td>Decided by the owner on 25 December 2026</td>
 </tr>
 <tr>
-<td>In one column they stay visible in a thin strip on top, unlike in Zen</td>
-<td>Proposed. On 26 December 2026 the owner called the strip wasted room. The owner wants only the corner, shown on hover, without ever covering what a page has there. top-strip.html shows how: three dots follow the corner of the frame, one in it, one to its left and one below it. The owner placed them by hand on 26 December 2026: 24 px left of the corner, 6 px into it, and 24 px below it. Whether this or the strip is there from the start is open.</td>
+<td>In one column they wait in the corner of the frame behind three dots, and the page reaches the top</td>
+<td>Decided by the owner on 26 December 2026, with the place of every dot: 24 and 4, 6 and 6, 4 and 24 px from the corner. The corner is there from the start, a note tells of it the first time, <strong>Always visible</strong> brings the strip back, and with the spacing for touch the buttons are always visible. See top-strip.html, number 2, and the <a href="#layouts">layout chapter</a>.</td>
 </tr>
 <tr>
 <td>With the floating address bar a new tab begins with its address and comes into being with Enter, as in Zen</td>
@@ -1723,6 +1723,12 @@ python3 checks/review.py
 <td>The bar slides in over the page from its edge, and out again</td>
 <td>transform</td>
 <td>moderate then base, out</td>
+</tr>
+<tr>
+<td>Window buttons in the corner</td>
+<td>Each dot goes to its button while the buttons fade in, and back</td>
+<td>opacity, transform</td>
+<td>fast, fade for the buttons, moderate, out for the dots</td>
 </tr>
 <tr>
 <td>Peek opens</td>
@@ -2378,20 +2384,61 @@ python3 checks/review.py
 <h2>One column: only a vertical bar</h2>
 <p><strong>Owner decision, 24 December 2026.</strong> One layout puts everything in the tab column, as in Zen. Zen calls this its single toolbar.</p>
 <p><strong>Proposed.</strong> From top to bottom the column holds the navigation buttons and menu, the address, the Essentials, the Space’s name, its tabs and the row of Spaces.</p>
-<p>A thin strip on top of the page, as high as a button, holds the window buttons at its end.</p>
+<p><strong>The window buttons wait in the corner (owner decision, 26 December 2026).</strong> A strip along the top only for three buttons was wasted room, so the page reaches the top now, with the same 8 pixels of frame around it as on the other sides. The design is number 2, “Only the corner”.</p>
 <ul>
-<li><strong>The address in the column (owner decision, 25 December 2026).</strong> It shows only the site, as in Zen: <code>example.org</code> in place of <code>https://www.example.org/letters/2026?page=3</code>. A click, Ctrl+L or typing brings all of it, and resting the pointer on it shows it too. <code>http://</code> stays in front of a site that is not protected. Zen shows the whole address there. An address that is no website, such as <code>about:config</code>, stays whole.</li>
-<li>If the site’s name alone is too long, its start is cut and its end stays, because the end says whose site it is.</li>
-<li>The star and a button that copies the address come with the pointer or the keyboard. The shield and the mark of a container always stay.</li>
-<li><strong>The buttons are always one row (owner decision, 25 December 2026).</strong> When the column gets too narrow, the last ones go behind a » at its end. A click on it opens a small popup with their names. Home goes first and Forward after it. Back, Reload, the menu and the extensions always stay. They come back when there is room. A new profile has seven buttons, which fit from 252 pixels on. In a narrower column Pick up here leaves first and stays in the menu, and below 228 pixels the » appears.</li>
-<li>Everything stands on the two lines of the tabs. The shield is above the site icons, the name of the site above the titles, and the star or the mark of the container above the close buttons. The first button stands on the same line, and a full row ends on the other one at every width.</li>
-<li>The address field keeps Sennit’s own colors on every Space color.</li>
-<li>Pick up here is an icon without words here, and the menu, prompts and site information open beside the column.</li>
-<li>In a window narrower than 720 pixels the address returns to a bar on top and the tabs become the icon rail. The saved choice does not change.</li>
-<li>Zen hides the window buttons until the pointer reaches the top edge. Sennit keeps them visible unless compact mode hides the strip they are in.</li>
-<li>With the column on the right, the strip goes over it, and the same holds for the top bar when the address stands there.</li>
+<li>
+<p>Three dots of 4 pixels stand around the corner of the page, their middles 24 and 4, 6 and 6, and 4 and 24 pixels from the end and the top of the window. The owner placed them by hand.</p>
+</li>
+<li>
+<p><strong>Only the frame brings the buttons, never the page.</strong> The frame does it 48 pixels along the top and 48 pixels down the side, so everything a page has in its corner can be clicked. They come at once, each dot goes to its button, and they leave 200 ms after the pointer.</p>
+</li>
+<li>
+<p>The corner itself is Close, so a click thrown there closes the window.</p>
+</li>
+<li>
+<p>The first time, a note beside the dots says where the buttons are, with <strong>Got it</strong> and <strong>Always show them</strong>.</p>
+</li>
+<li>
+<p><strong>Sennit Settings → Address → Window buttons</strong> and View → Layout offer <strong>In the corner</strong> (already selected) and <strong>Always visible</strong>, which brings the strip back.</p>
+</li>
+<li>
+<p>With the spacing for touch the buttons are always visible, also in compact mode, because a finger has no pointer that finds a hidden corner.</p>
+</li>
+<li>
+<p>With the column on the right they stand above it, as wide as the column, and nothing hides while the column is there.</p>
+</li>
+<li>
+<p><strong>Proposed.</strong> The window is moved by the free ground of the column and by the frame around the page, and a double click there makes it large, as with the free strip after the tabs when they are on top. In full screen there is no frame, so the last row of pixels at the corner brings the buttons.</p>
+</li>
+<li>
+<p><strong>The address in the column (owner decision, 25 December 2026).</strong> It shows only the site, as in Zen: <code>example.org</code> in place of <code>https://www.example.org/letters/2026?page=3</code>. A click, Ctrl+L or typing brings all of it, and resting the pointer on it shows it too. <code>http://</code> stays in front of a site that is not protected. Zen shows the whole address there. An address that is no website, such as <code>about:config</code>, stays whole.</p>
+</li>
+<li>
+<p>If the site’s name alone is too long, its start is cut and its end stays, because the end says whose site it is.</p>
+</li>
+<li>
+<p>The star and a button that copies the address come with the pointer or the keyboard. The shield and the mark of a container always stay.</p>
+</li>
+<li>
+<p><strong>The buttons are always one row (owner decision, 25 December 2026).</strong> When the column gets too narrow, the last ones go behind a » at its end. A click on it opens a small popup with their names. Home goes first and Forward after it. Back, Reload, the menu and the extensions always stay. They come back when there is room. A new profile has seven buttons, which fit from 252 pixels on. In a narrower column Pick up here leaves first and stays in the menu, and below 228 pixels the » appears.</p>
+</li>
+<li>
+<p>Everything stands on the two lines of the tabs. The shield is above the site icons, the name of the site above the titles, and the star or the mark of the container above the close buttons. The first button stands on the same line, and a full row ends on the other one at every width.</p>
+</li>
+<li>
+<p>The address field keeps Sennit’s own colors on every Space color.</p>
+</li>
+<li>
+<p>Pick up here is an icon without words here, and the menu, prompts and site information open beside the column.</p>
+</li>
+<li>
+<p>In a window narrower than 720 pixels the address returns to a bar on top and the tabs become the icon rail. The saved choice does not change.</p>
+</li>
+<li>
+<p>With the column on the right and the buttons always visible, the strip goes over the column. The same holds for the top bar when the address stands there.</p>
+</li>
 </ul>
-<p><strong>The X is in the corner (owner decision, 25 December 2026).</strong> In every layout the window buttons end exactly where the window ends, so a pointer thrown into the corner closes the window. The menu, the buttons and the address share one flow, so none can cover another one.</p>
+<p><strong>The X is in the corner (owner decision, 25 December 2026).</strong> In every layout the window buttons end exactly where the window ends, so a pointer thrown into the corner closes the window. In one column they come there when the pointer does. The menu, the buttons and the address share one flow, so none can cover another one.</p>
 <p><strong>No bookmarks bar (owner decision, 25 December 2026).</strong> The owner does not want bookmarks to look like a bar across the top. A <strong>ribbon</strong> beside the Spaces opens the <strong>shelf</strong> instead: every bookmark as a tile in the color of its site, with a field that searches titles, addresses, reasons and tags, and one button for each collection. With tabs on top or at the bottom the ribbon stands beside the button of the Space, so it has one place in every layout. <strong>Ctrl+Shift+B</strong> opens the shelf too, also while everything is hidden. Enter opens the first tile found, the arrow keys move between the tiles, and Esc or a click elsewhere closes it. A tab dropped on the ribbon is saved. A right click keeps a bookmark in front, edits or deletes it. What stood in the bar of another browser comes first. A closed shelf takes no room. The shape of the shelf is <strong>Proposed</strong>.</p>
 <h3>The floating address bar</h3>
 <p><strong>Owner decision, 24 December 2026.</strong> In one column, clicking the address opens it large in the middle of the window. The column is too narrow to read or edit a long address.</p>
@@ -2470,7 +2517,7 @@ python3 checks/review.py
 </tbody>
 </table></div>
 <p>In the short row the tab in front keeps its title, and so do both halves of a split view in front. Every other tab is its icon, as wide as it is high, and a tab with sound keeps its button for it. With many tabs the row scrolls, and the arrow at its end opens the list of all of them. Used by hand in Windows on 26 December 2026. Sound and split views in the short row were seen in Firefox for Linux only.</p>
-<p>With everything in one column the choices are the column, the strip with the window buttons, or both. Hiding tab titles is not offered, because the address needs the width.</p>
+<p>With everything in one column, compact mode hides the column. Only when the window buttons are always visible does it hide their strip too. Hiding tab titles is not offered, because the address needs the width.</p>
 <p><strong>Bringing a bar back.</strong> It slides over the page, which never moves or resizes.</p>
 <ul>
 <li><strong>Order.</strong> A tab column slides in below a top bar that stays. If both are hidden and both come, the top bar lies over the column, so nothing ever covers the address.</li>
@@ -2488,7 +2535,7 @@ python3 checks/review.py
 <li>A notice, such as “this page wanted to open a new window”, stands above the page in every layout, as wide as the page, and is never hidden with a bar. The page, Home and forms make room for it. A film in full screen hides it, as in Firefox. Seen in Windows with tabs on top and with F11 on 26 December 2026.</li>
 <li>The list of downloads opens under its button in every layout. A hidden bar comes with it and stays until the list closes. When the button has no room, the list opens under the ». Seen in Windows with the button in the bar on 26 December 2026, the other places in Firefox for Linux only.</li>
 <li>A camera, microphone or screen recording indicator stays visible while a bar is hidden.</li>
-<li>The window buttons are always in a bar on top, and the top edge leads to them.</li>
+<li>The window buttons are always on top, and the top edge leads to them, or the corner in one column. While they are hidden Windows no longer looks for them on the page below, where it still took a click for Close until 26 December 2026.</li>
 <li>Setup shows hidden bars only while it asks about them. No website, theme or imported layout can turn it on.</li>
 </ul>
 <p>In a window narrower than 720 pixels, a tab column that is not hidden becomes the icon rail.</p>

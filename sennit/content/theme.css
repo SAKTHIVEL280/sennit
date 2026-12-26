@@ -214,6 +214,7 @@ body {
   }
 
   /* No bar is left above the page. */
+  &[sennit-corner],
   &[sennit-hide-bar]:is([sennit-edge="left"], [sennit-edge="right"], [sennit-edge="bottom"], [sennit-hide-tabs]) {
     --page-edge: var(--sennit-space-2);
   }
@@ -904,6 +905,11 @@ menuseparator[sennit-double] {
 
 :root[sennit][customizing][sennit-column] body > #customization-container {
   grid-row: 2 / -1;
+
+  :root[sennit-corner] & {
+    grid-row: 1 / -1;
+    margin-block-start: var(--sennit-space-2);
+  }
 }
 
 #customization-panel-container {
@@ -1525,6 +1531,13 @@ tab-split-view-wrapper[hidden] {
     box-shadow: var(--sennit-shadow-raised);
   }
 
+  /* The parts of one column throw one shadow, and none on each other. */
+  &[sennit-show-tabs][sennit-column] #nav-bar,
+  &[sennit-show-tabs][sennit-corner][sennit-edge="right"] #TabsToolbar {
+    box-shadow: var(--sennit-shadow-raised);
+    clip-path: inset(0 -24px);
+  }
+
   /* In one column both parts stay in the grid, so the tabs begin where the address ends. */
   &[sennit-column] {
     #nav-bar {
@@ -1558,12 +1571,188 @@ tab-split-view-wrapper[hidden] {
   pointer-events: none;
 }
 
-/* One column with a hidden strip: the page starts at the top and the strip slides over it. */
-:root[sennit][sennit-column][sennit-hide-bar] {
-  body > #browser > :not(#sidebar-container, #sidebar-launcher-splitter) {
-    grid-row: 1 / -1;
+/* One column without a strip: the page starts at the top. */
+:root[sennit][sennit-column]:is([sennit-hide-bar], [sennit-corner]) body > #browser > :not(#sidebar-container, #sidebar-launcher-splitter) {
+  grid-row: 1 / -1;
+}
+
+/* The window buttons in the corner: three dots stand for them, and the frame around the page brings them (window.js, inCorner).
+   Approved by the owner on 26 December 2026 in design/top-strip.html, with the place of every dot. */
+#sennit-corner,
+#sennit-away {
+  display: none;
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  z-index: 5;
+  pointer-events: none;
+
+  > i {
+    position: absolute;
+  }
+}
+
+:root[sennit][sennit-corner] {
+  #TabsToolbar {
+    grid-column: 1 / -1;
+    justify-self: end;
+    z-index: 4;
+    overflow: clip; /* Its round corner also cuts the background of Minimize. */
+    border-end-start-radius: var(--sennit-radius-card);
   }
 
+  /* Without a strip, the free ground of the column and the frame around the page move the window, and a double click makes it
+     large, as the free strip after the tabs does with tabs on top. Whatever can be clicked there stays a part of the page. */
+  #sidebar-container,
+  #tabbrowser-tabbox {
+    -moz-window-dragging: drag;
+  }
+
+  #tabbrowser-tabbox > *,
+  #sidebar-container :is(button, .tab-group-label-container, #pinned-tabs-container, #sennit-missed, #sennit-focus),
+  #tabbrowser-tabs[overflow] > #tabbrowser-arrowscrollbox {
+    -moz-window-dragging: no-drag;
+  }
+
+  /* On the right they stand above the column, as wide as it. */
+  &[sennit-edge="right"]:is([sennit-corner="column"], [sennit-show-tabs]) #TabsToolbar {
+    width: var(--sennit-side);
+    border-radius: 0;
+  }
+}
+
+:root[sennit][sennit-corner="dots"] {
+  --corner-move: transform var(--sennit-duration-moderate) var(--sennit-ease-out);
+
+  @media (prefers-reduced-motion: reduce) {
+    --corner-move: none;
+  }
+
+  #TabsToolbar {
+    transition: opacity var(--sennit-duration-fast) var(--sennit-ease-fade);
+
+    @media (forced-colors) {
+      outline: 1px solid CanvasText; /* as the page beside it */
+    }
+  }
+
+  &:not([sennit-show-bar], [sennit-edge="right"][sennit-show-tabs]) #TabsToolbar {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* The middle of each dot in pixels from the end and from the top of the window, and that of its button. */
+  &:not([inFullscreen], [inDOMFullscreen], [sennit-edge="right"][sennit-show-tabs]) body:not(:has(#toolbar-menubar:not([autohide][inactive], [collapsed]))) > #sennit-corner {
+    display: block;
+  }
+
+  #sennit-corner > i {
+    --x: 24;
+    --y: 4;
+    --to: 115;
+    inset-inline-end: calc(var(--x) * 1px - 2px);
+    inset-block-start: calc(var(--y) * 1px - 2px);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--sennit-color-text-muted);
+    transition: var(--corner-move), opacity var(--sennit-duration-fast) var(--sennit-ease-fade);
+
+    @media (forced-colors) {
+      forced-color-adjust: none; /* Or the background is the color of the window. */
+      background: CanvasText;
+    }
+
+    &:nth-child(2) {
+      --x: 6;
+      --y: 6;
+      --to: 69;
+    }
+
+    &:nth-child(3) {
+      --x: 4;
+      --y: 24;
+      --to: 23;
+    }
+  }
+
+  /* Each dot goes to its button and becomes it. */
+  &[sennit-show-bar] #sennit-corner > i {
+    --way: 1px;
+    opacity: 0;
+    transform: translate(calc((var(--x) - var(--to)) * var(--way)), calc(var(--strip-height) / 2 - var(--y) * 1px));
+
+    &:-moz-locale-dir(rtl) {
+      --way: -1px;
+    }
+  }
+}
+
+/* Windows keeps the place where each window button was last drawn (nsDisplayList.cpp, DealWithWindowsAppearanceHacks), and nothing
+   takes it back. So the page under a hidden bar still counted as Minimize, Maximize and Close there. While the buttons are away,
+   three stand-ins of one pixel in the corner have their places. The real ones are not visible then, so they are drawn anew. */
+#sennit-away > i {
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  width: 1px;
+  height: 1px;
+
+  &:nth-child(1) {
+    -moz-default-appearance: -moz-window-button-minimize;
+  }
+
+  &:nth-child(2) {
+    -moz-default-appearance: -moz-window-button-maximize;
+  }
+
+  &:nth-child(3) {
+    -moz-default-appearance: -moz-window-button-close;
+  }
+}
+
+:root[sennit]:is(
+    [sennit-corner="dots"]:not([sennit-show-bar], [sennit-edge="right"][sennit-show-tabs]),
+    [sennit-hide-bar]:not([sennit-edge="top"], [sennit-show-bar]),
+    [sennit-edge="top"][sennit-hide-tabs]:not([sennit-focus], [sennit-show-tabs], [sennit-show-bar])
+  ):not([sennit-column]:has(#toolbar-menubar:not([autohide], [collapsed]))) {
+  #sennit-away {
+    display: block;
+  }
+
+  .titlebar-buttonbox-container {
+    visibility: hidden;
+    transition: visibility var(--sennit-duration-base); /* It changes at the end, when the bar has left. */
+  }
+}
+
+/* The first time, a note says where they are. */
+#sennit-corner-note {
+  z-index: 5;
+  inset: calc(var(--strip-height) + var(--sennit-space-2)) var(--sennit-space-4) auto auto;
+  display: grid;
+  gap: var(--sennit-space-3);
+  width: 296px;
+  padding: var(--sennit-space-4);
+
+  &:-moz-locale-dir(rtl) {
+    inset-inline: var(--sennit-space-4) auto;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  b {
+    font-weight: var(--sennit-weight-strong);
+  }
+
+  :root:is([inFullscreen], [inDOMFullscreen], [customizing]) & {
+    display: none;
+  }
+}
+
+/* One column with a hidden strip slides over the page. */
+:root[sennit][sennit-column][sennit-hide-bar] {
   #TabsToolbar {
     position: relative;
     z-index: 4;

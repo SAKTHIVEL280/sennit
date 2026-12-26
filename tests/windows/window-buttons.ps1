@@ -1,0 +1,37 @@
+# What Windows takes each spot of the window for (WM_NCHITTEST), while the window buttons are hidden and while they are there.
+# Firefox tells Windows the place of a window button when it draws one and never takes it back, so a page under a hidden bar counted as Close.
+param([string]$Exe = 'C:\Program Files\Sennit\sennit.exe')
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type 'using System; using System.Runtime.InteropServices; public class Hit {
+  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l); }'
+[Hit]::SetProcessDPIAware() | Out-Null
+$name = [IO.Path]::GetFileNameWithoutExtension($Exe); $wide = [Windows.Forms.Screen]::PrimaryScreen.Bounds.Width; $failed = 0
+function Go($x, $y) { [Hit]::SetCursorPos($x, $y) | Out-Null; Start-Sleep -Milliseconds 1500 }
+function At($x, $y) { [Hit]::SendMessage($window, 0x84, [IntPtr]::Zero, [IntPtr](($y -shl 16) -bor $x)).ToInt32() }
+function Is($what, $got, $want) { if ("$got" -eq "$want") { "ok   $what" } else { $script:failed++; "FAIL $what`: got $got, wanted $want" } }
+$cases = @{
+  'corner'        = '{"edge":"left","address":"column"}', ($wide - 1), 0
+  'compact, bar'  = '{"edge":"left","compact":true}', 700, 0
+  'compact, top'  = '{"edge":"top","compact":true}', 700, 0
+  'strip, hidden' = '{"edge":"left","address":"column","buttons":"strip","compact":true}', 700, 0
+}
+foreach ($case in $cases.Keys) {
+  $layout, $x, $y = $cases[$case]; $folder = "$env:TEMP\buttons-$(Get-Random)"; New-Item -ItemType Directory $folder | Out-Null
+  Set-Content "$folder\user.js" "user_pref(`"sennit.layout`", $(ConvertTo-Json $layout));", 'user_pref("sennit.corner.told", true);', 'user_pref("browser.aboutwelcome.enabled", false);', 'user_pref("termsofuse.bypassNotification", true);' -Encoding ascii
+  $before = @(Get-Process $name -ErrorAction SilentlyContinue | ForEach-Object Id)
+  Start-Process $Exe "--no-remote --profile `"$folder`"" -WindowStyle Maximized; Start-Sleep 9
+  $process = Get-Process $name | Where-Object { $_.MainWindowHandle -ne 0 -and $_.Id -notin $before } | Select-Object -First 1; $window = $process.MainWindowHandle
+  [Hit]::ShowWindow($window, 3) | Out-Null; [Hit]::SetForegroundWindow($window) | Out-Null; Go 700 500
+  $page = { (115, 69, 23 | ForEach-Object { At ($wide - $_) 20 }) -join ' ' }
+  Is "$case`: never shown, the page is the page" (& $page) '1 1 1'
+  Go $x $y; Is "$case`: shown, Windows knows Minimize, Maximize and Close" (& $page) '8 9 20'
+  if ($case -eq 'corner') { Is "$case`: the corner itself is Close" (At ($wide - 1) 0) 20 }
+  Go 700 500; Is "$case`: hidden again, the page is the page" (& $page) '1 1 1'
+  Go $x $y; Is "$case`: shown a second time" (& $page) '8 9 20'
+  if ($case -eq 'corner') { Go 700 500; Is "$case`: the free ground of the column moves the window" (At 120 600) 2; Is "$case`: so does the frame above the page" (At 700 3) 2; Is "$case`: a page does not" (At 700 300) 1 }
+  Stop-Process -Id $process.Id -Force; Start-Sleep 1; Remove-Item $folder -Recurse -Force -ErrorAction SilentlyContinue
+}
+if ($failed) { "FAIL $failed"; exit 1 }
+'PASS Windows sees the window buttons only where they are'

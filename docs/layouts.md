@@ -45,7 +45,16 @@ These are the numbers of the approved [clickable design](../design/screens.html)
 
 **Proposed.** From top to bottom the column holds the navigation buttons and menu, the address, the Essentials, the Space’s name, its tabs and the row of Spaces.
 
-A thin strip on top of the page, as high as a button, holds the window buttons at its end.
+**The window buttons wait in the corner (owner decision, 26 December 2026).** A strip along the top only for three buttons was wasted room, so the page reaches the top now, with the same 8 pixels of frame around it as on the other sides. [The design](../design/top-strip.html) is number 2, “Only the corner”.
+
+- Three dots of 4 pixels stand around the corner of the page, their middles 24 and 4, 6 and 6, and 4 and 24 pixels from the end and the top of the window. The owner placed them by hand.
+- **Only the frame brings the buttons, never the page.** The frame does it 48 pixels along the top and 48 pixels down the side, so everything a page has in its corner can be clicked. They come at once, each dot goes to its button, and they leave 200 ms after the pointer.
+- The corner itself is Close, so a click thrown there closes the window.
+- The first time, a note beside the dots says where the buttons are, with **Got it** and **Always show them**.
+- **Sennit Settings → Address → Window buttons** and View → Layout offer **In the corner** (already selected) and **Always visible**, which brings the strip back.
+- With the spacing for touch the buttons are always visible, also in compact mode, because a finger has no pointer that finds a hidden corner.
+- With the column on the right they stand above it, as wide as the column, and nothing hides while the column is there.
+- **Proposed.** The window is moved by the free ground of the column and by the frame around the page, and a double click there makes it large, as with the free strip after the tabs when they are on top. In full screen there is no frame, so the last row of pixels at the corner brings the buttons.
 
 - **The address in the column (owner decision, 25 December 2026).** It shows only the site, as in Zen: `example.org` in place of `https://www.example.org/letters/2026?page=3`. A click, Ctrl+L or typing brings all of it, and resting the pointer on it shows it too. `http://` stays in front of a site that is not protected. Zen shows the whole address there. An address that is no website, such as `about:config`, stays whole.
 - If the site’s name alone is too long, its start is cut and its end stays, because the end says whose site it is.
@@ -55,10 +64,9 @@ A thin strip on top of the page, as high as a button, holds the window buttons a
 - The address field keeps Sennit’s own colors on every Space color.
 - Pick up here is an icon without words here, and the menu, prompts and site information open beside the column.
 - In a window narrower than 720 pixels the address returns to a bar on top and the tabs become the icon rail. The saved choice does not change.
-- Zen hides the window buttons until the pointer reaches the top edge. Sennit keeps them visible unless compact mode hides the strip they are in.
-- With the column on the right, the strip goes over it, and the same holds for the top bar when the address stands there.
+- With the column on the right and the buttons always visible, the strip goes over the column. The same holds for the top bar when the address stands there.
 
-**The X is in the corner (owner decision, 25 December 2026).** In every layout the window buttons end exactly where the window ends, so a pointer thrown into the corner closes the window. The menu, the buttons and the address share one flow, so none can cover another one.
+**The X is in the corner (owner decision, 25 December 2026).** In every layout the window buttons end exactly where the window ends, so a pointer thrown into the corner closes the window. In one column they come there when the pointer does. The menu, the buttons and the address share one flow, so none can cover another one.
 
 **No bookmarks bar (owner decision, 25 December 2026).** The owner does not want bookmarks to look like a bar across the top. A **ribbon** beside the Spaces opens the **shelf** instead: every bookmark as a tile in the color of its site, with a field that searches titles, addresses, reasons and tags, and one button for each collection. With tabs on top or at the bottom the ribbon stands beside the button of the Space, so it has one place in every layout. **Ctrl+Shift+B** opens the shelf too, also while everything is hidden. Enter opens the first tile found, the arrow keys move between the tiles, and Esc or a click elsewhere closes it. A tab dropped on the ribbon is saved. A right click keeps a bookmark in front, edits or deletes it. What stood in the bar of another browser comes first. A closed shelf takes no room. The shape of the shelf is **Proposed**.
 
@@ -102,7 +110,7 @@ Compact mode gives the space to the page. The person chooses what hides, as in [
 
 In the short row the tab in front keeps its title, and so do both halves of a split view in front. Every other tab is its icon, as wide as it is high, and a tab with sound keeps its button for it. With many tabs the row scrolls, and the arrow at its end opens the list of all of them. Used by hand in Windows on 26 December 2026. Sound and split views in the short row were seen in Firefox for Linux only.
 
-With everything in one column the choices are the column, the strip with the window buttons, or both. Hiding tab titles is not offered, because the address needs the width.
+With everything in one column, compact mode hides the column. Only when the window buttons are always visible does it hide their strip too. Hiding tab titles is not offered, because the address needs the width.
 
 **Bringing a bar back.** It slides over the page, which never moves or resizes.
 
@@ -121,7 +129,7 @@ With everything in one column the choices are the column, the strip with the win
 - A notice, such as “this page wanted to open a new window”, stands above the page in every layout, as wide as the page, and is never hidden with a bar. The page, Home and forms make room for it. A film in full screen hides it, as in Firefox. Seen in Windows with tabs on top and with F11 on 26 December 2026.
 - The list of downloads opens under its button in every layout. A hidden bar comes with it and stays until the list closes. When the button has no room, the list opens under the ». Seen in Windows with the button in the bar on 26 December 2026, the other places in Firefox for Linux only.
 - A camera, microphone or screen recording indicator stays visible while a bar is hidden.
-- The window buttons are always in a bar on top, and the top edge leads to them.
+- The window buttons are always on top, and the top edge leads to them, or the corner in one column. While they are hidden Windows no longer looks for them on the page below, where it still took a click for Close until 26 December 2026.
 - Setup shows hidden bars only while it asks about them. No website, theme or imported layout can turn it on.
 
 In a window narrower than 720 pixels, a tab column that is not hidden becomes the icon rail.

@@ -10,6 +10,7 @@ const PREF = "sennit.layout";
 const CHOICES = {
   edge: ["top", "bottom", "left", "right"],
   address: ["bar", "column"],
+  buttons: ["corner", "strip"],
   compact: [false, true],
   hide: ["both", "tabs", "bar", "titles"],
   spacing: ["comfortable", "dense", "touch"],
@@ -40,6 +41,7 @@ export const Layout = {
   MENU: [
     ["edge", "Tabs", { top: "On top", bottom: "At the bottom", left: "On the left", right: "On the right" }],
     ["address", "Address", { bar: "In a bar on top", column: "In the tab column" }],
+    ["buttons", "Window buttons", { corner: "In the corner", strip: "Always visible" }],
     ["hide", "Compact mode hides", { both: "Tabs and top bar", tabs: "Tabs", bar: "Top bar", titles: "Tab titles" }],
     ["floating", "Floating address bar", { column: "When room is short", always: "Always", never: "Never" }],
     ["corners", "Corners", { soft: "Soft", square: "Square", round: "Round" }],
@@ -126,6 +128,8 @@ export const Layout = {
         : layout.hide
       : "";
     const hideTabs = hide == "both" || hide == "tabs";
+    // With everything in the column only the window buttons are left on top. A finger has no pointer that finds a hidden corner.
+    const corner = column && layout.buttons == "corner" && layout.spacing != "touch";
     return {
       edge: layout.edge,
       side,
@@ -134,7 +138,9 @@ export const Layout = {
       rail: side && !hideTabs && (narrow || hide == "titles"),
       short: !side && !narrow && hide == "titles",
       hideTabs,
-      hideBar: hide == "both" || hide == "bar",
+      hideBar: (hide == "both" || hide == "bar") && !corner && !(column && layout.spacing == "touch"),
+      // On the right the column has room for the buttons above it, so nothing hides while it is there.
+      corner: corner ? (layout.edge == "right" && !hideTabs ? "column" : "dots") : "",
       width: layout.width,
       spacing: layout.spacing,
       corners: layout.corners,

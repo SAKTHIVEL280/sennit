@@ -218,7 +218,7 @@ Under the pointer a control gets a stronger ground, or a ring when its own color
 - Click targets are at least 24 × 24 px. In touch spacing they are at least 44 × 44 px.
 - Check every interface at 100%, 150% and 200% display scaling, in all four tab positions, with the address on top and in the column, and with compact mode on and off.
 - Use logical properties such as `margin-inline-start` so right-to-left languages work.
-- When space runs out, move optional controls into the overflow menu. The site address and window buttons always stay, unless the person hides the top bar with compact mode.
+- When space runs out, move optional controls into the overflow menu. The site address and window buttons always stay, unless the person hides the top bar with compact mode, or the window buttons wait in the corner of one column.
 
 ## Accessibility
 
@@ -236,7 +236,7 @@ Under the pointer a control gets a stronger ground, or a ring when its own color
 
 ## Protected surfaces
 
-The address, site identity, permission prompts, recording indicators, certificate warnings and window buttons use Firefox’s own behavior. Sennit may position the toolbar that contains them. Themes, widgets and imported layouts can never hide, cover, imitate or animate them. Only the person can hide the bar that holds them, with compact mode, under the conditions in [ADR 5](../adr/0005-compact-mode-may-hide-the-address.md). A prompt that needs an answer appears at once, without sliding.
+The address, site identity, permission prompts, recording indicators, certificate warnings and window buttons use Firefox’s own behavior. Sennit may position the toolbar that contains them. Themes, widgets and imported layouts can never hide, cover, imitate or animate them. Only the person can hide the bar that holds them, with compact mode, under the conditions in [ADR 5](../adr/0005-compact-mode-may-hide-the-address.md). One exception, decided by the owner on 26 December 2026: with everything in one column the window buttons wait behind three dots in the corner of the frame, and nothing of a page can bring, cover or imitate them there. A prompt that needs an answer appears at once, without sliding.
 
 ## Before you open a pull request
 

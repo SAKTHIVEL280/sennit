@@ -53,6 +53,7 @@ SETTINGS = {
     'devtools.console.stdout.chrome': True,
     'marionette.port': PORT,
     'remote.prefs.recommended': False,
+    'sennit.corner.told': True,  # The note would cover a part of the page. window-corner.js shows it.
     'sennit.layout': '{"edge":"left"}',
     'ui.prefersReducedMotion': 1,
     'ui.systemUsesDarkTheme': 0,

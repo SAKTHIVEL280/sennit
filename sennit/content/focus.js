@@ -68,7 +68,7 @@
         return layout;
       }
       const column = layout.side && !layout.narrow;
-      return { ...layout, focus: column ? "column" : "around", hideTabs: !column, hideBar: false, rail: false, short: false };
+      return { ...layout, focus: column ? "column" : "around", hideTabs: !column, hideBar: false, rail: false, short: false, corner: layout.corner && layout.edge == "right" ? "column" : layout.corner };
     },
 
     get inColumn() {

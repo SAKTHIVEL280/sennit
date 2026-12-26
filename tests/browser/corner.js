@@ -17,14 +17,16 @@ const covered = () => {
   const hit = all.flatMap(([a, p], i) => all.slice(i + 1).filter(([, q]) => p[0] < q[2] - 1 && q[0] < p[2] - 1 && p[1] < q[3] - 1 && q[1] < p[3] - 1).map(([b]) => `${a} and ${b}`));
   return [...hit, ...all.filter(([a, r]) => r[0] < 0 || r[2] > innerWidth || (/-button$/.test(a) && (r[0] < bar[0] || r[2] > bar[2]))).map(([a]) => `${a} is cut`)];
 };
+/** With everything in the column the buttons come when the pointer goes into the corner. */
+const go = async () => { if (gSennit.now.corner == "dots") { point(640, 400); await wait(400); point(innerWidth - 1, 0); await wait(250); } };
 gBrowser.selectedTab = await open("Reading");
 const C = CustomizableUI, more = ["library-button", "bookmarks-menu-button", "history-panelmenu", "screenshot-button"];
 const layouts = [];
-for (const edge of ["left", "right", "top", "bottom"]) for (const address of ["left", "right"].includes(edge) ? ["bar", "column"] : ["bar"]) for (const bookmarks of [false, true]) layouts.push({ edge, address, bookmarks });
+for (const edge of ["left", "right", "top", "bottom"]) for (const address of ["left", "right"].includes(edge) ? ["bar", "column"] : ["bar"]) for (const bookmarks of [false, true]) layouts.push({ edge, address, bookmarks, ...(address == "column" && { buttons: bookmarks ? "strip" : "corner" }) });
 const column = layouts.filter(l => l.address == "column");
 const every = async (tag, some = layouts) => {
   for (const now of some) for (const width of now.address == "column" ? [200, 256] : [200]) for (const spacing of ["comfortable", "touch"]) {
-    await layout({ ...now, width, spacing }, 1280, 800);
+    await layout({ ...now, width, spacing }, 1280, 800); await go();
     const name = `${tag}: ${Object.values(now).join(" ")} ${width} ${spacing}`;
     is(`${name}: the X is in the corner`, inCorner(), true);
     is(`${name}: nothing covers a button`, covered(), []);
@@ -40,12 +42,12 @@ for (const now of column) {
   await layout({ ...now, compact: true }, 1280, 800); gBrowser.selectedBrowser.focus(); point(640, 400); await wait(3500);
   const name = `compact: ${Object.values(now).join(" ")}`;
   is(`${name}: only the page is there`, inCorner(), false);
-  point(640, 0); await wait(600);
+  point(gSennit.now.corner ? innerWidth - 1 : 640, 0); await wait(600);
   is(`${name}: the top edge brings the X`, inCorner(), true); await picture(`corner-compact-${Object.values(now).join("-")}`);
 }
 // Focus takes the tabs away, not the way to close the window. Seen in Windows on 26 December 2026.
 for (const [now, wide] of [...layouts.filter(l => !l.bookmarks).map(l => [l, 1280]), [{ edge: "left", address: "bar" }, 620], [{ edge: "top", address: "bar" }, 620]]) {
-  await layout(now, wide, 800); gSennit.focus.start({ text: "Write the methods section", what: "page", minutes: 0, sites: [] }); await wait(600);
+  await layout(now, wide, 800); gSennit.focus.start({ text: "Write the methods section", what: "page", minutes: 0, sites: [] }); await wait(600); await go();
   const name = `focus: ${now.edge} ${now.address} ${wide}`;
   is(`${name}: the X is in the corner`, [inCorner(), [...document.querySelectorAll(".titlebar-close")].filter(e => e.checkVisibility() && e.getBoundingClientRect().bottom > 0).length], [true, 1]);
   is(`${name}: nothing covers a button`, covered(), []); await picture(`corner-focus-${now.edge}-${now.address}-${wide}`);

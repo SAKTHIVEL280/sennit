@@ -263,6 +263,7 @@
       return [
         group(
           side && drawnOne("address", ["", "", ""]),
+          side && Layout.get().address == "column" && one("buttons", Layout.get().spacing == "touch" ? "With the spacing for touch they are always visible." : "In the corner, three dots stand for them and the page gets the room."),
           one("floating", "Click the address and it opens large in the middle of the window."),
           tick("home", "Home button", !!CustomizableUI.getPlacementOfWidget(HOME), setButton(HOME)),
           tick("pick-up", "Pick up here button", !!CustomizableUI.getPlacementOfWidget(PICK_UP), setButton(PICK_UP))

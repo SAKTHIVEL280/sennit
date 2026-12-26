@@ -11,6 +11,11 @@ var gSennit = {
   OPEN_DELAY: 120,
   pointer: [-9, -9], // outside the window
   CLOSE_DELAY: 300,
+  /** The same for the window buttons in the corner, which open at once. */
+  CORNER_DELAY: 200,
+  /** How far the corner reaches along both edges, and how deep: the frame around the page (theme.css, --page-edge). */
+  CORNER: { reach: 48, depth: 8 },
+  CORNER_TOLD: "sennit.corner.told",
   /** How long the address shows after the page changed while its bar is hidden. */
   ADDRESS_TIME: 1600,
 
@@ -48,6 +53,7 @@ var gSennit = {
     this.addFindButton();
     this.hideFirefoxTools();
     this.private.init();
+    this.addCorner();
     this.apply();
     this.watchEdges();
     this.watchEssentials();
@@ -125,6 +131,7 @@ var gSennit = {
     set("sennit-short", now.short);
     set("sennit-hide-tabs", now.hideTabs);
     set("sennit-hide-bar", now.hideBar);
+    set("sennit-corner", now.corner);
     set("sennit-floating", now.floating);
     set("sennit-corners", now.corners == "soft" ? "" : now.corners);
     set("sennit-density", now.spacing == "comfortable" ? "" : now.spacing);
@@ -145,6 +152,7 @@ var gSennit = {
     for (const side of ["tabs", "bar"]) {
       this.show(side, false);
     }
+    this.tellCorner();
     this.fitButtons();
     if (edge) {
       this.address.renew(); // Not the first time, when no address is there yet. Moving the field takes the emphasis off the domain.
@@ -464,13 +472,14 @@ var gSennit = {
           this.now.side ? "sidebar-container" : "TabsToolbar"
         ),
         ...(this.now.column ? [document.getElementById("nav-bar")] : []),
+        ...(this.now.corner && this.now.edge == "right" ? [document.getElementById("TabsToolbar")] : []), // the buttons above it
       ];
     }
     return [document.getElementById(this.now.column ? "TabsToolbar" : "nav-bar")];
   },
 
   isHidden(side) {
-    return side == "tabs" ? this.now.hideTabs : this.now.hideBar;
+    return side == "tabs" ? this.now.hideTabs : this.now.hideBar || this.now.corner == "dots";
   },
 
   isShown(side) {
@@ -520,7 +529,7 @@ var gSennit = {
   },
 
   /** Closes a bar after a wait, unless it is in use. Then it asks again. */
-  leave(side, wait = this.CLOSE_DELAY) {
+  leave(side, wait = side == "bar" && this.now.corner ? this.CORNER_DELAY : this.CLOSE_DELAY) {
     clearTimeout(this.timers[side]);
     this.timers[side] = setTimeout(() => {
       if (this.isHeld(side) || this.pointerIn(side)) {
@@ -534,6 +543,9 @@ var gSennit = {
   /** Asks for the place, because :hover does not notice a bar that slides under a pointer that is held still. */
   pointerIn(side) {
     const [x, y] = this.pointer;
+    if (side == "bar" && this.now.corner == "dots" && this.inCorner(x, y)) {
+      return true;
+    }
     // The way from the top edge to the bar leads over the tabs, if they stand there.
     const way = side == "bar" && this.now.edge == "top" ? [document.getElementById("TabsToolbar")] : [];
     return [...this.parts(side), ...way].some(part => {
@@ -548,8 +560,19 @@ var gSennit = {
     return side && this.root.matches(":-moz-locale-dir(rtl)") ? { left: "right", right: "left" }[edge] : edge;
   },
 
+  /** Only the frame around the page belongs to the corner, never the page (owner decision, 26 December 2026). In full screen there is no frame, only the edge. */
+  inCorner(x, y) {
+    const { reach, depth } = this.CORNER;
+    const deep = this.root.hasAttribute("inFullscreen") ? 1 : depth;
+    const across = window.RTL_UI ? x : window.innerWidth - 1 - x;
+    return across >= 0 && y >= 0 && across < reach && y < reach && (across < deep || y < deep);
+  },
+
   /** @returns {string} the bar whose edge the pointer touches, or an empty text */
   edgeAt(x, y) {
+    if (this.now.corner == "dots" && this.inCorner(x, y)) {
+      return "bar";
+    }
     // Around a window that is not maximized Windows takes the pointer for changing its size, 8 px deep at the top.
     const loose = window.windowState == window.STATE_NORMAL;
     const near = {
@@ -569,19 +592,30 @@ var gSennit = {
 
   watchEdges() {
     let waiting = "";
+    const inside = {};
     const open = (x, y) => {
       this.pointer = [x, y];
+      for (const bar of ["tabs", "bar"]) {
+        const now = this.isShown(bar) && this.pointerIn(bar);
+        if (inside[bar] && !now) {
+          this.leave(bar); // The whole wait begins when the pointer leaves.
+        }
+        inside[bar] = now;
+      }
       const side = this.edgeAt(x, y);
       if (side == waiting) {
         return;
       }
       waiting = side;
       clearTimeout(this.timers.open);
-      if (side) {
-        this.timers.open = setTimeout(() => {
-          this.show(side, true);
-          this.leave(side);
-        }, this.OPEN_DELAY);
+      const come = () => {
+        this.show(side, true);
+        this.leave(side);
+      };
+      if (side == "bar" && this.now.corner) {
+        come(); // A click thrown into the corner follows at once, and is Close.
+      } else if (side) {
+        this.timers.open = setTimeout(come, this.OPEN_DELAY);
       }
     };
     window.addEventListener("mousemove", e => open(e.clientX, e.clientY), true);
@@ -616,6 +650,39 @@ var gSennit = {
       },
       true
     );
+  },
+
+  /** The three dots that stand for the window buttons, and what tells Windows that these are away (theme.css). */
+  addCorner() {
+    const three = id => this.h("div", { id, "aria-hidden": "true" }, this.h("i"), this.h("i"), this.h("i"));
+    document.body.append(three("sennit-corner"), three("sennit-away"));
+    const tell = () => this.tellCorner();
+    Services.prefs.addObserver(this.CORNER_TOLD, tell);
+    window.addEventListener("unload", () => Services.prefs.removeObserver(this.CORNER_TOLD, tell), { once: true });
+  },
+
+  /** The first time, a note says where the window buttons are. It stays until it is answered, in one window for all. */
+  tellCorner() {
+    const { h } = this;
+    const { button } = this.controls;
+    const note = document.getElementById("sennit-corner-note");
+    if (this.now.corner != "dots" || this.now.focus || Services.prefs.getBoolPref(this.CORNER_TOLD, false)) {
+      note?.remove();
+    } else if (!note) {
+      const told = () => Services.prefs.setBoolPref(this.CORNER_TOLD, true);
+      const strip = () => {
+        told();
+        this.Layout.set({ buttons: "strip" });
+      };
+      const element = h(
+        "div",
+        { id: "sennit-corner-note", class: "sennit-pop", role: "status", onkeydown: event => event.key == "Escape" && told() },
+        h("p", {}, h("b", {}, "The window buttons are in this corner."), " Go to the three dots, or throw the pointer into the corner."),
+        h("div", { class: "sennit-row" }, button("told", "Got it", told, { class: "sennit-button main" }), button("strip", "Always show them", strip))
+      );
+      document.body.append(element);
+      this.fade(element);
+    }
   },
 
   /** While the address is hidden, it appears whenever the page changes to another site or tab. */
@@ -818,7 +885,7 @@ var gSennit = {
     for (const [name, label, values] of this.Layout.MENU) {
       const menu = document.createXULElement("menu");
       menu.setAttribute("label", label);
-      menu.disabled = name == "address" && !side;
+      menu.disabled = (name == "address" && !side) || (name == "buttons" && !(side && layout.address == "column"));
       const inner = document.createXULElement("menupopup");
       for (const [value, text] of Object.entries(values)) {
         const impossible =

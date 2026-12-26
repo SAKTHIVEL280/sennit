@@ -6,7 +6,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
-- Three clickable designs for the empty strip along the top when everything stands in the tab column, in `design/top-strip.html`. Nothing of it is built yet. (LAY-10)
+- With everything in the tab column the page reaches the top. The window buttons wait behind three dots in the corner and come as soon as the pointer is on the frame there, never from the page. A note says so the first time, and **Always visible** keeps the strip. With the spacing for touch they are always visible. (LAY-10)
+- Three clickable designs for the empty strip along the top when everything stands in the tab column, in `design/top-strip.html`. The owner chose the second. (LAY-10)
 - Separate profiles, for example for work and for the family: each has its own bookmarks, notes, passwords and Spaces, and its name stands on its windows. Deleting one first counts what will be gone. Seen in Windows. (SPC-07)
 - Focus: only what belongs to the work, with the time and a way out always in view. It asks before sites you name, and its end brings back the window as it was. Seen in Windows. (FOC-01, FOC-02, FOC-03)
 - Your day: a board of hours for today and tomorrow or a week, with time blocks and reminders. Blocks move by mouse or arrow keys, and two at the same time say so. Seen in Windows. (TIM-04)
@@ -107,6 +108,9 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 ### Fixed
 
 - Settings and Customize belong to the Space in front. Settings in the background could show another Space after something was saved, until it was reloaded, and a color picked there went to the wrong Space. Asking for Settings, Downloads or Extensions no longer jumps to another Space where that page was open: it comes to you. (SPC-01, CUS-10)
+- While the window buttons are hidden, Windows no longer looks for them on the page. In compact mode a click in the upper corner of a page still counted as one on Close, Maximize or Minimize there. (LAY-09)
+- A hidden column throws one shadow along its whole height when it comes, not only beside the tabs. (LAY-09)
+- A hidden bar stays the whole 300 ms after the pointer left it. It could leave at once. (LAY-09)
 - Saving the form of a Space or a container writes only what was changed in it. What another window changed meanwhile stays, and one that was deleted meanwhile is not called changed. (SPC-01, SPC-02)
 - A form stays open, with its words, while something is saved elsewhere, for example in a second window. The same holds for a color code that is half typed in Settings or Customize. (SPC-01, ENG-02)
 - A click beside a note, a task or the address field takes the cursor and its ring away. Escape closes every form also after a click on its words. Forms and small windows leave with the page they belong to. (DSN-02)
