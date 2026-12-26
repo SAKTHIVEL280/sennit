@@ -503,13 +503,14 @@ if (gSennit.library.store) {
     return days == 0 ? "Saved today" : days == -1 ? "Saved yesterday" : `Saved on ${format(day, { day: "numeric", month: "long", year })}`;
   };
 
-  /** Shows the pages that are open in this Space already with the same login, and opens the others beside them. */
-  const pickUp = pages => {
+  /** Shows the pages that are open in this Space already with the same login, opens the others beside them, and brings the note of the step. */
+  const pickUp = (step, pages) => {
     const all = pages.map(({ url, ...page }) => ({ url, userContextId: gSennit.bookmarks.loginsOf(page) }));
     const find = ({ url, userContextId }) => gBrowser.visibleTabs.find(tab => tab.linkedBrowser.currentURI.spec == url && tab.userContextId == userContextId);
     if (OpenInTabsUtils.confirmOpenInTabs(all.filter(page => !find(page)).length, window)) {
       const tabs = all.map(page => find(page) ?? gBrowser.addTrustedTab(page.url, { userContextId: page.userContextId }));
       gBrowser.selectedTab = tabs[0];
+      gSennit.note.start(step, pages, tabs);
     }
   };
 
@@ -553,7 +554,7 @@ if (gSennit.library.store) {
           h(
             "div",
             { class: `sennit-row${drawn ? " beside" : ""}` },
-            pages.length > 0 && button("open", open, () => pickUp(pages), { class: "sennit-button main" }),
+            pages.length > 0 && button("open", open, () => pickUp(step, pages), { class: "sennit-button main" }),
             button("done", "Mark done", done),
             others > 0 && button("turn", `Show another (${others})`, turn)
           ),

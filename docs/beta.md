@@ -150,7 +150,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | BKM-03 | Local search across titles, notes and tags | No search text leaves the computer | In progress |
 | BKM-04 | Duplicate handling, import and export | A round trip preserves folders, order and notes | In progress |
 | PUH-01 | [Pick up here](identity.md) | The source and next step reappear together after restart | In progress |
-| PUH-02 | Reopen a check, return to a question, compare two sources | Each action has its safe fallback | Not started |
+| PUH-02 | Reopen a check, return to a question, compare two sources | Each action has its safe fallback | In progress |
 | PUH-03 | Home card for the next step | Hiding the card keeps the bookmark | In progress |
 | PUH-04 | [Pick up here for several tabs](design.md) | A failed save never closes a tab | In progress |
 
@@ -283,13 +283,13 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | In one column they stay visible in a thin strip on top, unlike in Zen | Proposed |
 | With the floating address bar a new tab begins with its address and comes into being with Enter, as in Zen | Decided by the owner on 25 December 2026 |
 | The floating address bar is used only in one column unless the person chooses otherwise | Proposed |
-| How [separate profiles](product.md) look: doors, a name on the window, or a stack of windows in Settings. See the [clickable page](../design/profiles.html). | Waits for the owner. Recommended: the name on the window |
-| How a next step comes back when two pages are compared, a check is reopened or a question is taken up again: one line above the page, a note beside it, or the pages on a table of Sennit’s own. See the [clickable page](../design/coming-back.html). | Waits for the owner. Recommended: one line |
+| How [separate profiles](product.md) look: doors, a name on the window, or a stack of windows in Settings. See the [clickable page](../design/profiles.html). | Decided by the owner on 26 December 2026: the name on the window, with tabs on every side |
+| How a next step comes back when two pages are compared, a check is reopened or a question is taken up again: one line above the page, a note beside it, or the pages on a table of Sennit’s own. See the [clickable page](../design/coming-back.html). | Decided by the owner on 26 December 2026: the note beside the page |
 | How Sennit asks which tabs to close after saving: on the tabs, in a small list, or as pictures. Same page, “Close tabs”. | Waits for the owner. Recommended: the small list |
-| How a reminder is set: ready times with one click, one typed sentence, or a place on the hours of a day. See the [clickable page](../design/reminders.html). | Waits for the owner. Recommended: ready times. The sentence must be taught every language of the interface. |
-| How the day and the week look: a list with what is next in large letters, a list beside the page, or a board of hours. Same page, “Your day”. | Waits for the owner. Recommended: the board, because two things at once are seen without reading |
-| Where missed reminders wait: in the tab column, on Home, or in a small list under the bell. Same page, “Missed”. | Waits for the owner. Recommended: the small list, because it works with tabs on every side |
-| How Focus mode looks: one line above the page, a tab column with only what belongs to the work, or a page whose surroundings fill as time passes. See the [clickable page](../design/focus.html), with the start, a distraction, a call and the end. | Waits for the owner. Recommended: one line, because it works with tabs on every side and leaves the page the most room |
+| How a reminder is set: ready times with one click, one typed sentence, or a place on the hours of a day. See the [clickable page](../design/reminders.html). | Left to the agent by the owner on 26 December 2026: ready times with one click |
+| How the day and the week look: a list with what is next in large letters, a list beside the page, or a board of hours. Same page, “Your day”. | Decided by the owner on 26 December 2026: the board |
+| Where missed reminders wait: in the tab column, on Home, or in a small list under the bell. Same page, “Missed”. | Decided by the owner on 26 December 2026: in the tab column with tabs on the left or right, and the small list with tabs on top or at the bottom |
+| How Focus mode looks: one line above the page, a tab column with only what belongs to the work, or a page whose surroundings fill as time passes. See the [clickable page](../design/focus.html), with the start, a distraction, a call and the end. | Decided by the owner on 26 December 2026: the short column with tabs on the left or right, and the surroundings that fill with tabs on top or at the bottom. The one line was refused. |
 | Bookmarks open as a shelf of tiles from a ribbon beside the Spaces | Proposed, built on 25 December 2026 |
 | Firefox’s bookmarks and screens never overlap with Sennit’s. There is [one of each](engineering/architecture.md). | Decided by the owner |
 | Firefox keeps the bookmarks and Sennit’s library adds the reason, collections and next step | Chosen by the agent to meet the row above |

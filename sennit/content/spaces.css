@@ -286,6 +286,201 @@
   }
 }
 
+/* Coming back to a next step: its note stands beside its pages, or under them when there is little room (theme.css). */
+#sennit-note {
+  position: relative;
+  /* Firefox lifts the area of the page and gives it a new order when the tabs change sides. Both would cover the note. */
+  z-index: var(--browser-area-z-index-tabbox);
+  order: 99 !important; /* browser-sidebar.js writes one on every element here. */
+  grid-column: 4;
+  justify-self: right;
+  align-self: stretch;
+  box-sizing: border-box;
+  width: var(--note);
+  min-height: 0;
+  margin: var(--page-top) var(--page-rim) var(--page-low) 0;
+  border-radius: var(--sennit-radius-card);
+  box-shadow: none;
+  overflow: clip;
+
+  &[hidden],
+  :root:is([inFullscreen], [inDOMFullscreen]) & {
+    display: none;
+  }
+
+  :root[sennit-note="below"] & {
+    align-self: end;
+    justify-self: stretch;
+    width: auto;
+    height: var(--note-low);
+    margin-inline: var(--page-start) var(--page-rim);
+  }
+
+  > .slip {
+    box-sizing: border-box;
+    height: 100%;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sennit-color-control-border) transparent;
+    background: inherit;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sennit-space-4);
+    padding: var(--sennit-space-6) var(--sennit-space-6) 0;
+
+    > * {
+      flex: none;
+    }
+  }
+
+  h2 {
+    margin: 0;
+    font: var(--sennit-weight-statement) var(--sennit-text-title) / var(--sennit-line-title) var(--sennit-font-display);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+
+    &.long {
+      font: var(--sennit-weight-strong) var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
+    }
+  }
+
+  .state {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  .state:empty,
+  .sides:empty {
+    display: none;
+  }
+
+  .cut {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .sides {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sennit-space-2);
+
+    > button {
+      padding-inline: var(--sennit-space-2);
+    }
+
+    > [aria-pressed="true"] {
+      background: var(--sennit-color-action-soft);
+    }
+  }
+
+  .name {
+    font-weight: var(--sennit-weight-strong);
+  }
+
+  .slip > .answer {
+    flex: 1 0 auto;
+    display: grid;
+    grid-template-rows: auto minmax(120px, 1fr);
+    gap: 6px;
+  }
+
+  textarea {
+    resize: none;
+  }
+
+  .compare,
+  .points {
+    display: grid;
+    gap: var(--sennit-space-4);
+  }
+
+  .points:empty {
+    display: none;
+  }
+
+  .names,
+  .points > section {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sennit-space-1) var(--sennit-space-2);
+  }
+
+  /* The switch between the pages stands over the same two columns with the same names. */
+  .sides:not(:empty) ~ .compare > .names {
+    display: none;
+  }
+
+  .names {
+    padding-inline-start: 11px; /* on the line of the words in the fields */
+    column-gap: 19px;
+    color: var(--sennit-color-text-muted);
+  }
+
+  .points > section {
+    align-items: center;
+
+    > b {
+      font-weight: var(--sennit-weight-strong);
+    }
+
+    > .close {
+      justify-self: end;
+      appearance: none;
+      padding: 0;
+      border: 0;
+      border-radius: var(--sennit-radius-control);
+      background-color: transparent;
+      background-image: url("chrome://global/skin/icons/close.svg");
+      color: var(--sennit-color-text-muted);
+      transition: background-color var(--sennit-duration-fast) var(--sennit-ease-fade);
+
+      &:hover {
+        background-color: var(--sennit-color-hover);
+        color: var(--sennit-color-text);
+      }
+
+      &:focus-visible {
+        outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
+        outline-offset: -2px;
+      }
+    }
+  }
+
+  .sennit-row {
+    position: sticky;
+    bottom: 0;
+    margin-block-start: auto;
+    padding-block: var(--sennit-space-4) var(--sennit-space-6);
+    background: inherit;
+  }
+
+  /* Under the page it is wide and low, so the answer stands beside the words. */
+  :root[sennit-note="below"] & > .slip {
+    display: grid;
+    grid-template: repeat(3, auto) minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
+    gap: var(--sennit-space-2) var(--sennit-space-6);
+    padding-block-start: var(--sennit-space-4);
+
+    > * {
+      grid-column: 1;
+    }
+
+    > .sennit-row {
+      grid-row: 4;
+      align-self: end;
+      padding-block-end: var(--sennit-space-4);
+    }
+
+    > :is(.answer, .compare) {
+      grid-area: 1 / 2 / -1 / 3;
+      align-content: start;
+      padding-block-end: var(--sennit-space-4);
+    }
+  }
+}
+
 #sennit-next {
   inset: auto;
   width: 400px;
@@ -562,7 +757,8 @@
 
 .sennit-more,
 .sennit-add,
-#sennit-message > .close {
+#sennit-message > .close,
+#sennit-note .close {
   flex: none;
   width: var(--sennit-control-height);
   height: var(--sennit-control-height);
@@ -716,11 +912,11 @@
 
 #sennit-message {
   position: absolute;
-  inset-block-end: var(--sennit-space-4);
-  inset-inline: 0;
+  /* In the middle of the page, also when a note takes some of its room */
+  inset: auto var(--page-end) calc(var(--page-bottom) + var(--sennit-space-2)) var(--page-start);
   margin-inline: auto;
   width: fit-content;
-  max-width: calc(100% - 2 * var(--sennit-space-4));
+  max-width: calc(100% - var(--page-start) - var(--page-end) - 2 * var(--sennit-space-2));
   z-index: 9;
   display: flex;
   align-items: center;

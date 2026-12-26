@@ -22,6 +22,7 @@ browser.jar:
     content/browser/sennit/address.js   (content/address.js)
     content/browser/sennit/peek.css     (content/peek.css)
     content/browser/sennit/peek.js      (content/peek.js)
+    content/browser/sennit/note.js      (content/note.js)
     content/browser/sennit/pick-up.js   (content/pick-up.js)
     content/browser/sennit/pick-up.svg  (content/pick-up.svg)
     content/browser/sennit/private.js   (content/private.js)

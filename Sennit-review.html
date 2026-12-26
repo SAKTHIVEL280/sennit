@@ -880,7 +880,7 @@ python3 checks/review.py
 <td>PUH-02</td>
 <td>Reopen a check, return to a question, compare two sources</td>
 <td>Each action has its safe fallback</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 <tr>
 <td>PUH-03</td>
@@ -1423,11 +1423,11 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>How <a href="#product">separate profiles</a> look: doors, a name on the window, or a stack of windows in Settings. See the clickable page.</td>
-<td>Waits for the owner. Recommended: the name on the window</td>
+<td>Decided by the owner on 26 December 2026: the name on the window, with tabs on every side</td>
 </tr>
 <tr>
 <td>How a next step comes back when two pages are compared, a check is reopened or a question is taken up again: one line above the page, a note beside it, or the pages on a table of Sennit’s own. See the clickable page.</td>
-<td>Waits for the owner. Recommended: one line</td>
+<td>Decided by the owner on 26 December 2026: the note beside the page</td>
 </tr>
 <tr>
 <td>How Sennit asks which tabs to close after saving: on the tabs, in a small list, or as pictures. Same page, “Close tabs”.</td>
@@ -1435,19 +1435,19 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>How a reminder is set: ready times with one click, one typed sentence, or a place on the hours of a day. See the clickable page.</td>
-<td>Waits for the owner. Recommended: ready times. The sentence must be taught every language of the interface.</td>
+<td>Left to the agent by the owner on 26 December 2026: ready times with one click</td>
 </tr>
 <tr>
 <td>How the day and the week look: a list with what is next in large letters, a list beside the page, or a board of hours. Same page, “Your day”.</td>
-<td>Waits for the owner. Recommended: the board, because two things at once are seen without reading</td>
+<td>Decided by the owner on 26 December 2026: the board</td>
 </tr>
 <tr>
 <td>Where missed reminders wait: in the tab column, on Home, or in a small list under the bell. Same page, “Missed”.</td>
-<td>Waits for the owner. Recommended: the small list, because it works with tabs on every side</td>
+<td>Decided by the owner on 26 December 2026: in the tab column with tabs on the left or right, and the small list with tabs on top or at the bottom</td>
 </tr>
 <tr>
 <td>How Focus mode looks: one line above the page, a tab column with only what belongs to the work, or a page whose surroundings fill as time passes. See the clickable page, with the start, a distraction, a call and the end.</td>
-<td>Waits for the owner. Recommended: one line, because it works with tabs on every side and leaves the page the most room</td>
+<td>Decided by the owner on 26 December 2026: the short column with tabs on the left or right, and the surroundings that fill with tabs on top or at the bottom. The one line was refused.</td>
 </tr>
 <tr>
 <td>Bookmarks open as a shelf of tiles from a ribbon beside the Spaces</td>
@@ -2024,7 +2024,7 @@ python3 checks/review.py
 <p>A developer can use the same control on a bug report to save a failing viewport width and the expected result. A student can leave a question on a paragraph and return to the source. People can write their own instruction or keep a suggested one. Preserve the visible source alongside the next step. The suggested next action changes with the work.</p>
 <p><strong>Interaction rule.</strong> Use a single bookmark record for the source, an optional next step for intent and a small, typed action for the return. A simple bookmark still takes one action. No required project, folder, date or generated summary. Saving never closes the current tab. Existing <a href="#design">saved sets</a> become a way to attach several links to this record. Do not create another inbox.</p>
 <p><strong>Visual identity.</strong> Use a continuous line with two open endpoints beside the words “Pick up here”. The first endpoint marks the source. The second marks the next action. Reuse it in the bookmark editor, Home and search results. Keep the text label available at every scale. A monochrome version and explicit state text must work without color or motion. Avoid adopting another browser’s signature sidebar geometry. Test recognition with the name and logo hidden.</p>
-<p><strong>Built so far.</strong> The button beside the address and the entry in the menu open a small form. It asks “What will you do next?” and offers the other pages of the same tab group. In the menu of a tab the same entry saves all chosen tabs together, with the clicked one first. Enter saves, and Undo takes back the step and every bookmark it made. When saving fails, the words stay in the form and nothing is left behind. With Peek open it saves the page in Peek. Home shows the step with its pages, also after a restart. Private windows have neither the button nor the entry. <strong>Compare</strong> and a kept result such as a failing width are not built (PUH-02), nor the <a href="#design">review of tabs to close</a> after saving (PUH-04). Sennit never closes a tab here. Three clickable designs for both wait for the owner. Fields for answers are new in the note and the table, so choosing one of those also adds them to PUH-02. Seen in Firefox for Linux, not yet in Windows.</p>
+<p><strong>Built so far.</strong> The button beside the address and the entry in the menu open a small form. It asks “What will you do next?” and offers the other pages of the same tab group. In the menu of a tab the same entry saves all chosen tabs together, with the clicked one first. Enter saves, and Undo takes back the step and every bookmark it made. When saving fails, the words stay in the form and nothing is left behind. With Peek open it saves the page in Peek. Home shows the step with its pages, also after a restart. Private windows have neither the button nor the entry. Opening a step from Home brings its words back in a note beside the page, the second design, which the owner chose on 26 December 2026. The answer is written there and saves itself. With two pages they stand beside each other, and the note lists what to compare, with an answer for each. A window under 1240 pixels shows one page at a time with a switch, and a page with less than 440 pixels beside the note has it underneath. A page that does not open is named, and its address stays saved. The note belongs to the tabs of its step: it is not there in other tabs, in full screen or after a restart, when Home opens it again. If another window changed the answer, both texts stay and the note says so. Reopening a check at its saved width and finding marked words again are not built yet (PUH-02), nor the <a href="#design">review of tabs to close</a> after saving, whose look waits for the owner (PUH-04). Sennit never closes a tab here. Seen in Firefox for Linux, not yet in Windows.</p>
 <h2>What other products and studies change about the proposal</h2>
 <div><table>
 <thead>
@@ -2726,7 +2726,7 @@ python3 checks/review.py
 <p><a href="https://docs.zen-browser.app/user-manual/workspaces">Zen’s workspace model</a> and <a href="https://www.reddit.com/r/zen_browser/comments/1ik4gej">reports of missing or unexpected pins across windows</a> illustrate why these rules need to be visible. <a href="https://support.mozilla.org/en-US/kb/how-use-firefox-containers">Firefox containers</a> provide a precedent for using different logins. Spaces alone confer no privacy boundary. A shared Windows account is unsuitable for keeping secrets from someone with access to that account.</p>
 <h3>Separate profiles</h3>
 <p><strong>Proposed, 26 December 2026.</strong> Sennit uses Firefox’s profiles, because each has a folder of its own. In a trial in Firefox for Linux the second profile found no page, bookmark, login or Space of the first, and no file it wrote named them. This says nothing about Windows yet.</p>
-<p>A profile shows only the name, icon and color of the others, never what they keep. It is therefore edited and deleted in its own window, after a list of what will be gone. The three designs follow these rules, and the owner chooses one before it is built.</p>
+<p>A profile shows only the name, icon and color of the others, never what they keep. It is therefore edited and deleted in its own window, after a list of what will be gone. The three designs follow these rules, and the owner chose the name on the window on 26 December 2026. It is not built yet.</p>
 <h3>Essentials</h3>
 <p><strong>Owner decision, 24 December 2026.</strong> Essentials work as they do in Zen. The behavior below was read from <a href="https://github.com/zen-browser/desktop/blob/dev/src/zen/tabs/ZenPinnedTabManager.mjs">Zen’s source</a> and its default settings on that date.</p>
 <ul>

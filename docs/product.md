@@ -59,7 +59,7 @@ Switch from Personal to Study. The chosen container opens the university site. C
 
 **Proposed, 26 December 2026.** Sennit uses Firefox’s profiles, because each has a folder of its own. In a trial in Firefox for Linux the second profile found no page, bookmark, login or Space of the first, and no file it wrote named them. This says nothing about Windows yet.
 
-A profile shows only the name, icon and color of the others, never what they keep. It is therefore edited and deleted in its own window, after a list of what will be gone. The [three designs](../design/profiles.html) follow these rules, and the owner chooses one before it is built.
+A profile shows only the name, icon and color of the others, never what they keep. It is therefore edited and deleted in its own window, after a list of what will be gone. The [three designs](../design/profiles.html) follow these rules, and the owner chose the name on the window on 26 December 2026. It is not built yet.
 
 ### Essentials
 

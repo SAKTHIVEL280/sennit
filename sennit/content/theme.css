@@ -143,15 +143,32 @@ body {
   --page-edge: 0px;
   --page-top: calc(var(--page-edge) + var(--sennit-notice, 0px)); /* window.js measures the notices above the page. */
   --page-start: var(--sennit-space-2);
-  --page-end: var(--sennit-space-2);
-  --page-bottom: var(--sennit-space-2);
+  --page-rim: var(--sennit-space-2);
+  --page-low: var(--sennit-space-2);
+  --page-end: var(--page-rim);
+  --page-bottom: var(--page-low);
+  --note: 304px;
+  --note-low: min(280px, 40vh);
 
   &[sennit-edge="left"]:not([sennit-hide-tabs]) {
     --page-start: 0px;
   }
 
   &[sennit-edge="right"]:not([sennit-hide-tabs]) {
-    --page-end: 0px;
+    --page-rim: 0px;
+  }
+
+  /* The note of a next step takes its room from the page (spaces.css, note.js). */
+  &[sennit-note="beside"] {
+    --page-end: calc(var(--page-rim) + var(--note) + var(--sennit-space-2));
+  }
+
+  &[sennit-note="below"] {
+    --page-bottom: calc(var(--page-low) + var(--note-low) + var(--sennit-space-2));
+  }
+
+  @media (width < 1000px) {
+    --note: 264px;
   }
 
   /* No bar is left above the page. */
