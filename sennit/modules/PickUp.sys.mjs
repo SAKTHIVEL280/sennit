@@ -8,6 +8,8 @@
  *
  *   const { record, undo } = await PickUp.save({ text, pages: [{ url, title, container }], space, operation });
  *
+ * `mark` are words of the first page and `width` is its width in pixels, for coming back to them (note.js).
+ *
  * It throws what the Library throws. Saving the same `operation` again gives one step, so a second try is safe.
  */
 
@@ -25,8 +27,8 @@ const BUTTON = "sennit-pick-up";
 export const PickUp = {
   BUTTON,
 
-  async save({ text, pages, space, operation }) {
-    LibraryRules.check("step", { text, space }); // Before any bookmark is made.
+  async save({ text, pages, space, operation, mark, width }) {
+    LibraryRules.check("step", { text, space, mark, width }); // Before any bookmark is made.
     const fresh = [];
     const takeBack = async () => {
       for (const url of fresh) {
@@ -47,7 +49,7 @@ export const PickUp = {
         // A bookmark that Firefox imported has nothing in the Library yet that a step could point to.
         ids.push(bookmark.id ?? (await Bookmarks.change(bookmark, { space })).bookmark.id);
       }
-      const { record } = await LibraryStore.add("step", { text, bookmarks: ids, space }, { operation });
+      const { record } = await LibraryStore.add("step", { text, bookmarks: ids, space, mark, width }, { operation });
       const undo = async () => {
         await LibraryStore.remove(record);
         await takeBack();

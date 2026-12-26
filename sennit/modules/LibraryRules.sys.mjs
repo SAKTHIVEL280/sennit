@@ -55,6 +55,9 @@ const list = (type, most) => value => {
 
 const ids = value => [...new Set(list(id, 1000)(value))];
 
+/** In pixels, or 0 for "as wide as there is room" */
+const width = value => (value === undefined ? 0 : Number.isInteger(value) && value >= 0 && value <= 20000 ? value : fail("width"));
+
 // One line of a comparison, with an answer for each page in the order of the bookmarks
 const point = value => {
   if (!value || typeof value != "object" || Array.isArray(value)) {
@@ -72,7 +75,7 @@ const KINDS = {
   habit: { title, days: value => [...new Set(list(date, 20000)(value))].sort(), space },
   countdown: { title, date, space },
   // "Pick up here": what to do next, and the bookmarks it belongs to, in the order they were chosen.
-  step: { text: text(2000, { needed: true }), bookmarks: ids, space, answer: text(20000, { trim: false }), points: list(point, 30) },
+  step: { text: text(2000, { needed: true }), bookmarks: ids, space, answer: text(20000, { trim: false }), points: list(point, 30), mark: text(300), width },
   collection: { title },
   // What Sennit adds to a bookmark of Firefox's, with a copy of its address and title (ADR 6). `pending`: Firefox
   // does not have this address and title yet. `lost`: the bookmark was deleted without Sennit.

@@ -21,9 +21,11 @@ bad("task", { title: "a", due: "tomorrow" }, "words as a date");
 assert.equal(R.check("task", { title: "a", due: "2028-02-29" }).due, "2028-02-29");
 
 // A next step holds the words and which bookmarks they belong to, in the order they were chosen.
-assert.deepEqual(R.check("step", { text: " Check the last train \n", bookmarks: ["b2", "b1", "b2"] }), { text: "Check the last train", bookmarks: ["b2", "b1"], space: null, answer: "", points: [] });
+assert.deepEqual(R.check("step", { text: " Check the last train \n", bookmarks: ["b2", "b1", "b2"] }), { text: "Check the last train", bookmarks: ["b2", "b1"], space: null, answer: "", points: [], mark: "", width: 0 });
 assert.deepEqual(R.check("step", { text: "a", answer: "Twenty\n", points: [{ name: " Price ", answers: ["82", "91"], more: 1 }] }).points, [{ name: "Price", answers: ["82", "91"] }]);
 bad("step", { text: "a", points: [{ name: "", answers: [] }] }, "a point without a name");
+bad("step", { text: "a", width: -1 }, "a width below nothing");
+bad("step", { text: "a", width: "390" }, "a width that is a word");
 bad("step", { text: "a", points: ["Price"] }, "a point that is only a word");
 bad("step", { text: "a", points: [{ name: "Price", answers: ["1", "2", "3"] }] }, "three answers for two pages");
 bad("step", { bookmarks: ["b1"] }, "a next step without words");

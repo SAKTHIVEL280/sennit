@@ -42,7 +42,7 @@ await press(document.getElementById("sennit-message"), "Undo"); is("Undo takes b
 { const kept = (await B.save({ url: url("Timetable"), title: "Timetable" })).bookmark; await click(opener()); type("Check the last train after sunset"); await enter(); await press(document.getElementById("sennit-message"), "Undo");
   is("a bookmark that was there before stays", [(await L.list("step")).length, (await B.list()).map(b => b.guid)], [0, [kept.guid]]); }
 const map = await open("Trail map"), shop = await open("Shop"); gBrowser.addTabGroup([table, map], { label: "Hike" }); gBrowser.selectedTab = table; await wait(400);
-await click(opener()); is("tabs of the same group can come along", [...form().querySelectorAll("fieldset label")].map(l => l.textContent), ["Trail map"]);
+await click(opener()); is("tabs of the same group can come along", [...form().querySelectorAll("fieldset label")].map(l => l.textContent)[0], "Trail map");
 form().querySelector("fieldset input").click(); type("Check the last train after sunset"); await picture("pick-up-group"); await enter();
 is("in their order", (await L.list("step"))[0].bookmarks.length == 2 && (await B.list()).find(b => b.id)?.title.length > 0, true);
 

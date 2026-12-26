@@ -22,18 +22,22 @@
     #saving = Promise.resolve();
 
     constructor(step, pages, tabs) {
-      Object.assign(this, { step, pages, tabs: [...tabs], names: pages.map(page => page.title || new URL(page.url).host) });
+      Object.assign(this, { step, pages, tabs: [...tabs], lead: tabs[0], names: pages.map(page => page.title || new URL(page.url).host) });
       this.two = pages.length == 2 && tabs[0] != tabs[1];
       this.points = (step.points ?? []).map(({ name, answers }) => ({ name, answers: [answers[0] ?? "", answers[1] ?? ""] }));
       this.answer = step.answer ?? "";
       this.state = h("p", { class: "state", role: "status" });
       this.sides = h("div", { class: "sides", role: "group", "aria-label": "Page" });
+      this.widths = h("div", { class: "widths", role: "group", "aria-label": "Width of the page" });
+      this.width = step.width ?? 0;
       this.element = h(
         "div",
         { class: "slip" },
         h("h2", { class: step.text.length > 160 ? "long" : "", dir: "auto" }, step.text),
         this.state,
         this.two && this.sides,
+        step.mark && h("section", { class: "marked" }, h("span", { class: "name" }, "You marked"), h("p", { class: "quote", dir: "auto" }, step.mark), button("Find them again", () => this.seek())),
+        this.widths,
         this.two ? this.#compare() : this.#words(),
         h("div", { class: "sennit-row" }, h("button", { class: "sennit-button main", onclick: () => this.done() }, "Mark done"), button("Not now", () => this.leave()))
       );
@@ -174,14 +178,60 @@
       }
     }
 
+    /** The page that was in view when the step was saved. Its words and its width were kept. */
+    get first() {
+      return this.tabs.includes(this.lead) ? this.lead : null;
+    }
+
+    /** The words that were marked, on the first page. Firefox's search finds, shows and marks them. */
+    seek() {
+      const { finder } = this.first?.linkedBrowser ?? {};
+      if (!finder || !this.step.mark) {
+        return;
+      }
+      this.sought = true;
+      const heard = {
+        onFindResult: ({ result }) => {
+          finder.removeResultListener(heard);
+          this.gone = result == Ci.nsITypeAheadFind.FIND_NOTFOUND;
+          this.tell();
+        },
+      };
+      finder.addResultListener(heard);
+      finder.fastFind(this.step.mark, false, false);
+    }
+
+    /** @param {number} width of the first page in pixels, or 0 for all the room */
+    resize(width) {
+      this.width = width;
+      const stack = this.first && gBrowser.getBrowserContainer(this.first.linkedBrowser).querySelector(".browserStack");
+      if (stack) {
+        stack.toggleAttribute("sennit-width", !!width);
+        stack.style.setProperty("--sennit-width", `${width}px`);
+      }
+    }
+
     tell() {
+      if (!this.sought && this.first && !this.first.hasAttribute("busy") && this.first.linkedBrowser.currentURI.spec != "about:blank") {
+        this.seek();
+      }
+      const width = this.first ? this.step.width : 0;
+      const narrow = width && !this.apart && gBrowser.getBrowserContainer(this.first.linkedBrowser).getBoundingClientRect().width < width;
       const lost = this.tabs.filter(tab => /^about:(neterror|certerror|httpsonlyerror)/.test(tab.linkedBrowser.documentURI?.spec));
       const missing = Math.max(0, this.step.bookmarks.length - this.pages.length);
       this.state.textContent =
         this.wrong ||
         (lost.length ? `${lost.map(tab => this.names[this.tabs.indexOf(tab)] ?? "The page").join(" and ")} did not open. The address is still saved.` : "") ||
         (missing ? `${missing == 1 ? "One page is" : `${missing} pages are`} no longer in your bookmarks.` : "") ||
+        (this.gone ? "The page has changed. The marked words are gone." : "") ||
+        (narrow ? `Saved at ${width} wide. This window has less room.` : "") ||
         (this.apart && !this.wide ? "Too narrow for both. One page at a time." : "");
+      const sized = (text, to) =>
+        h("button", { class: "sennit-button", "aria-pressed": String(this.width == to), onclick: () => {
+          this.resize(to);
+          this.tell();
+        } }, text);
+      this.widths.replaceChildren(...(width ? [sized(`${width} wide`, width), sized("All the room", 0)] : []));
       this.sides.replaceChildren(
         ...(this.apart ? this.tabs.map((tab, at) => h("button", { class: "sennit-button", "aria-pressed": String(tab == gBrowser.selectedTab), onclick: () => (gBrowser.selectedTab = tab) }, h("span", { class: "cut", dir: "auto" }, this.names[at]))) : [])
       );
@@ -273,6 +323,7 @@
       root.toggleAttribute("sennit-note", !!job);
       if (job) {
         job.arrange();
+        job.resize(job.width);
         const { width } = document.getElementById("tabbrowser-tabbox").getBoundingClientRect();
         root.setAttribute("sennit-note", width - this.width < BESIDE ? "below" : "beside");
         job.tell();
@@ -285,6 +336,7 @@
 
     close(job) {
       job.save();
+      job.resize(0);
       this.open.delete(job);
       this.show();
     },

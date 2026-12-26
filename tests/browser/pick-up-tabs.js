@@ -11,7 +11,7 @@ gBrowser.selectedTab = flat; await wait(300);
 
 // One tab that is not in view: its own page, and the tab in view stays
 await right(rest); is("the entry is there", [entry().hidden, entry().disabled, entry().label], [false, false, "Pick up here"]); await picture("pick-up-tab-menu"); await choose();
-is("one tab: its page", [form().querySelector(".source .cut").textContent, form().querySelectorAll("fieldset").length, gBrowser.selectedTab == flat], ["Cinema", 0, true]); gSennit.pickUp.close();
+is("one tab: its page", [form().querySelector(".source .cut").textContent, [...form().querySelectorAll("fieldset")].filter(f => f.checkVisibility()).length, gBrowser.selectedTab == flat], ["Cinema", 0, true]); gSennit.pickUp.close();
 
 // Three chosen tabs and one of Sennit's own pages
 gBrowser.addToMultiSelectedTabs(other); gBrowser.addToMultiSelectedTabs(bus); gBrowser.addToMultiSelectedTabs(inner);

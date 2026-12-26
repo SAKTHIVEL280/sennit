@@ -350,7 +350,7 @@
   }
 
   .state:empty,
-  .sides:empty {
+  :is(.sides, .widths):empty {
     display: none;
   }
 
@@ -361,7 +361,22 @@
     white-space: nowrap;
   }
 
-  .sides {
+  .marked {
+    display: grid;
+    justify-items: start;
+    gap: var(--sennit-space-2);
+  }
+
+  .quote {
+    justify-self: stretch;
+    margin: 0;
+    padding: var(--sennit-space-2) var(--sennit-space-3);
+    border-radius: var(--sennit-radius-control);
+    background: var(--sennit-color-action-soft);
+    overflow-wrap: anywhere;
+  }
+
+  :is(.sides, .widths) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--sennit-space-2);
@@ -459,16 +474,20 @@
   /* Under the page it is wide and low, so the answer stands beside the words. */
   :root[sennit-note="below"] & > .slip {
     display: grid;
-    grid-template: repeat(3, auto) minmax(0, 1fr) / repeat(2, minmax(0, 1fr));
-    gap: var(--sennit-space-2) var(--sennit-space-6);
+    grid-template: repeat(5, auto) 1fr / repeat(2, minmax(0, 1fr));
+    gap: 0 var(--sennit-space-6);
     padding-block-start: var(--sennit-space-4);
 
     > * {
       grid-column: 1;
     }
 
+    > h2 ~ :not(.answer, .compare) {
+      margin-block-start: var(--sennit-space-2); /* Not a gap, because empty rows would have one too. */
+    }
+
     > .sennit-row {
-      grid-row: 4;
+      grid-row: 6;
       align-self: end;
       padding-block-end: var(--sennit-space-4);
     }
@@ -550,7 +569,7 @@
   legend {
     padding: 0;
     padding-inline-start: var(--sennit-space-2);
-    color: var(--sennit-color-text-muted);
+    font-weight: var(--sennit-weight-strong); /* as every name over a field */
   }
 
   .sennit-choice {

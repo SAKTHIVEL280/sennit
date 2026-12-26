@@ -135,7 +135,15 @@
       words.value = this.drafts.get(tab) ?? "";
       const wrong = h("p", { class: "sennit-wrong", role: "alert" });
       const mates = [...(chosen ?? tab.group?.tabs ?? [])].map(pageOf).filter((other, at, all) => other && other.url != page.url && all.findIndex(one => one?.url == other.url) == at);
-      const boxes = mates.map(() => h("input", { type: "checkbox", checked: !!chosen }));
+      const tick = checked => h("input", { type: "checkbox", checked });
+      const row = (box, text) => h("label", { class: "sennit-choice" }, box, h("span", { class: "cut", dir: "auto", title: text }, text));
+      const boxes = mates.map(() => tick(!!chosen));
+      // Only the page in view has a width.
+      const width = tab.selected ? Math.round(tab.linkedBrowser.getBoundingClientRect().width) : 0;
+      const sized = tick(false);
+      const marked = tick(true);
+      let mark = "";
+      const extra = h("fieldset", { hidden: !mates.length && !width }, h("legend", {}, "Save with it"), ...mates.map((mate, at) => row(boxes[at], mate.title)), width > 0 && row(sized, `The width of this page, ${width} pixels`));
       const say = text => {
         wrong.textContent = text;
         words.toggleAttribute("aria-invalid", false);
@@ -167,7 +175,7 @@
         form.inert = true; // Two presses save once.
         const pages = [page, ...mates.filter((mate, at) => boxes[at].checked)];
         try {
-          const { undo } = await PickUp.save({ text, pages, space: spaces.now.id, operation });
+          const { undo } = await PickUp.save({ text, pages, space: spaces.now.id, operation, mark: marked.checked ? mark : "", width: sized.checked ? width : 0 });
           this.drafts.delete(tab);
           this.close();
           this.told(undo);
@@ -181,13 +189,7 @@
         { id: "sennit-next", class: "sennit-pop", popover: "manual", role: "dialog", "aria-label": "Pick up here", onsubmit: save },
         h("h2", {}, "Pick up here"),
         h("div", { class: "sennit-path" }, this.line(1), this.source(page), h("label", { class: "name", for: words.id }, "What will you do next?"), words, wrong),
-        mates.length > 0 &&
-          h(
-            "fieldset",
-            {},
-            h("legend", {}, "Save with it"),
-            ...mates.map((mate, at) => h("label", { class: "sennit-choice" }, boxes[at], h("span", { class: "cut", dir: "auto" }, mate.title)))
-          ),
+        extra,
         h(
           "div",
           { class: "sennit-row" },
@@ -214,6 +216,17 @@
       gSennit.fade(form);
       words.focus();
       gSennit.clickAway(form, `#${PickUp.BUTTON}`, () => this.close());
+      tab.linkedBrowser.finder?.getInitialSelection().then(
+        found => {
+          mark = found?.selectedText ?? "";
+          if (mark && this.form == form) {
+            extra.querySelector("legend").after(row(marked, `The words you marked: “${mark}”`));
+            extra.hidden = false;
+            this.place();
+          }
+        },
+        () => {} // The page went away.
+      );
     },
 
     /** Under its button. Beside the column, so that the tabs stay in view. */

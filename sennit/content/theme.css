@@ -212,6 +212,15 @@ body {
   }
 }
 
+/* A page that is shown at the width it was saved at (note.js) */
+.browserStack[sennit-width] {
+  width: 100%;
+  max-width: var(--sennit-width);
+  margin-inline: auto;
+  border-radius: var(--sennit-radius-card);
+  overflow: clip;
+}
+
 /* Notices, such as "this page wanted to open a new window". Firefox keeps them in its toolbar, which can be hidden here
    or be as narrow as the tab column. window.js puts them above the page. */
 #tabbrowser-tabbox > #notifications-toolbar {
