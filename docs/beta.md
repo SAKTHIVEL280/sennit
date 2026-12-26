@@ -21,7 +21,7 @@ Status values are **Not started**, **In progress**, **In test**, **Accepted** an
 
 **In test, 26 December 2026.** Separate profiles, Focus, reminders, your day, missed reminders, picking up a step and the search for a missing control were used with real clicks and typing in Windows too (SPC-07, FOC-01 to FOC-03, TIM-02, TIM-04, TIM-05, PUH-01, PUH-02, CUS-02). Focus was seen in Windows without a real call (FOC-02), and three missed reminders stood in one list there, seven only in a test (TIM-05). Still In progress: real sleep (TIM-01), and a repeating reminder and a change of the clock in Windows (TIM-03).
 
-Later the same day these were used in Windows too: the three spacings, 100 tabs, resetting the layout by keyboard, containers, a rule for a site, tab groups after a restart, closing and bringing back tabs, bookmarks in and out, hiding the card for the next step and an empty Home (LAY-03, LAY-04, LAY-07, SPC-02, SPC-03, SPC-06, SPC-08, BKM-04, PUH-03, HOM-03). Touch spacing was used with a mouse, not a finger. A container was made and used there; its color and deleting it were tested in Linux only (SPC-02). Of the Home decision table the last tab, Home itself and bringing a tab back were tried there; the other rows ran in Firefox for Linux (SPC-08).
+Later the same day these were used in Windows too: the three spacings, 100 tabs, resetting the layout by keyboard, containers, a rule for a site, tab groups after a restart, closing and bringing back tabs, 41 Spaces in one row, bookmarks in and out, hiding the card for the next step, one note written in two windows and an empty Home (LAY-03, LAY-04, LAY-07, SPC-02, SPC-03, SPC-06, SPC-08, SPC-12, BKM-04, PUH-03, HOM-03, HOM-05). Touch spacing was used with a mouse, not a finger. A container was made and used there; its color and deleting it were tested in Linux only (SPC-02). Of the Home decision table the last tab, Home itself and bringing a tab back were tried there; the other rows ran in Firefox for Linux (SPC-08).
 
 **Checks that reach into a later milestone.** Accept the feature on what exists, then run the remaining part when its other half arrives.
 
@@ -122,7 +122,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | SPC-09 | [Sleeping tabs](product.md) | Calls, uploads and unsaved forms are never put to sleep | In progress |
 | SPC-10 | Private windows | Nothing personal is shown in them or saved from them | In test |
 | SPC-11 | Icon collection for containers and Spaces | Any icon is found by search or keyboard, offline, and scrolling holds 60 FPS | In progress |
-| SPC-12 | [Spaces as a row of icons](product.md) | With 40 Spaces every one is reachable by pointer and keyboard, each icon is at least 24 pixels and names appear on hover and focus | In progress |
+| SPC-12 | [Spaces as a row of icons](product.md) | With 40 Spaces every one is reachable by pointer and keyboard, each icon is at least 24 pixels and names appear on hover and focus | In test |
 | SPC-13 | [Peek](product.md) | Every row of the Peek tables passes, and the address shown is always that of the page in Peek | In test |
 
 ### M4 Home
@@ -133,7 +133,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | HOM-02 | Card grid with add, move, resize and remove | Everything works by keyboard and pointer | In progress |
 | HOM-03 | Blank Home | No update or suggestion ever refills it | In test |
 | HOM-04 | Clock | Follows system time and 12 or 24-hour choice | In test |
-| HOM-05 | Notes | Two windows editing one note never lose text | In progress |
+| HOM-05 | Notes | Two windows editing one note never lose text | In test |
 | HOM-06 | Tasks | Removing the card keeps the tasks | In test |
 | HOM-07 | Local library | Storage passes every drill in [resilience](resilience.md) | In progress |
 | HOM-08 | Data manager | Lists, exports and clears everything Sennit stores | In test |

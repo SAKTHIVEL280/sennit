@@ -69,6 +69,11 @@
       on("TabPinned", e => this.pinned(e.target));
       on("TabUnpinned", e => this.unpinned(e.target));
       on("TabMove", e => {
+        this.cameFrom = e.detail.previousTabState.tabIndex;
+        queueMicrotask(() => (this.cameFrom = null));
+        if (!e.target.pinned && read(e.target, ANCHOR) && !read(e.target, SPACE)) {
+          return; // An Essential on its way out. TabUnpinned follows, and saving the order now would bring it back.
+        }
         const isDrop = e.detail.telemetrySource == gBrowser.TabMetrics.METRIC_SOURCE.DRAG_AND_DROP;
         const change = isDrop && !this.sorting && !this.adding && this.dropped(e.target);
         change ? setTimeout(change) : this.saveOrder(); // Firefox is still moving it now.
@@ -213,6 +218,7 @@
       this.setHidden(tab, false);
       if (this.on) {
         write(tab, SPACE, this.now.id);
+        gBrowser.moveTabToEnd(tab); // Tabs may have opened behind Home, and a new tab comes last.
         this.showTabs();
       }
       this.draw();
@@ -490,7 +496,11 @@
       const url = this.addressOf(tab);
       const why = SpaceRules.canAddEssential(Spaces.data, tab.userContextId, url, this.now.container);
       if (why) {
+        const place = this.cameFrom; // Unpinning is a move too.
         gBrowser.unpinTab(tab);
+        if (place != null) {
+          gBrowser.moveTabTo(tab, { tabIndex: place });
+        }
         gSennit.say(
           {
             "no address": "Only web pages can be Essentials",

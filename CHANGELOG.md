@@ -105,6 +105,9 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- “Remove from Essentials” in the menu of a tab removes it. With more than one Essential it did nothing, because saving the new order brought the icon back. (SPC-04)
+- A tab that cannot be an Essential stays in its place instead of moving to the top. (SPC-04)
+- A page opened from Home comes last in the list, like every new tab, also when tabs were opened behind Home. (HOM-01)
 - The name of a Space also shows when the keyboard reaches its icon, not only under the mouse. (SPC-12)
 - Tabs are no longer lost when Sennit starts maximized behind another window and is closed without being seen. Firefox had not read the last session yet and saved an empty one over it after about 18 seconds. Firefox 153.9 does the same when it is set to restore tabs. (SPC-06)
 - The arrow keys go through the collection of icons, Down leads into it from its search and Up leads back. Before, each of its icons was one stop for Tab. (SPC-11)
