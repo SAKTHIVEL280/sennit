@@ -68,7 +68,7 @@ It proves how our scripts and styles behave in Firefox. Windows itself, compiled
 
 1. Copy the installer and `tests/windows/runner.ps1` into the folder the VM shares with Linux.
 2. In Windows press Win+R and start the runner with the command at the top of `runner.ps1`.
-3. On Linux run `python3 tests/windows/vm.py` with a test script. It prints what Windows answered.
+3. On Linux run `python3 tests/windows/vm.py` with a test script. It prints what Windows answered. `tests/windows/covered.ps1` checks that a window nobody saw keeps its tabs.
 
 The tests drive the browser through Firefox’s own test interface. By default that interface turns off background connections and changes other settings, so `browser.ps1` switches this off. `network.ps1` does not use the interface at all.
 

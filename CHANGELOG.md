@@ -105,6 +105,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- Tabs are no longer lost when Sennit starts maximized behind another window and is closed without being seen. Firefox had not read the last session yet and saved an empty one over it after about 18 seconds. Firefox 153.9 does the same when it is set to restore tabs. (SPC-06)
 - The arrow keys go through the collection of icons, Down leads into it from its search and Up leads back. Before, each of its icons was one stop for Tab. (SPC-11)
 - “Always open this site with…” says what it did and offers Undo. When a site then opens with its login, an empty tab from Ctrl+T no longer stays behind. (SPC-03)
 - With many Spaces the filled icon stands exactly in its place, and the ring of the keyboard shows on it. The name of a new container keeps its distance from the choice above it. (SPC-12, DSN-01)

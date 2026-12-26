@@ -1,0 +1,19 @@
+Purpose: A window that starts fully covered paints nothing, so Firefox has not read the last session into it yet. A save
+         planned in that time wrote an empty session over the good one. Now such a save writes nothing.
+         Firefox's other saves already ask the same (RunState, _sessionInitialized in SessionStore.sys.mjs).
+Feature: SPC-06
+Remove:  when Firefox no longer saves before it has read the session. Test: tests/windows/covered.ps1
+
+--- a/browser/components/sessionstore/SessionSaver.sys.mjs
++++ b/browser/components/sessionstore/SessionSaver.sys.mjs
+@@ -350,6 +350,10 @@
+     // Allow scheduling delayed saves again.
+     this._timeoutID = null;
+ 
++    if (lazy.RunState.isStopped) {
++      return;
++    }
++
+     // Write to disk.
+     this._saveState();
+   },
