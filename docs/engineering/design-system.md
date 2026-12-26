@@ -237,7 +237,7 @@ Under the pointer a control gets a stronger ground, or a ring when its own color
 
 ## Protected surfaces
 
-The address, site identity, permission prompts, recording indicators, certificate warnings and window buttons use Firefox’s own behavior. Sennit may position the toolbar that contains them. Themes, widgets and imported layouts can never hide, cover, imitate or animate them. Only the person can hide the bar that holds them, with compact mode, under the conditions in [ADR 5](../adr/0005-compact-mode-may-hide-the-address.md). One exception, decided by the owner on 26 December 2026: with everything in one column the window buttons wait behind three dots in the corner of the frame, and nothing of a page can bring, cover or imitate them there. A prompt that needs an answer appears at once, without sliding.
+The address, site identity, permission prompts, recording indicators, certificate warnings and window buttons use Firefox’s own behavior. Sennit may position the toolbar that contains them. Themes, widgets and imported layouts can never hide, cover, imitate or animate them. Only the person can hide the bar that holds them, with compact mode, under the conditions in [ADR 5](../adr/0005-compact-mode-may-hide-the-address.md). One exception, decided by the owner on 26 December 2026: with everything in one column the window buttons wait behind a curved line in the corner of the frame, and nothing of a page can bring, cover or imitate them there. A prompt that needs an answer appears at once, without sliding.
 
 ## Before you open a pull request
 

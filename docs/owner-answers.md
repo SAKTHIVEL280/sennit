@@ -18,7 +18,7 @@ Questions asked and answered on 26 December 2026, in plain words. The [decision 
 
 ## Asked for later
 
-- **A curved line in place of the three dots.** It stands in the gap between the window and the page and follows the round corner of the page. It is drawn in [top-strip.html](../design/top-strip.html), number 2, where its thickness and length can be tried. The browser still shows the dots until the owner has looked at it.
+- **A curved line in place of the three dots.** It stands in the gap between the window and the page and follows the round corner of the page. The owner saw it in [top-strip.html](../design/top-strip.html), number 2, and approved it: a bit shorter and a little thicker than drawn there, with a clean animation. The browser has it with 22 and 2.5 pixels, see the [layout chapter](layouts.md).
 
 ## Not clear yet
 

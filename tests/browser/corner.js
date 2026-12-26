@@ -18,7 +18,7 @@ const covered = () => {
   return [...hit, ...all.filter(([a, r]) => r[0] < 0 || r[2] > innerWidth || (/-button$/.test(a) && (r[0] < bar[0] || r[2] > bar[2]))).map(([a]) => `${a} is cut`)];
 };
 /** With everything in the column the buttons come when the pointer goes into the corner. */
-const go = async () => { if (gSennit.now.corner == "dots") { point(640, 400); await wait(400); point(innerWidth - 1, 0); await wait(250); } };
+const go = async () => { if (gSennit.now.corner == "line") { point(640, 400); await wait(400); point(innerWidth - 1, 0); await wait(250); } };
 gBrowser.selectedTab = await open("Reading");
 const C = CustomizableUI, more = ["library-button", "bookmarks-menu-button", "history-panelmenu", "screenshot-button"];
 const layouts = [];

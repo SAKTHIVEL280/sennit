@@ -1582,8 +1582,8 @@ tab-split-view-wrapper[hidden] {
   grid-row: 1 / -1;
 }
 
-/* The window buttons in the corner: three dots stand for them, and the frame around the page brings them (window.js, inCorner).
-   Approved by the owner on 26 December 2026 in design/top-strip.html, with the place of every dot. */
+/* The window buttons in the corner: a curved line stands for them, and the frame around the page brings them (window.js, inCorner).
+   Approved by the owner on 26 December 2026, a bit shorter and thicker than in design/top-strip.html. */
 #sennit-corner,
 #sennit-away {
   display: none;
@@ -1627,13 +1627,7 @@ tab-split-view-wrapper[hidden] {
   }
 }
 
-:root[sennit][sennit-corner="dots"] {
-  --corner-move: transform var(--sennit-duration-moderate) var(--sennit-ease-out);
-
-  @media (prefers-reduced-motion: reduce) {
-    --corner-move: none;
-  }
-
+:root[sennit][sennit-corner="line"] {
   #TabsToolbar {
     transition: opacity var(--sennit-duration-fast) var(--sennit-ease-fade);
 
@@ -1647,49 +1641,60 @@ tab-split-view-wrapper[hidden] {
     pointer-events: none;
   }
 
-  /* The middle of each dot in pixels from the end and from the top of the window, and that of its button. */
   &:not([inFullscreen], [inDOMFullscreen], [sennit-edge="right"][sennit-show-tabs]) body:not(:has(#toolbar-menubar:not([autohide][inactive], [collapsed]))) > #sennit-corner {
     display: block;
   }
 
-  #sennit-corner > i {
-    --x: 24;
-    --y: 4;
-    --to: 115;
-    inset-inline-end: calc(var(--x) * 1px - 2px);
-    inset-block-start: calc(var(--y) * 1px - 2px);
-    width: 4px;
-    height: 4px;
-    border-radius: 50%;
-    background: var(--sennit-color-text-muted);
-    transition: var(--corner-move), opacity var(--sennit-duration-fast) var(--sennit-ease-fade);
+  /* The line comes back when the buttons have faded. */
+  #sennit-corner {
+    --away: var(--sennit-space-2);
+    transition: opacity var(--sennit-duration-base) var(--sennit-ease-fade) var(--sennit-duration-fast), transform var(--sennit-duration-moderate) var(--sennit-ease-out) var(--sennit-duration-fast);
 
-    @media (forced-colors) {
-      forced-color-adjust: none; /* Or the background is the color of the window. */
-      background: CanvasText;
-    }
-
-    &:nth-child(2) {
-      --x: 6;
-      --y: 6;
-      --to: 69;
-    }
-
-    &:nth-child(3) {
-      --x: 4;
-      --y: 24;
-      --to: 23;
+    &:-moz-locale-dir(rtl) {
+      --away: calc(-1 * var(--sennit-space-2));
     }
   }
 
-  /* Each dot goes to its button and becomes it. */
-  &[sennit-show-bar] #sennit-corner > i {
-    --way: 1px;
+  &[sennit-show-bar] #sennit-corner {
     opacity: 0;
-    transform: translate(calc((var(--x) - var(--to)) * var(--way)), calc(var(--strip-height) / 2 - var(--y) * 1px));
+    transform: translate(var(--away), calc(-1 * var(--sennit-space-2)));
+    transition: opacity var(--sennit-duration-fast) var(--sennit-ease-fade), transform var(--sennit-duration-base) var(--sennit-ease-out);
+
+    @media (prefers-reduced-motion: reduce) {
+      transform: none;
+    }
+  }
+
+  /* A piece of the outline of a large square, in the middle of the gap. Its corner has the center of the corner of the page, so
+     both stay side by side with every choice of Corners. The outline begins at the top left, where the corner there ends. */
+  #sennit-corner > svg {
+    --gap: calc(var(--sennit-space-2) / 2);
+    --turn: calc(var(--sennit-radius-card) + var(--gap));
+    --long: 22px;
+    display: block;
+    width: 48px;
+    height: 48px;
 
     &:-moz-locale-dir(rtl) {
-      --way: -1px;
+      transform: scaleX(-1);
+    }
+
+    > rect {
+      x: calc(-48px - var(--gap));
+      y: var(--gap);
+      width: 96px;
+      height: 96px;
+      rx: var(--turn);
+      fill: none;
+      stroke: var(--sennit-color-text-muted);
+      stroke-width: 2.5px;
+      stroke-linecap: round;
+      stroke-dasharray: var(--long) 999px;
+      stroke-dashoffset: calc(var(--long) / 2 + 2 * var(--turn) - 96px - var(--turn) * pi / 4);
+
+      @media (forced-colors) {
+        stroke: CanvasText;
+      }
     }
   }
 }
@@ -1717,7 +1722,7 @@ tab-split-view-wrapper[hidden] {
 }
 
 :root[sennit]:is(
-    [sennit-corner="dots"]:not([sennit-show-bar], [sennit-edge="right"][sennit-show-tabs]),
+    [sennit-corner="line"]:not([sennit-show-bar], [sennit-edge="right"][sennit-show-tabs]),
     [sennit-hide-bar]:not([sennit-edge="top"], [sennit-show-bar]),
     [sennit-edge="top"][sennit-hide-tabs]:not([sennit-focus], [sennit-show-tabs], [sennit-show-bar])
   ):not([sennit-column]:has(#toolbar-menubar:not([autohide], [collapsed]))) {

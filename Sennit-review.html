@@ -1446,8 +1446,8 @@ python3 checks/review.py
 <td>Decided by the owner on 25 December 2026</td>
 </tr>
 <tr>
-<td>In one column they wait in the corner of the frame behind three dots, and the page reaches the top</td>
-<td>Decided by the owner on 26 December 2026, with the place of every dot: 24 and 4, 6 and 6, 4 and 24 px from the corner. Later that day the owner found that the dots do not suit and asked for a curved line that follows the round corner of the page. It is drawn in the design and waits for the owner’s look. The browser still shows the dots. The corner is there from the start, a note tells of it the first time, <strong>Always visible</strong> brings the strip back, and with the spacing for touch the buttons are always visible. See top-strip.html, number 2, and the <a href="#layouts">layout chapter</a>.</td>
+<td>In one column they wait in the corner of the frame behind a curved line, and the page reaches the top</td>
+<td>Decided by the owner on 26 December 2026. The first sign, three dots, did not suit. The owner approved the curved line that follows the round corner of the page the same day, a bit shorter and thicker than drawn, with a clean animation. The corner is there from the start, a note tells of it the first time, <strong>Always visible</strong> brings the strip back, and with the spacing for touch the buttons are always visible. See top-strip.html, number 2, and the <a href="#layouts">layout chapter</a>.</td>
 </tr>
 <tr>
 <td>With the floating address bar a new tab begins with its address and comes into being with Enter, as in Zen</td>
@@ -1661,7 +1661,7 @@ python3 checks/review.py
 </table></div>
 <h2>Asked for later</h2>
 <ul>
-<li><strong>A curved line in place of the three dots.</strong> It stands in the gap between the window and the page and follows the round corner of the page. It is drawn in top-strip.html, number 2, where its thickness and length can be tried. The browser still shows the dots until the owner has looked at it.</li>
+<li><strong>A curved line in place of the three dots.</strong> It stands in the gap between the window and the page and follows the round corner of the page. The owner saw it in top-strip.html, number 2, and approved it: a bit shorter and a little thicker than drawn there, with a clean animation. The browser has it with 22 and 2.5 pixels, see the <a href="#layouts">layout chapter</a>.</li>
 </ul>
 <h2>Not clear yet</h2>
 <ul>
@@ -1849,9 +1849,9 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>Window buttons in the corner</td>
-<td>Each dot goes to its button while the buttons fade in, and back</td>
+<td>The buttons fade in while the curved line slips into the corner and fades. When they have faded, the line glides back.</td>
 <td>opacity, transform</td>
-<td>fast, fade for the buttons, moderate, out for the dots</td>
+<td>fast, fade for the buttons and the leaving line, base, out for its way. Back: base, fade and moderate, out, after a wait of fast</td>
 </tr>
 <tr>
 <td>Peek opens</td>
@@ -2510,16 +2510,19 @@ python3 checks/review.py
 <p><strong>The window buttons wait in the corner (owner decision, 26 December 2026).</strong> A strip along the top only for three buttons was wasted room, so the page reaches the top now, with the same 8 pixels of frame around it as on the other sides. The design is number 2, “Only the corner”.</p>
 <ul>
 <li>
-<p>Three dots of 4 pixels stand around the corner of the page, their middles 24 and 4, 6 and 6, and 4 and 24 pixels from the end and the top of the window. The owner placed them by hand.</p>
+<p><strong>One curved line</strong> stands for them (owner decision, 26 December 2026, in place of three dots). It lies in the middle of the gap between the window and the page, 4 pixels from both, and follows the round corner of the page with every choice of <strong>Corners</strong>. It is 22 pixels long and 2.5 pixels thick, with round ends. The owner asked for it a bit shorter and thicker than the 28 and 2 pixels in the design file, which stays as it was.</p>
 </li>
 <li>
-<p><strong>Only the frame brings the buttons, never the page.</strong> The frame does it 48 pixels along the top and 48 pixels down the side, so everything a page has in its corner can be clicked. They come at once, each dot goes to its button, and they leave 200 ms after the pointer.</p>
+<p><strong>Its motion.</strong> When the buttons come, the line slips 8 pixels into the corner and fades. When they have gone, it glides back to its place. Line and buttons are never half visible together on the way back. With less movement it only fades.</p>
+</li>
+<li>
+<p><strong>Only the frame brings the buttons, never the page.</strong> The frame does it 48 pixels along the top and 48 pixels down the side, so everything a page has in its corner can be clicked. They come at once and leave 200 ms after the pointer.</p>
 </li>
 <li>
 <p>The corner itself is Close, so a click thrown there closes the window.</p>
 </li>
 <li>
-<p>The first time, a note beside the dots says where the buttons are, with <strong>Got it</strong> and <strong>Always show them</strong>.</p>
+<p>The first time, a note beside the line says where the buttons are, with <strong>Got it</strong> and <strong>Always show them</strong>.</p>
 </li>
 <li>
 <p><strong>Sennit Settings → Address → Window buttons</strong> and View → Layout offer <strong>In the corner</strong> (already selected) and <strong>Always visible</strong>, which brings the strip back.</p>

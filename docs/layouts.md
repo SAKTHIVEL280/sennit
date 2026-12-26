@@ -47,10 +47,11 @@ These are the numbers of the approved [clickable design](../design/screens.html)
 
 **The window buttons wait in the corner (owner decision, 26 December 2026).** A strip along the top only for three buttons was wasted room, so the page reaches the top now, with the same 8 pixels of frame around it as on the other sides. [The design](../design/top-strip.html) is number 2, “Only the corner”.
 
-- Three dots of 4 pixels stand around the corner of the page, their middles 24 and 4, 6 and 6, and 4 and 24 pixels from the end and the top of the window. The owner placed them by hand.
-- **Only the frame brings the buttons, never the page.** The frame does it 48 pixels along the top and 48 pixels down the side, so everything a page has in its corner can be clicked. They come at once, each dot goes to its button, and they leave 200 ms after the pointer.
+- **One curved line** stands for them (owner decision, 26 December 2026, in place of three dots). It lies in the middle of the gap between the window and the page, 4 pixels from both, and follows the round corner of the page with every choice of **Corners**. It is 22 pixels long and 2.5 pixels thick, with round ends. The owner asked for it a bit shorter and thicker than the 28 and 2 pixels in the design file, which stays as it was.
+- **Its motion.** When the buttons come, the line slips 8 pixels into the corner and fades. When they have gone, it glides back to its place. Line and buttons are never half visible together on the way back. With less movement it only fades.
+- **Only the frame brings the buttons, never the page.** The frame does it 48 pixels along the top and 48 pixels down the side, so everything a page has in its corner can be clicked. They come at once and leave 200 ms after the pointer.
 - The corner itself is Close, so a click thrown there closes the window.
-- The first time, a note beside the dots says where the buttons are, with **Got it** and **Always show them**.
+- The first time, a note beside the line says where the buttons are, with **Got it** and **Always show them**.
 - **Sennit Settings → Address → Window buttons** and View → Layout offer **In the corner** (already selected) and **Always visible**, which brings the strip back.
 - With the spacing for touch the buttons are always visible, also in compact mode, because a finger has no pointer that finds a hidden corner.
 - With the column on the right they stand above it, as wide as the column, and nothing hides while the column is there.

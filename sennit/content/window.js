@@ -480,7 +480,7 @@ var gSennit = {
   },
 
   isHidden(side) {
-    return side == "tabs" ? this.now.hideTabs : this.now.hideBar || this.now.corner == "dots";
+    return side == "tabs" ? this.now.hideTabs : this.now.hideBar || this.now.corner == "line";
   },
 
   isShown(side) {
@@ -544,7 +544,7 @@ var gSennit = {
   /** Asks for the place, because :hover does not notice a bar that slides under a pointer that is held still. */
   pointerIn(side) {
     const [x, y] = this.pointer;
-    if (side == "bar" && this.now.corner == "dots" && this.inCorner(x, y)) {
+    if (side == "bar" && this.now.corner == "line" && this.inCorner(x, y)) {
       return true;
     }
     // The way from the top edge to the bar leads over the tabs, if they stand there.
@@ -571,7 +571,7 @@ var gSennit = {
 
   /** @returns {string} the bar whose edge the pointer touches, or an empty text */
   edgeAt(x, y) {
-    if (this.now.corner == "dots" && this.inCorner(x, y)) {
+    if (this.now.corner == "line" && this.inCorner(x, y)) {
       return "bar";
     }
     // Around a window that is not maximized Windows takes the pointer for changing its size, 8 px deep at the top.
@@ -653,10 +653,12 @@ var gSennit = {
     );
   },
 
-  /** The three dots that stand for the window buttons, and what tells Windows that these are away (theme.css). */
+  /** The curved line that stands for the window buttons, and what tells Windows that these are away (theme.css). */
   addCorner() {
-    const three = id => this.h("div", { id, "aria-hidden": "true" }, this.h("i"), this.h("i"), this.h("i"));
-    document.body.append(three("sennit-corner"), three("sennit-away"));
+    const { h } = this;
+    const [line, rect] = ["svg", "rect"].map(name => document.createElementNS("http://www.w3.org/2000/svg", name));
+    line.append(rect);
+    document.body.append(h("div", { id: "sennit-corner", "aria-hidden": "true" }, line), h("div", { id: "sennit-away", "aria-hidden": "true" }, h("i"), h("i"), h("i")));
     const tell = () => this.tellCorner();
     Services.prefs.addObserver(this.CORNER_TOLD, tell);
     window.addEventListener("unload", () => Services.prefs.removeObserver(this.CORNER_TOLD, tell), { once: true });
@@ -667,7 +669,7 @@ var gSennit = {
     const { h } = this;
     const { button } = this.controls;
     const note = document.getElementById("sennit-corner-note");
-    if (this.now.corner != "dots" || this.now.focus || Services.prefs.getBoolPref(this.CORNER_TOLD, false)) {
+    if (this.now.corner != "line" || this.now.focus || Services.prefs.getBoolPref(this.CORNER_TOLD, false)) {
       note?.remove();
     } else if (!note) {
       const told = () => Services.prefs.setBoolPref(this.CORNER_TOLD, true);
@@ -678,7 +680,7 @@ var gSennit = {
       const element = h(
         "div",
         { id: "sennit-corner-note", class: "sennit-pop", role: "status", onkeydown: event => event.key == "Escape" && told() },
-        h("p", {}, h("b", {}, "The window buttons are in this corner."), " Go to the three dots, or throw the pointer into the corner."),
+        h("p", {}, h("b", {}, "The window buttons are in this corner."), " Go to the curved line, or throw the pointer into the corner."),
         h("div", { class: "sennit-row" }, button("told", "Got it", told, { class: "sennit-button main" }), button("strip", "Always show them", strip))
       );
       document.body.append(element);

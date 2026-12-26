@@ -140,7 +140,7 @@ export const Layout = {
       hideTabs,
       hideBar: (hide == "both" || hide == "bar") && !corner && !(column && layout.spacing == "touch"),
       // On the right the column has room for the buttons above it, so nothing hides while it is there.
-      corner: corner ? (layout.edge == "right" && !hideTabs ? "column" : "dots") : "",
+      corner: corner ? (layout.edge == "right" && !hideTabs ? "column" : "line") : "",
       width: layout.width,
       spacing: layout.spacing,
       corners: layout.corners,

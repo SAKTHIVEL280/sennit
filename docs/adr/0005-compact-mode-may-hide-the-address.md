@@ -13,7 +13,7 @@ The design rules used to say that the site address and window buttons always sta
 - The bar always opens over the page, at the top edge, by pointer, keyboard or touch.
 - When the address is in the tab column, the column takes the place of the bar in every condition above and opens at its side edge.
 
-**Added on 26 December 2026 by the owner.** With everything in the tab column only the window buttons were left on top. They hide from the start and wait behind three dots in the corner of the frame. The address, its warnings and prompts are not part of this and stay in the column. A note tells of it the first time, **Always visible** brings them back for good, and the spacing for touch always shows them.
+**Added on 26 December 2026 by the owner.** With everything in the tab column only the window buttons were left on top. They hide from the start and wait behind a sign in the corner of the frame, three dots at first and a curved line since later that day. The address, its warnings and prompts are not part of this and stay in the column. A note tells of it the first time, **Always visible** brings them back for good, and the spacing for touch always shows them.
 
 **Consequences.**
 

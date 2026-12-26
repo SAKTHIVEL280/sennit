@@ -6,7 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
-- With everything in the tab column the page reaches the top. The window buttons wait behind three dots in the corner and come as soon as the pointer is on the frame there, never from the page. A note says so the first time, and **Always visible** keeps the strip. With the spacing for touch they are always visible. (LAY-10)
+- With everything in the tab column the page reaches the top. The window buttons wait behind a curved line in the corner, which follows the round corner of the page, and come as soon as the pointer is on the frame there, never from the page. A note says so the first time, and **Always visible** keeps the strip. With the spacing for touch they are always visible. (LAY-10)
 - Three clickable designs for the empty strip along the top when everything stands in the tab column, in `design/top-strip.html`. The owner chose the second. (LAY-10)
 - Separate profiles, for example for work and for the family: each has its own bookmarks, notes, passwords and Spaces, and its name stands on its windows. Deleting one first counts what will be gone. Seen in Windows. (SPC-07)
 - Focus: only what belongs to the work, with the time and a way out always in view. It asks before sites you name, and its end brings back the window as it was. Seen in Windows. (FOC-01, FOC-02, FOC-03)
