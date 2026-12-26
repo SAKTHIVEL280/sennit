@@ -118,6 +118,8 @@
 .sennit-space,
 .sennit-more,
 .sennit-ribbon,
+.sennit-bell,
+:where(#sennit-missed) > .plate, /* And so would this one. */
 .sennit-add {
   appearance: none;
   border: 0;
@@ -199,7 +201,7 @@
 
     flex-direction: column;
 
-    > :not(.sennit-space-button, .sennit-ribbon) {
+    > :not(.sennit-space-button, .sennit-ribbon, .sennit-bell) {
       display: none;
     }
   }
@@ -231,7 +233,179 @@
   }
 }
 
-/* The shelf: bookmarks as tiles in the colors of their sites, just beside the button that opens it */
+/* Reminders that came due: a bell with their number, where the tabs are not in a wide column */
+.sennit-bell {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sennit-space-1);
+  min-width: var(--sennit-control-height);
+  height: var(--sennit-control-height);
+  color: var(--sennit-color-accent);
+  font-weight: var(--sennit-weight-strong);
+  font-variant-numeric: tabular-nums;
+
+  &[aria-expanded="true"],
+  &[aria-expanded="true"]:hover {
+    background-color: var(--sennit-color-action);
+    color: var(--sennit-color-on-action);
+  }
+
+  #tabbrowser-tabs > & {
+    align-self: center;
+    padding-inline: var(--sennit-space-2);
+    margin-block-start: var(--sennit-space-1);
+    margin-inline-end: var(--sennit-space-1);
+  }
+
+  /* Hardly wider than the bell, so the number stands under it. */
+  :root[sennit-rail] #sennit-spaces > & {
+    flex-direction: column;
+    gap: 0;
+    width: var(--sennit-tab-height);
+    height: auto;
+    padding-block: var(--sennit-space-1);
+    font-size: var(--sennit-text-small);
+    line-height: var(--sennit-line-small);
+  }
+
+  &[hidden],
+  #tabbrowser-tabs:not([orient="horizontal"]) > &,
+  :root:not([sennit-rail]) #sennit-spaces > & {
+    display: none;
+  }
+}
+
+/* The same in a wide column: one line there, or the list */
+#sennit-missed {
+  flex: none;
+  box-sizing: border-box;
+  margin: var(--sennit-space-2) var(--sennit-space-2) 0;
+  border-radius: var(--sennit-radius-control);
+  background: var(--sennit-color-surface);
+  box-shadow: var(--sennit-shadow-soft);
+  color: var(--sennit-color-text);
+  --sennit-color-hover: var(--sennit-lifted-hover);
+
+  &[hidden] {
+    display: none;
+  }
+
+  > .plate {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 36px;
+    padding: 0 var(--sennit-space-2);
+    font-weight: var(--sennit-weight-strong);
+  }
+
+  &:has(> .head) {
+    padding: var(--sennit-space-3);
+    border-radius: var(--sennit-radius-card);
+  }
+}
+
+#sennit-missed-list {
+  inset: auto;
+  width: 360px;
+  padding: var(--sennit-space-4);
+}
+
+:is(#sennit-missed, #sennit-missed-list) {
+  .cut {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sennit-space-2);
+    margin-inline-end: calc(-1 * var(--sennit-space-2));
+  }
+
+  h2 {
+    margin: 0;
+    font: var(--sennit-weight-statement) var(--sennit-text-title) / var(--sennit-line-title) var(--sennit-font-display);
+  }
+
+  .head > .close,
+  .tool,
+  button.two {
+    flex: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--sennit-radius-control);
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+
+    &:hover {
+      background-color: var(--sennit-color-hover);
+    }
+  }
+
+  .head > .close {
+    background-image: url("chrome://global/skin/icons/close.svg");
+  }
+
+  .tool {
+    display: grid;
+    place-items: center;
+    width: var(--sennit-control-height);
+    height: var(--sennit-control-height);
+  }
+
+  ul {
+    display: grid;
+    gap: var(--sennit-space-1);
+    max-height: min(320px, 40vh);
+    margin: var(--sennit-space-2) calc(-1 * var(--sennit-space-2)) 0;
+    padding: 0;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sennit-color-control-border) transparent;
+    list-style: none;
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+  }
+
+  li > .two {
+    flex: 1;
+    min-width: 0;
+    padding: var(--sennit-space-1) var(--sennit-space-2);
+    text-align: start;
+  }
+
+  .note {
+    color: var(--sennit-color-text-muted);
+    font-size: var(--sennit-text-small);
+    line-height: var(--sennit-line-small);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sennit-row {
+    margin-block-start: var(--sennit-space-3);
+  }
+}
+
+#sennit-missed h2 {
+  font: var(--sennit-weight-strong) var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
+}
+
 /* What opens beside a button and waits for an answer */
 .sennit-pop {
   position: fixed;
@@ -588,6 +762,141 @@
   }
 }
 
+/* "Remind me": ready times first, each one click */
+#sennit-remind {
+  inset: auto;
+  width: 360px;
+  max-height: calc(100vh - 16px);
+  padding: var(--sennit-space-4);
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sennit-color-control-border) transparent;
+
+  &:popover-open {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sennit-space-4);
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-inline-end: calc(-1 * var(--sennit-space-2));
+  }
+
+  .head > .close {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--sennit-radius-control);
+    background-image: url("chrome://global/skin/icons/close.svg");
+
+    &:hover {
+      background-color: var(--sennit-color-hover);
+    }
+  }
+
+  h2 {
+    margin: 0;
+    font: var(--sennit-weight-statement) var(--sennit-text-title) / var(--sennit-line-title) var(--sennit-font-display);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .about {
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+
+  .sennit-field {
+    box-sizing: border-box;
+    width: 100%;
+    font-weight: var(--sennit-weight-regular);
+  }
+
+  /* The words stand on the line of everything else. Only what shows the pointer is wider. */
+  .ready {
+    display: grid;
+    margin-inline: calc(-1 * var(--sennit-space-2));
+
+    > button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sennit-space-4);
+      min-height: 36px;
+      margin: 0;
+      padding: 0 var(--sennit-space-2);
+      border: 0;
+      border-radius: var(--sennit-radius-control);
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: start;
+
+      &:hover {
+        background: var(--sennit-color-hover);
+      }
+
+      > :first-child {
+        flex: none;
+      }
+    }
+  }
+
+  .note {
+    color: var(--sennit-color-text-muted);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sennit-space-4) var(--sennit-space-2);
+
+    > label {
+      display: grid;
+      gap: 6px;
+      font-weight: var(--sennit-weight-strong);
+    }
+
+    > .wide {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .tell {
+    margin-block-start: var(--sennit-space-4);
+    padding: var(--sennit-space-3);
+    border-radius: var(--sennit-radius-control);
+    background: var(--sennit-color-sink);
+    text-wrap: pretty;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .sennit-row {
+    margin-block-start: var(--sennit-space-4);
+  }
+
+  .sennit-wrong {
+    margin-block-start: var(--sennit-space-4);
+
+    &:empty {
+      display: none;
+    }
+  }
+}
+
 #sennit-shelf {
   inset: auto auto 52px var(--sennit-space-2);
   width: 376px;
@@ -777,7 +1086,7 @@
 .sennit-more,
 .sennit-add,
 #sennit-message > .close,
-#sennit-note .close {
+:where(#sennit-note, #sennit-remind, #sennit-missed, #sennit-missed-list) .close {
   flex: none;
   width: var(--sennit-control-height);
   height: var(--sennit-control-height);
@@ -1032,7 +1341,7 @@
   }
 
   legend,
-  label.name {
+  .name {
     display: block;
     padding: 0;
     margin-block-end: 6px;
@@ -1095,7 +1404,7 @@
 
   /* On a card it is set into it. */
   :is(.group, .menu, .card, .sennit-pop) & {
-    background: var(--sennit-color-sink);
+    background-color: var(--sennit-color-sink); /* The color only, because a list has an arrow there. */
     box-shadow: none;
   }
 }

@@ -71,6 +71,8 @@
       });
     },
 
+    pageOf,
+
     get button() {
       return document.getElementById(PickUp.BUTTON);
     },
@@ -230,8 +232,7 @@
     },
 
     /** Under its button. Beside the column, so that the tabs stay in view. */
-    place() {
-      const { form } = this;
+    place(form = this.form) {
       const { column, side, edge } = gSennit.now;
       const seen = [this.button, document.getElementById("PanelUI-menu-button")].find(one => one?.getBoundingClientRect().width);
       const from = (seen ?? document.getElementById("nav-bar")).getBoundingClientRect();

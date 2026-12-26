@@ -4,6 +4,8 @@
 
 /** What a record in the Library may hold. Pure rules, so they run without a browser (tests/library.mjs). */
 
+import { ReminderRules } from "./ReminderRules.sys.mjs";
+
 class Invalid extends Error {
   name = "Invalid";
 }
@@ -66,12 +68,19 @@ const point = value => {
   return { name: text(200, { needed: true })(value.name), answers: list(text(500, { trim: false }), 2)(value.answers) };
 };
 
+// When it is due says ReminderRules. `told`: whatever was due until then was shown and answered.
+const remind = maybe(value => {
+  const rule = ReminderRules.check(value) ?? fail("reminder");
+  const told = value.told ?? 0;
+  return Number.isSafeInteger(told) && told >= 0 ? { ...rule, told } : fail("told");
+});
+
 const title = text(500, { needed: true });
 const space = maybe(id);
 
 const KINDS = {
   note: { text: text(200000, { trim: false }), title: text(500), space, source: maybe(address), pinned: yes },
-  task: { title, due: maybe(date), space, source: maybe(address), bookmark: maybe(id) },
+  task: { title, due: maybe(date), space, source: maybe(address), bookmark: maybe(id), remind },
   habit: { title, days: value => [...new Set(list(date, 20000)(value))].sort(), space },
   countdown: { title, date, space },
   // "Pick up here": what to do next, and the bookmarks it belongs to, in the order they were chosen.
@@ -90,6 +99,7 @@ const KINDS = {
     space,
     pending: yes,
     lost: yes,
+    remind,
   },
 };
 

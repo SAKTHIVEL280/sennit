@@ -26,6 +26,7 @@ EXTRA_JS_MODULES.sennit += [
     "modules/Paint.sys.mjs",
     "modules/PickUp.sys.mjs",
     "modules/ReminderRules.sys.mjs",
+    "modules/Reminders.sys.mjs",
     "modules/Sleep.sys.mjs",
     "modules/SleepChild.sys.mjs",
     "modules/SpaceRules.sys.mjs",

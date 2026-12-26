@@ -192,6 +192,7 @@ async function update(record, fields, state) {
     const fresh = {
       ...before,
       ...LibraryRules.merge(before.kind, fieldsOf(before), fields),
+      ...(before.remind && state != "open" && { remind: null }), // Opened again, it comes back without one.
       state,
       revision: before.revision + 1,
       changed: Date.now(),

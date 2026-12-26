@@ -76,6 +76,8 @@ if (gSennit.library.store) {
     return near ?? (days < 0 ? `Overdue since ${date}` : days < 7 ? format(shownDay(day), { weekday: "long" }) : date);
   };
 
+  gSennit.dayText = day => dueText(day, new Date());
+
   const tool = (key, picture, label, act) =>
     h("button", { type: "button", class: "plain tool", "data-key": key, title: label, "aria-label": label, onclick: act }, icon(picture));
 
@@ -170,6 +172,7 @@ if (gSennit.library.store) {
       date: "Due",
       save: ({ title, date }) => library.did("Changed the task", store.change(task, { title, due: date })),
       more: leave => [
+        task.state == "open" && button("remind", "Remind me", leave(() => gSennit.remind.task(task, opener))),
         button("up", "Move up", leave(() => move(shown[at - 1].id)), { disabled: !at }),
         button("down", "Move down", leave(() => move(shown[at + 2]?.id ?? null)), { disabled: at == shown.length - 1 }),
         button("delete", "Delete", leave(() => remove(task, "the task"))),
@@ -185,7 +188,7 @@ if (gSennit.library.store) {
         "label",
         {},
         h("input", { type: "checkbox", "data-key": `done-${task.id}`, checked: task.state == "done", onchange: event => finish(task, event.target.checked) }),
-        h("span", {}, h("span", { class: "title", dir: "auto" }, task.title), due && h("span", { class: "due small muted" }, due))
+        h("span", {}, h("span", { class: "title", dir: "auto" }, task.title), due && h("span", { class: "due small muted" }, due), task.remind && h("span", { class: "due at small muted" }, icon("bell", 14), gSennit.remind.text(task.remind)))
       ),
       tool(`task-${task.id}`, "dots", `Change ${task.title}`, event => changeTask(task, shown, event.currentTarget))
     );

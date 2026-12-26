@@ -6,7 +6,7 @@ const bad = (kind, fields, why) => assert.throws(() => R.check(kind, fields), R.
 
 // Missing fields get their usual value, so a card never has to ask whether one is there.
 assert.deepEqual(R.check("note", { text: "Ask about plot 7" }), { text: "Ask about plot 7", title: "", space: null, source: null, pinned: false });
-assert.deepEqual(R.check("task", { title: "  Mail the library  " }), { title: "Mail the library", due: null, space: null, source: null, bookmark: null });
+assert.deepEqual(R.check("task", { title: "  Mail the library  " }), { title: "Mail the library", due: null, space: null, source: null, bookmark: null, remind: null });
 
 // Nothing unknown, wrong or too long gets in.
 bad("diary", {}, "an unknown kind");
@@ -24,6 +24,15 @@ assert.equal(R.check("task", { title: "a", due: "2028-02-29" }).due, "2028-02-29
 assert.deepEqual(R.check("step", { text: " Check the last train \n", bookmarks: ["b2", "b1", "b2"] }), { text: "Check the last train", bookmarks: ["b2", "b1"], space: null, answer: "", points: [], mark: "", width: 0 });
 assert.deepEqual(R.check("step", { text: "a", answer: "Twenty\n", points: [{ name: " Price ", answers: ["82", "91"], more: 1 }] }).points, [{ name: "Price", answers: ["82", "91"] }]);
 bad("step", { text: "a", points: [{ name: "", answers: [] }] }, "a point without a name");
+// A reminder is part of its task or bookmark, with its rule and until when the person was told.
+const remind = { at: "2027-01-07T09:00", zone: null, repeat: "", told: 5 };
+assert.deepEqual(R.check("task", { title: "Call the lab", remind: { at: remind.at, told: 5 } }).remind, remind);
+assert.deepEqual(R.check("bookmark", { guid: "abcdefghijkl", url: "https://site.example/", remind }).remind, remind);
+assert.equal(R.check("task", { title: "a" }).remind, null);
+for (const [wrong, why] of [[{ at: "2027-02-30T09:00" }, "a day that does not exist"], [{ repeat: "hour" }, "a repeat nobody knows"], [{ zone: "Middle/Earth" }, "a city that does not exist"], [{ at: undefined }, "no time"], [{ told: -1 }, "told before all time"]]) {
+  bad("task", { title: "a", remind: { ...remind, ...wrong } }, why);
+}
+bad("task", { title: "a", remind: "tomorrow" }, "words instead of a rule");
 bad("step", { text: "a", width: -1 }, "a width below nothing");
 bad("step", { text: "a", width: "390" }, "a width that is a word");
 bad("step", { text: "a", points: ["Price"] }, "a point that is only a word");

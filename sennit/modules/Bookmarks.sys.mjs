@@ -35,7 +35,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
   PlacesUtils: "resource://gre/modules/PlacesUtils.sys.mjs",
 });
 
-const ADDED = ["reason", "collections", "unread", "container", "space"];
+const ADDED = ["reason", "collections", "unread", "container", "space", "remind"];
 const EVENTS = ["bookmark-added", "bookmark-removed", "bookmark-title-changed", "bookmark-url-changed", "bookmark-moved", "bookmark-tags-changed"];
 const listeners = new Set();
 let started = false;

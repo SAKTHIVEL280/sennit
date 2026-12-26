@@ -423,6 +423,12 @@
       const fresh = field("collection", "", { maxlength: 500 });
       const boxes = all.map(c => tick(c.id, bookmark.collections.includes(c.id), c.title));
       const unread = tick("unread", bookmark.unread, "Read later");
+      let remind = bookmark.remind ?? null;
+      const reminder = button("", () =>
+        gSennit.remind.open({ title: title.value || bookmark.url, remind, opener: reminder, save: chosen => ((remind = chosen.remind), named(), true) })
+      );
+      const named = () => (reminder.textContent = remind ? gSennit.remind.text(remind) : "Remind me");
+      named();
       const folder = h(
         "select",
         { class: "sennit-field", id: "sennit-bookmark-folder" },
@@ -455,8 +461,9 @@
           collections: [...new Set(chosen)],
           unread: unread.firstChild.checked,
           folder: folder.value,
+          remind,
         };
-        const wanted = Object.fromEntries(Object.entries(now).filter(([key, value]) => !same(value, bookmark[key])));
+        const wanted = Object.fromEntries(Object.entries(now).filter(([key, value]) => !same(value, bookmark[key] ?? null)));
         if (!Object.keys(wanted).length || (await library.did("Changed the bookmark", Bookmarks.change(bookmark, wanted)))) {
           back();
         }
@@ -470,6 +477,7 @@
           h("fieldset", {}, h("legend", {}, "Collections"), ...boxes, h("label", { class: "note", for: fresh.id }, "Add to a new collection"), fresh),
           labeled("Tags", tags, "Separate them with commas"),
           labeled("Folder", folder),
+          h("div", {}, h("span", { class: "name", id: "sennit-bookmark-remind" }, "Reminder"), reminder),
           unread,
           h(
             "div",

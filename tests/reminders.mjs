@@ -52,4 +52,17 @@ for (const [repeat, latest] of [["day", "2027-01-08"], ["workday", "2027-01-08"]
 // What was saved is checked
 assert.deepEqual(R.check({ at: "2027-01-08T09:00", zone: null, repeat: "" }), { at: "2027-01-08T09:00", zone: null, repeat: "" });
 for (const wrong of [{}, null, { at: "2027-02-30T09:00" }, { at: "2027-01-08" }, { at: "2027-01-08T25:00" }, { at: "2027-01-08T09:00Z" }, { at: "2027-01-08T09:00", zone: "Mars/Base" }, { at: "2027-01-08T09:00", zone: "+01:00" }, { at: "2027-01-08T09:00", repeat: "hour" }, { at: "2027-01-08T09:00", repeat: "toString" }, { at: "9999-01-08T09:00" }]) assert.equal(R.check(wrong), null, JSON.stringify(wrong));
+// The ready times. 10:24 on Wednesday, 6 January 2027 in Berlin
+const ready = (time, zone = "Europe/Berlin") => R.ready(utc(time), zone).map(({ key, rule }) => `${key} ${rule.at}${rule.zone ?? ""}`);
+assert.deepEqual(ready("2027-01-06T09:24"), ["hour 2027-01-06T11:24", "evening 2027-01-06T18:00", "morning 2027-01-07T09:00", "monday 2027-01-11T09:00"]);
+assert.deepEqual(ready("2027-01-06T16:30"), ["hour 2027-01-06T18:30", "morning 2027-01-07T09:00", "monday 2027-01-11T09:00"], "an evening that is less than an hour away is not offered");
+assert.deepEqual(ready("2027-01-10T09:00"), ["hour 2027-01-10T11:00", "evening 2027-01-10T18:00", "morning 2027-01-11T09:00", "monday 2027-01-18T09:00"], "on a Sunday, tomorrow and next Monday are two days");
+assert.deepEqual(ready("2027-01-11T09:00")[3], "monday 2027-01-18T09:00", "on a Monday it is the next one");
+assert.deepEqual(ready("2027-01-06T23:30", "UTC"), ["hour 2027-01-07T00:30", "morning 2027-01-07T09:00", "monday 2027-01-11T09:00"]);
+// 02:10 before the clocks go back: in one hour it is 02:10 again, and the rule must mean the second one.
+for (const [now, wanted] of [["2027-10-31T00:10", "2027-10-31T01:10"], ["2027-03-28T00:30", "2027-03-28T01:30"], ["2027-06-01T09:24", "2027-06-01T10:24"]]) {
+  assert.equal(R.first(R.ready(utc(now), "Europe/Berlin")[0].rule, "Europe/Berlin").time, utc(wanted), `in 1 hour from ${now}`);
+}
+for (const { rule } of R.ready(utc("2027-01-06T09:24"), "Europe/Berlin")) assert.deepEqual(R.check(rule), rule);
+
 console.log("PASS reminders: clock changes, repeats, travel and missed ones");

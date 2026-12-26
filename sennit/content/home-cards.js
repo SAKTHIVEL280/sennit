@@ -80,6 +80,7 @@
     }
   };
 
+  gSennit.timeText = timeText;
   gSennit.cardParts = { count, cut, empty, firstDay, format, list, row, siteIcon };
 
   gSennit.cards = {

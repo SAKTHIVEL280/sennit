@@ -44,6 +44,7 @@ await visit("space", () => S.openForm(S.now)); await visit("new-space", () => S.
 await visit("data", () => gSennit.data.open()); await visit("tasks", () => gSennit.data.show("task")); await visit("clear", () => gSennit.data.askToClear()); S.closeForm();
 await visit("shelf", () => gSennit.bookmarks.openShelf(), () => document.getElementById("sennit-shelf")); gSennit.bookmarks.closeShelf(); await L.add("step", { text: "Compare the prices", bookmarks: [], space: S.now.id });
 await visit("pick-up", () => gSennit.pickUp.open(), () => document.getElementById("sennit-next")); gSennit.pickUp.close();
+await visit("remind", () => (gSennit.remind.page(gBrowser.selectedTab), [...document.querySelectorAll("#sennit-remind .ready button")].at(-1).click()), () => document.getElementById("sennit-remind")); gSennit.remind.close();
 await visit("customize", () => gSennit.customize.open(), () => document.getElementById("sennit-customize")); gSennit.customize.close();
 const home = gSennit.home; if (!home.isOpen) BrowserCommands.home(); await wait(400);
 await visit("home", () => {}, () => home.element); await visit("edit-home", () => home.edit(true), () => home.element);

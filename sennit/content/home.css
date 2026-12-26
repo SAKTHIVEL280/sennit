@@ -774,6 +774,16 @@
       display: block;
     }
 
+    .at {
+      display: flex;
+      align-items: center;
+      gap: var(--sennit-space-1);
+
+      > svg {
+        flex: none;
+      }
+    }
+
     :checked + span > .title {
       color: var(--sennit-color-text-muted);
       text-decoration: line-through;

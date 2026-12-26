@@ -47,6 +47,27 @@ export const ReminderRules = {
     }
   },
 
+  /** What one click offers, as { key, rule }. `now` is in milliseconds. */
+  ready(now, here = Temporal.Now.timeZoneId()) {
+    const instant = Temporal.Instant.fromEpochMilliseconds(now);
+    const today = instant.toZonedDateTimeISO(here).toPlainDate();
+    const soon = instant.add({ hours: 1 }).round({ smallestUnit: "minute", roundingMode: "ceil" });
+    const local = plain => ({ at: plain.toString({ smallestUnit: "minute" }), zone: null, repeat: "" });
+    const at = (day, hour) => local(day.toPlainDateTime({ hour }));
+    let hour = local(soon.toZonedDateTimeISO(here).toPlainDateTime());
+    if (this.first(hour, here).time != soon.epochMilliseconds) {
+      hour = { ...local(soon.toZonedDateTimeISO("UTC").toPlainDateTime()), zone: "UTC" }; // That time comes twice tonight.
+    }
+    const evening = at(today, 18);
+    return [
+      { key: "hour", rule: hour },
+      ...(this.first(evening, here).time > soon.epochMilliseconds ? [{ key: "evening", rule: evening }] : []),
+      { key: "morning", rule: at(today.add({ days: 1 }), 9) },
+      // On a Sunday that is not the day after, which stands above it already.
+      { key: "monday", rule: at(today.add({ days: today.dayOfWeek == 7 ? 8 : 8 - today.dayOfWeek }), 9) },
+    ];
+  },
+
   first(rule, here = Temporal.Now.timeZoneId()) {
     return this.next(rule, -Infinity, here);
   },
