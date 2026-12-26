@@ -289,6 +289,7 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | How a reminder is set: ready times with one click, one typed sentence, or a place on the hours of a day. See the [clickable page](../design/reminders.html). | Waits for the owner. Recommended: ready times. The sentence must be taught every language of the interface. |
 | How the day and the week look: a list with what is next in large letters, a list beside the page, or a board of hours. Same page, “Your day”. | Waits for the owner. Recommended: the board, because two things at once are seen without reading |
 | Where missed reminders wait: in the tab column, on Home, or in a small list under the bell. Same page, “Missed”. | Waits for the owner. Recommended: the small list, because it works with tabs on every side |
+| How Focus mode looks: one line above the page, a tab column with only what belongs to the work, or a page whose surroundings fill as time passes. See the [clickable page](../design/focus.html), with the start, a distraction, a call and the end. | Waits for the owner. Recommended: one line, because it works with tabs on every side and leaves the page the most room |
 | Bookmarks open as a shelf of tiles from a ribbon beside the Spaces | Proposed, built on 25 December 2026 |
 | Firefox’s bookmarks and screens never overlap with Sennit’s. There is [one of each](engineering/architecture.md). | Decided by the owner |
 | Firefox keeps the bookmarks and Sennit’s library adds the reason, collections and next step | Chosen by the agent to meet the row above |
