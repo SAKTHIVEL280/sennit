@@ -196,7 +196,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | DLY-02 | Passwords, passkeys and Windows Hello | Test accounts sign in and out in each container | Not started |
 | DLY-03 | Extension compatibility report | The extensions named in the privacy chapter have recorded results | Not started |
 | DLY-04 | Website compatibility, including a protected video attempt | The site matrix passes or its limits are published | Not started |
-| DLY-05 | Search engines, reader, translation, PDF, zoom and downloads | Firefox’s versions work in every Sennit layout | Not started |
+| DLY-05 | Search engines, reader, translation, PDF, zoom and downloads | Firefox’s versions work in every Sennit layout | In progress |
 | DLY-06 | [Privacy defaults and permissions](privacy.md) | A network capture of first launch shows only explained traffic | Not started |
 | DLY-07 | Accessibility | Main tasks pass with keyboard, Narrator and NVDA | Not started |
 | DLY-08 | Speed, memory and battery | Results against Edge are recorded on both reference setups and the [memory leak checks](engineering/leaks.md) pass | Not started |

@@ -1043,6 +1043,25 @@ menuseparator[sennit-double] {
     display: flex;
   }
 
+  /* The site always keeps some room. Buttons that find none go to a second line that nobody sees, the star first.
+     A button that gets the keyboard focus scrolls into view, so this hides nothing from the keyboard. */
+  &:not([sennit-seek]) #urlbar {
+    .urlbar-input-box {
+      flex: 1 0 72px;
+      min-width: 72px;
+    }
+
+    #page-action-buttons {
+      flex: 0 1 auto;
+      flex-wrap: wrap;
+      justify-content: end;
+      align-content: start;
+      min-width: 0;
+      height: 28px;
+      overflow: hidden;
+    }
+  }
+
   #userContext-icons {
     box-sizing: border-box;
     width: 28px; /* as the star */

@@ -115,6 +115,7 @@ With everything in one column the choices are the column, the strip with the win
 
 - The address appears for 1.6 seconds whenever the page changes to another site or tab. In one column, the whole column appears.
 - A permission prompt, a certificate warning or a download that needs an answer opens the bar that holds the address and keeps it open until it is answered.
+- In the tab column the site keeps at least 72 pixels of the address field. Buttons that find no room beside it wait, the star first, then copying the address. Ctrl+D and Ctrl+C in the address do the same, and the keyboard focus brings a waiting button into view. Seen in Firefox for Linux, not yet in Windows.
 - A notice, such as “this page wanted to open a new window”, stands above the page in every layout, as wide as the page, and is never hidden with a bar. The page, Home and forms make room for it. A film in full screen hides it, as in Firefox. Seen in Firefox for Linux, not yet in Windows.
 - The list of downloads opens under its button in every layout. A hidden bar comes with it and stays until the list closes. When the button has no room, the list opens under the ». Seen in Firefox for Linux, not yet in Windows.
 - A camera, microphone or screen recording indicator stays visible while a bar is hidden.

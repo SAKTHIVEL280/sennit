@@ -99,6 +99,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- In the tab column the site stays readable when the reader, the zoom and other buttons stand in the address field. Before, they pushed it out completely in a narrow column. Seen in Firefox for Linux, not yet in Windows. (LAY-12, DLY-05)
 - The list of a field on a page has the same roomy rows as every other menu. In Windows Firefox makes them tighter. Tested in Firefox for Linux with the rule for Windows, not yet in Windows. (DSN-01)
 - Notices such as “this page wanted to open a new window” can be read in every layout. Before, compact mode hid them with the bar, the tab column squeezed them between the tabs, and with the tabs below they were 2 pixels wide. They are as wide as the page now and have Sennit’s colors. Seen in Firefox for Linux, not yet in Windows. (LAY-05, LAY-09)
 - The questions of websites show their text again. A margin above the box hid one line of it, so a short alert was empty and only its buttons were left. Compared with Firefox without Sennit. Seen in Firefox for Linux, not yet in Windows. (DSN-02)
