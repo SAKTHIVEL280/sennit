@@ -183,7 +183,7 @@
       draw: (card, { name, heads, days }) => [
         h(
           "div",
-          { class: `month ${card.style}`, role: "img", "aria-label": name },
+          { class: "month", role: "img", "aria-label": name },
           ...heads.map(head => h("span", { class: "small muted" }, head)),
           ...days.map(([day, more]) => h("span", { class: `num ${more}` }, h("span", {}, day)))
         ),

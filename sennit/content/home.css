@@ -452,7 +452,8 @@
   --round: calc(var(--sennit-radius-card) * 1.5);
   border-radius: var(--round);
 
-  &.in-solid {
+  #sennit-home[editing] &,
+  &:is(.in-line, .in-fill, .in-color, .in-solid) {
     padding: var(--sennit-space-4);
   }
 }

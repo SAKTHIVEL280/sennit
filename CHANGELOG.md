@@ -105,6 +105,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- The calendar shows its week in columns, each letter over its day, and cards beside each other start on the same line whatever their background is. (HOM-11)
 - Home stays where it was when a card changes near its end. It jumped up by a row when a card needed more height than it was given. (HOM-14)
 - The Home button and Alt+Home show Home also when Your data, a form or another screen of Sennit stands over it. (HOM-01)
 - Your data draws its lists again after Undo and after a change in another window, and the keyboard goes on to the next line after a deletion. (HOM-08)
