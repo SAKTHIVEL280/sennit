@@ -308,7 +308,8 @@
    * @param {Function} draw returns the elements
    */
   gSennit.keepDrawn = (body, draw) => {
-    const again = () => moving || redraw(body, () => body.replaceChildren(...draw().filter(Boolean))) || showUndo();
+    // A page that is closing hears that it is hidden, and has no window any more.
+    const again = () => moving || !win() || redraw(body, () => body.replaceChildren(...draw().filter(Boolean))) || showUndo();
     const prefs = [PEEK, PEEK_PLACE];
     const buttons = { onWidgetAdded: again, onWidgetRemoved: again, onAreaReset: again };
     CustomizableUI.addListener(buttons);

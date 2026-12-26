@@ -10,7 +10,7 @@ const whole = () => { const r = shelf().getBoundingClientRect(); return r.left >
 mouse(ribbon()[0]); await wait(500); is("an empty shelf says how to fill it", [tiles().length, shelf().querySelector(".note").textContent.includes("Drag a tab")], [0, true]); await picture("shelf-empty");
 mouse(ribbon()[0]); await wait(300); is("a second click closes it", [shelf(), ribbon()[0].getAttribute("aria-expanded")], [null, "false"]);
 // A tab dropped on the ribbon
-{ const data = new DataTransfer(); data.mozSetDataAt("application/x-moz-tabbrowser-tab", paper, 0); for (const type of ["dragover", "drop"]) ribbon()[0].dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data })); await wait(700); }
+{ const data = new DataTransfer(); data.mozSetDataAt("application/x-moz-tabbrowser-tab", paper, 0); for (const type of ["dragover", "drop"]) ribbon()[0].dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data })); await until("the save is told", said); }
 is("a tab dropped on it is saved", [(await B.list()).map(b => b.title), said()], [["Sample sizes"], "Saved to your bookmarks"]);
 const thesis = (await L.add("collection", { title: "Thesis" })).record;
 for (const [title, more] of [["Field trials in dry years", {}], ["Seed order with a very long name that never ends", {}], ["Train times", { parentGuid: F.toolbarGuid }], ["Mira, plots 4 to 9", {}], ["Weather", {}]]) await F.insert({ parentGuid: F.unfiledGuid, url: `${url(title.split(" ")[0])}`, title, ...more });

@@ -51,7 +51,13 @@
         if (!name.read()) {
           return;
         }
-        Containers.save(one?.id, form);
+        const now = Containers.all.find(c => c.id == one?.id);
+        if (one && !now) {
+          this.openContainers();
+          gSennit.say(`${one.name} was deleted meanwhile`);
+          return;
+        }
+        Containers.save(one?.id, one ? { ...now, ...this.changedIn(form, one) } : form);
         this.openContainers(`Edit ${form.name}`);
       };
       this.openSheet(

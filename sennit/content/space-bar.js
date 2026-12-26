@@ -681,6 +681,9 @@
       focus.focus({ preventScroll: true }); // Every screen starts at its heading.
     },
 
+    /** What was changed in a form. The rest may have changed elsewhere while it was open, and stays as it is. */
+    changedIn: (form, before) => Object.fromEntries(Object.keys(before).filter(key => form[key] !== before[key]).map(key => [key, form[key]])),
+
     /** The name of a Space or a container. `read` writes it into the form, or says that it is missing or `taken`. */
     nameField(form, what, maxlength, taken = () => false) {
       const wrong = h("p", { class: "sennit-wrong", role: "alert", hidden: true });
@@ -885,6 +888,7 @@
     openForm(space = null) {
       const { COLORS } = SpaceRules;
       const color = COLORS.find(c => !Spaces.all.some(s => s.color == c)) ?? COLORS[Spaces.all.length % COLORS.length];
+      const before = { ...space };
       const form = space
         ? { ...space }
         : { name: "", icon: "folder", color, container: this.now.container, home: null, theme: {} };
@@ -915,21 +919,21 @@
         if (!name.read()) {
           return;
         }
+        if (space && !Spaces.all.some(s => s.id == space.id)) {
+          this.closeForm();
+          gSennit.say(`${space.name} was deleted meanwhile`);
+          return;
+        }
         if (form.container == "new") {
           const label = newName.value.trim() || form.name;
           form.container = Containers.save(null, { name: label, icon: form.icon, color: form.color });
+        } else if (!Containers.all.some(c => c.id == form.container)) {
+          form.container = 0; // Deleted meanwhile, and a Space goes on without it, as in dropContainer.
         }
         this.closeForm();
         const { name: title, icon: drawing, color, container, home, theme } = form;
         if (space) {
-          const undo = this.edit(space, {
-            name: title,
-            icon: drawing,
-            color,
-            container,
-            ...(home != space.home && { home }), // Otherwise another window may have changed it meanwhile.
-          });
-          gSennit.say(`Changed ${title}`, undo);
+          gSennit.say(`Changed ${title}`, this.edit(space, this.changedIn(form, before)));
         } else {
           this.create({ name: title, icon: drawing, color, container, home, theme });
           gURLBar.focus(); // A new Space is empty, so the next thing is an address.

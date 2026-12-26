@@ -87,7 +87,7 @@ var gSennit = {
 
     // Firefox leaves the cursor in a field of the window when someone clicks beside it. On a page it goes away, and here too.
     // A form keeps the keyboard, see its tabindex, and a command may need what is typed in the address field.
-    window.addEventListener("mousedown", ({ target }) => {
+    document.addEventListener("mousedown", ({ target }) => {
       const field = document.activeElement;
       const own = field == gURLBar.inputField ? gURLBar : field?.matches("#sennit-home :is(input, textarea)") && field;
       if (own && !own.contains(target) && !target.closest("toolbarbutton, button, menupopup, panel")) {

@@ -107,6 +107,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 ### Fixed
 
 - Settings and Customize belong to the Space in front. Settings in the background could show another Space after something was saved, until it was reloaded, and a color picked there went to the wrong Space. Asking for Settings, Downloads or Extensions no longer jumps to another Space where that page was open: it comes to you. (SPC-01, CUS-10)
+- Saving the form of a Space or a container writes only what was changed in it. What another window changed meanwhile stays, and one that was deleted meanwhile is not called changed. (SPC-01, SPC-02)
 - A form stays open, with its words, while something is saved elsewhere, for example in a second window. The same holds for a color code that is half typed in Settings or Customize. (SPC-01, ENG-02)
 - A click beside a note, a task or the address field takes the cursor and its ring away. Escape closes every form also after a click on its words. Forms and small windows leave with the page they belong to. (DSN-02)
 - Every sign a tab or the address field can show was brought out and measured in every layout: the language of a translated page, “Not secure”, blocked and granted permissions, camera and place, sound, a crash, a tab that asks for attention. Letters are centered, gaps are equal, and in the tab column one sign stands for all permissions, so the address keeps its room. In the spacing for touch the icons of tabs were 2 px off. (DSN-02, LAY-05, DLY-05)
