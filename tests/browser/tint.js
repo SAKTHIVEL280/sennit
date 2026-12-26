@@ -16,7 +16,7 @@ const THEMES = { blue: { color: "blue", theme: {} }, none: { theme: { strength: 
 /** The same styles can still be drawn from another corner. So this looks at the pixels on both sides of every edge. */
 const seams = async (name, pairs) => {
   const canvas = await capture.canvas(window, window.browsingContext, 0, 0, innerWidth, innerHeight), draw = canvas.getContext("2d");
-  const at = ([x, y]) => [...draw.getImageData(Math.round(x), Math.round(y), 1, 1).data].slice(0, 3);
+  const at = ([x, y]) => [...draw.getImageData(Math.round(x * devicePixelRatio), Math.round(y * devicePixelRatio), 1, 1).data].slice(0, 3);
   for (const [what, a, b] of pairs) { const [p, q] = [at(a), at(b)]; const step = ratio(p, q); if (step > 1.2) bad.push(`${name}: more than a slight step at ${what}, ${p} beside ${q}`); }
 };
 for (const [edge, saved] of Object.entries(LAYOUTS)) for (const dark of [0, 1]) {
@@ -55,7 +55,7 @@ gSennit.customize.open(); await wait(500); is("Customize is lifted from it", col
 // Owner decision, 25 December 2026: tab column and top bar look the same, only Home differs, and only a little.
 for (const edge of ["left", "right", "top"]) for (const dark of [0, 1]) {
   Services.prefs.setIntPref("ui.systemUsesDarkTheme", dark); await layout({ edge }, 1280, 800); await theme(THEMES.blue); if (by("sennit-home").hidden) BrowserCommands.home(); await wait(700);
-  const canvas = await capture.canvas(window, window.browsingContext, 0, 0, innerWidth, innerHeight), draw = canvas.getContext("2d"), pixel = (x, y) => [...draw.getImageData(Math.round(x), Math.round(y), 1, 1).data].slice(0, 3);
+  const canvas = await capture.canvas(window, window.browsingContext, 0, 0, innerWidth, innerHeight), draw = canvas.getContext("2d"), pixel = (x, y) => [...draw.getImageData(Math.round(x * devicePixelRatio), Math.round(y * devicePixelRatio), 1, 1).data].slice(0, 3);
   const h = by("sennit-home").getBoundingClientRect(), bar = pixel(h.left + h.width / 2, by("nav-bar").getBoundingClientRect().top + 2), tabs = edge == "top" ? pixel(h.right - 100, 2) : pixel(edge == "left" ? h.left / 2 : (h.right + innerWidth) / 2, 600), page = pixel(h.left + 12, 600), step = ratio(page, bar);
   is(`${edge} ${dark}: tabs and top bar are the same`, tabs, bar); is(`${edge} ${dark}: Home differs a little`, step > 1.04 && step < 1.2, true); await picture(`parts-${edge}-${dark}`);
 }

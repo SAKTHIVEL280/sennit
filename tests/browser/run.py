@@ -3,6 +3,7 @@
   python3 tests/browser/run.py                       every test
   python3 tests/browser/run.py spaces align          some tests
   python3 tests/browser/run.py --pictures out align  also save the pictures the tests take
+  python3 tests/browser/run.py --scale 1.25          as with 125% size in Windows
 
 Firefox comes from engine.json. Our files and every patch for its scripts are put into a copy, and each test gets a new
 profile. There is no way out to the internet, only invented pages on 127.0.0.1:8765. This proves nothing about Windows.
@@ -176,12 +177,12 @@ class Pages(BaseHTTPRequestHandler):
 class Browser:
     """One run of Firefox, driven through its own test interface."""
 
-    def __init__(self, program, profile, log):
+    def __init__(self, program, profile, log, scale):
         home = Path(f'{profile}-home')  # An empty one, because Firefox offers to import from every browser it finds.
         home.mkdir(exist_ok=True)
         environment = {name: value for name, value in os.environ.items() if not name.startswith('XDG_')}
-        environment |= {'HOME': str(home), 'MOZ_GTK_TITLEBAR_DECORATION': 'client', 'MOZ_HEADLESS_WIDTH': '1280',
-                        'MOZ_HEADLESS_HEIGHT': '768'}
+        environment |= {'HOME': str(home), 'MOZ_GTK_TITLEBAR_DECORATION': 'client', 'MOZ_HEADLESS_WIDTH': f'{1280 * scale:.0f}',
+                        'MOZ_HEADLESS_HEIGHT': f'{768 * scale:.0f}'}
         self.process = subprocess.Popen(
             [program, '--headless', '--no-remote', '--purgecaches', '--marionette', '--remote-allow-system-access',
              '--profile', profile], stdout=log, stderr=log, env=environment)
@@ -235,7 +236,7 @@ class Browser:
         self.process.wait(20)
 
 
-def run_test(name, program, work, settings, pictures):
+def run_test(name, program, work, settings, pictures, scale):
     """Returns what went wrong."""
     profile = Path(tempfile.mkdtemp(dir=work))
     log_file = work / f'{name}.log'
@@ -248,7 +249,7 @@ def run_test(name, program, work, settings, pictures):
             write_settings(profile, settings)
             browser = None
             try:
-                browser = Browser(program, profile, log)
+                browser = Browser(program, profile, log, scale)
                 wrong += [f'{step.name}: {text}' for text in browser.run(step.read_text(encoding='utf8'), pictures)]
                 if not again and (here / f'{name}.after.js').exists():
                     browser.quit()
@@ -271,6 +272,7 @@ def main():
     options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     options.add_argument('tests', nargs='*')
     options.add_argument('--pictures', type=Path, help='folder for pictures')
+    options.add_argument('--scale', type=float, default=1, help='size of everything, for example 1.25')
     asked = options.parse_args()
     every = sorted(f.stem for f in here.glob('*.js') if f.name != 'kit.js' and not f.name.endswith('.after.js'))
     if unknown := set(asked.tests) - set(every):
@@ -287,6 +289,8 @@ def main():
     shipped = re.findall(r'^pref\("([^"]+)", (.+)\);', (root / 'sennit/branding/pref/firefox-branding.js').read_text(
         encoding='utf8'), re.M)
     settings = {name: json.loads(value) for name, value in shipped} | SETTINGS
+    if asked.scale != 1:
+        settings['layout.css.devPixelsPerPx'] = str(asked.scale)
     threading.Thread(target=ThreadingHTTPServer(('127.0.0.1', PAGES), Pages).serve_forever, daemon=True).start()
     failed = False
     with tempfile.TemporaryDirectory(dir=engine, prefix='trial-') as folder:
@@ -294,7 +298,7 @@ def main():
         put_together(plain, work)
         for name in asked.tests or every:
             Pages.seen.clear()
-            wrong = run_test(name, work / 'firefox/firefox', work, settings, pictures)
+            wrong = run_test(name, work / 'firefox/firefox', work, settings, pictures, asked.scale)
             print('\n  '.join([f'FAIL {name}', *wrong]) if wrong else f'PASS {name}', flush=True)
             failed |= bool(wrong)
     sys.exit(failed)

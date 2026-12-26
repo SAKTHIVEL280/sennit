@@ -32,7 +32,7 @@ is("it does not count as an open tab", S.openCount(S.now), 1);
 is("its tab looks selected", [home.getAttribute("aria-selected"), home.hasAttribute("visuallyselected")], ["true", true]);
 is("the page under it is out of reach", [!!gBrowser.getPanel(home.linkedBrowser).inert, home.linkedBrowser.docShellIsActive], [true, true]);
 const shade = getComputedStyle(document.getElementById("tabbrowser-tabpanels"), "::before");
-is("and dark, all of it", [parseFloat(shade.width), parseFloat(shade.height)], [document.getElementById("tabbrowser-tabpanels").clientWidth, document.getElementById("tabbrowser-tabpanels").clientHeight]);
+is("and dark, all of it", [parseFloat(shade.width), parseFloat(shade.height)].map(Math.round), [document.getElementById("tabbrowser-tabpanels").clientWidth, document.getElementById("tabbrowser-tabpanels").clientHeight]);
 await picture("peek");
 await layout({}, 700, 700); await picture("peek-narrow"); await layout({}, 1280, 800);
 

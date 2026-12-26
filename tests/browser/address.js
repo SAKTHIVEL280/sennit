@@ -45,7 +45,7 @@ const start = s => [...gURLBar.querySelectorAll(s)].find(e => e.checkVisibility(
 is("the icons of the list stand under each other", new Set([...gURLBar.querySelectorAll(".urlbarView-favicon")].filter(e => e.checkVisibility()).map(e => centre(e)[0])).size, 1);
 const [icons, words] = [middle(".urlbarView-favicon"), start(".urlbarView-title")];
 await keys("Escape"); A.open(); await wait(300);
-is("and under the icon and the words of the field", [middle("#trust-icon"), start(".urlbar-input")], [icons, words]);
+is("and under the icon and the words of the field", [middle("#trust-icon") - icons, start(".urlbar-input") - words].map(gap => Math.abs(gap) < 0.5), [true, true]);
 await keys("Escape");
 is("Escape closes it and forgets the words", [isOpen(), gURLBar.focused, gURLBar.untrimmedValue], [false, false, "http://127.0.0.1:8765/Reading?teal"]);
 is("and the field is back in its place", box(gURLBar), small);

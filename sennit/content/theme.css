@@ -580,6 +580,15 @@ body {
       }
     }
   }
+
+  /* The list of a field on a page. In Windows Firefox gives it tighter rows of its own (windows/global/global.css). */
+  :root[sennit] #ContentSelectDropdown > menupopup > :is(menucaption, menuitem) {
+    padding: var(--menuitem-padding);
+
+    > .menu-text {
+      padding-block: 0;
+    }
+  }
 }
 
 /* The side panel, for example History, ends where the page begins. Its splitter lies over that edge. */
