@@ -105,6 +105,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- A split view leaves no empty place among the tabs of another Space. Along the top or bottom it was as wide as a tab and answered the pointer.
+- The developer console evaluates what is typed into it again. A default setting of Firefox was missing.
 - Ctrl+Alt+R no longer restarts Sennit without a question. It was an entry for people who build Firefox, also in the File menu. (DSN-01)
 - In the shelf and among Essentials, a site whose icon has several colors gets the plain tile. They added up to a dark gray that looked selected. (BKM-01, SPC-04)
 - A page that changes its own address keeps its icon when it is saved, in the shelf, on Home and in the reading list. (BKM-01, HOM-09)

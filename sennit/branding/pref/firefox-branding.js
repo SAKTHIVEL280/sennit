@@ -116,3 +116,7 @@ pref("browser.ml.chat.menu", false);
 pref("browser.ml.chat.page", false);
 pref("browser.ml.linkPreview.enabled", false);
 pref("browser.tabs.groups.smart.enabled", false);
+
+// The developer console reads this without a value to fall back on, and evaluates nothing when it is missing.
+// 0 is Firefox's own value: until something was typed five times, it warns before code is pasted.
+pref("devtools.selfxss.count", 0);

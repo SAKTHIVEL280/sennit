@@ -1261,6 +1261,11 @@ menuseparator[sennit-double] {
   min-width: 208px;
 }
 
+/* A split view goes with its Space. Firefox gives its frame a grid, which would keep an empty place. */
+tab-split-view-wrapper[hidden] {
+  display: none !important;
+}
+
 /* Beside the tabs stands Sennit's own search of all tabs. */
 #widget-overflow-list > #alltabs-button {
   display: none;

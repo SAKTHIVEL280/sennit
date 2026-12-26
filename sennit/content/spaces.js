@@ -165,8 +165,8 @@
         const show = !this.isEmptyPage(tab) && !read(tab, PEEK) && SpaceRules.isShown(this.describe(tab), this.now);
         this.setHidden(tab, !show);
       }
-      for (const group of gBrowser.tabGroups) {
-        group.hidden = group.tabs.every(tab => tab.hidden);
+      for (const frame of [...gBrowser.tabGroups, ...gBrowser.splitViews]) {
+        frame.hidden = frame.tabs.every(tab => tab.hidden);
       }
       gSennit.layEssentials();
     },
