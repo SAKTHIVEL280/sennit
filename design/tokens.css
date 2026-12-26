@@ -1,6 +1,24 @@
 /* Sennit design tokens. The only place for raw colors, sizes, curves and durations.
    Rules: docs/engineering/design-system.md. Checked by checks/repo.py. */
 
+/* Segoe UI stands about one pixel below the middle of its line. With these measures, capitals share the center line of the icons
+   beside them. Measured in Windows (docs/engineering/design-system.md, Alignment). Elsewhere the next font in the list is used. */
+@font-face {
+  font-family: "Sennit UI";
+  font-weight: 400;
+  src: local("Segoe UI Variable Text"), local("Segoe UI");
+  ascent-override: 100%;
+  descent-override: 33%;
+}
+
+@font-face {
+  font-family: "Sennit UI";
+  font-weight: 600;
+  src: local("Segoe UI Variable Text Semibold"), local("Segoe UI Semibold");
+  ascent-override: 100%;
+  descent-override: 33%;
+}
+
 :root {
   color-scheme: light dark;
 
@@ -36,7 +54,7 @@
   --sennit-mark-rose: #a8305c;
 
   /* Type */
-  --sennit-font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --sennit-font-ui: "Sennit UI", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --sennit-font-display: "Hanken Grotesk", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   --sennit-text-small: 12px;
   --sennit-text-body: 14px;

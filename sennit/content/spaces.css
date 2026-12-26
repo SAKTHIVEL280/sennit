@@ -2383,20 +2383,13 @@
 }
 
 #userContext-label {
-  font: menu;
+  font-size: var(--sennit-text-body);
   color: var(--sennit-color-text-muted);
 }
 
 /* The words of a search begin where words on Home do. The hidden shield of the page would keep its gap. */
 :root[sennit] #urlbar[persistsearchterms] #identity-box[pageproxystate="invalid"] {
   margin-inline-end: 0;
-}
-
-/* Firefox makes the address larger here, and Segoe UI puts larger letters one pixel below the line of the icons. */
-@media (-moz-platform: windows) {
-  #urlbar .urlbar-input {
-    padding-block-end: 2px;
-  }
 }
 
 /* One column has room for the icon only. A stripe on the tab would be a second mark for the same thing. */

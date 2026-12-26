@@ -77,7 +77,7 @@
   padding-inline: var(--sennit-space-3) var(--sennit-space-1);
   background: var(--sennit-color-surface);
   color: var(--sennit-color-text-muted);
-  font: menu;
+  font: var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
 
   > button {
     appearance: none;

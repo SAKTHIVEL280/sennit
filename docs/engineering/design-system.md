@@ -199,6 +199,7 @@ Under the pointer a control gets a stronger ground, or a ring when its own color
 **Owner decision, 24 December 2026.** Everything is aligned perfectly. Two things that look as if they belong on one line are on exactly the same line, within half a pixel. The rules below say how.
 
 - **One bar, one line.** Every icon, title and button in a bar shares one center line, and so do the window buttons.
+- **Letters too.** Segoe UI stands about 1 px below the middle of its line in Windows. `design/tokens.css` corrects its measures once, as “Sennit UI”, so no part lifts its own text. Text in the interface always uses `--sennit-font-ui`, never `font: menu`.
 - **One column, one center.** Icons above each other share a center: close, pin, search and plus on one side, site icons and Back on the other.
 - **Bars above each other** start and end on the same icon line.
 - **The page margin** is 48 px at the sides and 32 px on top on every page, and 16 px and 24 px when the page is narrower than 680 px.

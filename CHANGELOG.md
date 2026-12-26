@@ -105,6 +105,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- All words in the window stand on the same line as the icons beside them. In Windows they were 1 px too low: tab titles, groups, menus and “Pick up here”. Tried and measured in Windows. (DSN-02)
 - The address bar after a search stands on the same lines as everywhere: the words begin where they do on Home, and a container shows its sign first and then its name, in the size of the buttons beside it. Tested in Firefox for Linux, not yet in Windows. (DSN-02, SPC-08)
 - A page in reader view is still that page: its star stays full, and “Save this page” and “Pick up here” work there. Tested in Firefox for Linux, not yet in Windows. (BKM-01, PUH-01)
 - Hiding tab titles works with tabs along the top or bottom: only the tab in front keeps its title, the others are icons. Until now only the name of the Space went away. (LAY-02, LAY-05)
