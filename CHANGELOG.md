@@ -105,6 +105,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- A page that changes its own address keeps its icon when it is saved, in the shelf, on Home and in the reading list. (BKM-01, HOM-09)
+- "Add to shortcuts on Home" works for a page with a name and password in its address, and leaves both out. It said that it could not save. (HOM-09)
 - The calendar shows its week in columns, each number right under its letter, and cards beside each other start on the same line whatever their background is. (HOM-11)
 - Home stays where it was when a card changes near its end. It jumped up by a row when a card needed more height than it was given. (HOM-14)
 - The Home button and Alt+Home show Home also when Your data, a form or another screen of Sennit stands over it. (HOM-01)

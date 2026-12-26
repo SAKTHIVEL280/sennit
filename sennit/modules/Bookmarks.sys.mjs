@@ -7,7 +7,7 @@
  * bar, extensions and imports go on working. The Library keeps the reason, collections, unread mark, container
  * and Space, beside a copy of the address and title (docs/adr/0006-firefox-keeps-the-bookmarks.md).
  *
- *   const { bookmark, existed, undo } = await Bookmarks.save({ url, title, container, space });
+ *   const { bookmark, existed, undo } = await Bookmarks.save({ url, title, container, space, icon });
  *       // An address that is there gives the bookmark there is, with existed: true. another: true saves a copy.
  *   await Bookmarks.list({ search, collection, unread });    // newest first
  *   await Bookmarks.find(url);                               // or null
@@ -183,7 +183,16 @@ const onEvents = events =>
     .catch(error => console.error("Sennit: bookmarks", error.name))
     .then(() => listeners.forEach(listener => listener()));
 
-async function save({ url, title = "", container, space, folder, another = false }) {
+/** Firefox gives an icon to the address that was there when it found the icon. A page can change its address after that. */
+async function keepIcon(url, icon) {
+  const { favicons } = lazy.PlacesUtils;
+  const page = Services.io.newURI(url);
+  if (icon?.startsWith("data:") && !(await favicons.getFaviconForPage(page))) {
+    await favicons.setFaviconForPage(page, Services.io.newURI(`fake-favicon-uri:${url}`), Services.io.newURI(icon)); // As Firefox names one it imports.
+  }
+}
+
+async function save({ url, title = "", container, space, folder, icon, another = false }) {
   url = URL.parse(url)?.href ?? url;
   const fields = LibraryRules.check("bookmark", {
     guid: lazy.PlacesUtils.history.makeGuid(),
@@ -199,6 +208,7 @@ async function save({ url, title = "", container, space, folder, another = false
   }
   const { record } = await LibraryStore.add("bookmark", fields);
   await finish(record, folder);
+  await keepIcon(url, icon).catch(error => console.error("Sennit: icon of a bookmark", error.name));
   const bookmark = await byGuid(record.guid);
   return { bookmark, existed: false, undo: () => Bookmarks.remove(bookmark) };
 }

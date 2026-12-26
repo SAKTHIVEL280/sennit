@@ -21,9 +21,10 @@
     return element;
   };
 
+  /** What every command keeps of the page in a tab, without a name or password in its address. */
   const pageOf = tab => {
     const url = Services.io.createExposableURI(tab.linkedBrowser.currentURI).spec;
-    return /^https?:/.test(url) ? { url, title: tab.linkedBrowser.contentTitle || tab.label, container: tab.userContextId } : null;
+    return /^https?:/.test(url) ? { url, title: tab.linkedBrowser.contentTitle || tab.label, container: tab.userContextId, icon: gBrowser.getIcon(tab) } : null;
   };
 
   gSennit.pickUp = {

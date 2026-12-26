@@ -466,12 +466,12 @@ if (gSennit.library.store) {
   };
 
   home.addShortcut = async tab => {
-    const url = tab.linkedBrowser.currentURI.spec;
+    const page = gSennit.pickUp.pageOf(tab);
     const add = async () => {
       const there = home.saved.cards.filter(card => card.kind == "sites").map(shortcutsOf).find(Boolean);
       const made = there && (await store.get(there)) ? null : (await store.add("collection", { title: "Shortcuts" })).record;
       const collection = made?.id ?? there;
-      const { bookmark, existed } = await Bookmarks.save({ url, title: tab.label, container: tab.userContextId, space: spaces.now.id });
+      const { bookmark, existed } = await Bookmarks.save({ ...page, space: spaces.now.id });
       const changed = await Bookmarks.change(bookmark, { collections: [...new Set([...bookmark.collections, collection])] });
       let back = null;
       if (made) {
@@ -485,7 +485,7 @@ if (gSennit.library.store) {
       }
       const undo = async () => {
         back?.();
-        const result = existed ? await changed.undo() : await Bookmarks.remove(await Bookmarks.find(url));
+        const result = existed ? await changed.undo() : await Bookmarks.remove(await Bookmarks.find(page.url));
         if (made) {
           await store.remove(made);
         }
@@ -817,7 +817,7 @@ if (gSennit.library.store) {
     document.getElementById("context_unpinTab").after(entry);
     menu.addEventListener("popupshowing", event => {
       if (event.target == menu) {
-        entry.hidden = !/^https?:/.test(TabContextMenu.contextTab.linkedBrowser.currentURI.spec);
+        entry.hidden = !gSennit.pickUp.pageOf(TabContextMenu.contextTab);
       }
     });
   };

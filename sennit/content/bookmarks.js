@@ -62,25 +62,17 @@
     // Saving
 
     savePage() {
-      const tab = gBrowser.selectedTab;
       gURLBar.handleRevert();
-      const url = Services.io.createExposableURI(tab.linkedBrowser.currentURI).spec;
-      return this.savePages([{ url, title: tab.linkedBrowser.contentTitle || tab.label, container: tab.userContextId }], true);
+      return this.saveTabs([gBrowser.selectedTab]);
     },
 
     saveTabs(tabs = gBrowser.visibleTabs.filter(tab => !tab.pinned)) {
-      return this.savePages(
-        tabs.map(tab => ({
-          url: Services.io.createExposableURI(tab.linkedBrowser.currentURI).spec,
-          title: tab.linkedBrowser.contentTitle || tab.label,
-          container: tab.userContextId,
-        }))
-      );
+      return this.savePages(tabs.map(gSennit.pickUp.pageOf));
     },
 
     /** One page that is there already opens its bookmark. Several are counted. */
     async savePages(pages) {
-      pages = pages.filter(page => isWeb(page.url));
+      pages = pages.filter(page => page && isWeb(page.url));
       if (!pages.length) {
         gSennit.say("Only web pages can be saved");
         return;

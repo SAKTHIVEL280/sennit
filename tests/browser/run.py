@@ -136,7 +136,7 @@ def copy(source, target):
 
 class Pages(BaseHTTPRequestHandler):
     """/Any title?color is a page with that title. The part after # runs as a script of that page.
-    /slow answers after a minute. /to/address sends the browser on to that address. /seen-requests lists what was asked for since the last look."""
+    /slow answers after a minute, and the icon of a page with the color late takes a second. /to/address sends the browser on to that address. /seen-requests lists what was asked for since the last look."""
     seen = []
 
     def do_GET(self):
@@ -151,20 +151,25 @@ class Pages(BaseHTTPRequestHandler):
         if self.path == '/seen-requests':
             kind, body = 'application/json', json.dumps(self.seen)
             self.seen.clear()
+        elif self.path == '/late-icon':
+            time.sleep(1)
+            kind, body = 'image/svg+xml', "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='7' fill='teal'/></svg>"
         elif self.path == '/favicon.ico':
             status, body = 404, ''
         else:
             self.seen.append(self.path)
             address = urlparse(self.path)
             title, color = html.escape(unquote(address.path[1:])), html.escape(address.query or 'teal')
-            body = (f'<!doctype html><title>{title}</title><link rel=icon href="data:image/svg+xml,%3Csvg xmlns='
-                    f"'http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='{color}'"
-                    f'/%3E%3C/svg%3E"><style>body{{font:18px serif;margin:32px 48px}}</style><h1>{title}</h1>'
+            icon = '/late-icon' if color == 'late' else ("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E"
+                                                          f"%3Crect width='16' height='16' rx='3' fill='{color}'/%3E%3C/svg%3E")
+            body = (f'<!doctype html><title>{title}</title><link rel=icon href="{icon}">'
+                    f'<style>body{{font:18px serif;margin:32px 48px}}</style><h1>{title}</h1>'
                     '<p>Trials that run for more than one season lose plots at a steady rate.'
                     '<script>if (location.hash) (0, eval)(decodeURIComponent(location.hash.slice(1)))</script>')
         self.send_response(status)
         self.send_header('Content-Type', f'{kind}; charset=utf-8')
-        self.send_header('Cache-Control', 'no-store')  # so that every load shows up in the list
+        if self.path != '/late-icon':  # Firefox saves no icon that may not be stored.
+            self.send_header('Cache-Control', 'no-store')  # so that every load shows up in the list
         self.end_headers()
         self.wfile.write(body.encode())
 
