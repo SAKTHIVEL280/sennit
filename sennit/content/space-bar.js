@@ -336,7 +336,7 @@
       icons.hidden = !login;
       if (login) {
         byId("userContext-label").textContent = login.name;
-        icons.append(h("span", { id: "sennit-login" }, tile(login)));
+        icons.prepend(h("span", { id: "sennit-login" }, tile(login)));
         icons.setAttribute("role", "img");
         icons.title = `Uses the logins in ${login.name}`;
         icons.setAttribute("aria-label", icons.title);

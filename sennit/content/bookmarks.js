@@ -232,7 +232,7 @@
         h(
           "div",
           { class: "foot" },
-          button("Save this page", () => (this.closeShelf(), this.savePage()), { disabled: !isWeb(tab.linkedBrowser.currentURI.spec) }),
+          button("Save this page", () => (this.closeShelf(), this.savePage()), { disabled: !gSennit.pickUp.pageOf(tab) }),
           button("All bookmarks", () => (this.closeShelf(), this.open()))
         )
       );

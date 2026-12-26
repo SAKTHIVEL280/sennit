@@ -186,6 +186,12 @@ var gSennit = {
     return currentURI.schemeIs("http") && !!securityUI?.isSecureContext && !(securityUI.state & Ci.nsIWebProgressListener.STATE_IS_BROKEN);
   },
 
+  /** The address of the page itself, also in reader view, where the browser is at about:reader?url=… */
+  pageURI({ currentURI } = gBrowser.selectedBrowser) {
+    const original = ReaderMode.getOriginalUrl(currentURI.spec);
+    return (original && URL.parse(original)?.URI) || currentURI;
+  },
+
   /** “Open Link in New Tab” becomes “Open link in new tab”. Names keep their capitals, also those Firefox fills in. */
   tidyWords(part) {
     if (!Services.locale.appLocaleAsBCP47.startsWith("en")) {

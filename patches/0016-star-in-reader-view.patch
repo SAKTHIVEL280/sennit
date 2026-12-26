@@ -1,0 +1,23 @@
+Purpose: The star knows a saved page in reader view too. Firefox asks for the address of the reader instead.
+Feature: BKM-01
+Remove:  when Firefox's star does this itself.
+
+--- a/browser/base/content/browser-places.js
++++ b/browser/base/content/browser-places.js
+@@ -1797,14 +1797,14 @@
+   },
+ 
+   onLocationChange: function BUI_onLocationChange() {
+-    if (this._uri && gBrowser.currentURI.equals(this._uri)) {
++    if (this._uri && gSennit.pageURI().equals(this._uri)) {
+       return;
+     }
+     this.updateStarState();
+   },
+ 
+   updateStarState: function BUI_updateStarState() {
+-    this._uri = gBrowser.currentURI;
++    this._uri = gSennit.pageURI();
+     this._itemGuids.clear();
+     let guids = new Set();
+ 
