@@ -11,7 +11,11 @@
 #include <wrl/client.h>
 #include <wrl/wrappers/corewrappers.h>
 
+#include "mozilla/ToastNotificationHeaderOnlyUtils.h"
+#include "nsAppDirectoryServiceDefs.h"
 #include "nsAppRunner.h"
+#include "nsDirectoryServiceUtils.h"
+#include "nsIFile.h"
 #include "nsString.h"
 #include "nsTArray.h"
 #include "nsXREDirProvider.h"
@@ -22,6 +26,7 @@ using namespace ABI::Windows::Foundation;
 using namespace ABI::Windows::UI::Notifications;
 using namespace Microsoft::WRL;
 using namespace Microsoft::WRL::Wrappers;
+using namespace mozilla::widget::toastnotification;
 
 #define ENSURE(hr) NS_ENSURE_TRUE(SUCCEEDED(hr), NS_ERROR_FAILURE)
 
@@ -104,6 +109,24 @@ SennitAlerts::Schedule(const nsAString& aTag, const nsAString& aText,
       HStringReference(PromiseFlatString(aText).get()).Get(), &words));
   ENSURE(words.As(&text));
   ENSURE(place->AppendChild(text.Get(), &added));
+
+  // A click starts Sennit with these lines. Without the profile Windows would open the one that is used normally.
+  nsCOMPtr<nsIFile> folder;
+  rv = NS_GetSpecialDirectory(NS_APP_USER_PROFILE_50_DIR,
+                              getter_AddRefs(folder));
+  NS_ENSURE_SUCCESS(rv, rv);
+  nsAutoString path;
+  rv = folder->GetPath(path);
+  NS_ENSURE_SUCCESS(rv, rv);
+  nsAutoString launch = nsDependentString(kLaunchArgProgram) +
+                        u"\n" MOZ_APP_NAME "\n"_ns +
+                        nsDependentString(kLaunchArgProfile) + u"\n"_ns + path +
+                        u"\n"_ns + nsDependentString(kLaunchArgTag) +
+                        u"\nsennit-"_ns + aTag;
+  ComPtr<IXmlElement> root;
+  ENSURE(xml->get_DocumentElement(&root));
+  ENSURE(root->SetAttribute(HStringReference(L"launch").Get(),
+                            HStringReference(launch.get()).Get()));
 
   ComPtr<IScheduledToastNotificationFactory> factory;
   ENSURE(GetActivationFactory(

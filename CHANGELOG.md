@@ -106,6 +106,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 ### Fixed
 
 - The board of your day has the same margins as every other page. (TIM-04)
+- A click on an alert of Windows opens the profile that set the reminder, and brings its window to the front with the list. Before it opened the profile that is used normally. (TIM-02, SPC-07)
 - During Focus Ctrl+Tab goes through the pages of the work only, and an open list of missed reminders no longer covers the address. (FOC-01)
 - The fields in the questions of websites look like every other field, and a message no longer covers the find bar. (DSN-02)
 - With tabs on top, Focus hid the buttons that minimize, enlarge and close the window. Found in Windows on 26 December 2026. (FOC-01)

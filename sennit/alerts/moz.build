@@ -7,4 +7,5 @@ XPIDL_MODULE = "sennit_alerts"
 SOURCES += ["SennitAlerts.cpp"]
 XPCOM_MANIFESTS += ["components.conf"]
 LOCAL_INCLUDES += ["/toolkit/xre"]
+DEFINES["MOZ_APP_NAME"] = '"%s"' % CONFIG["MOZ_APP_NAME"]
 FINAL_LIBRARY = "browsercomps"

@@ -9,6 +9,7 @@ JAR_MANIFESTS += ["jar.mn"]
 
 EXTRA_JS_MODULES.sennit += [
     "modules/Accounts.sys.mjs",
+    "modules/AlertClick.sys.mjs",
     "modules/BookmarkFiles.sys.mjs",
     "modules/Bookmarks.sys.mjs",
     "modules/Buttons.sys.mjs",
