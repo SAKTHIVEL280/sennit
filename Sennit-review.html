@@ -318,7 +318,7 @@ python3 checks/review.py
 <p><strong>In test, 25 December 2026.</strong> These features were used with real clicks and typing in Windows. Tests in Firefox for Linux check the main part of their “Accepted when” line, not every case of it. One is not finished and stays In progress: a Space does not keep a layout of its own yet (SPC-01). The words and outlines that show during a drag are newer than the last look in Windows (SPC-05). Others stay In progress while a part of their line has not been seen in Windows: touch (LAY-09), an input method such as Japanese (LAY-12) and frame rates (SPC-11), among others.</p>
 <p><strong>In test, 26 December 2026.</strong> Separate profiles, Focus, reminders, your day, missed reminders, picking up a step and the search for a missing control were used with real clicks and typing in Windows too (SPC-07, FOC-01 to FOC-03, TIM-02, TIM-04, TIM-05, PUH-01, PUH-02, CUS-02). Focus was seen in Windows without a real call (FOC-02), and three missed reminders stood in one list there, seven only in a test (TIM-05). Still In progress: real sleep (TIM-01), and a repeating reminder and a change of the clock in Windows (TIM-03).</p>
 <p>Later the same day these were used in Windows too: the three spacings, 100 tabs, resetting the layout by keyboard, containers, a rule for a site, tab groups after a restart, closing and bringing back tabs, 41 Spaces in one row, bookmarks in and out, hiding the card for the next step, one note written in two windows and an empty Home (LAY-03, LAY-04, LAY-07, SPC-02, SPC-03, SPC-06, SPC-08, SPC-12, BKM-04, PUH-03, HOM-03, HOM-05). Touch spacing was used with a mouse, not a finger. A container was made and used there; its color and deleting it were tested in Linux only (SPC-02). Of the Home decision table the last tab, Home itself and bringing a tab back were tried there; the other rows ran in Firefox for Linux (SPC-08).</p>
-<p>A third round followed that day: Essentials, sleeping tabs, collections, search of bookmarks, the cards of Home and their sizes, the quick tools, and a Home of its own for a Space (SPC-04, SPC-09, BKM-02, BKM-03, HOM-02, HOM-09, HOM-10, HOM-12, HOM-14). A connected test call without a camera, a running upload and a form with typed words stayed awake while a plain page went to sleep (SPC-09). Moving a bookmark between folders was not tried there (BKM-02). That no search text leaves the computer was measured in Firefox for Linux, not in Windows (BKM-03). Of the cards, only tasks were cleared there, and the calculator, tasks and clocks were used without a connection (HOM-12).</p>
+<p>A third round followed that day: Essentials, sleeping tabs, collections, search of bookmarks, the cards of Home and their sizes, the quick tools, and a Home of its own for a Space (SPC-04, SPC-09, BKM-02, BKM-03, HOM-02, HOM-09, HOM-10, HOM-12, HOM-14), then the looks of the cards and equal commands in every layout (HOM-11, LAY-05). A connected test call without a camera, a running upload and a form with typed words stayed awake while a plain page went to sleep (SPC-09). Moving a bookmark between folders was not tried there (BKM-02). That no search text leaves the computer was measured in Firefox for Linux, not in Windows (BKM-03). Of the cards, only tasks were cleared there, and the calculator, tasks and clocks were used without a connection (HOM-12). The menu of a tab was opened there with tabs on top, at the bottom, on the left, on the right and as icons, and a tab was moved, copied, closed and brought back from the row (LAY-05). Reader view, zoom, a PDF and the list of search engines worked with tabs on top. Translation was not tried, so DLY-05 stays In progress.</p>
 <p><strong>Checks that reach into a later milestone.</strong> Accept the feature on what exists, then run the remaining part when its other half arrives.</p>
 <div><table>
 <thead>
@@ -622,7 +622,7 @@ python3 checks/review.py
 <td>LAY-05</td>
 <td>Equal commands in every layout</td>
 <td>The parity list in the layout chapter passes in all five modes</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>LAY-07</td>
@@ -810,7 +810,7 @@ python3 checks/review.py
 <td>HOM-11</td>
 <td><a href="#home">Card styles, sizes and backgrounds</a></td>
 <td>Every style of every card fits at every size, a card keeps the size it was given, and a card’s data never depends on its style</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>HOM-14</td>
@@ -2469,7 +2469,7 @@ python3 checks/review.py
 </tr>
 </tbody>
 </table></div>
-<p>In the short row the tab in front keeps its title, and so do both halves of a split view in front. Every other tab is its icon, as wide as it is high, and a tab with sound keeps its button for it. With many tabs the row scrolls, and the arrow at its end opens the list of all of them. Seen in Firefox for Linux on 26 December 2026.</p>
+<p>In the short row the tab in front keeps its title, and so do both halves of a split view in front. Every other tab is its icon, as wide as it is high, and a tab with sound keeps its button for it. With many tabs the row scrolls, and the arrow at its end opens the list of all of them. Used by hand in Windows on 26 December 2026. Sound and split views in the short row were seen in Firefox for Linux only.</p>
 <p>With everything in one column the choices are the column, the strip with the window buttons, or both. Hiding tab titles is not offered, because the address needs the width.</p>
 <p><strong>Bringing a bar back.</strong> It slides over the page, which never moves or resizes.</p>
 <ul>

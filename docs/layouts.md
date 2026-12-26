@@ -100,7 +100,7 @@ Compact mode gives the space to the page. The person chooses what hides, as in [
 | Top bar | The tabs |
 | Tab titles | An icon rail on the side, or one short row on top |
 
-In the short row the tab in front keeps its title, and so do both halves of a split view in front. Every other tab is its icon, as wide as it is high, and a tab with sound keeps its button for it. With many tabs the row scrolls, and the arrow at its end opens the list of all of them. Seen in Firefox for Linux on 26 December 2026.
+In the short row the tab in front keeps its title, and so do both halves of a split view in front. Every other tab is its icon, as wide as it is high, and a tab with sound keeps its button for it. With many tabs the row scrolls, and the arrow at its end opens the list of all of them. Used by hand in Windows on 26 December 2026. Sound and split views in the short row were seen in Firefox for Linux only.
 
 With everything in one column the choices are the column, the strip with the window buttons, or both. Hiding tab titles is not offered, because the address needs the width.
 
