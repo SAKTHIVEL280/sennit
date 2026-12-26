@@ -455,6 +455,7 @@
       grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
       grid.toggleAttribute("wide", wide);
       this.wide = wide;
+      const { scrollTop } = scroller; // The first turn can be shorter than the last, which pushes the end of the page up.
       const around = 120; // The margins of the page and the line below the cards.
       // Rows stretch a little to use a tall page. A card whose words do not fit gets more rows, a list scrolls instead.
       for (let turn = 0; turn < 6; turn++) {
@@ -490,6 +491,7 @@
           }
         }
       }
+      scroller.scrollTop = scrollTop;
     },
 
     privateNote() {
