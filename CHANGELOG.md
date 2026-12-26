@@ -105,6 +105,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- The board of your day has the same margins as every other page. (TIM-04)
 - With tabs on top, Focus hid the buttons that minimize, enlarge and close the window. Found in Windows on 26 December 2026. (FOC-01)
 - Going on with Focus after a restart forgot which pages belonged to it. (FOC-03)
 - A reminder that came due while you were in another program showed no alert in Windows, because Sennit took it back in the same moment. It works while Sennit is closed. Found in Windows on 26 December 2026. (TIM-02)

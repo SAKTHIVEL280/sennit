@@ -12,7 +12,8 @@ const KINDS = {
   sign: [".sennit-sign", ["width", "height", "borderRadius"]],
   switch: ["input[type=checkbox].switch, .switch input", ["width", "height"]],
   statement: ["h1", ["fontFamily", "fontSize", "fontWeight"]],
-  title: ["h2", ["fontFamily", "fontSize", "fontWeight"]],
+  title: ["h2:not(.board > *, #sennit-missed > *, #sennit-missed .head > *)", // The names of days, and a plate in the column, are small headings.
+    ["fontFamily", "fontSize", "fontWeight"]],
   name: ["legend, h3, label.name, .own > span, .places > span, .slider > span:first-child, .sennit-list .text > :first-child, .group > .line > span > b, .group > .tick > span, #sennit-home aside li b", ["fontSize", "fontWeight"]],
   note: [".sennit-list .note, .group .small", ["fontSize", "fontWeight"]],
   slider: ["input[type=range]", ["height"]],
@@ -46,6 +47,11 @@ await visit("shelf", () => gSennit.bookmarks.openShelf(), () => document.getElem
 await visit("pick-up", () => gSennit.pickUp.open(), () => document.getElementById("sennit-next")); gSennit.pickUp.close();
 await visit("remind", () => (gSennit.remind.page(gBrowser.selectedTab), [...document.querySelectorAll("#sennit-remind .ready button")].at(-1).click()), () => document.getElementById("sennit-remind")); gSennit.remind.close();
 for (const edge of ["left", "top"]) { await layout({ edge }, 1280, 800); await visit(`focus-${edge}`, () => gSennit.focus.open(), () => document.getElementById("sennit-focus-form")); gSennit.focus.close(); } await layout({ edge: "left" }, 1280, 800);
+{ const { profiles, day, missed } = gSennit, today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  await visit("profile", () => profiles.show(profiles.form()), () => profiles.pop); profiles.close();
+  await visit("day", () => day.open()); await visit("block", () => sheet().querySelector(".sennit-button.main").click(), () => document.getElementById("sennit-block")); day.closeForm(); S.closeForm();
+  for (const title of ["Water the seedlings", "Call the lab"]) await L.add("task", { title, remind: { at: `${today}T00:01`, zone: null, repeat: "", told: 0 } });
+  for (const edge of ["left", "top"]) { await layout({ edge }, 1280, 800); missed.toggle(true); await visit(`missed-${edge}`, () => {}, () => [...document.querySelectorAll("#sennit-missed, #sennit-missed-list")].find(e => e.checkVisibility())); } missed.toggle(false); await layout({ edge: "left" }, 1280, 800); }
 await visit("customize", () => gSennit.customize.open(), () => document.getElementById("sennit-customize")); gSennit.customize.close();
 const home = gSennit.home; if (!home.isOpen) BrowserCommands.home(); await wait(400);
 await visit("home", () => {}, () => home.element); await visit("edit-home", () => home.edit(true), () => home.element);
