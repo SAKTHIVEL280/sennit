@@ -6,21 +6,21 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
-- Separate profiles, for example for work and for the family: each has its own bookmarks, notes, passwords and Spaces, and its name stands on its windows. Deleting one first counts what will be gone. Seen in Firefox for Linux, not yet in Windows. (SPC-07)
-- Focus: only what belongs to the work, with the time and a way out always in view. It asks before sites you name, and its end brings back the window as it was. Seen in Firefox for Linux, not yet in Windows. (FOC-01, FOC-02, FOC-03)
-- Your day: a board of hours for today and tomorrow or a week, with time blocks and reminders. Blocks move by mouse or arrow keys, and two at the same time say so. Seen in Firefox for Linux, not yet in Windows. (TIM-04)
-- Remind me: a task, a page or a bookmark comes back in 1 hour, this evening, tomorrow morning, next Monday or at any time, once or again and again. Seen in Firefox for Linux, not yet in Windows, where an alert should come too. (TIM-02, TIM-03)
-- What came due stands in one quiet list, in the tab column or beside a bell. Each line opens its page, waits until tomorrow or is done. Seen in Firefox for Linux, not yet in Windows. (TIM-05)
-- Opening a next step from Home shows its words in a note beside the page, with room for the answer. Two pages stand beside each other with a list of what to compare. Words that were marked are found again, and a page can come back at the width it was saved at. Seen in Firefox for Linux, not yet in Windows. (PUH-02)
-- The search of the settings also finds the buttons of the window. It says where one is, shows it, and puts back one that was taken out. Seen in Firefox for Linux, not yet in Windows. (CUS-02)
+- Separate profiles, for example for work and for the family: each has its own bookmarks, notes, passwords and Spaces, and its name stands on its windows. Deleting one first counts what will be gone. Seen in Windows. (SPC-07)
+- Focus: only what belongs to the work, with the time and a way out always in view. It asks before sites you name, and its end brings back the window as it was. Seen in Windows. (FOC-01, FOC-02, FOC-03)
+- Your day: a board of hours for today and tomorrow or a week, with time blocks and reminders. Blocks move by mouse or arrow keys, and two at the same time say so. Seen in Windows. (TIM-04)
+- Remind me: a task, a page or a bookmark comes back in 1 hour, this evening, tomorrow morning, next Monday or at any time, once or again and again. Windows shows an alert too, also while Sennit is closed. (TIM-02, TIM-03)
+- What came due stands in one quiet list, in the tab column or beside a bell. Each line opens its page, waits until tomorrow or is done. Seen in Windows. (TIM-05)
+- Opening a next step from Home shows its words in a note beside the page, with room for the answer. Two pages stand beside each other with a list of what to compare. Words that were marked are found again, and a page can come back at the width it was saved at. Seen in Windows. (PUH-02)
+- The search of the settings also finds the buttons of the window. It says where one is, shows it, and puts back one that was taken out. Seen in Windows. (CUS-02)
 - Three clickable designs each for setting a reminder, for the day and the week, and for missed reminders, in `design/reminders.html`. (TIM-02, TIM-03, TIM-04, TIM-05)
 - The rules for when a reminder is due, over clock changes, journeys and a long sleep. (TIM-03)
-- A timer on Home, as digits, a ring or a bar. It is the same one in every window, goes on during sleep and after a restart, and tells once when it is over. Seen in Firefox for Linux, not yet in Windows, where an alert should come too. (TIM-01)
+- A timer on Home, as digits, a ring or a bar. It is the same one in every window, goes on during sleep and after a restart, and tells once when it is over. Windows shows an alert too. Real sleep is untested. (TIM-01)
 - Three clickable designs for how a next step comes back and for closing tabs after saving, in `design/coming-back.html`. Nothing of it is built yet. (PUH-02, PUH-04)
 - The page for passwords and the search in Engine Settings look like the rest: a lifted card without lines, rounded rows and Sennit's lettering. In a small window every button of a password stays in view, which Firefox does not manage. Seen in Firefox for Linux, not yet in Windows. (CUS-10)
-- Pick up here in the menu of a tab saves all chosen tabs as one next step. No tab is closed. Seen in Firefox for Linux, not yet in Windows. (PUH-04)
+- Pick up here in the menu of a tab saves all chosen tabs as one next step. No tab is closed. Seen in Windows. (PUH-04)
 - Pick up here opens a page with the login it was saved with, also when the same address is open with another one, and asks before it opens fifteen pages or more. (PUH-01)
-- Pick up here: save a page with what you will do next, alone or with other pages of its tab group. Home shows the step with its pages, also after a restart, and opens them again. Deleting a bookmark says which next steps belong to it. Seen in Firefox for Linux, not yet in Windows. (PUH-01, PUH-03)
+- Pick up here: save a page with what you will do next, alone or with other pages of its tab group. Home shows the step with its pages, also after a restart, and opens them again. Deleting a bookmark says which next steps belong to it. Seen in Windows. (PUH-01, PUH-03)
 - Three clickable designs for separate profiles, for the owner to choose from. Nothing in the browser changed. (SPC-07)
 - Every control answers the pointer, a press and the keyboard in the same way on every screen, also in a contrast theme. A bookmark no longer turns into an empty white box there, fields show the keyboard again, and the globe of a site without an icon can be seen in the dark. Tested in Firefox for Linux, not yet in Windows. (DSN-02)
 - A check that records the frames of each animation and catches one that is slow on purpose. It runs in Firefox for Linux and not yet on a Windows PC. (DSN-05)
@@ -113,11 +113,11 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - Going on with Focus after a restart forgot which pages belonged to it. (FOC-03)
 - A reminder that came due while you were in another program showed no alert in Windows, because Sennit took it back in the same moment. It works while Sennit is closed. Found in Windows on 26 December 2026. (TIM-02)
 - In the tab column the site stays readable when the reader, the zoom and other buttons stand in the address field. Before, they pushed it out completely in a narrow column. Seen in Firefox for Linux, not yet in Windows. (LAY-12, DLY-05)
-- The list of a field on a page has the same roomy rows as every other menu. In Windows Firefox makes them tighter. Tested in Firefox for Linux with the rule for Windows, not yet in Windows. (DSN-01)
+- The list of a field on a page has the same roomy rows as every other menu. In Windows Firefox makes them tighter. Seen in Windows. (DSN-01)
 - Notices such as “this page wanted to open a new window” can be read in every layout. Before, compact mode hid them with the bar, the tab column squeezed them between the tabs, and with the tabs below they were 2 pixels wide. They are as wide as the page now and have Sennit’s colors. Seen in Firefox for Linux, not yet in Windows. (LAY-05, LAY-09)
-- The questions of websites show their text again. A margin above the box hid one line of it, so a short alert was empty and only its buttons were left. Compared with Firefox without Sennit. Seen in Firefox for Linux, not yet in Windows. (DSN-02)
+- The questions of websites show their text again. A margin above the box hid one line of it, so a short alert was empty and only its buttons were left. Compared with Firefox without Sennit. Seen in Windows. (DSN-02)
 - The questions of websites, Clear history and the small windows of the settings have Sennit’s colors, buttons and corners. Before, they were white with a bright blue button. Seen in Firefox for Linux, not yet in Windows. (DSN-01, DSN-02)
-- The second button of a question, the signs for the size of the page and the find bar have Sennit’s grays and corners, as the settings have. Before, they kept Firefox’s. Seen in Firefox for Linux, not yet in Windows. (DSN-01, DSN-02)
+- The second button of a question, the signs for the size of the page and the find bar have Sennit’s grays and corners, as the settings have. Before, they kept Firefox’s. Seen in Windows. (DSN-01, DSN-02)
 - The list of downloads and its button have the colors, corners and text of the Downloads page. The bar of a file on its way has the color of the Space, there and on the page, and stands still when Windows asks for less motion. Seen in Firefox for Linux, not yet in Windows. (DSN-01, DSN-04)
 - The list of downloads opens when the address is in the tab column. Before, neither a new download nor a click opened it. In compact mode the hidden bar now comes with it. Seen in Firefox for Linux, not yet in Windows. (LAY-09)
 - When the timer ends while you are in another program, Sennit no longer takes back the alert that Windows may be about to show. Tested with an invented clock only. (TIM-01)
@@ -188,7 +188,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Changed
 
-- The calendar that a page opens for a date has larger days, Sennit’s colors and no red weekends, like the calendar on Home. Seen in Firefox for Linux, not yet in Windows. (DSN-01)
+- The calendar that a page opens for a date has larger days, Sennit’s colors and no red weekends, like the calendar on Home. Seen in Windows. (DSN-01)
 - The window is one piece in the color of the Space: tab column, bars and Home share one ground, mixed into white or near-black, without lines between them. The open tab, cards, fields, menus, Customize and settings match it, and only web pages stay out. The page is a rounded card with the color around it. Seen in Firefox for Linux, not yet in Windows (CUS-09, DSN-01).
 - With the floating address bar, Ctrl+T and the plus open the bar at once, and the tab comes with Enter. Escape leaves no empty tab behind. Used by hand in Windows on 25 December 2026 (LAY-12).
 - The clickable designs are aligned. With tabs on top, everything in the bar shares one line and the selected tab touches its page again. Close, pin and search share one column, colors start under their heading, and New Space has the same margins as Home.

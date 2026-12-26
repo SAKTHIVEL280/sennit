@@ -19,6 +19,8 @@ Status values are **Not started**, **In progress**, **In test**, **Accepted** an
 
 **In test, 25 December 2026.** These features were used with real clicks and typing in Windows. Tests in Firefox for Linux check the main part of their “Accepted when” line, not every case of it. One is not finished and stays In progress: a Space does not keep a layout of its own yet (SPC-01). The words and outlines that show during a drag are newer than the last look in Windows (SPC-05). Others stay In progress while a part of their line has not been seen in Windows: touch (LAY-09), an input method such as Japanese (LAY-12), dense and touch spacing (LAY-03), 100 tabs (LAY-04), the full parity list (LAY-05), 40 Spaces (SPC-12), calls and uploads that keep a tab awake (SPC-09), frame rates (SPC-11), and the import and export of bookmarks (BKM-04), among others.
 
+**In test, 26 December 2026.** Separate profiles, Focus, reminders, your day, missed reminders, picking up a step and the search for a missing control were used with real clicks and typing in Windows too (SPC-07, FOC-01 to FOC-03, TIM-02, TIM-04, TIM-05, PUH-01, PUH-02, CUS-02). Focus was seen in Windows without a real call (FOC-02), and three missed reminders stood in one list there, seven only in a test (TIM-05). Still In progress: real sleep (TIM-01), a repeating reminder and a change of the clock in Windows (TIM-03), and hiding the card for the next step there (PUH-03).
+
 **Checks that reach into a later milestone.** Accept the feature on what exists, then run the remaining part when its other half arrives.
 
 | Feature | Accepted first on | Finished in |
@@ -113,7 +115,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | SPC-04 | [Essentials that work as in Zen](product.md) | Every rule in the Essentials section passes, including full rows and separate sets per container | In progress |
 | SPC-05 | [Pinned tabs](product.md) | A tab can be pinned by menu, keyboard and dragging. Unpinning, closing and changing the address stay separate actions | In test |
 | SPC-06 | [Tab groups](product.md) | Groups survive layout changes and restart | In progress |
-| SPC-07 | Separate profiles | One profile cannot see another’s titles, notes or logins | In progress |
+| SPC-07 | Separate profiles | One profile cannot see another’s titles, notes or logins | In test |
 | SPC-08 | Close, undo and session restore | The [Home decision table](home.md) passes in the real browser | In progress |
 | SPC-09 | [Sleeping tabs](product.md) | Calls, uploads and unsaved forms are never put to sleep | In progress |
 | SPC-10 | Private windows | Nothing personal is shown in them or saved from them | In test |
@@ -149,8 +151,8 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | BKM-02 | Collections, folders and tags | Deleting a collection keeps its bookmarks | In progress |
 | BKM-03 | Local search across titles, notes and tags | No search text leaves the computer | In progress |
 | BKM-04 | Duplicate handling, import and export | A round trip preserves folders, order and notes | In progress |
-| PUH-01 | [Pick up here](identity.md) | The source and next step reappear together after restart | In progress |
-| PUH-02 | Reopen a check, return to a question, compare two sources | Each action has its safe fallback | In progress |
+| PUH-01 | [Pick up here](identity.md) | The source and next step reappear together after restart | In test |
+| PUH-02 | Reopen a check, return to a question, compare two sources | Each action has its safe fallback | In test |
 | PUH-03 | Home card for the next step | Hiding the card keeps the bookmark | In progress |
 | PUH-04 | [Pick up here for several tabs](design.md) | A failed save never closes a tab | In progress |
 
@@ -159,18 +161,18 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
 | TIM-01 | [Timers](home.md) | One timer stays one timer across windows, sleep and restart | In progress |
-| TIM-02 | Reminders on tasks and bookmarks | Stale alerts never open the wrong item | In progress |
+| TIM-02 | Reminders on tasks and bookmarks | Stale alerts never open the wrong item | In test |
 | TIM-03 | Repeating reminders and time zones | Clock changes produce one clearly labeled occurrence | In progress |
-| TIM-04 | Scheduler with today and week views | Conflicts are visible and editing works by keyboard | In progress |
-| TIM-05 | Missed reminders list | Seven missed alerts produce one quiet list | In progress |
+| TIM-04 | Scheduler with today and week views | Conflicts are visible and editing works by keyboard | In test |
+| TIM-05 | Missed reminders list | Seven missed alerts produce one quiet list | In test |
 
 ### M7 Focus
 
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
-| FOC-01 | [Focus mode](product.md) | Starts by hand, from a timer or from a task | In progress |
-| FOC-02 | Gentle distraction warnings | People can always continue and calls are never interrupted | In progress |
-| FOC-03 | Leaving Focus | Layout returns and tabs opened during the session remain | In progress |
+| FOC-01 | [Focus mode](product.md) | Starts by hand, from a timer or from a task | In test |
+| FOC-02 | Gentle distraction warnings | People can always continue and calls are never interrupted | In test |
+| FOC-03 | Leaving Focus | Layout returns and tabs opened during the session remain | In test |
 | FOC-04 | Split view | The address and permission prompts always belong to the active pane | Not started |
 
 ### M8 Customization
@@ -178,7 +180,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
 | CUS-01 | [Edit Layout for toolbars and controls](layouts.md) | Protected security controls cannot be removed or covered | Not started |
-| CUS-02 | [Find a missing control](layouts.md) | Searching settings reveals where any control lives | In progress |
+| CUS-02 | [Find a missing control](layouts.md) | Searching settings reveals where any control lives | In test |
 | CUS-03 | Themes, fonts, colors and wallpaper | Contrast stays readable and contrast themes win | Not started |
 | CUS-04 | Shortcuts, mouse actions and gestures | Conflicts are shown and each action can be reset | Not started |
 | CUS-05 | [Side panels](customization.md) | Bookmarks, history, downloads, notes and reading list work on either side | Not started |

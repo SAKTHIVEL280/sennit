@@ -6,7 +6,7 @@
 
 An optional **Pick up here** card shows one chosen next step in this Space. A blank Home always wins. Hiding the card preserves the bookmark and leaves it accessible by local search.
 
-**Built so far.** The card shows the newest step of the Space with its pages. **Open the page** brings them back, **Mark done** takes the step away and keeps the bookmarks, and **Show another** goes through the older ones. Without a step the card is not there and the cards below move up. Edit Home always shows it. Seen in Firefox for Linux, not yet in Windows.
+**Built so far.** The card shows the newest step of the Space with its pages. **Open the page** brings them back, **Mark done** takes the step away and keeps the bookmarks, and **Show another** goes through the older ones. Without a step the card is not there and the cards below move up. Edit Home always shows it. Seen in Windows on 26 December 2026.
 
 When the current Space has no open pages, show its local Home by default. Keep the address bar ready for typing. Rotating the tab strip or entering compact mode must preserve typed notes, active timers, widget ordering and keyboard focus. Reflow the grid temporarily without replacing the saved layout. A background widget must never steal focus.
 
@@ -154,7 +154,7 @@ Store widget placement separately from content. A second Tasks card can filter t
 
 **Built so far.** Home has one timer. Every Timer card in every window shows it, as digits, a ring or a bar. It offers 5, 25 and 50 minutes, and can be paused, resumed and reset. Sennit counts with a clock that includes sleep and that nobody can set, and saves the time of the end for a restart. When it is over, the window in use says so once. If Sennit was closed, it says when that was at the next start. On Windows it also schedules an alert with the words “Time is up”, which can show while Sennit is closed. After someone sets the clock of the PC back or forward, that alert can be wrong for up to a minute.
 
-Tests cover sleep and a changed clock with an invented clock, and windows and a restart in Firefox for Linux. When the timer ends while the person is in another program, the alert of Windows stays until Sennit has told it. The alert and real sleep have not been seen in Windows. Not built, because neither has an approved design: lengths with a name of their own, and the time left in the tab column.
+Tests cover sleep and a changed clock with an invented clock, and windows and a restart in Firefox for Linux. When the timer ends while the person is in another program, the alert of Windows stays until Sennit has told it. In Windows the alert came once, at its time, behind another program (26 December 2026). Real sleep is untested. Not built, because neither has an approved design: lengths with a name of their own, and the time left in the tab column.
 
 ### How reminders should work
 
@@ -183,12 +183,12 @@ What came due is one list, the oldest first, and one line for each reminder, how
 
 The reminder is a field of its record, so finishing, deleting, undoing, exporting and clearing always include it, and an alert cannot belong to something else. A finished task that is opened again has no reminder. Undo brings it back. After every change Sennit compares the alerts that Windows holds for this profile with the records, adds what is missing and takes back what does not belong there. One that is due this minute stays when the person is in another program, because Windows needs a moment to show it. Each says only “Reminder”. A repeating one is given to Windows seven times ahead, for when Sennit stays closed. If Windows does not allow alerts, the message after saving says that the reminder shows while Sennit is open.
 
-Tests cover this in Node.js and in Firefox for Linux, with an invented Windows. Real alerts, real sleep, a click on an alert and the removal of a profile are untested in Windows. Not built: choosing a city in the form, and hiding titles while presenting. The rules know cities already.
+Tests cover this in Node.js and in Firefox for Linux, with an invented Windows. In Windows an alert came at its time with Sennit closed and behind another program. A click on it opened the profile that set the reminder and showed the list (26 December 2026). Real sleep, a repeating reminder and the alerts of a deleted profile are untested there. Not built: choosing a city in the form, and hiding titles while presenting. The rules know cities already.
 
 ### Your day
 
 **Built so far.** “Your day” in the main menu opens a board: hours down, today and tomorrow or a whole week across. It shows time blocks and the times of reminders. A block has a name, a day, a start and an end, takes the color of its Space and shows what the clock on the wall shows, wherever the PC is. Blocks move with the pointer or the arrow keys in steps of 15 minutes. Left and right change the day, and Shift with up or down changes the length. A double click on a free hour or “Add to the day” makes a new one. Two blocks at the same time stand beside each other, their names say so, and the form warns before saving. Both may stay. The board shows 7 to 21 o’clock and more hours when something stands outside them.
 
-Seen in Firefox for Linux in five window sizes, in dark mode, with a contrast theme and from right to left. Untested in Windows, by touch and with a real screen reader. Not built: a card for Home, tasks that are due on a day, blocks past midnight or that repeat, and moving a reminder on the board.
+Seen in Firefox for Linux in five window sizes, in dark mode, with a contrast theme and from right to left. A new block, dragging, Undo and the week were seen in Windows on 26 December 2026. Untested by touch and with a real screen reader. Not built: a card for Home, tasks that are due on a day, blocks past midnight or that repeat, and moving a reminder on the board.
 
 **Prototype boundary.** Build local tasks, notes, time blocks and a Windows scheduling experiment first. Account linking, shared calendars and background services need explicit decisions about operating cost, privacy and battery use.

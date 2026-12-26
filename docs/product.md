@@ -65,6 +65,8 @@ A profile shows only the name, icon and color of the others, never what they kee
 
 “Delete” first counts what will be gone: Spaces, open tabs, bookmarks, notes and tasks, and passwords. “Keep it” has the keyboard. After it, Sennit deletes the folder, opens another profile and closes this one. The other windows stop offering it at once. A page with unsaved text can stop that.
 
+Making a second profile, opening it from the list and deleting it were seen in Windows on 26 December 2026. Firefox also asks Windows for a sign on the taskbar button of each profile. None appeared on the test machine, in Sennit or in plain Firefox, while another program’s sign did. The cause is unproven.
+
 Private windows and Focus show no profile. Firefox’s own entries for profiles are hidden, and it does not ask for a profile at every start. Its pages, such as `about:profilemanager`, still open for someone who types their address. A Sennit started with a folder of its own, or where a policy forbids profiles, has no entry.
 
 ### Essentials
@@ -208,13 +210,13 @@ Private windows and Focus show no profile. Firefox’s own entries for profiles 
 
 **Built so far.** “Focus” stands in the main menu, in the bar, in the menu of a task and beside a running timer on Home. It asks what you will do, with which pages, for how long and before which sites it should ask.
 
-- **Tabs on the left or right.** The column keeps only the tabs of the work, tabs opened meanwhile, and tabs with sound, a call or a picture in picture. The words, the time and the way out stand above them. “5 other tabs” at its end shows the rest.
+- **Tabs on the left or right.** The column keeps only the tabs of the work, tabs opened meanwhile, and tabs with sound, a call or a picture in picture. The words, the time and the way out stand above them. “5 other tabs” at its end shows the rest. Ctrl+Tab goes through the pages of the work, and through all of them while the rest is shown.
 - **Tabs on top or at the bottom, and very narrow windows.** The tabs and most buttons go. The ground beside the page fills from below while time passes, and the words, the time and the way out stand under the page.
 - **A site on the list.** The request waits and nothing is sent. “Stay here” cancels it, and “Open it” lets the same request go on, with what a form sent. Focus then does not ask again for this site. During a call the question never stands over the page.
 - **Time.** It is the [one timer](home.md) of Sennit. A timer that runs already is used and goes on afterwards. When time is up, nothing closes.
 - **The end.** Focus never changes the saved layout or a tab, so its end only takes its marks away. After a restart the window is the normal one, and a message offers to go on with the same pages. Missed reminders open their list after the end.
 
-Seen in Firefox for Linux in both designs, in five window sizes, in dark mode, with a contrast theme and from right to left. Untested in Windows, with a real call, a real screen reader and full-screen video. A page that a service worker answers without the network may open without the question: unproven. Not built: two pages chosen in the form without a split view (FOC-04), and Focus in private windows.
+Seen in Firefox for Linux in both designs, in five window sizes, in dark mode, with a contrast theme and from right to left. Both designs, the question before a site, the end and going on after a restart were seen in Windows on 26 December 2026. Untested with a real call, a real screen reader and full-screen video. A page that a service worker answers without the network may open without the question: unproven. Not built: two pages chosen in the form without a split view (FOC-04), and Focus in private windows.
 
 ## Decisions to prototype
 

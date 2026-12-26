@@ -316,6 +316,7 @@ python3 checks/review.py
 </ol>
 <p>Status values are <strong>Not started</strong>, <strong>In progress</strong>, <strong>In test</strong>, <strong>Accepted</strong> and <strong>Blocked</strong>. Only the owner’s test moves a feature to Accepted.</p>
 <p><strong>In test, 25 December 2026.</strong> These features were used with real clicks and typing in Windows. Tests in Firefox for Linux check the main part of their “Accepted when” line, not every case of it. One is not finished and stays In progress: a Space does not keep a layout of its own yet (SPC-01). The words and outlines that show during a drag are newer than the last look in Windows (SPC-05). Others stay In progress while a part of their line has not been seen in Windows: touch (LAY-09), an input method such as Japanese (LAY-12), dense and touch spacing (LAY-03), 100 tabs (LAY-04), the full parity list (LAY-05), 40 Spaces (SPC-12), calls and uploads that keep a tab awake (SPC-09), frame rates (SPC-11), and the import and export of bookmarks (BKM-04), among others.</p>
+<p><strong>In test, 26 December 2026.</strong> Separate profiles, Focus, reminders, your day, missed reminders, picking up a step and the search for a missing control were used with real clicks and typing in Windows too (SPC-07, FOC-01 to FOC-03, TIM-02, TIM-04, TIM-05, PUH-01, PUH-02, CUS-02). Focus was seen in Windows without a real call (FOC-02), and three missed reminders stood in one list there, seven only in a test (TIM-05). Still In progress: real sleep (TIM-01), a repeating reminder and a change of the clock in Windows (TIM-03), and hiding the card for the next step there (PUH-03).</p>
 <p><strong>Checks that reach into a later milestone.</strong> Accept the feature on what exists, then run the remaining part when its other half arrives.</p>
 <div><table>
 <thead>
@@ -692,7 +693,7 @@ python3 checks/review.py
 <td>SPC-07</td>
 <td>Separate profiles</td>
 <td>One profile cannot see another’s titles, notes or logins</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>SPC-08</td>
@@ -874,13 +875,13 @@ python3 checks/review.py
 <td>PUH-01</td>
 <td><a href="#identity">Pick up here</a></td>
 <td>The source and next step reappear together after restart</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>PUH-02</td>
 <td>Reopen a check, return to a question, compare two sources</td>
 <td>Each action has its safe fallback</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>PUH-03</td>
@@ -917,7 +918,7 @@ python3 checks/review.py
 <td>TIM-02</td>
 <td>Reminders on tasks and bookmarks</td>
 <td>Stale alerts never open the wrong item</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>TIM-03</td>
@@ -929,13 +930,13 @@ python3 checks/review.py
 <td>TIM-04</td>
 <td>Scheduler with today and week views</td>
 <td>Conflicts are visible and editing works by keyboard</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>TIM-05</td>
 <td>Missed reminders list</td>
 <td>Seven missed alerts produce one quiet list</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 </tbody>
 </table></div>
@@ -954,19 +955,19 @@ python3 checks/review.py
 <td>FOC-01</td>
 <td><a href="#product">Focus mode</a></td>
 <td>Starts by hand, from a timer or from a task</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>FOC-02</td>
 <td>Gentle distraction warnings</td>
 <td>People can always continue and calls are never interrupted</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>FOC-03</td>
 <td>Leaving Focus</td>
 <td>Layout returns and tabs opened during the session remain</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>FOC-04</td>
@@ -997,7 +998,7 @@ python3 checks/review.py
 <td>CUS-02</td>
 <td><a href="#layouts">Find a missing control</a></td>
 <td>Searching settings reveals where any control lives</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>CUS-03</td>
@@ -2024,7 +2025,7 @@ python3 checks/review.py
 <p>A developer can use the same control on a bug report to save a failing viewport width and the expected result. A student can leave a question on a paragraph and return to the source. People can write their own instruction or keep a suggested one. Preserve the visible source alongside the next step. The suggested next action changes with the work.</p>
 <p><strong>Interaction rule.</strong> Use a single bookmark record for the source, an optional next step for intent and a small, typed action for the return. A simple bookmark still takes one action. No required project, folder, date or generated summary. Saving never closes the current tab. Existing <a href="#design">saved sets</a> become a way to attach several links to this record. Do not create another inbox.</p>
 <p><strong>Visual identity.</strong> Use a continuous line with two open endpoints beside the words “Pick up here”. The first endpoint marks the source. The second marks the next action. Reuse it in the bookmark editor, Home and search results. Keep the text label available at every scale. A monochrome version and explicit state text must work without color or motion. Avoid adopting another browser’s signature sidebar geometry. Test recognition with the name and logo hidden.</p>
-<p><strong>Built so far.</strong> The button beside the address and the entry in the menu open a small form. It asks “What will you do next?” and offers the other pages of the same tab group. In the menu of a tab the same entry saves all chosen tabs together, with the clicked one first. Enter saves, and Undo takes back the step and every bookmark it made. When saving fails, the words stay in the form and nothing is left behind. With Peek open it saves the page in Peek. Home shows the step with its pages, also after a restart. Private windows have neither the button nor the entry. Opening a step from Home brings its words back in a note beside the page, the second design, which the owner chose on 26 December 2026. The answer is written there and saves itself. With two pages they stand beside each other, and the note lists what to compare, with an answer for each. A window under 1240 pixels shows one page at a time with a switch, and a page with less than 440 pixels beside the note has it underneath. A page that does not open is named, and its address stays saved. The note belongs to the tabs of its step: it is not there in other tabs, in full screen or after a restart, when Home opens it again. If another window changed the answer, both texts stay and the note says so. The form also offers the words that are marked on the page and the width of the page. On return Firefox’s search marks the words again, and the note says so when they are gone. The page takes its saved width, with a switch to all the room, and the note says so when the window has less. The <a href="#design">review of tabs to close</a> after saving is not built, and its look waits for the owner (PUH-04). Sennit never closes a tab here. Seen in Firefox for Linux, not yet in Windows.</p>
+<p><strong>Built so far.</strong> The button beside the address and the entry in the menu open a small form. It asks “What will you do next?” and offers the other pages of the same tab group. In the menu of a tab the same entry saves all chosen tabs together, with the clicked one first. Enter saves, and Undo takes back the step and every bookmark it made. When saving fails, the words stay in the form and nothing is left behind. With Peek open it saves the page in Peek. Home shows the step with its pages, also after a restart. Private windows have neither the button nor the entry. Opening a step from Home brings its words back in a note beside the page, the second design, which the owner chose on 26 December 2026. The answer is written there and saves itself. With two pages they stand beside each other, and the note lists what to compare, with an answer for each. A window under 1240 pixels shows one page at a time with a switch, and a page with less than 440 pixels beside the note has it underneath. A page that does not open is named, and its address stays saved. The note belongs to the tabs of its step: it is not there in other tabs, in full screen or after a restart, when Home opens it again. If another window changed the answer, both texts stay and the note says so. The form also offers the words that are marked on the page and the width of the page. On return Firefox’s search marks the words again, and the note says so when they are gone. The page takes its saved width, with a switch to all the room, and the note says so when the window has less. The <a href="#design">review of tabs to close</a> after saving is not built, and its look waits for the owner (PUH-04). Sennit never closes a tab here. The form, the note, its answer and two pages beside each other were seen in Windows on 26 December 2026. Marked words and a saved width were seen in Firefox for Linux only.</p>
 <h2>What other products and studies change about the proposal</h2>
 <div><table>
 <thead>
@@ -2481,8 +2482,8 @@ python3 checks/review.py
 <li>The address appears for 1.6 seconds whenever the page changes to another site or tab. In one column, the whole column appears.</li>
 <li>A permission prompt, a certificate warning or a download that needs an answer opens the bar that holds the address and keeps it open until it is answered.</li>
 <li>In the tab column the site keeps at least 72 pixels of the address field. Buttons that find no room beside it wait, the star first, then copying the address. Ctrl+D and Ctrl+C in the address do the same, and the keyboard focus brings a waiting button into view. Seen in Firefox for Linux, not yet in Windows.</li>
-<li>A notice, such as “this page wanted to open a new window”, stands above the page in every layout, as wide as the page, and is never hidden with a bar. The page, Home and forms make room for it. A film in full screen hides it, as in Firefox. Seen in Firefox for Linux, not yet in Windows.</li>
-<li>The list of downloads opens under its button in every layout. A hidden bar comes with it and stays until the list closes. When the button has no room, the list opens under the ». Seen in Firefox for Linux, not yet in Windows.</li>
+<li>A notice, such as “this page wanted to open a new window”, stands above the page in every layout, as wide as the page, and is never hidden with a bar. The page, Home and forms make room for it. A film in full screen hides it, as in Firefox. Seen in Windows with tabs on top and with F11 on 26 December 2026.</li>
+<li>The list of downloads opens under its button in every layout. A hidden bar comes with it and stays until the list closes. When the button has no room, the list opens under the ». Seen in Windows with the button in the bar on 26 December 2026, the other places in Firefox for Linux only.</li>
 <li>A camera, microphone or screen recording indicator stays visible while a bar is hidden.</li>
 <li>The window buttons are always in a bar on top, and the top edge leads to them.</li>
 <li>Setup shows hidden bars only while it asks about them. No website, theme or imported layout can turn it on.</li>
@@ -2531,7 +2532,7 @@ python3 checks/review.py
 <ol>
 <li><strong>Change this.</strong> Through a context menu or a keyboard-accessible Edit Layout command, select a toolbar, tab, panel or card. Show only relevant choices and an Advanced link. Use ordinary words like “show names” and “move to the right”.</li>
 <li><strong>Find a missing control.</strong> Searching settings for “where are downloads?” finds the command, explains its current location and offers to reveal or pin it. Use local aliases. Include controls hidden by compact mode.
-<strong>Built so far.</strong> The search field of both settings pages also knows 29 controls of the window, each with the words people use for it. A row says where the control is, also when compact mode hides it or it waits behind the ». <strong>Show</strong> gives it the keyboard focus, which brings a hidden bar. A gray button cannot take the focus and gets the same ring for three seconds. <strong>Add</strong> puts back a button that was taken out, and Undo takes it out again. The words are English only so far. Seen in Firefox for Linux, not yet in Windows.</li>
+<strong>Built so far.</strong> The search field of both settings pages also knows 29 controls of the window, each with the words people use for it. A row says where the control is, also when compact mode hides it or it waits behind the ». <strong>Show</strong> gives it the keyboard focus, which brings a hidden bar. A gray button cannot take the focus and gets the same ring for three seconds. <strong>Add</strong> puts back a button that was taken out, and Undo takes it out again. The words are English only so far. The search and <strong>Show</strong> were seen in Windows on 26 December 2026, <strong>Add</strong> in Firefox for Linux only.</li>
 <li><strong>Borrow one thing.</strong> Someone likes a shared layout’s tab strip but wants to keep their colors, shortcuts and Home. Import only the strip. Preview the exact fields being replaced, flag unavailable buttons and offer undo. Start with local files.</li>
 <li><strong>Compare with my setup.</strong> Toggle between saved and proposed arrangements with the same sample tabs. Show a plain-language change list with scope. Apply, cancel or save a copy. A timeout must never erase an edit for someone reading slowly.</li>
 <li><strong>Get back home.</strong> Keep a stable menu entry for layout reset. Offer undo last change, reset one area, temporarily open with defaults, and restore a saved revision. Distinguish settings inherited from the profile from deliberate Space overrides.</li>
@@ -2729,6 +2730,7 @@ python3 checks/review.py
 <p>A profile shows only the name, icon and color of the others, never what they keep. It is therefore edited and deleted in its own window, after a list of what will be gone. The three designs follow these rules, and the owner chose the name on the window on 26 December 2026.</p>
 <p><strong>Built so far.</strong> “Profiles” stands in the main menu. With one profile it opens the form for a second one: a name, an icon and a color. From then on the name of its profile stands on every window, above the tab column or before the tabs, and ends the title of the window. A narrow column shows only the sign. A click opens a small list: this window’s profile, the others, “Edit this one” and “New profile”. Another one opens in its own window. Two profiles cannot have the same name, and a form that is closed half filled can be opened again.</p>
 <p>“Delete” first counts what will be gone: Spaces, open tabs, bookmarks, notes and tasks, and passwords. “Keep it” has the keyboard. After it, Sennit deletes the folder, opens another profile and closes this one. The other windows stop offering it at once. A page with unsaved text can stop that.</p>
+<p>Making a second profile, opening it from the list and deleting it were seen in Windows on 26 December 2026. Firefox also asks Windows for a sign on the taskbar button of each profile. None appeared on the test machine, in Sennit or in plain Firefox, while another program’s sign did. The cause is unproven.</p>
 <p>Private windows and Focus show no profile. Firefox’s own entries for profiles are hidden, and it does not ask for a profile at every start. Its pages, such as <code>about:profilemanager</code>, still open for someone who types their address. A Sennit started with a folder of its own, or where a policy forbids profiles, has no entry.</p>
 <h3>Essentials</h3>
 <p><strong>Owner decision, 24 December 2026.</strong> Essentials work as they do in Zen. The behavior below was read from <a href="https://github.com/zen-browser/desktop/blob/dev/src/zen/tabs/ZenPinnedTabManager.mjs">Zen’s source</a> and its default settings on that date.</p>
@@ -2950,13 +2952,13 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 </ol>
 <p><strong>Built so far.</strong> “Focus” stands in the main menu, in the bar, in the menu of a task and beside a running timer on Home. It asks what you will do, with which pages, for how long and before which sites it should ask.</p>
 <ul>
-<li><strong>Tabs on the left or right.</strong> The column keeps only the tabs of the work, tabs opened meanwhile, and tabs with sound, a call or a picture in picture. The words, the time and the way out stand above them. “5 other tabs” at its end shows the rest.</li>
+<li><strong>Tabs on the left or right.</strong> The column keeps only the tabs of the work, tabs opened meanwhile, and tabs with sound, a call or a picture in picture. The words, the time and the way out stand above them. “5 other tabs” at its end shows the rest. Ctrl+Tab goes through the pages of the work, and through all of them while the rest is shown.</li>
 <li><strong>Tabs on top or at the bottom, and very narrow windows.</strong> The tabs and most buttons go. The ground beside the page fills from below while time passes, and the words, the time and the way out stand under the page.</li>
 <li><strong>A site on the list.</strong> The request waits and nothing is sent. “Stay here” cancels it, and “Open it” lets the same request go on, with what a form sent. Focus then does not ask again for this site. During a call the question never stands over the page.</li>
 <li><strong>Time.</strong> It is the <a href="#home">one timer</a> of Sennit. A timer that runs already is used and goes on afterwards. When time is up, nothing closes.</li>
 <li><strong>The end.</strong> Focus never changes the saved layout or a tab, so its end only takes its marks away. After a restart the window is the normal one, and a message offers to go on with the same pages. Missed reminders open their list after the end.</li>
 </ul>
-<p>Seen in Firefox for Linux in both designs, in five window sizes, in dark mode, with a contrast theme and from right to left. Untested in Windows, with a real call, a real screen reader and full-screen video. A page that a service worker answers without the network may open without the question: unproven. Not built: two pages chosen in the form without a split view (FOC-04), and Focus in private windows.</p>
+<p>Seen in Firefox for Linux in both designs, in five window sizes, in dark mode, with a contrast theme and from right to left. Both designs, the question before a site, the end and going on after a restart were seen in Windows on 26 December 2026. Untested with a real call, a real screen reader and full-screen video. A page that a service worker answers without the network may open without the question: unproven. Not built: two pages chosen in the form without a split view (FOC-04), and Focus in private windows.</p>
 <h2>Decisions to prototype</h2>
 <p>Test Essentials with people who have never used Zen. Check whether they notice that a different container brings a different set. Ask participants to predict where a link opens, which account they will see and what closing it removes. If their predictions fail, simplify the model before adding commands.</p>
 </article><article id="customization"><small>Chapter 9</small><h1>A browser that fits different desks</h1>
@@ -3179,7 +3181,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <p><a href="#README">Review index</a> · Proposed behavior and implementation tests</p>
 <h2>A useful empty window</h2>
 <p>An optional <strong>Pick up here</strong> card shows one chosen next step in this Space. A blank Home always wins. Hiding the card preserves the bookmark and leaves it accessible by local search.</p>
-<p><strong>Built so far.</strong> The card shows the newest step of the Space with its pages. <strong>Open the page</strong> brings them back, <strong>Mark done</strong> takes the step away and keeps the bookmarks, and <strong>Show another</strong> goes through the older ones. Without a step the card is not there and the cards below move up. Edit Home always shows it. Seen in Firefox for Linux, not yet in Windows.</p>
+<p><strong>Built so far.</strong> The card shows the newest step of the Space with its pages. <strong>Open the page</strong> brings them back, <strong>Mark done</strong> takes the step away and keeps the bookmarks, and <strong>Show another</strong> goes through the older ones. Without a step the card is not there and the cards below move up. Edit Home always shows it. Seen in Windows on 26 December 2026.</p>
 <p>When the current Space has no open pages, show its local Home by default. Keep the address bar ready for typing. Rotating the tab strip or entering compact mode must preserve typed notes, active timers, widget ordering and keyboard focus. Reflow the grid temporarily without replacing the saved layout. A background widget must never steal focus.</p>
 <p><a href="https://connect.mozilla.org/t5/discussions/feedback-on-new-tab-experimentation-with-widgets/m-p/120507">Feedback on Firefox widgets</a> asks for resizing, rearrangement, notes and a timer people can still find while working. <a href="https://help.vivaldi.com/calendar/calendar-advanced/tasks-panel/">Vivaldi tasks</a> show how tasks and calendar views can share records. This supports testing flexible placement and a shared data model. It does not establish that everyone wants a dashboard.</p>
 <p>The interface says “card” for a widget.</p>
@@ -3660,7 +3662,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <p>Store widget placement separately from content. A second Tasks card can filter the same records by Space. Removing one card does not delete tasks or cancel reminders. A separate data manager lists hidden records, scheduled alerts and export options. A presentation switch hides sensitive content, including notification previews.</p>
 <h3>The timer</h3>
 <p><strong>Built so far.</strong> Home has one timer. Every Timer card in every window shows it, as digits, a ring or a bar. It offers 5, 25 and 50 minutes, and can be paused, resumed and reset. Sennit counts with a clock that includes sleep and that nobody can set, and saves the time of the end for a restart. When it is over, the window in use says so once. If Sennit was closed, it says when that was at the next start. On Windows it also schedules an alert with the words “Time is up”, which can show while Sennit is closed. After someone sets the clock of the PC back or forward, that alert can be wrong for up to a minute.</p>
-<p>Tests cover sleep and a changed clock with an invented clock, and windows and a restart in Firefox for Linux. When the timer ends while the person is in another program, the alert of Windows stays until Sennit has told it. The alert and real sleep have not been seen in Windows. Not built, because neither has an approved design: lengths with a name of their own, and the time left in the tab column.</p>
+<p>Tests cover sleep and a changed clock with an invented clock, and windows and a restart in Firefox for Linux. When the timer ends while the person is in another program, the alert of Windows stays until Sennit has told it. In Windows the alert came once, at its time, behind another program (26 December 2026). Real sleep is untested. Not built, because neither has an approved design: lengths with a name of their own, and the time left in the tab column.</p>
 <h3>How reminders should work</h3>
 <p><a href="https://learn.microsoft.com/en-us/windows/apps/develop/notifications/app-notifications/app-notifications-scheduled">Microsoft’s scheduling documentation</a> describes a five-minute delivery window for scheduled app notifications. A computer asleep beyond that can miss an alert. Do not promise guaranteed alarms. Make the difference between “saved”, “scheduled with Windows” and “visible in the app only” clear.</p>
 <ol>
@@ -3712,10 +3714,10 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <p><strong>Built so far.</strong> A task or a bookmark can carry one reminder. “Remind me” offers ready times that take one click: in 1 hour, this evening, tomorrow morning and next Monday. “Another time” asks for a day, a time and a repeat. It stands in the menu of a task, in the form of a bookmark, in the menu of a tab and in the main menu. A page becomes a task that knows its address. When clocks go forward, a time that does not exist becomes the next one that does. When they go back, the first of the two counts. The form says so in both cases.</p>
 <p>What came due is one list, the oldest first, and one line for each reminder, however often it was missed. In a wide tab column it stands above the Spaces. In every other layout it is a small list beside a bell with their number. It opens by itself once for each reminder and never takes the keyboard. Closed, the number stays. A line opens its page, moves the reminder to tomorrow at 9, or marks the task done. A repeating one is only done for this time. “Dismiss all” leaves the tasks open.</p>
 <p>The reminder is a field of its record, so finishing, deleting, undoing, exporting and clearing always include it, and an alert cannot belong to something else. A finished task that is opened again has no reminder. Undo brings it back. After every change Sennit compares the alerts that Windows holds for this profile with the records, adds what is missing and takes back what does not belong there. One that is due this minute stays when the person is in another program, because Windows needs a moment to show it. Each says only “Reminder”. A repeating one is given to Windows seven times ahead, for when Sennit stays closed. If Windows does not allow alerts, the message after saving says that the reminder shows while Sennit is open.</p>
-<p>Tests cover this in Node.js and in Firefox for Linux, with an invented Windows. Real alerts, real sleep, a click on an alert and the removal of a profile are untested in Windows. Not built: choosing a city in the form, and hiding titles while presenting. The rules know cities already.</p>
+<p>Tests cover this in Node.js and in Firefox for Linux, with an invented Windows. In Windows an alert came at its time with Sennit closed and behind another program. A click on it opened the profile that set the reminder and showed the list (26 December 2026). Real sleep, a repeating reminder and the alerts of a deleted profile are untested there. Not built: choosing a city in the form, and hiding titles while presenting. The rules know cities already.</p>
 <h3>Your day</h3>
 <p><strong>Built so far.</strong> “Your day” in the main menu opens a board: hours down, today and tomorrow or a whole week across. It shows time blocks and the times of reminders. A block has a name, a day, a start and an end, takes the color of its Space and shows what the clock on the wall shows, wherever the PC is. Blocks move with the pointer or the arrow keys in steps of 15 minutes. Left and right change the day, and Shift with up or down changes the length. A double click on a free hour or “Add to the day” makes a new one. Two blocks at the same time stand beside each other, their names say so, and the form warns before saving. Both may stay. The board shows 7 to 21 o’clock and more hours when something stands outside them.</p>
-<p>Seen in Firefox for Linux in five window sizes, in dark mode, with a contrast theme and from right to left. Untested in Windows, by touch and with a real screen reader. Not built: a card for Home, tasks that are due on a day, blocks past midnight or that repeat, and moving a reminder on the board.</p>
+<p>Seen in Firefox for Linux in five window sizes, in dark mode, with a contrast theme and from right to left. A new block, dragging, Undo and the week were seen in Windows on 26 December 2026. Untested by touch and with a real screen reader. Not built: a card for Home, tasks that are due on a day, blocks past midnight or that repeat, and moving a reminder on the board.</p>
 <p><strong>Prototype boundary.</strong> Build local tasks, notes, time blocks and a Windows scheduling experiment first. Account linking, shared calendars and background services need explicit decisions about operating cost, privacy and battery use.</p>
 </article><article id="perspectives"><small>Chapter 11</small><h1>Other reasons people choose or leave a browser</h1>
 <p><a href="#README">Review index</a> · Evidence and candidate requirements</p>
