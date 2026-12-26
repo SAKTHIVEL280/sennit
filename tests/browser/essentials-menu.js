@@ -21,3 +21,11 @@ await choose(tabs[1], "context_pinTab"); document.querySelector("#sennit-message
   // Dragged onto the Essentials, Firefox pins it and then moves it beside the tab it was let go over.
   gBrowser.pinTab(own); gBrowser.moveTabsBefore([own], gBrowser.visibleTabs.find(t => !t.pinned), gBrowser.TabMetrics.userTriggeredContext(gBrowser.TabMetrics.METRIC_SOURCE.DRAG_AND_DROP)); await wait(500);
   is("dropped there it is refused and goes back too", [own.pinned, order()], [false, before]); }
+// A page with the logins of another container never brings them along. It can be opened fresh with the right ones.
+{ const { ContextualIdentityService: C } = ChromeUtils.importESModule("resource://gre/modules/ContextualIdentityService.sys.mjs"), work = C.create("Work", "briefcase", "blue").userContextId;
+  const mail = await open("Mail", { userContextId: work }), here = () => Spaces.essentials(0).map(e => e.title), button = words => [...document.querySelectorAll("#sennit-message button")].find(b => b.textContent == words); await wait(300);
+  await choose(mail, "context_pinTab"); is("refused, with an offer", [mail.pinned, said().includes("This tab uses the logins of another container"), !!button("Add it without a container")], [false, true, true]);
+  const before = here(); button("Add it without a container").click(); await until("the new Essential opens", () => gBrowser.selectedTab != mail && gBrowser.selectedTab.label == "Mail"); await wait(300);
+  is("it is an Essential with the logins of this Space", [gBrowser.selectedTab.pinned, gBrowser.selectedTab.userContextId, here()], [true, 0, [...before, "Mail"]]);
+  is("the first tab stays as it was", [mail.isConnected, mail.pinned, mail.userContextId], [true, false, work]);
+  await choose(mail, "context_pinTab"); button("Add it without a container").click(); await wait(300); is("a second time says that it is there", [said().includes("already an Essential"), here()], [true, [...before, "Mail"]]); }

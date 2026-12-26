@@ -18,11 +18,12 @@ const MINUTE = 60 * 1000;
 const KEEP = "sennit-keep-awake"; // the permission of a site that someone keeps awake
 
 /** The site of a tab. A sleeping tab has no page that could say it, only its address. */
-const principal = ({ linkedBrowser: browser, userContextId }) =>
-  browser.contentPrincipal ??
-  Services.scriptSecurityManager.createContentPrincipal(browser.currentURI, {
-    userContextId,
-    privateBrowsingId: lazy.PrivateBrowsingUtils.isBrowserPrivate(browser) ? 1 : 0,
+const principal = tab =>
+  // Since a restart nobody opened it: its page is still a blank one.
+  (!tab.hasAttribute("pending") && tab.linkedBrowser.contentPrincipal) ||
+  Services.scriptSecurityManager.createContentPrincipal(tab.linkedBrowser.currentURI, {
+    userContextId: tab.userContextId,
+    privateBrowsingId: lazy.PrivateBrowsingUtils.isBrowserPrivate(tab.linkedBrowser) ? 1 : 0,
   });
 
 export const Sleep = {

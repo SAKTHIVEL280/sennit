@@ -30,3 +30,11 @@ secret.BrowserCommands.closeTabOrWindow({ ctrlKey: true }); await wait(400);
 is("closing its last tab keeps the window open", [secret.closed, secret.gBrowser.tabs.length], [false, 1]);
 secret.close();
 is("Firefox's sidebar button stays away", !!document.getElementById("sidebar-button")?.isConnected, false);
+
+// An Essential that nobody opened since the restart.
+const mail = gBrowser.tabs.find(t => t.label == "Mail"), menu = document.getElementById("tabContextMenu"); is("it has no page yet", mail.hasAttribute("pending"), true);
+let press; mail.addEventListener("contextmenu", e => { press = e; e.preventDefault(); e.stopPropagation(); }, { once: true, capture: true }); mail.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+menu.openPopup(mail, { position: "after_start", isContextMenu: true, triggerEvent: press }); await until("the menu opens", () => menu.state == "open"); is("the menu is for it", TabContextMenu.contextTab == mail, true);
+const awake = [...menu.children].find(e => e.label == "Keep this site awake"); is("its site can be kept awake", awake.hidden, false); menu.hidePopup(); await wait(200);
+gBrowser.unpinTab(mail); await wait(400); is("removed it is a sleeping tab", [mail.pinned, mail.hasAttribute("sennit-asleep"), S.describe(mail).live], [false, true, true]);
+gBrowser.selectedTab = mail; await until("it opens", () => !mail.hasAttribute("pending")); await wait(400); is("and awake once it is opened", mail.hasAttribute("sennit-asleep"), false);

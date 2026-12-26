@@ -256,7 +256,7 @@
 
     /** A tab without a loaded page sleeps. An empty pin or Essential is not open at all. */
     showSleep(tab, live = this.describe(tab).live) {
-      const asleep = live && !tab.linkedPanel;
+      const asleep = live && (!tab.linkedPanel || tab.hasAttribute("pending"));
       if (tab.toggleAttribute("sennit-asleep", asleep)) {
         tab.setAttribute("aria-description", "Sleeping");
       } else {

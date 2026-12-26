@@ -105,6 +105,9 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- A page with the logins of another container still cannot become an Essential here, but the message now offers to add it with the right logins. It opens fresh, and no login moves. (SPC-04)
+- The sign of a container stands in the middle of the address field with tabs and address on the side. (SPC-02)
+- An Essential that is removed while it sleeps shows the sleep sign, and “Keep this site awake” is in the menu of a tab nobody opened since the restart. (SPC-04, SPC-09)
 - A sleeping Essential or pin keeps the icon of its site after a restart, instead of a globe. (SPC-04, SPC-05)
 - “Remove from Essentials” in the menu of a tab removes it. With more than one Essential it did nothing, because saving the new order brought the icon back. (SPC-04)
 - A tab that cannot be an Essential goes back to its place, from the menu and after dragging, instead of moving to the top. (SPC-04)

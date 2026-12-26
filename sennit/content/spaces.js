@@ -8,6 +8,7 @@
 "use strict";
 
 {
+  const { Accounts } = ChromeUtils.importESModule("resource:///modules/sennit/Accounts.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { SpaceRules } = ChromeUtils.importESModule("resource:///modules/sennit/SpaceRules.sys.mjs");
   const { TabStateFlusher } = ChromeUtils.importESModule("resource:///modules/sessionstore/TabStateFlusher.sys.mjs");
@@ -20,6 +21,14 @@
   const PEEK = "sennit.peek"; // a page over the tab that links to it, see peek.js
   const EMPTY = "sennit.empty"; // the hidden page behind Home
   const GROUP = "sennit.group"; // the tab group it is in, because Firefox forgets a group that closes with its last tab
+
+  /** Why a tab cannot be an Essential, see canAddEssential. */
+  const REFUSED = {
+    "no address": "Only web pages can be Essentials",
+    "other container": "This tab uses the logins of another container",
+    "there already": "This page is already an Essential",
+    full: "There is room for 12 Essentials",
+  };
 
   const read = (tab, key) => SessionStore.getCustomTabValue(tab, key);
   const write = (tab, key, value) =>
@@ -517,14 +526,10 @@
           }
           this.refused = null;
         });
-        gSennit.say(
-          {
-            "no address": "Only web pages can be Essentials",
-            "other container": "This tab uses the logins of another container",
-            "there already": "This page is already an Essential",
-            full: "There is room for 12 Essentials",
-          }[why]
-        );
+        const { container } = this.now;
+        // A login never moves. The page can open once more, with the logins that belong here.
+        const offer = why == "other container" && [[`Add it ${Accounts.how(container)}`, () => this.addFresh(url, tab.label, container)]];
+        gSennit.say(REFUSED[why], null, offer);
         return;
       }
       const anchor = { id: Spaces.newId(), url, title: tab.label };
@@ -536,12 +541,26 @@
       gSennit.say("Added to Essentials", undo);
     },
 
+    /** Adds an address as an Essential of a container, and opens it there. */
+    addFresh(url, title, container) {
+      const why = SpaceRules.canAddEssential(Spaces.data, container, url, container);
+      if (why) {
+        gSennit.say(REFUSED[why]);
+        return;
+      }
+      const anchor = { id: Spaces.newId(), url, title };
+      const undo = Spaces.change(data => SpaceRules.addAnchor(data, { container }, anchor));
+      gBrowser.selectedTab = this.tabs.find(tab => read(tab, ANCHOR) == anchor.id);
+      gSennit.say("Added to Essentials", undo);
+    },
+
     unpinned(tab) {
       const anchor = read(tab, ANCHOR);
       if (!anchor) {
         return;
       }
       write(tab, ANCHOR, "");
+      write(tab, IDLE, ""); // One that was not open stays in the list as a sleeping tab.
       write(tab, SPACE, this.now.id);
       const undo = Spaces.change(data => SpaceRules.removeAnchor(data, { container: tab.userContextId }, anchor));
       gSennit.say("Removed from Essentials", () => {

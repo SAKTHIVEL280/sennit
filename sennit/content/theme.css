@@ -1123,6 +1123,7 @@ menuseparator[sennit-double] {
   #userContext-icons {
     box-sizing: border-box;
     width: 28px; /* as the star */
+    height: 28px;
     margin: 0;
     padding: 0 var(--sennit-space-1);
   }
