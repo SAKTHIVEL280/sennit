@@ -9,7 +9,7 @@ Firefox comes from engine.json. Our files and every patch for its scripts are pu
 profile. There is no way out to the internet, only invented pages on 127.0.0.1:8765. This proves nothing about Windows.
 
 A test is JavaScript that runs in the browser window. `kit.js` gives it its helpers. name.after.js runs after name.js and
-a restart. A test fails when a check fails, when it stops early, when it returns anything, or when one of our files reports
+a restart, name.other.js in the first profile that name.js made. A test fails when a check fails, when it stops early, when it returns anything, or when one of our files reports
 an error.
 """
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -177,9 +177,7 @@ class Pages(BaseHTTPRequestHandler):
 class Browser:
     """One run of Firefox, driven through its own test interface."""
 
-    def __init__(self, program, profile, log, scale):
-        home = Path(f'{profile}-home')  # An empty one, because Firefox offers to import from every browser it finds.
-        home.mkdir(exist_ok=True)
+    def __init__(self, program, profile, home, log, scale):
         environment = {name: value for name, value in os.environ.items() if not name.startswith('XDG_')}
         environment |= {'HOME': str(home), 'MOZ_GTK_TITLEBAR_DECORATION': 'client', 'MOZ_HEADLESS_WIDTH': f'{1280 * scale:.0f}',
                         'MOZ_HEADLESS_HEIGHT': f'{768 * scale:.0f}'}
@@ -239,19 +237,27 @@ class Browser:
 def run_test(name, program, work, settings, pictures, scale):
     """Returns what went wrong."""
     profile = Path(tempfile.mkdtemp(dir=work))
+    home = Path(f'{profile}-home')  # An empty one, because Firefox offers to import from every browser it finds.
+    (home / '.mozilla/firefox').mkdir(parents=True)
+    (home / '.mozilla/firefox/profiles.ini').write_text(  # Only a listed profile can make others.
+        f'[Profile0]\nName=default\nIsRelative=0\nPath={profile}\nDefault=1\n\n[General]\nStartWithLastProfile=1\nVersion=2\n', encoding='utf8')
     log_file = work / f'{name}.log'
     wrong = []
     with log_file.open('w', encoding='utf8') as log:
-        for step in (here / f'{name}.js', here / f'{name}.after.js'):
-            if not step.exists():
-                continue
-            again = step.name.endswith('.after.js')
+        steps = [step for kind in ('', '.after', '.other') if (step := here / f'{name}{kind}.js').exists()]
+        for step in steps:
+            if step.name.endswith('.other.js'):
+                made = sorted(home.glob('.mozilla/firefox/*/times.json'), key=lambda file: file.stat().st_mtime)
+                if not made:
+                    wrong.append(f'{step.name}: there is no second profile')
+                    break
+                profile = made[0].parent
             write_settings(profile, settings)
             browser = None
             try:
-                browser = Browser(program, profile, log, scale)
+                browser = Browser(program, profile, home, log, scale)
                 wrong += [f'{step.name}: {text}' for text in browser.run(step.read_text(encoding='utf8'), pictures)]
-                if not again and (here / f'{name}.after.js').exists():
+                if step != steps[-1]:
                     browser.quit()
             except (OSError, RuntimeError, subprocess.TimeoutExpired) as error:
                 last = log_file.read_text(encoding='utf8', errors='replace').strip().splitlines()[-5:]
@@ -274,7 +280,7 @@ def main():
     options.add_argument('--pictures', type=Path, help='folder for pictures')
     options.add_argument('--scale', type=float, default=1, help='size of everything, for example 1.25')
     asked = options.parse_args()
-    every = sorted(f.stem for f in here.glob('*.js') if f.name != 'kit.js' and not f.name.endswith('.after.js'))
+    every = sorted(f.stem for f in here.glob('*.js') if f.name != 'kit.js' and not f.name.endswith(('.after.js', '.other.js')))
     if unknown := set(asked.tests) - set(every):
         sys.exit(f'No such test: {", ".join(sorted(unknown))}. There are {", ".join(every)}.')
     plain = unpack()

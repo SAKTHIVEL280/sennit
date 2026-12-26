@@ -692,7 +692,7 @@ python3 checks/review.py
 <td>SPC-07</td>
 <td>Separate profiles</td>
 <td>One profile cannot see another’s titles, notes or logins</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 <tr>
 <td>SPC-08</td>
@@ -2725,8 +2725,11 @@ python3 checks/review.py
 </table></div>
 <p><a href="https://docs.zen-browser.app/user-manual/workspaces">Zen’s workspace model</a> and <a href="https://www.reddit.com/r/zen_browser/comments/1ik4gej">reports of missing or unexpected pins across windows</a> illustrate why these rules need to be visible. <a href="https://support.mozilla.org/en-US/kb/how-use-firefox-containers">Firefox containers</a> provide a precedent for using different logins. Spaces alone confer no privacy boundary. A shared Windows account is unsuitable for keeping secrets from someone with access to that account.</p>
 <h3>Separate profiles</h3>
-<p><strong>Proposed, 26 December 2026.</strong> Sennit uses Firefox’s profiles, because each has a folder of its own. In a trial in Firefox for Linux the second profile found no page, bookmark, login or Space of the first, and no file it wrote named them. This says nothing about Windows yet.</p>
-<p>A profile shows only the name, icon and color of the others, never what they keep. It is therefore edited and deleted in its own window, after a list of what will be gone. The three designs follow these rules, and the owner chose the name on the window on 26 December 2026. It is not built yet.</p>
+<p>Sennit uses Firefox’s profiles, because each has a folder of its own. In a trial in Firefox for Linux the second profile found no page, bookmark, login or Space of the first, and no file it wrote named them. A test repeats this with every change.</p>
+<p>A profile shows only the name, icon and color of the others, never what they keep. It is therefore edited and deleted in its own window, after a list of what will be gone. The three designs follow these rules, and the owner chose the name on the window on 26 December 2026.</p>
+<p><strong>Built so far.</strong> “Profiles” stands in the main menu. With one profile it opens the form for a second one: a name, an icon and a color. From then on the name of its profile stands on every window, above the tab column or before the tabs, and ends the title of the window. A narrow column shows only the sign. A click opens a small list: this window’s profile, the others, “Edit this one” and “New profile”. Another one opens in its own window. Two profiles cannot have the same name, and a form that is closed half filled can be opened again.</p>
+<p>“Delete” first counts what will be gone: Spaces, open tabs, bookmarks, notes and tasks, and passwords. “Keep it” has the keyboard. After it, Sennit deletes the folder, opens another profile and closes this one. A page with unsaved text can stop that.</p>
+<p>Private windows and Focus show no profile. Firefox’s own entries for profiles are hidden, and it does not ask for a profile at every start. Its pages, such as <code>about:profilemanager</code>, still open for someone who types their address. A Sennit started with a folder of its own, or where a policy forbids profiles, has no entry.</p>
 <h3>Essentials</h3>
 <p><strong>Owner decision, 24 December 2026.</strong> Essentials work as they do in Zen. The behavior below was read from <a href="https://github.com/zen-browser/desktop/blob/dev/src/zen/tabs/ZenPinnedTabManager.mjs">Zen’s source</a> and its default settings on that date.</p>
 <ul>

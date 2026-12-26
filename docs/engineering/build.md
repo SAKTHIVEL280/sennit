@@ -58,7 +58,7 @@ Do this for every feature before calling it finished, and look at each picture. 
 
 `python3 tests/browser/run.py` puts our files and script patches into Firefox for Linux and runs every test in `tests/browser/` in a fresh profile, without internet. All 30 of 24 December 2026 took 7 minutes 44 seconds with the Windows VM open. Name the ones you need, such as `run.py home align`. It uses only the settings Sennit ships, so a Firefox pop-up that Sennit fails to turn off shows up here too.
 
-A test is `name.js`, with `name.after.js` for what must be true after a restart. The helpers in `kit.js` are there without importing them. Add `--pictures folder` to look at the result.
+A test is `name.js`, with `name.after.js` for what must be true after a restart and `name.other.js` for what must be true in the first profile it made. The helpers in `kit.js` are there without importing them. Add `--pictures folder` to look at the result.
 
 Add `--scale 1.5` to draw everything as large as Windows does at 150%. On 26 December 2026 all 92 tests passed at 200%. At 150% two and at 125% three failed only because a test expected whole pixels, and those pass since they were corrected. A fourth, `tint`, failed once at 125% with eight groups of tests running at the same time and passed twice alone. The cause is unproven. Moving a window between two displays still needs Windows.
 

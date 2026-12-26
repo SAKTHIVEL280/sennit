@@ -6,6 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- Separate profiles, for example for work and for the family: each has its own bookmarks, notes, passwords and Spaces, and its name stands on its windows. Deleting one first counts what will be gone. Seen in Firefox for Linux, not yet in Windows. (SPC-07)
 - Focus: only what belongs to the work, with the time and a way out always in view. It asks before sites you name, and its end brings back the window as it was. Seen in Firefox for Linux, not yet in Windows. (FOC-01, FOC-02, FOC-03)
 - Your day: a board of hours for today and tomorrow or a week, with time blocks and reminders. Blocks move by mouse or arrow keys, and two at the same time say so. Seen in Firefox for Linux, not yet in Windows. (TIM-04)
 - Remind me: a task, a page or a bookmark comes back in 1 hour, this evening, tomorrow morning, next Monday or at any time, once or again and again. Seen in Firefox for Linux, not yet in Windows, where an alert should come too. (TIM-02, TIM-03)

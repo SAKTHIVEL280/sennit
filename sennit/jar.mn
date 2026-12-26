@@ -30,6 +30,7 @@ browser.jar:
     content/browser/sennit/day.js       (content/day.js)
     content/browser/sennit/focus.js     (content/focus.js)
     content/browser/sennit/focus.svg    (content/focus.svg)
+    content/browser/sennit/profiles.js  (content/profiles.js)
     content/browser/sennit/private.js   (content/private.js)
     content/browser/sennit/pages.css    (content/pages.css)
     content/browser/sennit/settings.js  (content/settings.js)

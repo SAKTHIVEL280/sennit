@@ -66,6 +66,7 @@ var gSennit = {
     this.day.init();
     this.focus.init();
     this.addCustomize();
+    this.profiles.init();
     // The lower edge of a split page calls 127.0.0.1 "Not Secure", while the shield calls it secure.
     gBrowser.addTabsProgressListener({
       onSecurityChange: browser => browser.closest(".browserContainer")?.toggleAttribute("sennit-local", this.isLocal(browser)),

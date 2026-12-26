@@ -113,7 +113,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | SPC-04 | [Essentials that work as in Zen](product.md) | Every rule in the Essentials section passes, including full rows and separate sets per container | In progress |
 | SPC-05 | [Pinned tabs](product.md) | A tab can be pinned by menu, keyboard and dragging. Unpinning, closing and changing the address stay separate actions | In test |
 | SPC-06 | [Tab groups](product.md) | Groups survive layout changes and restart | In progress |
-| SPC-07 | Separate profiles | One profile cannot see another’s titles, notes or logins | Not started |
+| SPC-07 | Separate profiles | One profile cannot see another’s titles, notes or logins | In progress |
 | SPC-08 | Close, undo and session restore | The [Home decision table](home.md) passes in the real browser | In progress |
 | SPC-09 | [Sleeping tabs](product.md) | Calls, uploads and unsaved forms are never put to sleep | In progress |
 | SPC-10 | Private windows | Nothing personal is shown in them or saved from them | In test |

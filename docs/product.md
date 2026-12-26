@@ -57,9 +57,15 @@ Switch from Personal to Study. The chosen container opens the university site. C
 
 ### Separate profiles
 
-**Proposed, 26 December 2026.** Sennit uses Firefox’s profiles, because each has a folder of its own. In a trial in Firefox for Linux the second profile found no page, bookmark, login or Space of the first, and no file it wrote named them. This says nothing about Windows yet.
+Sennit uses Firefox’s profiles, because each has a folder of its own. In a trial in Firefox for Linux the second profile found no page, bookmark, login or Space of the first, and no file it wrote named them. A test repeats this with every change.
 
-A profile shows only the name, icon and color of the others, never what they keep. It is therefore edited and deleted in its own window, after a list of what will be gone. The [three designs](../design/profiles.html) follow these rules, and the owner chose the name on the window on 26 December 2026. It is not built yet.
+A profile shows only the name, icon and color of the others, never what they keep. It is therefore edited and deleted in its own window, after a list of what will be gone. The [three designs](../design/profiles.html) follow these rules, and the owner chose the name on the window on 26 December 2026.
+
+**Built so far.** “Profiles” stands in the main menu. With one profile it opens the form for a second one: a name, an icon and a color. From then on the name of its profile stands on every window, above the tab column or before the tabs, and ends the title of the window. A narrow column shows only the sign. A click opens a small list: this window’s profile, the others, “Edit this one” and “New profile”. Another one opens in its own window. Two profiles cannot have the same name, and a form that is closed half filled can be opened again.
+
+“Delete” first counts what will be gone: Spaces, open tabs, bookmarks, notes and tasks, and passwords. “Keep it” has the keyboard. After it, Sennit deletes the folder, opens another profile and closes this one. A page with unsaved text can stop that.
+
+Private windows and Focus show no profile. Firefox’s own entries for profiles are hidden, and it does not ask for a profile at every start. Its pages, such as `about:profilemanager`, still open for someone who types their address. A Sennit started with a folder of its own, or where a policy forbids profiles, has no entry.
 
 ### Essentials
 

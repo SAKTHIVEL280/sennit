@@ -659,6 +659,10 @@ body {
 #unified-extensions-empty-state > img,
 #nav-bar #alltabs-button,
 :is(#allTabsMenu-hiddenTabsButton, #allTabsMenu-hiddenTabsSeparator),
+/* Firefox's own ways to its profiles. Sennit has one, in the main menu and on the window (profiles.js). */
+#profiles-menu,
+:is(#appMenu-profiles-button, #appMenu-empty-profiles-button),
+:is(#PanelUI-fxa-menu-profiles-button, #PanelUI-fxa-menu-empty-profiles-button),
 menuseparator[sennit-double] {
   display: none;
 }

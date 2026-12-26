@@ -655,21 +655,23 @@
       focus.focus({ preventScroll: true }); // Every screen starts at its heading.
     },
 
-    /** The name of a Space or a container. `read` writes it into the form, or says that it is missing. */
-    nameField(form, what, maxlength) {
-      const wrong = h("p", { class: "sennit-wrong", role: "alert", hidden: true }, `Give the ${what} a name.`);
-      const mark = missing => {
-        wrong.hidden = !missing;
-        name.setAttribute("aria-invalid", missing);
+    /** The name of a Space or a container. `read` writes it into the form, or says that it is missing or `taken`. */
+    nameField(form, what, maxlength, taken = () => false) {
+      const wrong = h("p", { class: "sennit-wrong", role: "alert", hidden: true });
+      const mark = text => {
+        wrong.hidden = !text;
+        wrong.textContent = text;
+        name.setAttribute("aria-invalid", !!text);
       };
-      const name = h("input", { class: "sennit-field", id: "sennit-name", maxlength, dir: "auto", value: form.name, oninput: () => name.value.trim() && mark(false) });
+      const name = h("input", { class: "sennit-field", id: "sennit-name", maxlength, dir: "auto", value: form.name, oninput: () => name.value.trim() && mark("") });
       const read = () => {
         form.name = name.value.trim();
-        mark(!form.name);
-        if (!form.name) {
+        const problem = !form.name ? `Give the ${what} a name.` : taken(form.name) ? `Another ${what} has this name.` : "";
+        mark(problem);
+        if (problem) {
           name.focus();
         }
-        return form.name;
+        return !problem;
       };
       return { part: h("div", {}, h("label", { class: "name", for: "sennit-name" }, "Name"), name, wrong), input: name, read };
     },

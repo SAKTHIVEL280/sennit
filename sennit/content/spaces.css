@@ -119,6 +119,7 @@
 .sennit-more,
 .sennit-ribbon,
 .sennit-bell,
+.sennit-who,
 :where(#sennit-missed) > .plate, /* And so would this one. */
 .sennit-add {
   appearance: none;
@@ -145,6 +146,66 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+}
+
+/* The name of the profile stands on its window, once there are two. */
+.sennit-who {
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--sennit-space-3);
+  height: 44px;
+  margin: var(--sennit-space-2) var(--sennit-space-2) 0;
+  padding-inline: var(--sennit-space-2);
+  font-weight: var(--sennit-weight-strong);
+  text-align: start;
+
+  &[aria-expanded="true"] {
+    background-color: var(--sennit-color-hover);
+  }
+
+  > .sennit-tile {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+  }
+
+  > span[dir] {
+    flex: 1;
+  }
+
+  :root[sennit-rail] #sidebar-container > & {
+    justify-content: center;
+    width: var(--sennit-tab-height);
+    height: var(--sennit-tab-height);
+    margin-inline: auto;
+    padding: 0;
+
+    > :not(.sennit-tile) {
+      display: none;
+    }
+  }
+
+  #tabbrowser-tabs > & {
+    align-self: center;
+    gap: var(--sennit-space-2);
+    max-width: 180px;
+    height: var(--sennit-control-height);
+    margin: var(--sennit-space-1) var(--sennit-space-2) 0 0;
+
+    > .sennit-tile {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+    }
+  }
+
+  &[hidden],
+  :root[sennit-focus]:not([sennit-focus=""]) &,
+  #tabbrowser-tabs:not([orient="horizontal"]) > & {
+    display: none;
   }
 }
 
@@ -1382,8 +1443,8 @@
   }
 }
 
-/* "Remind me": ready times first, each one click. The forms for a time block and for Focus are its sisters. */
-:is(#sennit-remind, #sennit-block, #sennit-focus-form) {
+/* "Remind me": ready times first, each one click. The forms for a time block, Focus and profiles are its sisters. */
+:is(#sennit-remind, #sennit-block, #sennit-focus-form, #sennit-profiles) {
   inset: auto;
   width: 360px;
   max-height: calc(100vh - 16px);
@@ -1514,6 +1575,136 @@
     &:empty {
       display: none;
     }
+  }
+}
+
+#sennit-profiles {
+  .head h2 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  ul {
+    display: grid;
+    gap: var(--sennit-space-1);
+    max-height: min(384px, 50vh);
+    margin: 0 calc(-1 * var(--sennit-space-2));
+    padding: 0;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--sennit-color-control-border) transparent;
+    list-style: none;
+  }
+
+  li > * {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--sennit-space-3);
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 var(--sennit-space-2);
+    border: 0;
+    border-radius: var(--sennit-radius-control);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+  }
+
+  li > button:hover {
+    background: var(--sennit-color-hover);
+  }
+
+  li > button:focus-visible {
+    outline-offset: calc(-1 * var(--sennit-focus-width)); /* The list would cut it off. */
+  }
+
+  li > [aria-current] {
+    background: var(--sennit-color-action-soft);
+    font-weight: var(--sennit-weight-strong);
+  }
+
+  li .sennit-tile {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+  }
+
+  .cut {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .note {
+    flex: none;
+    font-weight: var(--sennit-weight-regular);
+  }
+
+  form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sennit-space-4);
+  }
+
+  /* As in the form of a Space */
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend,
+  .name {
+    display: block;
+    padding: 0;
+    margin-block-end: 6px;
+    font-weight: var(--sennit-weight-strong);
+  }
+
+  dl {
+    display: grid;
+    gap: var(--sennit-space-2);
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+
+    > div {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--sennit-space-4);
+    }
+  }
+
+  dd {
+    margin: 0;
+    font-weight: var(--sennit-weight-strong);
+  }
+
+  .sennit-wrong:empty {
+    display: none;
+  }
+
+  .sennit-row {
+    margin-block-start: var(--sennit-space-2);
+  }
+
+  fieldset > .sennit-row {
+    margin: 0;
+  }
+
+  /* They always stand below the button here. The clear edge of the first one lies outside the line. */
+  .sennit-dots {
+    width: 100%;
+    margin-inline-start: -4px;
+  }
+
+  .danger {
+    margin-inline-start: auto;
   }
 }
 
@@ -1706,7 +1897,7 @@
 .sennit-more,
 .sennit-add,
 #sennit-message > .close,
-:where(#sennit-note, #sennit-remind, #sennit-block, #sennit-focus-form, #sennit-missed, #sennit-missed-list) .close {
+:where(#sennit-note, #sennit-remind, #sennit-block, #sennit-focus-form, #sennit-profiles, #sennit-missed, #sennit-missed-list) .close {
   flex: none;
   width: var(--sennit-control-height);
   height: var(--sennit-control-height);

@@ -71,7 +71,7 @@ Modified Firefox files remain under the [Mozilla Public License](https://www.moz
 | Settings | Firefox’s settings, plus `sennit.*` | One page. `sennit/content/settings.js` adds Sennit’s sections to Firefox’s and stops with an error when an update changes the sections it takes out. | Account and sync, appearance, AI, Labs, layout, containers and recommendations |
 | Timer | One, in `HomeTimer.sys.mjs`, saved in the setting `sennit.timer` | The Timer cards of Home | Firefox’s own timer on its new tab page, which Home replaces |
 | Layout | One setting, `sennit.layout` | View → Layout and Sennit Settings, the side of the tabs and the place of the address also in Customize | Its sidebar settings and switch for vertical tabs |
-| Profiles | Firefox’s, one folder for each. Its shared list holds only names, icons, colors and settings about reports, terms and the default browser (`SelectableProfileService.sys.mjs`, `permanentSharedPrefs`). | Still Firefox’s own menu and pages, with its logo and its themes. Sennit’s follow the [second design](../../design/profiles.html) and are not built yet (SPC-07). | Nothing yet |
+| Profiles | Firefox’s, one folder for each. Its shared list holds only names, icons, colors and settings about reports, terms and the default browser (`SelectableProfileService.sys.mjs`, `permanentSharedPrefs`). | The name on the window and its list, `Profiles.sys.mjs` and `profiles.js` (SPC-07). | Its entries in the main menu, the account menu and the menu bar |
 | Motion of tabs and sidebar | None | `gSennit.slideTabs` and `slideSpace`, by [the catalog](../motion.md) | Its scripted motion (`gReduceMotionOverride`), except while a tab is dragged |
 
 A test opens each switched-off screen by its command and shortcut and expects Sennit’s instead.
