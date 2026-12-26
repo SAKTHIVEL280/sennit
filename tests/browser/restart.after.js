@@ -11,6 +11,7 @@ is("and its group", gBrowser.tabGroups.map(g => [g.label, g.color, g.collapsed, 
 const asked = await (await fetch("http://127.0.0.1:8765/seen-requests")).json();
 is("no Essential or pin was loaded by the restart", asked.filter(p => /Mail|Calendar|Draft/.test(p)), []);
 is("the open tab was", asked.some(p => p.startsWith("/Start")), true);
+is("every sleeping Essential has an icon", gBrowser.tabs.filter(t => t.pinned).map(t => [t.label, !!t.getAttribute("image")]), [["Mail", true], ["Calendar", true]]);
 is("no icon came twice", gBrowser.tabs.filter(t => t.label == "Mail").length, 1);
 
 // A second window has the same Essentials and pins, and tabs of its own.

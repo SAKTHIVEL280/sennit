@@ -6,6 +6,10 @@ for (const name of ["Mail", "Calendar"]) {
   gBrowser.pinTab(await open(name));
 }
 S.pin(await open("Draft")); await wait(200);
+// An Essential that was closed sleeps under its saved icon.
+gBrowser.selectedTab = gBrowser.tabs.find(t => t.label == "Mail"); await wait(300); BrowserCommands.closeTabOrWindow(); await wait(500);
+is("a closed Essential keeps its icon", gBrowser.tabs.find(t => t.label == "Mail").getAttribute("image")?.startsWith("page-icon:"), true);
+gBrowser.selectedTab = gBrowser.tabs.find(t => t.label == "Start"); await wait(200);
 gBrowser.addTabGroup([await open("Oak"), await open("Elm")], { label: "Trees", color: "green" }).collapsed = true;
 const box = C.create("University", "fingerprint", "toolbar").userContextId;
 S.create({ name: "Thesis", icon: "school", color: "violet", container: box }); await wait(200);

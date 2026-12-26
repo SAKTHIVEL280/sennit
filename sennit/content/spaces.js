@@ -69,6 +69,9 @@
       on("TabPinned", e => this.pinned(e.target));
       on("TabUnpinned", e => this.unpinned(e.target));
       on("TabMove", e => {
+        if (e.target == this.refused) {
+          return;
+        }
         this.cameFrom = e.detail.previousTabState.tabIndex;
         queueMicrotask(() => (this.cameFrom = null));
         if (!e.target.pinned && read(e.target, ANCHOR) && !read(e.target, SPACE)) {
@@ -256,7 +259,15 @@
       this.refresh();
     },
 
+    /** A restart brings back only the icon of a page that was loaded. */
+    keepIcon(tab) {
+      if (read(tab, IDLE) && !tab.hasAttribute("image")) {
+        tab.setAttribute("image", `page-icon:${this.addressOf(tab)}`);
+      }
+    },
+
     restored(tab) {
+      this.keepIcon(tab);
       const anchor = read(tab, ANCHOR);
       if (anchor && this.tabs.some(other => other != tab && read(other, ANCHOR) == anchor)) {
         write(tab, ANCHOR, ""); // a copy of an Essential or pin
@@ -497,10 +508,15 @@
       const why = SpaceRules.canAddEssential(Spaces.data, tab.userContextId, url, this.now.container);
       if (why) {
         const place = this.cameFrom; // Unpinning is a move too.
+        this.refused = tab;
         gBrowser.unpinTab(tab);
-        if (place != null) {
-          gBrowser.moveTabTo(tab, { tabIndex: place });
-        }
+        // After a drop Firefox still moves the tab to where the pointer was.
+        setTimeout(() => {
+          if (place != null && tab.isConnected) {
+            gBrowser.moveTabTo(tab, { tabIndex: place });
+          }
+          this.refused = null;
+        });
         gSennit.say(
           {
             "no address": "Only web pages can be Essentials",
@@ -700,6 +716,7 @@
         }
         if (want && !have.has(id) && !!want.space != tab.pinned) {
           have.add(id);
+          this.keepIcon(tab);
           if (tab.group) {
             gBrowser.ungroupTab(tab);
           }

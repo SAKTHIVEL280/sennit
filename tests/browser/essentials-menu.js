@@ -17,4 +17,7 @@ other.close(); await wait(400);
 await choose(tabs[1], "context_pinTab"); document.querySelector("#sennit-message button").click(); await wait(500); is("Undo of Add takes it out again", tabs[1].pinned, false);
 // What cannot be an Essential stays where it was.
 { const order = () => gBrowser.visibleTabs.filter(t => !t.pinned).map(t => t.label), own = gBrowser.addTrustedTab("about:license"); await open("Last"); await wait(600); const before = order(), at = before.indexOf(own.label);
-  is("it stands between others", at > 0 && at < before.length - 1, true); await choose(own, "context_pinTab"); is("refused with a reason", [own.pinned, said().includes("Only web pages can be Essentials")], [false, true]); is("and it stays in its place", order(), before); }
+  is("it stands between others", at > 0 && at < before.length - 1, true); await choose(own, "context_pinTab"); is("refused with a reason", [own.pinned, said().includes("Only web pages can be Essentials")], [false, true]); is("and it stays in its place", order(), before); 
+  // Dragged onto the Essentials, Firefox pins it and then moves it beside the tab it was let go over.
+  gBrowser.pinTab(own); gBrowser.moveTabsBefore([own], gBrowser.visibleTabs.find(t => !t.pinned), gBrowser.TabMetrics.userTriggeredContext(gBrowser.TabMetrics.METRIC_SOURCE.DRAG_AND_DROP)); await wait(500);
+  is("dropped there it is refused and goes back too", [own.pinned, order()], [false, before]); }
