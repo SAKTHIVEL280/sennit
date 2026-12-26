@@ -50,7 +50,7 @@ svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-l
 .win[data-design="edge"] .reach { display: block; position: absolute; inset: 0 0 auto 248px; height: 8px; z-index: 1; }
 
 /* 2. Only the corner. The page reaches the top. Three dots follow the corner of the frame: one in it, one to its left,
-   one below it (owner decision, 26 December 2026). The owner moves them in the large view, and the browser follows.
+   one below it (owner decision, 26 December 2026, placed by hand and then made even on both sides). The owner moves them in the large view, and the browser follows.
    Only the frame opens the buttons, never the page, so everything on a page can be clicked. The corner itself is Close. */
 .dots, .edge, .tip, .lens, .more { display: none; }
 .win[data-design="corner"] {
@@ -58,7 +58,7 @@ svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-l
   .edge { display: block; position: absolute; inset: 0 0 auto auto; width: 48px; height: 48px; z-index: 1; clip-path: polygon(0 0, 100% 0, 100% 100%, calc(100% - 8px) 100%, calc(100% - 8px) 8px, 0 8px); }
   .dots { display: block; position: absolute; inset: 0 0 auto auto; z-index: 3; pointer-events: none; }
   .dots i { position: absolute; right: calc(var(--x) * 1px - 2px); top: calc(var(--y) * 1px - 2px); width: 4px; height: 4px; border-radius: 50%; background: var(--sennit-color-text-muted); transition: transform var(--sennit-duration-moderate) var(--sennit-ease-out), opacity var(--sennit-duration-fast) var(--sennit-ease-fade); }
-  .strip { position: absolute; inset: 0 0 auto auto; height: 40px; background: var(--sennit-color-frame); border-end-start-radius: 16px; opacity: 0; pointer-events: none; transition: opacity var(--sennit-duration-fast) var(--sennit-ease-fade) 200ms; }
+  .strip { position: absolute; inset: 0 0 auto auto; height: 40px; background: var(--sennit-color-frame); border-end-start-radius: 16px; overflow: clip; opacity: 0; pointer-events: none; transition: opacity var(--sennit-duration-fast) var(--sennit-ease-fade) 200ms; }
   :is(.edge:hover ~ .strip, .strip:hover, .strip:has(:focus-visible)) { opacity: 1; pointer-events: auto; transition-delay: 0s; }
   /* Each dot goes to its button and becomes it. */
   &:has(.edge:hover, .strip:hover, .strip :focus-visible) .dots i { opacity: 0; transform: translate(calc((var(--x) - var(--to)) * 1px), calc((20 - var(--y)) * 1px)); }
@@ -122,8 +122,8 @@ $(".tabs").append(el("div", { className: "tab" }, icon("plus"), "New Tab"));
 [["Sowing calendar", "#4a8c2a"], ["Weather", "#2560b0"], ["Plot map", "#8a5a2b"], ["Tool shed", "#5b6672"], ["Swap days", "#7a3e9d"]].forEach(([name, c]) => { const b = el("button", {}, el("i"), name); b.style.setProperty("--c", c); $(".marks").append(b); });
 ["Minimize", "Maximize", "Close"].forEach((n, i) => { const b = el("button", { title: n }, icon(["minus", "square", "x"][i], 14)); b.setAttribute("aria-label", n); $(".caption").append(b); });
 // The middle of each dot, in pixels from the right and from the top of the window.
-const START = [[16, 4], [4, 4], [4, 16]], NAMES = ["Left dot", "Corner dot", "Lower dot"], BUTTON = [115, 69, 23], AREA = 48;
-let places = JSON.parse(localStorage.getItem("sennit-dots") ?? "null") ?? structuredClone(START);
+const START = [[24, 4], [6, 6], [4, 24]], NAMES = ["Left dot", "Corner dot", "Lower dot"], BUTTON = [115, 69, 23], AREA = 48;
+let places = JSON.parse(localStorage.getItem("sennit-dots-2") ?? "null") ?? structuredClone(START);
 const small = [...document.querySelectorAll(".dots i")], large = NAMES.map(name => el("button", { title: name, ariaLabel: `${name}. Arrow keys move it.` }));
 $(".large").append(...large);
 small.forEach((dot, i) => dot.style.setProperty("--to", BUTTON[i]));
@@ -132,7 +132,7 @@ const words = () => NAMES.map((name, i) => `${name} ${places[i][0]}, ${places[i]
 const draw = () => {
   places.forEach(([x, y], i) => [small[i], large[i]].forEach(dot => (dot.style.setProperty("--x", x), dot.style.setProperty("--y", y))));
   $(".lens output").textContent = words() + (places.some(onPage) ? "\nOne lies on the page and covers a bit of it." : "");
-  localStorage.setItem("sennit-dots", JSON.stringify(places));
+  localStorage.setItem("sennit-dots-2", JSON.stringify(places));
 };
 const put = (i, x, y) => { places[i] = [x, y].map(n => Math.min(AREA - 2, Math.max(2, Math.round(n)))); draw(); };
 large.forEach((dot, i) => {
