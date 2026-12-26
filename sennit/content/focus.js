@@ -130,6 +130,7 @@
       SessionStore.setCustomWindowValue(window, SESSION, JSON.stringify(this.now));
       this.mark(away);
       this.watch();
+      gSennit.missed.toggle(false); // Its bell goes, and it would stand over the address.
       gSennit.apply();
       this.draw();
       this.appear(this.part);
@@ -192,6 +193,8 @@
     watch() {
       Services.obs.addObserver(this, "http-on-modify-request");
       EVENTS.forEach(name => gBrowser.tabContainer.addEventListener(name, this));
+      // Ctrl+Tab stays with the work, and reaches the rest while the column shows it.
+      gBrowser.tabContainer._canAdvanceToTab = tab => !tab.closing && (!tab.hasAttribute("sennit-away") || inUse(tab) || gSennit.root.hasAttribute("sennit-others"));
       this.watching = true;
     },
 
@@ -200,6 +203,7 @@
         this.watching = false;
         Services.obs.removeObserver(this, "http-on-modify-request");
         EVENTS.forEach(name => gBrowser.tabContainer.removeEventListener(name, this));
+        delete gBrowser.tabContainer._canAdvanceToTab; // Firefox's own again
         this.asks.splice(0).forEach(ask => this.release(ask, false));
       }
       clearTimeout(this.next);

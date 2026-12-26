@@ -2053,6 +2053,11 @@
   pointer-events: none;
 }
 
+/* Above the find bar, not on it */
+:root:has(#tabbrowser-tabpanels .deck-selected findbar:not([hidden])) #sennit-message {
+  margin-block-end: calc(var(--sennit-control-height) + var(--sennit-space-2));
+}
+
 #sennit-message {
   position: absolute;
   /* In the middle of the page, also when a note takes some of its room */

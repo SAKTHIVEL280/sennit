@@ -713,6 +713,15 @@ body {
   :root:has(> body > dialog, > dialog) {
     background-color: var(--sennit-color-surface) !important;
     color: var(--sennit-color-text) !important;
+
+    input:is([type="text"], [type="password"]) {
+      border-color: transparent !important; /* A contrast theme gives it a color. */
+      background-color: var(--sennit-color-sink) !important;
+    }
+
+    :is(#loginLabel, #password1Label) {
+      font-weight: var(--sennit-weight-strong) !important;
+    }
   }
 }
 
