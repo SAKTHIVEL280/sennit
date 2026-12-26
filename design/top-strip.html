@@ -49,21 +49,33 @@ svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-l
 .reach { display: none; }
 .win[data-design="edge"] .reach { display: block; position: absolute; inset: 0 0 auto 248px; height: 8px; z-index: 1; }
 
-/* 2. Only the corner. The page reaches the top. Three dots stand in the frame beside it, each where its button will be.
-   Only the frame opens the buttons, never the page, so everything on a page can be clicked. The corner itself is Close. */
-.dots, .edge, .tip { display: none; }
+/* 2. The window buttons stand where the person puts them: anywhere along the top or down the right side. A quiet sign in
+   the frame marks the place. Only the frame opens them, never the page, so everything on a page can be clicked. */
+.zone, .sign, .tip, .grip, .looks { display: none; }
 .win[data-design="corner"] {
   --strip: 8px;
-  .edge { display: block; position: absolute; inset: 0 0 auto auto; width: 146px; height: 40px; z-index: 1; clip-path: polygon(0 0, 100% 0, 100% 100%, calc(100% - 8px) 100%, calc(100% - 8px) 8px, 0 8px); }
-  .dots { display: flex; position: absolute; inset: 0 0 auto auto; z-index: 1; pointer-events: none; transition: opacity var(--sennit-duration-fast) var(--sennit-ease-fade); }
-  .dots i { width: 46px; height: 8px; display: grid; place-items: center; }
-  .dots i::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--sennit-color-text-muted); }
-  .strip { position: absolute; inset: 0 0 auto auto; height: 40px; background: var(--sennit-color-frame); border-end-start-radius: 16px; opacity: 0; transform: translateY(-32px); pointer-events: none; transition: transform var(--sennit-duration-fast) var(--sennit-ease-out) 200ms, opacity var(--sennit-duration-fast) var(--sennit-ease-fade) 200ms; }
-  :is(.edge:hover ~ .strip, .strip:hover, .strip:has(:focus-visible)) { opacity: 1; transform: none; pointer-events: auto; transition-delay: 0s; }
-  &:has(.edge:hover, .strip:hover, .strip:has(:focus-visible)) .dots { opacity: 0; }
+  .zone { display: block; position: absolute; z-index: 1; }
+  .sign { display: flex; position: absolute; z-index: 1; gap: 4px; align-items: center; justify-content: center; pointer-events: none; transition: opacity var(--sennit-duration-fast) var(--sennit-ease-fade); }
+  .sign i { background: var(--sennit-color-text-muted); border-radius: 2px; }
+  &[data-look="line"] .sign i:first-child { width: 40px; height: 4px; }
+  &[data-look="line"] .sign i:not(:first-child), &[data-look="none"] .sign i { display: none; }
+  &[data-look="dots"] .sign i { width: 4px; height: 4px; }
+  &[data-side="right"] .sign { flex-direction: column; }
+  &[data-side="right"][data-look="line"] .sign i:first-child { width: 4px; height: 40px; }
+  .grip { display: grid; place-items: center; width: 28px; height: 40px; cursor: grab; touch-action: none; color: var(--sennit-color-text-muted); }
+  .grip svg { fill: currentColor; stroke: none; }
+  .strip { grid-area: 1 / 1 / -1 / -1; position: absolute; width: 166px; height: 40px; background: var(--sennit-color-frame); opacity: 0; pointer-events: none; transform: translateY(-32px); transition: transform var(--sennit-duration-fast) var(--sennit-ease-out) 200ms, opacity var(--sennit-duration-fast) var(--sennit-ease-fade) 200ms; border-radius: 0 0 16px 16px; }
+  &[data-side="right"] .strip { transform: translateX(32px); border-radius: 16px 0 0 16px; }
+  &[data-corner] .strip { border-radius: 0 0 0 16px; }
+  &:is(.dragging, :has(.zone:hover, .strip:hover, .strip :focus-visible)) {
+    .strip { opacity: 1; transform: none; pointer-events: auto; transition-delay: 0s; }
+    .sign { opacity: 0; }
+  }
+  &.dragging { cursor: grabbing; user-select: none; .strip { box-shadow: var(--sennit-shadow-raised); } .caption, .page { pointer-events: none; } .grip { cursor: grabbing; } }
   &.fresh .tip { display: grid; }
 }
-.tip { position: absolute; top: 48px; right: 16px; z-index: 3; width: 296px; gap: 12px; padding: 16px; border-radius: 14px; background: var(--sennit-color-surface); box-shadow: var(--sennit-shadow-raised, 0 8px 32px rgb(0 0 0 / .24)); }
+body:has(.win[data-design="corner"]) .looks { display: flex; }
+.tip { position: absolute; top: 48px; right: 16px; z-index: 3; width: 296px; gap: 12px; padding: 16px; border-radius: 14px; background: var(--sennit-color-surface); box-shadow: var(--sennit-shadow-raised); }
 .tip b { font-weight: var(--sennit-weight-strong); }
 .tip div { display: flex; gap: 8px; }
 .tip button { height: 32px; padding: 0 12px; border-radius: 8px; background: var(--sennit-color-sink); font-weight: var(--sennit-weight-strong); transition: background-color var(--sennit-duration-fast) var(--sennit-ease-fade); }
@@ -78,12 +90,12 @@ svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-l
 .marks i { width: 16px; height: 16px; border-radius: 4px; background: var(--c); }
 @media (prefers-reduced-motion: reduce) { * { transition-duration: 0s !important; } }
 </style>
-<div class="top"><div class="set" role="group" aria-label="Design"></div><p></p></div>
+<div class="top"><div class="set" id="designs" role="group" aria-label="Design"></div><div class="set looks" role="group" aria-label="Sign in the frame"></div><p></p></div>
 <main class="win">
   <div class="col"><div class="tools"></div><div class="field"></div><div class="name">Allotment</div><div class="tabs"></div></div>
-  <div class="reach"></div><div class="edge"></div><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
-  <div class="strip"><div class="marks"></div><div class="caption"></div></div>
-  <div class="tip" role="note"><p><b>The window buttons are in this corner.</b> Go to the three dots, or throw the pointer into the corner.</p><div><button class="main" data-tip="ok">Got it</button><button data-tip="strip">Always show them</button></div></div>
+  <div class="reach"></div><div class="zone" data-zone="frame"></div><div class="zone" data-zone="corner"></div><div class="sign" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="strip"><button class="grip" aria-label="Move the window buttons" title="Drag to move. Double-click puts them back into the corner."><svg viewBox="0 0 8 16" width="8" height="16" aria-hidden="true"><circle cx="2" cy="3" r="1.25"/><circle cx="6" cy="3" r="1.25"/><circle cx="2" cy="8" r="1.25"/><circle cx="6" cy="8" r="1.25"/><circle cx="2" cy="13" r="1.25"/><circle cx="6" cy="13" r="1.25"/></svg></button><div class="marks"></div><div class="caption"></div></div>
+  <div class="tip" role="note"><p><b>The window buttons are in this corner.</b> Go to the edge and they come. Drag them by their grip to any place along the top or the right side.</p><div><button class="main" data-tip="ok">Got it</button><button data-tip="strip">Always show them</button></div></div>
   <div class="page" tabindex="0" aria-label="Page"><div class="site"><b>Seed library</b><button>Catalog</button><button>Swap days</button><button>Create account</button><button>Log in</button></div>
   <div class="text"><h1>Beans that climb</h1><p>Runner beans like a warm wall and a deep bed. Sow them two by two at the foot of a pole, once the nights stay above eight degrees, and give them water in the morning.</p><p>After three weeks they find the pole by themselves. Pinch out the tip when they reach the top, so the strength goes into the pods.</p><p>Pick often. A plant that is picked every second day goes on until the first frost, and one that is left alone stops in August.</p><p>Leave the last pods on the plant until they rattle. They are next year’s seed.</p></div></div>
 </main>
@@ -95,17 +107,52 @@ const $ = q => document.querySelector(q);
 const DESIGNS = {
   now: ["Today", "40 pixels across the whole window, for three buttons."],
   edge: ["1 To the top", "The page gains 32 pixels. The window buttons come when the pointer goes to the top edge, as in Zen. Try it."],
-  corner: ["2 Only the corner", "Go to the three dots in the frame, or throw the pointer into the corner. The page never opens them, so “Log in” can always be clicked."],
+  corner: ["2 Where you want them", "Go to the edge, then drag the grip. The page never opens them."],
   marks: ["3 A strip that works", "The strip stays and holds the bookmarks of the Space, one click away. Nothing is gained in height."],
 };
-const show = id => { $(".win").dataset.design = id; $(".win").classList.toggle("fresh", id == "corner"); $(".top p").textContent = DESIGNS[id][1]; document.querySelectorAll(".set button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id == id))); history.replaceState(null, "", `#${id}`); };
-for (const [id, [name]] of Object.entries(DESIGNS)) { const b = el("button", { onclick: () => show(id) }, name); b.dataset.id = id; $(".set").append(b); }
+const show = id => { $(".win").dataset.design = id; $(".win").classList.toggle("fresh", id == "corner"); $(".top p").textContent = DESIGNS[id][1]; document.querySelectorAll("#designs button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id == id))); history.replaceState(null, "", `#${id}`); lay(); };
+for (const [id, [name]] of Object.entries(DESIGNS)) { const b = el("button", { onclick: () => show(id) }, name); b.dataset.id = id; $("#designs").append(b); }
 $(".tools").append(...["menu", "puzzle", "chevron-left", "chevron-right"].map(n => el("i", {}, icon(n))));
 $(".field").append(icon("shield"), el("span", { className: "cut" }, "seedlibrary.example"));
 [["Beans that climb", "#4a8c2a", true], ["Watering in July", "#0e7490"], ["Compost, step by step", "#8a5a2b"], ["Swap day in May", "#7a3e9d"]].forEach(([name, c, on]) => { const t = el("div", { className: `tab${on ? " on" : ""}` }, el("i"), el("span", { className: "cut" }, name)); t.style.setProperty("--c", c); $(".tabs").append(t); });
 $(".tabs").append(el("div", { className: "tab" }, icon("plus"), "New Tab"));
 [["Sowing calendar", "#4a8c2a"], ["Weather", "#2560b0"], ["Plot map", "#8a5a2b"], ["Tool shed", "#5b6672"], ["Swap days", "#7a3e9d"]].forEach(([name, c]) => { const b = el("button", {}, el("i"), name); b.style.setProperty("--c", c); $(".marks").append(b); });
 ["Minimize", "Maximize", "Close"].forEach((n, i) => { const b = el("button", { title: n }, icon(["minus", "square", "x"][i], 14)); b.setAttribute("aria-label", n); $(".caption").append(b); });
+// Where the buttons stand: a side, and how far along it their middle is, from 0 to 1.
+const W = 166, H = 40, FRAME = 8, SNAP = 32;
+let place = JSON.parse(localStorage.getItem("place") ?? "null") ?? { side: "top", at: 1 };
+const put = (e, box) => Object.entries(box).forEach(([k, v]) => (e.style[k] = `${v}px`));
+const lay = () => {
+  const win = $(".win"); if (win.dataset.design != "corner") { $(".strip").removeAttribute("style"); return; }
+  const { width, height } = win.getBoundingClientRect(), top = place.side == "top", x0 = 256;
+  const left = top ? x0 + place.at * (width - W - x0) : width - W, y = top ? 0 : place.at * (height - H);
+  const corner = top ? place.at == 1 : place.at == 0;
+  win.dataset.side = corner ? "top" : place.side; win.toggleAttribute("data-corner", corner);
+  put($(".strip"), { left, top: y });
+  const across = corner || top; // The frame beside the buttons opens them.
+  for (const e of [$('[data-zone="frame"]'), $(".sign")]) put(e, across ? { left, top: 0, width: W, height: FRAME } : { left: width - FRAME, top: y, width: FRAME, height: H });
+  put($('[data-zone="corner"]'), { left: width - FRAME, top: 0, width: corner ? FRAME : 0, height: H });
+};
+const grip = $(".grip");
+const keep = () => { lay(); localStorage.setItem("place", JSON.stringify(place)); };
+grip.onpointerdown = down => {
+  const win = $(".win"), box = $(".strip").getBoundingClientRect(), dx = down.clientX - box.left, dy = down.clientY - box.top;
+  grip.setPointerCapture(down.pointerId); win.classList.add("dragging"); win.classList.remove("fresh");
+  grip.onpointermove = ({ clientX, clientY }) => {
+    const { left, top, width, height } = win.getBoundingClientRect(), x = clientX - left - dx, y = clientY - top - dy;
+    const toTop = Math.max(0, y), toRight = Math.max(0, width - W - x), side = toRight < toTop ? "right" : "top";
+    let at = side == "top" ? (x - 256) / (width - W - 256) : y / (height - H);
+    if (side == "top" && width - W - x < SNAP) at = 1; if (side == "right" && y < SNAP) at = 0; // The corner holds on to them.
+    place = { side, at: Math.min(1, Math.max(0, at)) }; lay();
+  };
+  grip.onpointerup = grip.onpointercancel = () => { grip.onpointermove = null; win.classList.remove("dragging"); keep(); };
+};
+grip.ondblclick = () => { place = { side: "top", at: 1 }; keep(); };
+grip.onkeydown = e => { const step = { ArrowLeft: -0.05, ArrowUp: -0.05, ArrowRight: 0.05, ArrowDown: 0.05 }[e.key]; if (step) { e.preventDefault(); place.at = Math.min(1, Math.max(0, place.at + step)); keep(); } };
+addEventListener("resize", lay);
+const sign = id => { $(".win").dataset.look = id; localStorage.setItem("sign", id); document.querySelectorAll(".looks button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id == id))); };
+for (const [id, name] of Object.entries({ line: "Line", dots: "Dots", none: "No sign" })) { const b = el("button", { onclick: () => sign(id) }, name); b.dataset.id = id; $(".looks").append(b); }
+sign(localStorage.getItem("sign") ?? "line");
 const say = text => ($(".top p").textContent = text);
 document.querySelectorAll(".site button").forEach(b => (b.onclick = () => say(`The page got your click: ${b.textContent}.`)));
 document.querySelectorAll(".caption button").forEach(b => b.addEventListener("click", () => say(`Window button: ${b.title}.`)));
