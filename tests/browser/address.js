@@ -116,3 +116,7 @@ document.getElementById("Browser:OpenLocation").doCommand(); await wait(300);
 is("unless it always floats", isOpen(), true);
 await picture("address-top");
 await keys("Escape");
+// The domain stays emphasized through every change of the layout, not only those from the settings.
+{ const parts = () => gURLBar.editor.selectionController.getSelection(Ci.nsISelectionController.SELECTION_URLSECONDARY).rangeCount; for (const edge of ["left", "top"]) { await layout({ edge, address: "bar" }, 1280, 800); const tab = await open("Emphasis"); gBrowser.selectedTab = tab; gBrowser.selectedBrowser.focus(); await wait(600); is(`${edge}: the domain is emphasized`, parts() > 0, true);
+  window.resizeTo(640, 700); await wait(700); is("also in a window made narrow", [parts() > 0, gSennit.now.narrow], [true, true]); window.resizeTo(1280, 800); await wait(700); is("and made wide again", parts() > 0, true);
+  gSennit.focus.start({ text: "Read", what: "page", minutes: 0, sites: [] }); await wait(500); is(`${edge}: in Focus`, parts() > 0, true); gSennit.focus.end(); await wait(500); is(`${edge}: and after it`, parts() > 0, true); gBrowser.removeTab(tab); } }

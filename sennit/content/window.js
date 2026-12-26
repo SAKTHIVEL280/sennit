@@ -64,6 +64,7 @@ var gSennit = {
     this.remind.init();
     this.missed.init();
     this.day.init();
+    this.focus.init();
     this.addCustomize();
     // The lower edge of a split page calls 127.0.0.1 "Not Secure", while the shield calls it secure.
     gBrowser.addTabsProgressListener({
@@ -91,7 +92,7 @@ var gSennit = {
   /** Puts the layout on the window. A change of place fades, everything else is immediate. */
   apply(changed = false) {
     const saved = this.Layout.get();
-    const now = this.Layout.resolve(saved, window.innerWidth);
+    const now = this.focus.lay(this.Layout.resolve(saved, window.innerWidth));
     const key = JSON.stringify(now);
     if (key == this.applied) {
       return;
@@ -106,6 +107,7 @@ var gSennit = {
         : this.root.setAttribute(name, value === true ? "" : value);
     this.showWidth(now.width);
     set("sennit-edge", now.edge);
+    set("sennit-focus", now.focus ?? "");
     set("sennit-column", now.column);
     set("sennit-rail", now.rail);
     set("sennit-short", now.short);
@@ -132,8 +134,10 @@ var gSennit = {
       this.show(side, false);
     }
     this.fitButtons();
+    if (edge) {
+      this.address.renew(); // Not the first time, when no address is there yet. Moving the field takes the emphasis off the domain.
+    }
     if (changed) {
-      this.address.renew();
       this.layEssentials();
       if (edge != now.edge || column != now.column || hideTabs != now.hideTabs || hideBar != now.hideBar) {
         this.fade(document.getElementById("navigator-toolbox"));
@@ -141,7 +145,7 @@ var gSennit = {
       }
     }
     // Whoever hides everything is told the way back, once and in the window they are using.
-    if (changed && !hideTabs && !hideBar && (now.hideTabs || now.hideBar) && BrowserWindowTracker.getTopWindow() == window) {
+    if (changed && !now.focus && !hideTabs && !hideBar && (now.hideTabs || now.hideBar) && BrowserWindowTracker.getTopWindow() == window) {
       const edges = new Set([now.hideTabs && this.tabsEdge, now.hideBar && "top"].filter(Boolean));
       this.say(`Move to the ${[...edges].join(" or ")} edge to see the hidden bars`, () => this.Layout.set({ compact: false }));
     }

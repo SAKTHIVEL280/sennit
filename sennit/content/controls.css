@@ -3,7 +3,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /* Edit Home, the menu of a card, Customize, the look in New Space and Sennit's part of the settings page */
-:is(#sennit-home :is(aside, .menu), #sennit-customize, .sennit-settings, #sennit-sheet .choices) {
+:is(#sennit-home :is(aside, .menu), #sennit-customize, .sennit-settings, #sennit-sheet .choices, #sennit-focus-form .fields) {
   color: var(--sennit-color-text);
   font: var(--sennit-weight-regular) var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
 
@@ -883,7 +883,7 @@
   --blends: repeat(6, minmax(0, 1fr));
 }
 
-:is(#sennit-home aside, #sennit-home .menu, #sennit-sheet) .choice > div {
+:is(#sennit-home aside, #sennit-home .menu, #sennit-sheet, #sennit-focus-form) .choice > div {
   display: flex;
 }
 
@@ -1041,7 +1041,7 @@
     outline-offset: -1px;
   }
 
-  :is(#sennit-home, #sennit-customize, .sennit-settings, #sennit-sheet) :is(.choice, .pictures) input:checked + span,
+  :is(#sennit-home, #sennit-customize, .sennit-settings, #sennit-sheet, #sennit-focus-form) :is(.choice, .pictures) input:checked + span,
   .sennit-map .chips > [aria-current] {
     outline: 3px solid Highlight;
     outline-offset: -3px;

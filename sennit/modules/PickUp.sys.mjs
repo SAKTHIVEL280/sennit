@@ -14,13 +14,9 @@
  */
 
 import { Bookmarks } from "./Bookmarks.sys.mjs";
+import { addButton } from "./Buttons.sys.mjs";
 import { LibraryRules } from "./LibraryRules.sys.mjs";
 import { LibraryStore } from "./Library.sys.mjs";
-
-const lazy = {};
-ChromeUtils.defineESModuleGetters(lazy, {
-  CustomizableUI: "moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs",
-});
 
 const BUTTON = "sennit-pick-up";
 
@@ -61,27 +57,7 @@ export const PickUp = {
     }
   },
 
-  /** Its button in every window but private ones. A person can move it or take it away, as any other. */
   addButton() {
-    const { CustomizableUI } = lazy;
-    if (CustomizableUI.getWidget(BUTTON)?.provider == CustomizableUI.PROVIDER_API) {
-      return;
-    }
-    const had = CustomizableUI.getPlacementOfWidget(BUTTON, false, true);
-    CustomizableUI.createWidget({
-      id: BUTTON,
-      type: "button",
-      localized: false,
-      label: "Pick up here",
-      tooltiptext: "Save this page with a next step",
-      defaultArea: CustomizableUI.AREA_NAVBAR,
-      showInPrivateBrowsing: false,
-      onCreated: node => node.setAttribute("aria-haspopup", "dialog"),
-      onCommand: event => event.target.ownerDocument.defaultView.gSennit.pickUp.toggle(),
-    });
-    if (!had && CustomizableUI.getPlacementOfWidget(BUTTON)) {
-      // New in a profile that is older than this button. Firefox puts it last, and its place is beside the address.
-      CustomizableUI.moveWidgetWithinArea(BUTTON, CustomizableUI.getPlacementOfWidget("urlbar-container").position + 1);
-    }
+    addButton({ id: BUTTON, label: "Pick up here", tooltiptext: "Save this page with a next step", after: "urlbar-container", act: win => win.gSennit.pickUp.toggle() });
   },
 };

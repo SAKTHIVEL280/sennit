@@ -45,6 +45,7 @@ await visit("data", () => gSennit.data.open()); await visit("tasks", () => gSenn
 await visit("shelf", () => gSennit.bookmarks.openShelf(), () => document.getElementById("sennit-shelf")); gSennit.bookmarks.closeShelf(); await L.add("step", { text: "Compare the prices", bookmarks: [], space: S.now.id });
 await visit("pick-up", () => gSennit.pickUp.open(), () => document.getElementById("sennit-next")); gSennit.pickUp.close();
 await visit("remind", () => (gSennit.remind.page(gBrowser.selectedTab), [...document.querySelectorAll("#sennit-remind .ready button")].at(-1).click()), () => document.getElementById("sennit-remind")); gSennit.remind.close();
+for (const edge of ["left", "top"]) { await layout({ edge }, 1280, 800); await visit(`focus-${edge}`, () => gSennit.focus.open(), () => document.getElementById("sennit-focus-form")); gSennit.focus.close(); } await layout({ edge: "left" }, 1280, 800);
 await visit("customize", () => gSennit.customize.open(), () => document.getElementById("sennit-customize")); gSennit.customize.close();
 const home = gSennit.home; if (!home.isOpen) BrowserCommands.home(); await wait(400);
 await visit("home", () => {}, () => home.element); await visit("edit-home", () => home.edit(true), () => home.element);

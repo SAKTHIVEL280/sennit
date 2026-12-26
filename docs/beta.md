@@ -168,9 +168,9 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
-| FOC-01 | [Focus mode](product.md) | Starts by hand, from a timer or from a task | Not started |
-| FOC-02 | Gentle distraction warnings | People can always continue and calls are never interrupted | Not started |
-| FOC-03 | Leaving Focus | Layout returns and tabs opened during the session remain | Not started |
+| FOC-01 | [Focus mode](product.md) | Starts by hand, from a timer or from a task | In progress |
+| FOC-02 | Gentle distraction warnings | People can always continue and calls are never interrupted | In progress |
+| FOC-03 | Leaving Focus | Layout returns and tabs opened during the session remain | In progress |
 | FOC-04 | Split view | The address and permission prompts always belong to the active pane | Not started |
 
 ### M8 Customization

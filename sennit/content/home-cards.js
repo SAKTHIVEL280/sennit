@@ -131,6 +131,7 @@
             HomeTimer.reset();
             go.focus(); // This button goes away.
           });
+          const focus = button("timer-focus", "Focus", () => gSennit.focus.open());
           const lengths = [5, 25, 50].map(minutes =>
             h("button", { class: "plain num length", "data-key": `timer-${minutes}`, "aria-label": `${minutes} minutes`, onclick: () => HomeTimer.choose(minutes) }, String(minutes))
           );
@@ -142,14 +143,15 @@
               : style == "bar"
                 ? h("div", {}, time, h("div", { class: "gauge" }, rest))
                 : time;
-          const parts = [h("div", { class: `timer ${style}` }, face, h("div", { class: "steps" }, go, reset, h("div", { class: "lengths" }, ...lengths)))];
-          box.timer = { style, time, go, reset, lengths, rest, parts };
+          const parts = [h("div", { class: `timer ${style}` }, face, h("div", { class: "steps" }, go, reset, focus, h("div", { class: "lengths" }, ...lengths)))];
+          box.timer = { style, time, go, reset, focus, lengths, rest, parts };
         }
-        const { time, go, reset, lengths, rest, parts } = box.timer;
+        const { time, go, reset, focus, lengths, rest, parts } = box.timer;
         const part = Math.min(1, (seconds * 1000) / total);
         time.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
         go.textContent = running ? "Pause" : begun ? "Resume" : "Start";
         reset.hidden = !begun;
+        focus.hidden = !begun || !!gSennit.focus.now;
         for (const length of lengths) {
           length.hidden = begun;
           length.setAttribute("aria-pressed", total == length.textContent * 60000);

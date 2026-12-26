@@ -173,6 +173,7 @@ if (gSennit.library.store) {
       save: ({ title, date }) => library.did("Changed the task", store.change(task, { title, due: date })),
       more: leave => [
         task.state == "open" && button("remind", "Remind me", leave(() => gSennit.remind.task(task, opener))),
+        task.state == "open" && button("focus", "Focus on this", leave(() => gSennit.focus.open(task))),
         button("up", "Move up", leave(() => move(shown[at - 1].id)), { disabled: !at }),
         button("down", "Move down", leave(() => move(shown[at + 2]?.id ?? null)), { disabled: at == shown.length - 1 }),
         button("delete", "Delete", leave(() => remove(task, "the task"))),

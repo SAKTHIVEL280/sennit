@@ -14,7 +14,7 @@ const rows = c => new Set([...c.querySelectorAll(".length")].map(b => b.getBound
 press("5"); await wait(100);
 is("a length chosen in one card counts in all", [texts(), all()[1].querySelector("[aria-pressed=true]")?.textContent], [["5:00", "5:00", "5:00"], "5"]);
 const go = all()[0].querySelector('[data-key="timer-go"]'); go.focus(); go.click(); await wait(1400);
-is("all count down together", [new Set(texts()).size, seconds(texts()[0]) < 300, words(all()[2])], [1, true, ["Pause", "Reset"]]);
+is("all count down together", [new Set(texts()).size, seconds(texts()[0]) < 300, words(all()[2])], [1, true, ["Pause", "Reset", "Focus"]]);
 is("the button stays, so a press or the focus is never lost", [go.isConnected, document.activeElement == go, go.textContent], [true, true, "Pause"]);
 const marks = []; for (let i = 0; i < 45; i++) { const t = seconds(texts()[0]); if (marks.at(-1) != t) marks.push(t); await wait(100); }
 is("no second is left out or shown twice", marks.slice(1).filter((t, i) => marks[i] - t != 1), []);
@@ -25,10 +25,10 @@ const other = OpenBrowserWindow(); await until("a second window", () => all(othe
 is("a second window shows the same one", Math.abs(seconds(texts(other)[0]) - seconds(texts()[0])) <= 1, true);
 press("Pause", all(other)[0]); await wait(200); const still = texts();
 await wait(1500);
-is("a pause there is a pause here", [texts(), texts(other), words(all()[0])], [still, still, ["Resume", "Reset"]]);
+is("a pause there is a pause here", [texts(), texts(other), words(all()[0])], [still, still, ["Resume", "Reset", "Focus"]]);
 press("Resume", all(other)[1]); await wait(200);
 other.close(); await wait(600);
-is("closing one window leaves it running", [HomeTimer.running, words(all()[0])], [true, ["Pause", "Reset"]]);
+is("closing one window leaves it running", [HomeTimer.running, words(all()[0])], [true, ["Pause", "Reset", "Focus"]]);
 
 // It goes on without Home
 gBrowser.selectedTab = gBrowser.addTrustedTab(url("Start")); await wait(700);

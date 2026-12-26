@@ -33,7 +33,7 @@ const nav = document.getElementById("nav-bar"), more = document.getElementById("
 const row = () => [...nav.querySelectorAll(".toolbarbutton-1")].filter(seen).sort((a, b) => box(a).x - box(b).x).map(b => b.id), inside = () => [...list.children].map(b => b.id).filter(id => !["fxa-toolbar-menu-button", "alltabs-button"].includes(id)); // two that never show there
 for (const edge of ["left", "right"]) {
   await layout({ edge, address: "column", width: 256 }, 1280, 800); await wait(300); is(`${edge}: with room there is no »`, [seen(more), inside()], [false, []]);
-  gSennit.showWidth(200); await wait(400); is(`${edge}: dragged narrow, the rest is behind the »`, [seen(more), inside(), row().at(-1)], [true, ["forward-button", "home-button", "sennit-pick-up"], "nav-bar-overflow-button"]);
+  gSennit.showWidth(200); await wait(400); is(`${edge}: dragged narrow, the rest is behind the »`, [seen(more), inside(), row().at(-1)], [true, ["forward-button", "home-button", "sennit-pick-up", "sennit-focus-button"], "nav-bar-overflow-button"]);
   is(`${edge}: it stands in the row and is not cut`, [Math.round(box(more).y) == Math.round(box(document.getElementById("back-button")).y), box(more).right <= box(nav).right], [true, true]);
   await click(more); await until("the popup opens", () => document.getElementById("widget-overflow").state == "open"); await wait(300); is(`${edge}: with names`, inside().every(id => seen(document.getElementById(id).querySelector(".toolbarbutton-text"))), true); await picture(`address-column-more-${edge}`);
   document.getElementById("widget-overflow").hidePopup(); await wait(400);

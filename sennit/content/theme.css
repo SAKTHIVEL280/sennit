@@ -1724,6 +1724,15 @@ menuseparator[sennit-double] {
   }
 }
 
+/* "Focus". A column has no room for it, and there the menu has it. */
+#sennit-focus-button {
+  list-style-image: url("chrome://browser/content/sennit/focus.svg");
+
+  :root[sennit-column]:not([customizing]) #nav-bar-customization-target > & {
+    display: none;
+  }
+}
+
 :root[sennit]:not([sennit-column], [customizing]) #nav-bar-customization-target > #sennit-pick-up {
   align-items: center;
   height: var(--sennit-control-height);

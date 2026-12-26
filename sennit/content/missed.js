@@ -55,7 +55,7 @@
       window.addEventListener("unload", stop, { once: true });
       window.addEventListener("activate", draw);
       window.addEventListener("fullscreen", draw);
-      new MutationObserver(draw).observe(gSennit.root, { attributes: true, attributeFilter: ["sennit-edge", "sennit-rail", "sennit-hide-tabs"] });
+      new MutationObserver(draw).observe(gSennit.root, { attributes: true, attributeFilter: ["sennit-focus", "sennit-edge", "sennit-rail", "sennit-hide-tabs"] });
       draw();
     },
 
@@ -86,7 +86,7 @@
     redraw() {
       const { due } = Reminders;
       const fresh = due.map(({ record, last }) => `${record.id} ${last.time}`).filter(one => !Reminders.announced.has(one));
-      if (fresh.length && Services.focus.activeWindow == window && !document.fullscreenElement) {
+      if (fresh.length && !gSennit.focus.now && Services.focus.activeWindow == window && !document.fullscreenElement) {
         fresh.forEach(one => Reminders.announced.add(one));
         this.shown = true;
       }

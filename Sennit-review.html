@@ -954,19 +954,19 @@ python3 checks/review.py
 <td>FOC-01</td>
 <td><a href="#product">Focus mode</a></td>
 <td>Starts by hand, from a timer or from a task</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 <tr>
 <td>FOC-02</td>
 <td>Gentle distraction warnings</td>
 <td>People can always continue and calls are never interrupted</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 <tr>
 <td>FOC-03</td>
 <td>Leaving Focus</td>
 <td>Layout returns and tabs opened during the session remain</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 <tr>
 <td>FOC-04</td>
@@ -2945,6 +2945,15 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <li>Offer a soft warning before visiting a chosen distraction. Allow an override. Never kill calls, mute all media or change system notification settings silently.</li>
 <li>Exit restores the layout, preserving tabs opened during the session and edits made deliberately. After a crash, offer normal mode first. Test with multiple windows, screen readers, a full-screen video and an overdue reminder.</li>
 </ol>
+<p><strong>Built so far.</strong> “Focus” stands in the main menu, in the bar, in the menu of a task and beside a running timer on Home. It asks what you will do, with which pages, for how long and before which sites it should ask.</p>
+<ul>
+<li><strong>Tabs on the left or right.</strong> The column keeps only the tabs of the work, tabs opened meanwhile, and tabs with sound, a call or a picture in picture. The words, the time and the way out stand above them. “5 other tabs” at its end shows the rest.</li>
+<li><strong>Tabs on top or at the bottom, and very narrow windows.</strong> The tabs and most buttons go. The ground beside the page fills from below while time passes, and the words, the time and the way out stand under the page.</li>
+<li><strong>A site on the list.</strong> The request waits and nothing is sent. “Stay here” cancels it, and “Open it” lets the same request go on, with what a form sent. Focus then does not ask again for this site. During a call the question never stands over the page.</li>
+<li><strong>Time.</strong> It is the <a href="#home">one timer</a> of Sennit. A timer that runs already is used and goes on afterwards. When time is up, nothing closes.</li>
+<li><strong>The end.</strong> Focus never changes the saved layout or a tab, so its end only takes its marks away. After a restart the window is the normal one, and a message offers to go on. Missed reminders open their list after the end.</li>
+</ul>
+<p>Seen in Firefox for Linux in both designs, in five window sizes, in dark mode, with a contrast theme and from right to left. Untested in Windows, with a real call, a real screen reader and full-screen video. A page that a service worker answers without the network may open without the question: unproven. Not built: two pages chosen in the form without a split view (FOC-04), and Focus in private windows.</p>
 <h2>Decisions to prototype</h2>
 <p>Test Essentials with people who have never used Zen. Check whether they notice that a different container brings a different set. Ask participants to predict where a link opens, which account they will see and what closing it removes. If their predictions fail, simplify the model before adding commands.</p>
 </article><article id="customization"><small>Chapter 9</small><h1>A browser that fits different desks</h1>

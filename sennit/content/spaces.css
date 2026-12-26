@@ -1056,8 +1056,325 @@
   }
 }
 
-/* "Remind me": ready times first, each one click. The form for a time block is its sister. */
-:is(#sennit-remind, #sennit-block) {
+/* Focus. The marks and this attribute are all it changes, so its end can leave nothing behind (focus.js). */
+:root[sennit-focus] {
+  /* What is left of the bar: the way through the pages, the address and what loads. */
+  #nav-bar-customization-target > :is(#home-button, #sennit-pick-up, #sennit-focus-button, .unified-extensions-item),
+  #unified-extensions-button,
+  #PanelUI-button {
+    display: none !important;
+  }
+}
+
+:root[sennit-focus="column"]:not([sennit-others]) {
+  .tabbrowser-tab[sennit-away]:not([selected], [sharing], [soundplaying], [pictureinpicture]),
+  tab-group:not(:has(.tabbrowser-tab:not([sennit-away]), .tabbrowser-tab:is([selected], [sharing], [soundplaying], [pictureinpicture]))) {
+    display: none !important;
+  }
+}
+
+#sennit-focus {
+  color: var(--sennit-color-text);
+
+  p {
+    margin: 0;
+  }
+
+  .num {
+    font-variant-numeric: tabular-nums;
+    text-align: match-parent;
+  }
+
+  .acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sennit-space-2);
+  }
+
+  .words {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    unicode-bidi: plaintext;
+    text-align: match-parent;
+  }
+
+  :root[sennit-focus="column"] & {
+    flex: none;
+    display: grid;
+    gap: var(--sennit-space-4);
+    margin: var(--sennit-space-1) var(--sennit-space-2) var(--sennit-space-2);
+    padding: var(--sennit-space-4);
+    border-radius: var(--sennit-radius-card);
+    background: var(--sennit-color-surface);
+    box-shadow: var(--sennit-shadow-soft);
+
+    .two {
+      display: grid;
+      gap: var(--sennit-space-1);
+    }
+
+    .words {
+      -webkit-line-clamp: 3;
+      font-weight: var(--sennit-weight-strong);
+    }
+
+    .sennit-button {
+      flex: 1 0 auto;
+    }
+
+    .track {
+      height: 4px;
+      border-radius: 2px;
+      background: var(--sennit-color-sink);
+      overflow: hidden;
+
+      > i {
+        display: block;
+        width: var(--sennit-done);
+        height: 100%;
+        background: var(--sennit-color-action);
+      }
+    }
+  }
+
+  /* Under the page, in the row that tabs at the bottom would have. */
+  :root[sennit-focus="around"] & {
+    grid-row: 4;
+    display: flex;
+    align-items: center;
+    gap: var(--sennit-space-6);
+    padding: var(--sennit-space-4) var(--edge) var(--sennit-space-6);
+
+    .words {
+      flex: 1;
+      min-width: 0;
+      -webkit-line-clamp: 2;
+      font: var(--sennit-weight-statement) var(--sennit-text-title) / var(--sennit-line-title) var(--sennit-font-display);
+    }
+
+    :is(.num, .acts) {
+      flex: none;
+    }
+
+    .sign {
+      appearance: none;
+      display: flex;
+      align-items: center;
+      gap: var(--sennit-space-2);
+      max-width: 200px;
+      height: var(--sennit-control-height);
+      margin: 0;
+      padding: 0 var(--sennit-space-3);
+      border: 0;
+      border-radius: var(--sennit-radius-control);
+      background: var(--sennit-color-surface);
+      box-shadow: var(--sennit-shadow-soft);
+      color: inherit;
+      font: inherit;
+      transition: background-color var(--sennit-duration-fast) var(--sennit-ease-fade);
+
+      &:hover {
+        background: var(--sennit-color-raised);
+      }
+    }
+  }
+
+  :root:is([inFullscreen], [inDOMFullscreen]) & {
+    display: none;
+  }
+
+  .cut {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+#sennit-focus-rest {
+  appearance: none;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sennit-space-2);
+  height: var(--sennit-tab-height);
+  margin: var(--sennit-space-1) var(--sennit-space-2) 0;
+  padding: 0 var(--sennit-space-4);
+  border: 0;
+  border-radius: var(--sennit-radius-control);
+  background: none;
+  color: var(--sennit-color-text-muted);
+  font: inherit;
+  text-align: start;
+  transition: background-color var(--sennit-duration-fast) var(--sennit-ease-fade);
+
+  &:hover {
+    background: var(--sennit-color-hover);
+  }
+
+  &[aria-expanded="true"] > .sennit-icon {
+    rotate: 90deg;
+  }
+
+  &:dir(rtl)[aria-expanded="false"] > .sennit-icon {
+    transform: scaleX(-1);
+  }
+}
+
+/* The ground beside the page fills from below while time passes. */
+:root[sennit][sennit-focus="around"] {
+  --edge: clamp(24px, 7vw, 120px);
+  --page-start: var(--edge) !important;
+  --page-rim: var(--edge) !important;
+  --page-low: 0px;
+
+  body {
+    isolation: isolate;
+
+    &::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: auto 0 0;
+      height: var(--sennit-done);
+      background: color-mix(in srgb, var(--sennit-color-action) 26%, var(--sennit-color-frame));
+
+      @media (forced-colors) {
+        display: none; /* Windows would put a box behind each word on it. The words tell the time as well. */
+      }
+    }
+  }
+
+  #navigator-toolbox,
+  #nav-bar,
+  #tabbrowser-tabbox,
+  #tabbrowser-tabpanels {
+    background: none;
+  }
+
+  /* The arrow and the star stand on the edges of the page. The drawings are smaller than their buttons. */
+  #nav-bar {
+    padding-inline-start: calc(var(--edge) - var(--sennit-space-4));
+
+    > .titlebar-buttonbox-container {
+      margin-inline-start: auto;
+    }
+  }
+
+  #nav-bar-customization-target {
+    margin-inline: 0;
+    padding-inline: 0;
+    max-width: calc(100vw - 2 * var(--edge) + 29px);
+  }
+
+  &[sennit-edge="bottom"] #sennit-focus {
+    grid-row: 5; /* This grid has a row more. */
+  }
+
+  #urlbar:not([focused]) > .urlbar-background {
+    background: none;
+    box-shadow: none;
+  }
+}
+
+/* Before a page the person wanted to be asked about */
+#sennit-focus-ask {
+  position: absolute;
+  inset: var(--page-top) var(--page-end) var(--page-bottom) var(--page-start);
+  z-index: 8;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: var(--sennit-space-6);
+  border-radius: var(--sennit-radius-card);
+  background: color-mix(in srgb, var(--sennit-color-surface) 72%, transparent);
+
+  > section {
+    position: static;
+    box-sizing: border-box;
+    display: grid;
+    gap: var(--sennit-space-4);
+    width: 608px;
+    max-width: 100%;
+    padding: var(--sennit-space-6);
+  }
+
+  h2 {
+    margin: 0;
+    font: var(--sennit-weight-statement) var(--sennit-text-title) / var(--sennit-line-title) var(--sennit-font-display);
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin: 0;
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+}
+
+#sennit-focus-form {
+  .head > label {
+    font: var(--sennit-weight-statement) var(--sennit-text-title) / var(--sennit-line-title) var(--sennit-font-display);
+  }
+
+  .ask {
+    display: grid;
+    gap: 6px;
+    font-weight: var(--sennit-weight-strong);
+  }
+
+  fieldset {
+    margin: 0;
+    padding: 0;
+  }
+
+  &:not(.in) .fields {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--sennit-space-4) var(--sennit-space-6);
+  }
+
+  /* In the middle of the window. It is the one thing to answer now. */
+  &:popover-open {
+    inset: 0;
+    margin: auto;
+    width: 560px;
+    max-width: calc(100% - 32px);
+    height: fit-content;
+    padding: var(--sennit-space-6);
+  }
+
+  &::backdrop {
+    background: color-mix(in srgb, var(--sennit-color-frame) 72%, transparent);
+  }
+
+  /* At the top of the column, where the work will stand */
+  &.in {
+    position: static;
+    flex: none;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sennit-space-4);
+    width: auto;
+    margin: var(--sennit-space-1) var(--sennit-space-2) var(--sennit-space-2);
+    box-shadow: var(--sennit-shadow-soft);
+
+    .fields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (width < 620px) {
+    &:not(.in) .fields {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+/* "Remind me": ready times first, each one click. The forms for a time block and for Focus are its sisters. */
+:is(#sennit-remind, #sennit-block, #sennit-focus-form) {
   inset: auto;
   width: 360px;
   max-height: calc(100vh - 16px);
@@ -1380,7 +1697,7 @@
 .sennit-more,
 .sennit-add,
 #sennit-message > .close,
-:where(#sennit-note, #sennit-remind, #sennit-block, #sennit-missed, #sennit-missed-list) .close {
+:where(#sennit-note, #sennit-remind, #sennit-block, #sennit-focus-form, #sennit-missed, #sennit-missed-list) .close {
   flex: none;
   width: var(--sennit-control-height);
   height: var(--sennit-control-height);
@@ -2105,6 +2422,9 @@ textarea.sennit-field {
 
     .sennit-pop,
     #sennit-missed,
+    #sennit-focus-form,
+    :root[sennit-focus="column"] #sennit-focus,
+    #sennit-focus .track,
     .sennit-day :is(.day, .block, .bell) {
       outline: 1px solid CanvasText;
     }
