@@ -109,7 +109,7 @@
       if (this.inColumn) {
         this.plate.append(...(this.shown ? this.list(text) : [h("button", { class: "plate", "aria-expanded": "false", onclick: () => this.toggle() }, icon("bell"), h("span", { class: "cut" }, text))]));
       } else if (this.shown) {
-        this.float = h("section", { id: "sennit-missed-list", class: "sennit-pop", popover: "manual", role: "dialog", "aria-label": text }, ...this.list(text));
+        this.float = h("section", { id: "sennit-missed-list", tabindex: -1, class: "sennit-pop", popover: "manual", role: "dialog", "aria-label": text }, ...this.list(text));
         this.float.addEventListener("keydown", event => {
           if (event.key == "Escape") {
             event.preventDefault();

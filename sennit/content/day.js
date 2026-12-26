@@ -372,7 +372,7 @@
       const label = block ? "Time block" : "Add to the day";
       const form = h(
         "form",
-        { id: "sennit-block", class: "sennit-pop", popover: "manual", role: "dialog", "aria-label": label, onsubmit: submit, novalidate: true },
+        { id: "sennit-block", tabindex: -1, class: "sennit-pop", popover: "manual", role: "dialog", "aria-label": label, onsubmit: submit, novalidate: true },
         h("div", { class: "head" }, h("h2", {}, label), h("button", { type: "button", class: "close", title: "Close", "aria-label": "Close", onclick: leave })),
         h("div", { class: "fields" }, labeled("Name", name, true), labeled("Day", date, true), labeled("From", begins), labeled("To", ends)),
         tell,

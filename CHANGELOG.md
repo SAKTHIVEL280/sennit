@@ -105,6 +105,10 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- Settings and Customize belong to the Space in front. Settings in the background could show another Space after something was saved, until it was reloaded, and a color picked there went to the wrong Space. Asking for Settings, Downloads or Extensions no longer jumps to another Space where that page was open: it comes to you. (SPC-01, CUS-10)
+- A form stays open, with its words, while something is saved elsewhere, for example in a second window. (SPC-01, ENG-02)
+- A click beside a note, a task or the address field takes the cursor and its ring away. Escape closes every form also after a click on its words. Forms and small windows leave with the page they belong to. (DSN-02)
+- Every sign a tab or the address field can show was brought out and measured in every layout: the language of a translated page, “Not secure”, blocked and granted permissions, camera and place, sound, a crash, a tab that asks for attention. Letters are centered, gaps are equal, and in the tab column one sign stands for all permissions, so the address keeps its room. In the spacing for touch the icons of tabs were 2 px off. (DSN-02, LAY-05, DLY-05)
 - All words in the window stand on the same line as the icons beside them. In Windows they were 1 px too low: tab titles, groups, menus and “Pick up here”. Measured in Windows. (DSN-02)
 - The address bar after a search stands on the same lines as everywhere: the words begin where they do on Home, and a container shows its sign first and then its name, in the size of the buttons beside it. Seen in Windows. (DSN-02, SPC-08)
 - A page in reader view is still that page: its star stays full, and “Save this page” and “Pick up here” work there. Seen in Windows. (BKM-01, PUH-01)

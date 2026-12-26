@@ -102,7 +102,7 @@
       const [title, ...rest] = parts;
       const pop = h(
         "section",
-        { id: "sennit-profiles", class: "sennit-pop", popover: "manual", role: "dialog", "aria-label": title },
+        { id: "sennit-profiles", tabindex: -1, class: "sennit-pop", popover: "manual", role: "dialog", "aria-label": title },
         h("div", { class: "head" }, h("h2", { dir: "auto" }, title), h("button", { type: "button", class: "close", title: "Close", "aria-label": "Close", onclick: () => this.close() })),
         ...rest
       );

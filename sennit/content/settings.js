@@ -149,7 +149,8 @@
     const side = ["left", "right"].includes(edge);
     const now = win().gBrowser;
     const names = now.visibleTabs.filter(tab => !tab.pinned && tab != now.selectedTab).map(tab => tab.label);
-    const rows = [now.selectedTab.label, ...names].slice(0, side ? 6 : 3);
+    const front = now.selectedBrowser.contentDocument == document ? "Sennit Settings" : now.selectedTab.label; // Its title comes late.
+    const rows = [front, ...names].slice(0, side ? 6 : 3);
     const { home: saved } = win().gSennit;
     const cards = (spaces.now.home ?? saved.saved).cards.slice(0, 3).map(card => CARDS[card.kind]?.name);
     const colors = spaces.now.theme.colors?.length ? spaces.now.theme.colors : [PAINTS[spaces.now.color]];

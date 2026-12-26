@@ -245,7 +245,7 @@
       if (!library.store) {
         return;
       }
-      this.box = h("aside", { id: "sennit-note", class: "sennit-pop", "aria-label": "Your next step", hidden: true });
+      this.box = h("aside", { id: "sennit-note", tabindex: -1, class: "sennit-pop", "aria-label": "Your next step", hidden: true });
       this.box.addEventListener("keydown", event => {
         if (event.key == "Escape" && !event.isComposing) {
           event.preventDefault();

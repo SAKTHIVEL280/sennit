@@ -121,6 +121,48 @@ body {
 }
 
 .tab-background,
+/* A tab that asks to be looked at: its dot stands under the middle of the site's icon in every layout. */
+#tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tab-content:is([attention], [titlechanged]) {
+  --start: calc(var(--tab-inline-padding) + (var(--icon-size) - 4px) / 2);
+  --end: calc((var(--sennit-tab-height) - var(--icon-size)) / 4 - 2px); /* half way between the icon and the edge */
+  --tab-attention-dot-color: var(--sennit-color-action);
+  background-position: left var(--start) bottom var(--end);
+
+  &:-moz-locale-dir(rtl) {
+    background-position: right var(--start) bottom var(--end);
+  }
+
+  #tabbrowser-tabs[orient="vertical"][expanded] & {
+    --start: calc(var(--sennit-space-4) + (var(--icon-size) - 4px) / 2);
+  }
+
+  :root[sennit-short] &,
+  &[pinned] {
+    background-position: center bottom var(--end);
+  }
+}
+
+/* Firefox draws a site's icon 16 px wide in every spacing. In the one for touch it counted with 20, so everything beside it was off by 2. */
+#tabbrowser-tabs#tabbrowser-tabs {
+  --icon-size: 16px;
+}
+
+/* A dense tab is only 28 px wide in the icon column. */
+:root[sennit-density="dense"][sennit-rail] #tabbrowser-tabs .tab-icon-overlay {
+  top: 6px;
+  inset-inline-end: -6px;
+}
+
+/* The small sign on an icon, such as a crash, has one corner. Along the top Firefox puts it into another. */
+#tabbrowser-tabs[orient="horizontal"] .tab-icon-overlay {
+  top: 7px;
+}
+
+/* In a column Firefox leaves twice as much room before the speaker as after it. */
+#tabbrowser-tabs[orient="vertical"][expanded] .tabbrowser-tab:not([pinned]) .tab-audio-button {
+  margin-inline: -6px 2px;
+}
+
 .tabbrowser-tab .tab-label-container {
   transition: background-color var(--sennit-duration-fast) var(--sennit-ease-fade);
 }
@@ -1164,6 +1206,22 @@ menuseparator[sennit-double] {
     }
   }
 
+  /* The crossed shield in red says it. The words would leave no room for the address, and Firefox drops them in a narrow window too. */
+  &:not([sennit-seek]) #trust-label {
+    display: none;
+  }
+
+  /* So would the browser's name before its own addresses. An extension's name stays, because its address says nothing. */
+  &:not([sennit-seek]) #identity-box.chromeUI #identity-icon-label {
+    display: none;
+  }
+
+  /* One sign stands for all permissions of the page, or they would push its address away. A click on it lists them.
+     What the page uses right now, such as the camera, always shows and takes its place. */
+  &:not([sennit-seek]) :is(#blocked-permissions-container, #identity-permission-box[hasSharingIcon] > #permissions-granted-icon) {
+    display: none;
+  }
+
   #userContext-icons {
     box-sizing: border-box;
     width: 28px; /* as the star */
@@ -1239,6 +1297,34 @@ menuseparator[sennit-double] {
   > .urlbar-icon {
     list-style-image: url("chrome://global/skin/icons/edit-copy.svg");
   }
+}
+
+/* "Not secure": one line, with the gap of every icon and its words. */
+#trust-label {
+  margin: 0;
+  margin-inline: var(--sennit-space-1);
+  white-space: nowrap;
+}
+
+/* The language a page was translated into: letters in the middle of a small tile, clear of the icons beside it. */
+#translations-button[translationsactive="true"] {
+  padding-inline: 6px; /* as much as around every icon here */
+}
+
+#translations-button-icon {
+  margin-right: 0;
+}
+
+#translations-button-locale:not([hidden]) {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin: 0;
+  margin-inline-start: var(--sennit-space-1);
+  padding: 0 var(--sennit-space-1);
+  border-radius: 5px; /* as the tile of a container */
+  font: var(--sennit-weight-strong) var(--sennit-text-small) / 1 var(--sennit-font-ui);
 }
 
 /* A page without an icon gets the usual one. Firefox leaves a gap there when the tabs lie beside each other. */

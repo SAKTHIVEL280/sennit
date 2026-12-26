@@ -865,7 +865,7 @@
       const before = this.sheet ? this.formClosed : (at => () => at?.isConnected && at.focus())(document.activeElement);
       const sheet = h(
         onsubmit ? "form" : "div",
-        { id: "sennit-sheet", novalidate: !!onsubmit, onsubmit, onkeydown: e => e.key == "Escape" && this.closeForm() },
+        { id: "sennit-sheet", tabindex: -1, novalidate: !!onsubmit, onsubmit, onkeydown: e => e.key == "Escape" && this.closeForm() },
         ...parts
       );
       sheet.trying = trying;

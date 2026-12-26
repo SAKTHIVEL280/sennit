@@ -314,6 +314,9 @@
     CustomizableUI.addListener(buttons);
     prefs.forEach(name => Services.prefs.addObserver(name, again));
     const stops = [Spaces.listen(again), Layout.listen(again)];
+    const top = win();
+    top.addEventListener("SennitSpace", again);
+    document.addEventListener("visibilitychange", again); // The settings may have moved to another window.
     again();
     drawn.add(again);
     // A slider that ends where it began reports no change, so the end of every move is heard here.
@@ -325,6 +328,8 @@
       keep(); // It may be closed in the middle of a move.
       prefs.forEach(name => Services.prefs.removeObserver(name, again));
       stops.forEach(end => end());
+      top.removeEventListener("SennitSpace", again);
+      document.removeEventListener("visibilitychange", again);
       CustomizableUI.removeListener(buttons);
       window.removeEventListener("unload", stop);
     };
@@ -352,7 +357,7 @@
       const close = h("button", { type: "button", class: "sennit-button close", title: "Close", "aria-label": "Close Customize", onclick: () => this.close() });
       this.panel = h(
         "aside",
-        { id: "sennit-customize", popover: "manual", "aria-label": "Customize", onkeydown: event => event.key == "Escape" && this.close() },
+        { id: "sennit-customize", tabindex: -1, popover: "manual", "aria-label": "Customize", onkeydown: event => event.key == "Escape" && this.close() },
         h("header", {}, h("h2", {}, "Customize"), gSennit.undoButton(), close),
         body
       );

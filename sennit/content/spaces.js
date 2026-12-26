@@ -22,6 +22,9 @@
   const EMPTY = "sennit.empty"; // the hidden page behind Home
   const GROUP = "sennit.group"; // the tab group it is in, because Firefox forgets a group that closes with its last tab
 
+  /** Pages of the browser itself. Firefox keeps one of each in a window and selects it again, wherever it is. */
+  const OWN = /^about:(preferences|settings|addons|downloads|logins|support|processes|config)\b/;
+
   /** Why a tab cannot be an Essential, see canAddEssential. */
   const REFUSED = {
     "no address": "Only web pages can be Essentials",
@@ -171,8 +174,11 @@
       gSennit.layEssentials();
     },
 
-    switchTo(space, wanted = null) {
-      this.closeForm();
+    /** @param {boolean} [same] whether something was only saved, and the person is still where they were */
+    switchTo(space, wanted = null, same = false) {
+      if (!same) {
+        this.leaveForms();
+      }
       const old = this.now;
       const tab = this.front;
       if (!tab.pinned && !this.isEmptyPage(tab) && read(tab, SPACE) == old.id) {
@@ -192,9 +198,19 @@
       }
       this.showTabs();
       this.draw();
+      window.dispatchEvent(new CustomEvent("SennitSpace")); // Settings and Customize show the Space in front.
       if (this.now.id != old.id) {
         gSennit.slideSpace(Spaces.all.indexOf(this.now) > Spaces.all.findIndex(one => one.id == old.id));
       }
+    },
+
+    /** Another page or Space comes to the front. What was open belonged to the one before. */
+    leaveForms() {
+      this.closeForm();
+      gSennit.pickUp.close();
+      gSennit.remind.close();
+      gSennit.bookmarks.closeShelf();
+      gSennit.profiles.close();
     },
 
     /** Firefox always needs a selected tab, so behind Home is a hidden blank one with the Space's logins. */
@@ -332,7 +348,7 @@
 
     /** A tab that something else selected, such as Undo or a notification, brings its Space along. */
     selected(tab) {
-      this.closeForm();
+      this.leaveForms();
       if (read(tab, PEEK)) {
         this.setHidden(tab, true);
         this.draw();
@@ -352,6 +368,16 @@
         return;
       }
       const what = this.describe(tab);
+      if (!SpaceRules.isShown(what, this.now) && !what.essential && !what.pin && OWN.test(tab.linkedBrowser.currentURI.spec)) {
+        // Settings comes to the person. It never takes anyone to another Space.
+        if (tab.group) {
+          gBrowser.ungroupTab(tab);
+        }
+        write(tab, SPACE, this.now.id);
+        gBrowser.moveTabToEnd(tab);
+        this.switchTo(this.now, tab);
+        return;
+      }
       if (!SpaceRules.isShown(what, this.now)) {
         const space = what.essential
           ? Spaces.all.find(s => s.container == what.container)
@@ -760,7 +786,7 @@
       // Home stays when something is saved, also after a tab opened behind it.
       const home = gSennit.home.isOver || (this.now.id == before && tab.userContextId == this.container);
       const stay = this.isEmptyPage(tab) ? home : this.tabsShown.includes(tab);
-      this.switchTo(this.now, stay ? tab : null);
+      this.switchTo(this.now, stay ? tab : null, stay && this.now.id == before);
     },
 
     get tabsShown() {

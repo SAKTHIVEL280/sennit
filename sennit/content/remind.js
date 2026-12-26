@@ -187,7 +187,7 @@
       const shut = h("button", { type: "button", class: "close", title: "Close", "aria-label": "Close", onclick: leave });
       const form = h(
         "form",
-        { id: "sennit-remind", class: "sennit-pop", popover: "manual", role: "dialog", "aria-label": "Remind me" },
+        { id: "sennit-remind", tabindex: -1, class: "sennit-pop", popover: "manual", role: "dialog", "aria-label": "Remind me" },
         h("div", { class: "head" }, h("h2", {}, "Remind me"), shut),
         name || h("p", { class: "about", dir: "auto" }, title),
         body

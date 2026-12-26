@@ -359,7 +359,7 @@
       const { text } = this.now;
       const plate = h(
         "section",
-        { class: "sennit-pop", role: "alertdialog", "aria-labelledby": "sennit-ask-name", "aria-describedby": "sennit-ask-words" },
+        { tabindex: -1, class: "sennit-pop", role: "alertdialog", "aria-labelledby": "sennit-ask-name", "aria-describedby": "sennit-ask-words" },
         h("h2", { id: "sennit-ask-name" }, `Open ${readable(ask.site)}?`),
         h("p", { id: "sennit-ask-words" }, "You asked to be reminded before this site. You are at “", h("bdi", {}, text), "”."),
         h("div", { class: "sennit-row" }, ...this.answers())
@@ -455,7 +455,7 @@
       };
       const form = h(
         "form",
-        { id: "sennit-focus-form", class: `sennit-pop${inColumn ? " in" : ""}`, popover: inColumn ? null : "manual", role: "dialog", "aria-label": "Focus", onsubmit: submit },
+        { id: "sennit-focus-form", tabindex: -1, class: `sennit-pop${inColumn ? " in" : ""}`, popover: inColumn ? null : "manual", role: "dialog", "aria-label": "Focus", onsubmit: submit },
         h("div", { class: "head" }, h("label", { for: words.id }, "What will you do?"), h("button", { type: "button", class: "close", title: "Close", "aria-label": "Close", onclick: leave })),
         words,
         h("div", { class: "fields" }, pick("focus-with", "With", choices, plan.what, value => (plan.what = value)), pick("focus-for", "For", lengths, plan.minutes, value => (plan.minutes = value))),

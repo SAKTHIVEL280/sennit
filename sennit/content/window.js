@@ -85,6 +85,16 @@ var gSennit = {
     window.addEventListener("ViewShown", ({ target }) => this.tidyWords(target));
     window.addEventListener("customizationready", () => this.tidyWords(document.getElementById("customization-container")));
 
+    // Firefox leaves the cursor in a field of the window when someone clicks beside it. On a page it goes away, and here too.
+    // A form keeps the keyboard, see its tabindex, and a command may need what is typed in the address field.
+    window.addEventListener("mousedown", ({ target }) => {
+      const field = document.activeElement;
+      const own = field == gURLBar.inputField ? gURLBar : field?.matches("#sennit-home :is(input, textarea)") && field;
+      if (own && !own.contains(target) && !target.closest("toolbarbutton, button, menupopup, panel")) {
+        setTimeout(() => document.activeElement == field && field.blur()); // What was clicked may take the focus itself.
+      }
+    });
+
     // Ctrl+Shift+B opens the shelf. There is no bookmarks bar (owner decision, 25 December 2026).
     BookmarkingUI.toggleBookmarksToolbar = () => this.bookmarks.toggleShelf();
     Services.prefs.setStringPref("browser.toolbars.bookmarks.visibility", "never");

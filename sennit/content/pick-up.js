@@ -189,7 +189,7 @@
       };
       const form = h(
         "form",
-        { id: "sennit-next", class: "sennit-pop", popover: "manual", role: "dialog", "aria-label": "Pick up here", onsubmit: save },
+        { id: "sennit-next", tabindex: -1, class: "sennit-pop", popover: "manual", role: "dialog", "aria-label": "Pick up here", onsubmit: save },
         h("h2", {}, "Pick up here"),
         h("div", { class: "sennit-path" }, this.line(1), this.source(page), h("label", { class: "name", for: words.id }, "What will you do next?"), words, wrong),
         extra,

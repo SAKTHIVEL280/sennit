@@ -224,7 +224,7 @@
       const tab = gBrowser.selectedTab;
       this.shelf = h(
         "div",
-        { id: "sennit-shelf", class: "sennit-pop", popover: "manual", role: "dialog", "aria-label": "Bookmarks", onkeydown: event => this.moveOnShelf(event, find, results) },
+        { id: "sennit-shelf", tabindex: -1, class: "sennit-pop", popover: "manual", role: "dialog", "aria-label": "Bookmarks", onkeydown: event => this.moveOnShelf(event, find, results) },
         find,
         kinds,
         results,

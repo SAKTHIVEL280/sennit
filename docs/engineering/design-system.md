@@ -206,6 +206,7 @@ Under the pointer a control gets a stronger ground, or a ring when its own color
 - **Align what the eye sees.** A round color, a swatch or a button without a border starts where its visible part starts, not where its invisible box starts.
 - **Miss on purpose or not at all.** A difference is zero, or at least one `space` step. Anything from half a pixel to 4 px is a fault.
 - **At every state.** A selected, hovered, focused or renamed row keeps its text and icons where they were.
+- **Every sign, also Firefox’s own.** A sign that shows only now and then, such as the language of a translated page, is brought out and measured before a bar counts as finished. `tests/browser/signs.js` does it for the address field and `tests/browser/tab-signs.js` for tabs. A new sign is added there.
 
 `checks/design/align.cjs` measures the bars, columns, colors and margins of the clickable designs at four widths in both engines. It cannot judge menus, cards or the shape of letters, so look at enlarged pictures too. `tests/browser/one-look.js` opens every screen Sennit draws and fails if two buttons, fields, headings, cards, gaps or margins of the same kind differ. `tests/browser/align.js` measures the same in the built window: site icons and plus stand 24 px in from one edge of the tab column, close, search and plus 24 px from the other.
 
