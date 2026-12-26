@@ -17,9 +17,11 @@ This page is the only place that records feature status. Other chapters explain 
 
 Status values are **Not started**, **In progress**, **In test**, **Accepted** and **Blocked**. Only the owner’s test moves a feature to Accepted.
 
-**In test, 25 December 2026.** These features were used with real clicks and typing in Windows. Tests in Firefox for Linux check the main part of their “Accepted when” line, not every case of it. One is not finished and stays In progress: a Space does not keep a layout of its own yet (SPC-01). The words and outlines that show during a drag are newer than the last look in Windows (SPC-05). Others stay In progress while a part of their line has not been seen in Windows: touch (LAY-09), an input method such as Japanese (LAY-12), dense and touch spacing (LAY-03), 100 tabs (LAY-04), the full parity list (LAY-05), 40 Spaces (SPC-12), calls and uploads that keep a tab awake (SPC-09), frame rates (SPC-11), and the import and export of bookmarks (BKM-04), among others.
+**In test, 25 December 2026.** These features were used with real clicks and typing in Windows. Tests in Firefox for Linux check the main part of their “Accepted when” line, not every case of it. One is not finished and stays In progress: a Space does not keep a layout of its own yet (SPC-01). The words and outlines that show during a drag are newer than the last look in Windows (SPC-05). Others stay In progress while a part of their line has not been seen in Windows: touch (LAY-09), an input method such as Japanese (LAY-12), the full parity list (LAY-05), calls and uploads that keep a tab awake (SPC-09) and frame rates (SPC-11), among others.
 
-**In test, 26 December 2026.** Separate profiles, Focus, reminders, your day, missed reminders, picking up a step and the search for a missing control were used with real clicks and typing in Windows too (SPC-07, FOC-01 to FOC-03, TIM-02, TIM-04, TIM-05, PUH-01, PUH-02, CUS-02). Focus was seen in Windows without a real call (FOC-02), and three missed reminders stood in one list there, seven only in a test (TIM-05). Still In progress: real sleep (TIM-01), a repeating reminder and a change of the clock in Windows (TIM-03), and hiding the card for the next step there (PUH-03).
+**In test, 26 December 2026.** Separate profiles, Focus, reminders, your day, missed reminders, picking up a step and the search for a missing control were used with real clicks and typing in Windows too (SPC-07, FOC-01 to FOC-03, TIM-02, TIM-04, TIM-05, PUH-01, PUH-02, CUS-02). Focus was seen in Windows without a real call (FOC-02), and three missed reminders stood in one list there, seven only in a test (TIM-05). Still In progress: real sleep (TIM-01), and a repeating reminder and a change of the clock in Windows (TIM-03).
+
+Later the same day these were used in Windows too: the three spacings, 100 tabs, resetting the layout by keyboard, containers, a rule for a site, tab groups after a restart, closing and bringing back tabs, bookmarks in and out, hiding the card for the next step and an empty Home (LAY-03, LAY-04, LAY-07, SPC-02, SPC-03, SPC-06, SPC-08, BKM-04, PUH-03, HOM-03). Touch spacing was used with a mouse, not a finger. A container was made and used there; its color and deleting it were tested in Linux only (SPC-02). Of the Home decision table the last tab, Home itself and bringing a tab back were tried there; the other rows ran in Firefox for Linux (SPC-08).
 
 **Checks that reach into a later milestone.** Accept the feature on what exists, then run the remaining part when its other half arrives.
 
@@ -98,10 +100,10 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | LAY-10 | [Address and buttons in the tab column](layouts.md) | Every command, prompt and warning of the top bar works from the column, the end of a long site name stays visible, and the window buttons are always reachable | In test |
 | LAY-11 | [Shelf of bookmarks](layouts.md) | One click or Ctrl+Shift+B opens it in every layout, it works by keyboard alone, and a dropped tab is saved | In test |
 | LAY-12 | [Floating address bar](layouts.md) | It opens by click, Ctrl+L and typing without losing a letter, also with an input method such as Japanese. The tabs darken behind it, every row works by keyboard, and no key meant for it can answer a permission prompt. | In progress |
-| LAY-03 | Comfortable, dense and touch spacing | Works independently of compact mode | In progress |
-| LAY-04 | Overflow and all-tabs search | 100 tabs stay reachable and the selected tab stays visible | In progress |
+| LAY-03 | Comfortable, dense and touch spacing | Works independently of compact mode | In test |
+| LAY-04 | Overflow and all-tabs search | 100 tabs stay reachable and the selected tab stays visible | In test |
 | LAY-05 | Equal commands in every layout | The parity list in the layout chapter passes in all five modes | In progress |
-| LAY-07 | Undo, reset and safe layout | A broken layout is recoverable with the keyboard alone | In progress |
+| LAY-07 | Undo, reset and safe layout | A broken layout is recoverable with the keyboard alone | In test |
 | LAY-08 | Windows Snap, mixed display scaling, touch and pen | The Windows checks in field tests pass | Not started |
 
 ### M3 Spaces
@@ -110,13 +112,13 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | --- | --- | --- | --- |
 | SPC-01 | [Spaces](product.md) | Returning to a Space restores its tabs, layout and Home | In progress |
 | LAY-06 | Profile, Space and single-window layouts | The worked example in [field tests](field-tests.md) passes | Not started |
-| SPC-02 | Containers people create, name, color and delete | A link opens in the container the rules predict and its label is visible | In progress |
-| SPC-03 | Destination and account rules | No case in the routing tests opens another account silently | In progress |
+| SPC-02 | Containers people create, name, color and delete | A link opens in the container the rules predict and its label is visible | In test |
+| SPC-03 | Destination and account rules | No case in the routing tests opens another account silently | In test |
 | SPC-04 | [Essentials that work as in Zen](product.md) | Every rule in the Essentials section passes, including full rows and separate sets per container | In progress |
 | SPC-05 | [Pinned tabs](product.md) | A tab can be pinned by menu, keyboard and dragging. Unpinning, closing and changing the address stay separate actions | In test |
-| SPC-06 | [Tab groups](product.md) | Groups survive layout changes and restart | In progress |
+| SPC-06 | [Tab groups](product.md) | Groups survive layout changes and restart | In test |
 | SPC-07 | Separate profiles | One profile cannot see another’s titles, notes or logins | In test |
-| SPC-08 | Close, undo and session restore | The [Home decision table](home.md) passes in the real browser | In progress |
+| SPC-08 | Close, undo and session restore | The [Home decision table](home.md) passes in the real browser | In test |
 | SPC-09 | [Sleeping tabs](product.md) | Calls, uploads and unsaved forms are never put to sleep | In progress |
 | SPC-10 | Private windows | Nothing personal is shown in them or saved from them | In test |
 | SPC-11 | Icon collection for containers and Spaces | Any icon is found by search or keyboard, offline, and scrolling holds 60 FPS | In progress |
@@ -129,7 +131,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | --- | --- | --- | --- |
 | HOM-01 | [Home when no tab is open](home.md) | It appears without creating a tab or taking focus from the address bar | In test |
 | HOM-02 | Card grid with add, move, resize and remove | Everything works by keyboard and pointer | In progress |
-| HOM-03 | Blank Home | No update or suggestion ever refills it | In progress |
+| HOM-03 | Blank Home | No update or suggestion ever refills it | In test |
 | HOM-04 | Clock | Follows system time and 12 or 24-hour choice | In test |
 | HOM-05 | Notes | Two windows editing one note never lose text | In progress |
 | HOM-06 | Tasks | Removing the card keeps the tasks | In test |
@@ -150,10 +152,10 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | BKM-01 | [Bookmarks with a reason](product.md) | Ctrl+D saves in one step and the reason stays optional | In test |
 | BKM-02 | Collections, folders and tags | Deleting a collection keeps its bookmarks | In progress |
 | BKM-03 | Local search across titles, notes and tags | No search text leaves the computer | In progress |
-| BKM-04 | Duplicate handling, import and export | A round trip preserves folders, order and notes | In progress |
+| BKM-04 | Duplicate handling, import and export | A round trip preserves folders, order and notes | In test |
 | PUH-01 | [Pick up here](identity.md) | The source and next step reappear together after restart | In test |
 | PUH-02 | Reopen a check, return to a question, compare two sources | Each action has its safe fallback | In test |
-| PUH-03 | Home card for the next step | Hiding the card keeps the bookmark | In progress |
+| PUH-03 | Home card for the next step | Hiding the card keeps the bookmark | In test |
 | PUH-04 | [Pick up here for several tabs](design.md) | A failed save never closes a tab | In progress |
 
 ### M6 Time

@@ -26,3 +26,9 @@ icons40: { const icons = [...S.dock.querySelectorAll(".sennit-space")]; icons[37
   is("the fill stands in the middle of its place", [b.left - a.left, a.right - b.right].map(v => Math.round(v * 2) / 2), [0, 0]);
   const calm = getComputedStyle(on.querySelector(".sennit-tile")).boxShadow; Services.focus.setFocus(on, Services.focus.FLAG_BYKEY); await wait(300); await picture("ring");
   is("the ring can be told from the fill", getComputedStyle(on.querySelector(".sennit-tile")).boxShadow != calm, true); }
+// The name shows for the keyboard too, not only under the mouse. It goes when the keyboard leaves.
+{ const tip = () => document.getElementById("sennit-space-tip"), shows = () => (tip()?.state == "open" ? tip().label : ""), icons = [...S.dock.querySelectorAll(".sennit-space")];
+  Services.focus.setFocus(icons[5], Services.focus.FLAG_BYKEY); await wait(500); is("the name of the icon with the keyboard shows", shows(), icons[5].title); await picture("name");
+  key("ArrowRight"); await wait(500); is("and follows the arrow keys", shows(), icons[6].title);
+  gBrowser.selectedBrowser.focus(); await wait(500); is("and goes with the keyboard", shows(), "");
+  Services.focus.setFocus(icons[5], Services.focus.FLAG_BYMOUSE); await wait(500); is("a click shows none", shows(), ""); gBrowser.selectedBrowser.focus(); await wait(200); }

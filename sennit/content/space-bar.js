@@ -215,7 +215,16 @@
       new ResizeObserver(() => this.fitDock()).observe(this.dock);
       this.popup = document.createXULElement("menupopup");
       this.popup.id = "sennit-space-menu";
-      byId("mainPopupSet").append(this.popup);
+      this.tip = document.createXULElement("tooltip"); // Firefox shows a title only under the mouse.
+      this.tip.id = "sennit-space-tip";
+      byId("mainPopupSet").append(this.popup, this.tip);
+      this.dock.addEventListener("focusin", ({ target }) => {
+        if (target.matches(":focus-visible")) {
+          this.tip.label = target.title;
+          this.tip.openPopup(target, "before_start");
+        }
+      });
+      this.dock.addEventListener("focusout", () => this.tip.hidePopup());
       this.name.addEventListener("contextmenu", e => this.openMenu(this.now, e.currentTarget, e));
       // Only this window's own ordinary tabs. A tab of another window is first moved here by Firefox's own dragging.
       const drop = tab => tab?.ownerDocument == document && !tab.pinned && !this.describe(tab).pin;

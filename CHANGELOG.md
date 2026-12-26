@@ -52,8 +52,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - Settings says plainly that Sennit does not warn about dangerous websites and downloads yet, instead of showing switches that do nothing. Used by hand in Windows on 25 December 2026 (CUS-10).
 - A list of containers. Each can be named, given an icon and a color, and deleted after its Essentials, open tabs and Spaces were listed. The address bar shows the container’s own icon. Used by hand in Windows on 25 December 2026. Deleting one was tried only in Firefox for Linux (SPC-02).
 - Home with its cards, their styles, sizes and backgrounds, the look of Home, a blank Home, a Home for one Space and the Home button. The first screen was seen in Windows, everything else in Firefox for Linux. The timer, Today, Pick up here and the reading list come with their milestones (HOM-01 to HOM-06, HOM-09 to HOM-15).
-- Reset layout also brings back removed toolbar buttons and offers Undo. It can be reached with Alt, V, L, R in every layout, and Troubleshoot Mode starts with the usual layout. Seen in Firefox for Linux, not yet in Windows (LAY-07).
-- A site can always open with one account. Any other tab stops before it opens the site, names both accounts and asks. Seen in Firefox for Linux, not yet in Windows (SPC-03).
+- Reset layout also brings back removed toolbar buttons and offers Undo. It can be reached with Alt, V, L, R in every layout, and Troubleshoot Mode starts with the usual layout. Seen in Windows on 26 December 2026 (LAY-07).
+- A site can always open with one account. Any other tab stops before it opens the site, names both accounts and asks. Seen in Windows on 26 December 2026 (SPC-03).
 - Private windows show no bookmarks, history or old searches of normal windows, also not in the address bar, and save no bookmarks. Opened and used by hand in Windows on 25 December 2026, every rule checked in Firefox for Linux (SPC-10).
 - The floating address bar: in one column the address opens in the middle of the darkened window by click, Ctrl+L or typing. Used by hand in Windows on 25 December 2026. The list before typing and the name of the container are not built (LAY-12).
 - Peek opens links that ask for a new tab, and any link with Shift+click, over the page. Opened and closed by hand in Windows on 25 December 2026. Opening it beside the page and its settings are not built (SPC-13).
@@ -70,7 +70,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - A floating address bar that opens in the middle of the window, on by default in one column (LAY-12)
 - Browser checks of the clickable designs, run with one command in Chromium and Gecko
 - A proposed decision that Firefox keeps the bookmarks and Sennit adds to them
-- Bookmarks with a reason, collections, tags and folders, one list with search, and import and export with Undo. Firefox’s own windows and sidebar for bookmarks no longer open. Seen in Firefox for Linux, not yet in Windows (BKM-01 to BKM-04).
+- Bookmarks with a reason, collections, tags and folders, one list with search, and import and export with Undo. Firefox’s own windows and sidebar for bookmarks no longer open. Import, export and saving with a reason were seen in Windows (BKM-01 to BKM-04).
 - “Your data” in the menu of Spaces lists, exports and deletes what Sennit itself keeps. Seen in Firefox for Linux, not yet in Windows (HOM-08).
 - The top bar, the selected tab and Home take the color of the Space, lighter than the tab strip. Seen in Firefox for Linux, not yet in Windows (CUS-09).
 - M0 now turns off Mozilla’s usage reports, studies, crash uploads and sponsored content
@@ -105,6 +105,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- The name of a Space also shows when the keyboard reaches its icon, not only under the mouse. (SPC-12)
 - Tabs are no longer lost when Sennit starts maximized behind another window and is closed without being seen. Firefox had not read the last session yet and saved an empty one over it after about 18 seconds. Firefox 153.9 does the same when it is set to restore tabs. (SPC-06)
 - The arrow keys go through the collection of icons, Down leads into it from its search and Up leads back. Before, each of its icons was one stop for Tab. (SPC-11)
 - “Always open this site with…” says what it did and offers Undo. When a site then opens with its login, an empty tab from Ctrl+T no longer stays behind. (SPC-03)
@@ -130,7 +131,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - The list of downloads opens when the address is in the tab column. Before, neither a new download nor a click opened it. In compact mode the hidden bar now comes with it. Seen in Firefox for Linux, not yet in Windows. (LAY-09)
 - When the timer ends while you are in another program, Sennit no longer takes back the alert that Windows may be about to show. Tested with an invented clock only. (TIM-01)
 - The field of an empty Tasks or Habits card stands 8 pixels below the words, as everywhere else. Tested in Firefox for Linux. (HOM-12)
-- The rows of every menu are as high as the other controls and follow the spacing you choose: 28, 32 or 44 pixels. The shadow of menus is no longer cut off. Seen in Firefox for Linux, not yet in Windows. (LAY-03, DSN-01)
+- The rows of every menu are as high as the other controls and follow the spacing you choose: 28, 32 or 44 pixels. The shadow of menus is no longer cut off. The spacings were seen in Windows on 26 December 2026. (LAY-03, DSN-01)
 - The clock in words is never cut, also at twenty-five past eleven. Tested in Firefox for Linux. (HOM-14)
 - In a Windows contrast theme every card, tray and field has a line again, the chosen option a stronger one, the colors to choose from show their colors, and the name of the selected tab and the icon of the Space can be seen. Seen in Firefox for Linux with its own contrast mode, not yet in Windows. (DSN-01)
 - Faults that a careful test by hand in Windows found on 25 December 2026. Tested in Firefox for Linux, and most of them seen right in Windows on the same day. Among them: the address in the column never stays open, gray or cut. Split view no longer opens an empty half. The screen for toolbar buttons stands in the place of the page. Firefox's fox is gone from the shield, the passwords page and error pages. Menus have one size, one way of writing and an uncut shadow. (LAY-09, LAY-12, HOM-15, CUS-10)
