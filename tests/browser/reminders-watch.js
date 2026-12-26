@@ -48,7 +48,11 @@ is("alerts of the timer and of another profile stay", [held.has("timer-1"), held
 await L.clear();
 is("clearing everything takes all of them back", [await comes(() => !Reminders.due.length && !mine().length)], [true]);
 
-const soon = (await L.add("task", { title: "Soon" })).record;
-await Reminders.set(soon, { at: local(Math.ceil((Date.now() + 1000) / 60000) * 60000), zone: null, repeat: "" });
+// Seen in Windows on 26 December 2026: Sennit took the alert back in the moment it was due, so nobody in another program heard of it.
+const front = value => Object.defineProperty(Reminders, "inFront", { configurable: true, value }), soon = (await L.add("task", { title: "Soon" })).record;
+front(true); await Reminders.set(soon, rule(2)); await comes(() => mine().length == 1); const late = `${mine()[0].split("-")[0]}-late-${(Date.now() - 1000).toString(36)}`; held.set(late, 1); await Reminders.set(await fresh(soon.id), rule(3));
+is("in front, Sennit tells it alone", [await comes(() => !held.has(late)), mine().length], [true, 1]); front(false);
+await Reminders.set(await fresh(soon.id), { at: local(Math.ceil((Date.now() + 1000) / 60000) * 60000), zone: null, repeat: "" });
 is("a reminder comes by itself when its minute begins", await comes(() => Reminders.due.length == 1, 64000), true);
+is("behind another program, the alert of Windows still comes", mine().length, 1);
 stop();

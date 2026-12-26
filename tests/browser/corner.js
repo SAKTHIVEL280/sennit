@@ -43,6 +43,14 @@ for (const now of column) {
   point(640, 0); await wait(600);
   is(`${name}: the top edge brings the X`, inCorner(), true); await picture(`corner-compact-${Object.values(now).join("-")}`);
 }
+// Focus takes the tabs away, not the way to close the window. Seen in Windows on 26 December 2026.
+for (const [now, wide] of [...layouts.filter(l => !l.bookmarks).map(l => [l, 1280]), [{ edge: "left", address: "bar" }, 620], [{ edge: "top", address: "bar" }, 620]]) {
+  await layout(now, wide, 800); gSennit.focus.start({ text: "Write the methods section", what: "page", minutes: 0, sites: [] }); await wait(600);
+  const name = `focus: ${now.edge} ${now.address} ${wide}`;
+  is(`${name}: the X is in the corner`, [inCorner(), [...document.querySelectorAll(".titlebar-close")].filter(e => e.checkVisibility() && e.getBoundingClientRect().bottom > 0).length], [true, 1]);
+  is(`${name}: nothing covers a button`, covered(), []); await picture(`corner-focus-${now.edge}-${now.address}-${wide}`);
+  gSennit.focus.end(); await wait(300);
+}
 // A menu bar that is always open has the window buttons, and nobody else has them too.
 const menus = document.getElementById("toolbar-menubar");
 for (const now of layouts) {

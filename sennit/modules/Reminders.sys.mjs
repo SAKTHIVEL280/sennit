@@ -77,7 +77,13 @@ const tellWindows = wanted => {
         alerts.schedule(`${name}-${tag}`, "Reminder", time);
       }
     }
-    waiting.forEach(tag => alerts.cancel(tag));
+    for (const tag of waiting) {
+      const late = Date.now() - parseInt(tag.slice(tag.lastIndexOf("-") + 1), 36);
+      // One that is due now stays when the person is in another program. Windows needs a moment to show it.
+      if (Reminders.inFront || !(late >= 0 && late < MINUTE)) {
+        alerts.cancel(tag);
+      }
+    }
     given = now;
   } catch {} // Not on Windows, or alerts are off there. The next look tries again.
 };
@@ -124,6 +130,11 @@ export const Reminders = {
     } catch {
       return false;
     }
+  },
+
+  /** Whether the person is in Sennit, and sees the list there. */
+  get inFront() {
+    return !!Services.focus.activeWindow;
   },
 
   /** What a window showed by itself already, so that the next one does not. */

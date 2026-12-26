@@ -76,11 +76,20 @@
     },
 
     /** Tabs that do not belong to the work keep their place and only are not shown. */
-    mark() {
+    mark(away) {
       const { what } = this.now;
       const { front } = spaces;
       const own = what == "pair" && front.splitview ? front.splitview.tabs : [front];
-      gBrowser.tabs.forEach(tab => tab.toggleAttribute("sennit-away", what != "space" && !own.includes(tab)));
+      away ??= gBrowser.tabs.filter(tab => what != "space" && !own.includes(tab));
+      gBrowser.tabs.forEach(tab => tab.toggleAttribute("sennit-away", away.includes(tab)));
+      away.forEach(tab => SessionStore.setCustomTabValue(tab, SESSION, "away")); // For going on after a restart.
+    },
+
+    /** The tabs that were marked so when the window closed. */
+    forget() {
+      const away = gBrowser.tabs.filter(tab => SessionStore.getCustomTabValue(tab, SESSION));
+      away.forEach(tab => SessionStore.deleteCustomTabValue(tab, SESSION));
+      return away;
     },
 
     get others() {
@@ -113,13 +122,13 @@
       this.enter();
     },
 
-    enter() {
+    enter(away) {
       this.allowed.clear();
       byId("sennit-message")?.remove(); // It told of the time before.
       this.opened = this.up = false;
       this.due = 0;
       SessionStore.setCustomWindowValue(window, SESSION, JSON.stringify(this.now));
-      this.mark();
+      this.mark(away);
       this.watch();
       gSennit.apply();
       this.draw();
@@ -133,6 +142,7 @@
       this.now = null;
       this.due = 0;
       SessionStore.deleteCustomWindowValue(window, SESSION);
+      this.forget();
       gBrowser.tabs.forEach(tab => tab.removeAttribute("sennit-away"));
       gSennit.root.removeAttribute("sennit-others");
       gSennit.root.style.removeProperty("--sennit-done");
@@ -163,6 +173,7 @@
     offer() {
       const saved = FocusRules.check(SessionStore.getCustomWindowValue(window, SESSION));
       SessionStore.deleteCustomWindowValue(window, SESSION);
+      const away = this.forget();
       const { running, left, total } = HomeTimer;
       if (this.now || !saved || (saved.timed && !running && left == total)) {
         return; // Its time is over, and the timer says so itself.
@@ -170,7 +181,7 @@
       const { text } = FocusRules.time({ timed: saved.timed, total, left, running });
       const goOn = () => {
         this.now = { ...saved, what: this.choices().some(([value]) => value == saved.what) ? saved.what : "space" };
-        this.enter();
+        this.enter(away.filter(tab => tab.isConnected && tab != spaces.front));
       };
       gSennit.say(`Sennit closed during Focus.${saved.timed ? ` ${text}.` : ""}`, null, [["Continue Focus", goOn], ["Not now", () => {}]]);
       clearTimeout(gSennit.timers.message); // It waits for the answer.

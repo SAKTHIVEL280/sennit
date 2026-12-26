@@ -206,7 +206,7 @@ A profile shows only the name, icon and color of the others, never what they kee
 - **Tabs on top or at the bottom, and very narrow windows.** The tabs and most buttons go. The ground beside the page fills from below while time passes, and the words, the time and the way out stand under the page.
 - **A site on the list.** The request waits and nothing is sent. “Stay here” cancels it, and “Open it” lets the same request go on, with what a form sent. Focus then does not ask again for this site. During a call the question never stands over the page.
 - **Time.** It is the [one timer](home.md) of Sennit. A timer that runs already is used and goes on afterwards. When time is up, nothing closes.
-- **The end.** Focus never changes the saved layout or a tab, so its end only takes its marks away. After a restart the window is the normal one, and a message offers to go on. Missed reminders open their list after the end.
+- **The end.** Focus never changes the saved layout or a tab, so its end only takes its marks away. After a restart the window is the normal one, and a message offers to go on with the same pages. Missed reminders open their list after the end.
 
 Seen in Firefox for Linux in both designs, in five window sizes, in dark mode, with a contrast theme and from right to left. Untested in Windows, with a real call, a real screen reader and full-screen video. A page that a service worker answers without the network may open without the question: unproven. Not built: two pages chosen in the form without a split view (FOC-04), and Focus in private windows.
 

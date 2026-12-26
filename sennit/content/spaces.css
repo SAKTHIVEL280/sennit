@@ -1066,6 +1066,10 @@
   }
 }
 
+:root[sennit][sennit-column][sennit-focus="column"] #nav-bar {
+  justify-content: start; /* Three buttons do not fill a row. */
+}
+
 :root[sennit-focus="column"]:not([sennit-others]) {
   .tabbrowser-tab[sennit-away]:not([selected], [sharing], [soundplaying], [pictureinpicture]),
   tab-group:not(:has(.tabbrowser-tab:not([sennit-away]), .tabbrowser-tab:is([selected], [sharing], [soundplaying], [pictureinpicture]))) {
@@ -1267,6 +1271,11 @@
     margin-inline: 0;
     padding-inline: 0;
     max-width: calc(100vw - 2 * var(--edge) + 29px);
+  }
+
+  /* With tabs on top the window buttons are in their strip, which is gone now. A menu bar that is always open has them already. */
+  &[sennit-edge="top"] #navigator-toolbox > #toolbar-menubar:is([autohide], [collapsed]) ~ #nav-bar > .titlebar-buttonbox-container {
+    display: flex;
   }
 
   &[sennit-edge="bottom"] #sennit-focus {

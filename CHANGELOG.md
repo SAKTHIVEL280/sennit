@@ -104,6 +104,9 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- With tabs on top, Focus hid the buttons that minimize, enlarge and close the window. Found in Windows on 26 December 2026. (FOC-01)
+- Going on with Focus after a restart forgot which pages belonged to it. (FOC-03)
+- A reminder that came due while you were in another program showed no alert in Windows, because Sennit took it back in the same moment. It works while Sennit is closed. Found in Windows on 26 December 2026. (TIM-02)
 - In the tab column the site stays readable when the reader, the zoom and other buttons stand in the address field. Before, they pushed it out completely in a narrow column. Seen in Firefox for Linux, not yet in Windows. (LAY-12, DLY-05)
 - The list of a field on a page has the same roomy rows as every other menu. In Windows Firefox makes them tighter. Tested in Firefox for Linux with the rule for Windows, not yet in Windows. (DSN-01)
 - Notices such as “this page wanted to open a new window” can be read in every layout. Before, compact mode hid them with the bar, the tab column squeezed them between the tabs, and with the tabs below they were 2 pixels wide. They are as wide as the page now and have Sennit’s colors. Seen in Firefox for Linux, not yet in Windows. (LAY-05, LAY-09)
