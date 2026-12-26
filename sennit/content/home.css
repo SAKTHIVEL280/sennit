@@ -659,6 +659,12 @@
 
 #sennit-home .month {
   flex: 1;
+
+  &.one-week {
+    flex: none; /* The numbers stay with their letters in a tall card. */
+    row-gap: var(--sennit-space-1);
+  }
+
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   align-items: center;
@@ -831,6 +837,7 @@
     &.lined {
       padding-inline: 0;
       border-color: transparent;
+      border-inline-width: 0; /* The words stand under the name of the card. */
       line-height: 24px; /* As high as the drawing of one line. */
       background: url(data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%228%22%20height=%2224%22%3E%3Cpath%20d=%22M0%2023.5h8%22%20stroke=%22%23808a86%22%20stroke-opacity=%22.6%22/%3E%3C/svg%3E) 0 5px local;
     }
