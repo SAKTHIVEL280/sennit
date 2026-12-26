@@ -251,7 +251,7 @@
           side && tick("names", "Names of Essentials", layout.names, on => setLayout({ names: on }), "While there are only one or two")
         ),
         group(
-          tick("compact", "Compact mode", layout.compact, on => setLayout({ compact: on }), layout.hide == "titles" && !column ? "Tabs show only their icons, and nothing else is hidden" : "Move to the window edge to bring back what is hidden"),
+          tick("compact", "Compact mode", layout.compact, on => setLayout({ compact: on }), layout.hide == "titles" && !column ? `${side ? "Tabs show only their icons" : "Only the tab in front keeps its title"}, and nothing else is hidden` : "Move to the window edge to bring back what is hidden"),
           one("hide", undefined, value => value == "titles" && column, {}, column && layout.hide == "titles" ? "both" : layout.hide) // as Layout.resolve does
         ),
         h("div", { class: "sennit-row" }, button("reset-layout", "Reset the window", () => act(win().gSennit.resetLayout()))),

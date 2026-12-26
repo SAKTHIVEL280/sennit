@@ -105,6 +105,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- Hiding tab titles works with tabs along the top or bottom: only the tab in front keeps its title, the others are icons. Until now only the name of the Space went away. (LAY-02, LAY-05)
 - A link or a copy of a tab opens beside its tab, and tabs make room while one is dragged, also when Essentials of other logins are hidden. Firefox counted those as if they stood in the row, so everything landed too far on. (SPC-04, LAY-05)
 - "Move before" and "Move after" in the menu of a tab have a letter, as every other command there. (LAY-05)
 - A split view leaves no empty place among the tabs of another Space. Along the top or bottom it was as wide as a tab and answered the pointer.

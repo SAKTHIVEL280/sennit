@@ -500,6 +500,50 @@ body {
   display: revert-layer !important;
 }
 
+/* With titles hidden, a tab behind is only its icon, as on the icon rail. The tab in front keeps its title, and a split
+   view in front keeps both. The largest width is a length, because Firefox waits for its transition when a tab closes. */
+:root[sennit-short] #tabbrowser-tabs[orient="horizontal"] {
+  .tabbrowser-tab[fadein]:not([pinned], [selected], tab-split-view-wrapper[hasactivetab] > *) {
+    --short: var(--sennit-tab-height);
+    flex: none;
+    min-width: var(--short);
+    max-width: var(--short);
+
+    &:is([muted], [soundplaying], [activemedia-blocked]) {
+      --short: calc(var(--sennit-tab-height) + 24px); /* the button for the sound */
+    }
+
+    .tab-content {
+      padding-inline: calc((var(--sennit-tab-height) - 16px) / 2);
+    }
+
+    .tab-label-container,
+    .tab-close-button,
+    .tab-content::after {
+      display: none !important;
+    }
+  }
+
+  /* Among many tabs its title still says something. */
+  .tabbrowser-tab[fadein][selected]:not([pinned], tab-split-view-wrapper > *) {
+    min-width: 160px;
+  }
+
+  /* One ground for both, as on the icon rail. */
+  tab-split-view-wrapper:not([hasactivetab]) {
+    flex: none;
+    min-width: max-content;
+    padding-inline: 0;
+    background-color: var(--sennit-color-frame-hover);
+
+    .tabbrowser-tab.tabbrowser-tab {
+      margin: 0;
+      padding-inline: 0;
+      border: 0;
+    }
+  }
+}
+
 #vertical-pinned-tabs-splitter {
   display: none;
 }
