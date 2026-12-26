@@ -18,3 +18,9 @@ for (const dark of [0, 1]) for (const [kind, value] of [["date", "2026-12-26"], 
   await show(`picker-${what.replaceAll(" ", "-")}`); panel().hidePopup(); await wait(300); gBrowser.removeTab(tab);
 }
 Services.prefs.clearUserPref("ui.systemUsesDarkTheme");
+// Right to left the button of the field stands on the left, and the calendar begins on the right.
+Services.prefs.setStringPref("intl.l10n.pseudo", "bidi"); await wait(1200);
+const field = gBrowser.addTrustedTab(`${url("form")}#${encodeURIComponent(`document.body.innerHTML = '<input type=date value=2026-12-26 style="${STYLE}">'`)}`); gBrowser.selectedTab = field; field.linkedBrowser.focus(); await wait(1500); await press(56, 58);
+await until("right to left: it opens", () => panel()?.state == "open"); await wait(900); const sheet = panel().querySelector("iframe").contentDocument, days = [...sheet.querySelectorAll(".days-view tr:first-child td")].map(e => e.getBoundingClientRect().left);
+is("right to left: the week begins on the right", days[0] > days[6], true); is("right to left: nothing is cut off", [sheet.documentElement.scrollWidth <= sheet.defaultView.innerWidth, sheet.documentElement.scrollHeight <= sheet.defaultView.innerHeight], [true, true]);
+panel().hidePopup(); Services.prefs.clearUserPref("intl.l10n.pseudo");

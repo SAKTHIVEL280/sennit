@@ -26,3 +26,11 @@ for (const [name, change] of Object.entries({ left: LOOKS.left, column: LOOKS.co
   const a = n.getBoundingClientRect(), p = gBrowser.selectedBrowser.getBoundingClientRect(); is(`${name}: F11 keeps it, over nothing`, [seen(n), a.bottom <= p.top, Math.round(p.top - a.bottom) <= 8], [true, true, true]); await picture(`notice-f11-${name}`);
   window.fullScreen = false; await until(`${name}: back`, () => !document.documentElement.hasAttribute("inFullscreen")); await wait(700); n.close(); await wait(300);
 }
+
+// Contrast themes give it a line around it and the system's colors. Right to left, the X stands on the left.
+await layout({ ...LOOKS.left, compact: false, width: 240 }, 1280, 800); window.browsingContext.forcedColorsOverride = "active"; await wait(600);
+{ const n = await tell("one", "This page wanted to open a new window.", 5), c = getComputedStyle(n); is("contrast: a line around it", [c.borderTopWidth, c.borderTopColor == c.color, c.backgroundColor != c.color], ["1px", true, true]); n.close(); }
+window.browsingContext.forcedColorsOverride = "none"; Services.prefs.setStringPref("intl.l10n.pseudo", "bidi"); await wait(1200);
+{ const n = await tell("one", "This page wanted to open a new window.", 5), at = s => (n.shadowRoot.querySelector(s) ?? n.querySelector(s)).getBoundingClientRect().left, a = n.getBoundingClientRect(), p = gBrowser.selectedBrowser.getBoundingClientRect();
+  is("right to left: the X, the button, the sign", at(".close") < at(".notification-button") && at(".notification-button") < at(".icon"), true); is("right to left: as wide as the page", [a.left, a.right], [p.left, p.right]); n.close(); }
+Services.prefs.clearUserPref("intl.l10n.pseudo");
