@@ -59,3 +59,9 @@ is("Always show them", [!!note(), seen(), gSennit.Layout.get().buttons], [false,
 // A contrast theme takes the backgrounds away, not the dots. Firefox's screen for the toolbar begins as high as the page.
 window.browsingContext.forcedColorsOverride = "active"; await layout(column, 1280, 800); await away(); is("contrast: the dots can be seen", new Set(dots().map(d => getComputedStyle(d).backgroundColor)).has(getComputedStyle(document.body).backgroundColor), false); window.browsingContext.forcedColorsOverride = "none";
 gCustomizeMode.enter(); await until("the toolbar screen opens", () => document.getElementById("customization-container").checkVisibility()); await wait(1000); is("the toolbar screen begins at the top", box(document.getElementById("customization-container")).top, 8); gCustomizeMode.exit(); await wait(1000);
+
+// While the address is open in the middle, the window buttons still work, and the note waits until it is closed.
+Services.prefs.clearUserPref("sennit.corner.told"); await layout(column, 1280, 800); gSennit.address.open(); await wait(400);
+is("the note is not under the dimmed ground", [gSennit.address.isOpen, note()?.checkVisibility()], [true, false]);
+{ const press = new MouseEvent("mousedown", { bubbles: true, cancelable: true }); document.querySelector("#nav-bar .titlebar-close, #TabsToolbar .titlebar-close").dispatchEvent(press); is("a click on Close is one", press.defaultPrevented, false); }
+gSennit.address.finish(); await wait(400); is("then the note comes", note()?.checkVisibility(), true); Services.prefs.setBoolPref("sennit.corner.told", true);

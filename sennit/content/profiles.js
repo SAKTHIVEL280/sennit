@@ -99,6 +99,7 @@
       }
       this.close();
       spaces.closeForm();
+      spaces.leavePops(this);
       const [title, ...rest] = parts;
       const pop = h(
         "section",

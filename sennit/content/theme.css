@@ -693,6 +693,12 @@ body {
   }
 }
 
+/* Windows would also drag the window by what stands above its free ground, because it does not ask which lies on top. */
+:root[sennit] :is(.sennit-pop, [popover]),
+:root[sennit] #urlbar::backdrop {
+  -moz-window-dragging: no-drag;
+}
+
 /* Every button of Sennit in a toolbar can be clicked. Windows drags the window by whatever does not say this, and
    Firefox says it only for its own kinds of buttons (toolkit/content/xul.css). */
 :root[sennit] toolbar *|button {
@@ -1601,8 +1607,8 @@ tab-split-view-wrapper[hidden] {
     border-end-start-radius: var(--sennit-radius-card);
   }
 
-  /* Without a strip, the free ground of the column and the frame around the page move the window, and a double click makes it
-     large, as the free strip after the tabs does with tabs on top. Whatever can be clicked there stays a part of the page. */
+  /* Without a strip, the free ground of the column and the frame around the page move the window, as the free strip after the
+     tabs does with tabs on top. Whatever can be clicked there stays a part of the page. */
   #sidebar-container,
   #tabbrowser-tabbox {
     -moz-window-dragging: drag;
@@ -1726,6 +1732,10 @@ tab-split-view-wrapper[hidden] {
 }
 
 /* The first time, a note says where they are. */
+:root[sennit-seek] #sennit-corner-note {
+  display: none; /* It waits until the address is closed. */
+}
+
 #sennit-corner-note {
   z-index: 5;
   inset: calc(var(--strip-height) + var(--sennit-space-2)) var(--sennit-space-4) auto auto;

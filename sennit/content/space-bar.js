@@ -672,6 +672,7 @@
 
     showSheet(sheet, focus) {
       this.takeSheet();
+      this.leavePops();
       this.sheet = sheet;
       byId("tabbrowser-tabbox").append(sheet);
       if (sheet.trying) {

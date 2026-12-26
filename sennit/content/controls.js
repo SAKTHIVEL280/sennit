@@ -54,6 +54,13 @@ var gSennit = window.gSennit ?? {};
     window.addEventListener("mousedown", away, true);
   };
 
+  /** Offers words that were typed into a small window and not saved. `form` heard of them by `typedIn`, and is inert once it is saved. */
+  const offerAgain = (form, again) => {
+    if (form?.typedIn && !form.inert) {
+      gSennit.say("Your changes were not saved", null, [["Open them again", again]]);
+    }
+  };
+
   const tile = (of, full = false) =>
     h("span", { class: `sennit-tile${full ? " full" : ""}`, style: `--mark: var(--sennit-mark-${of.color})` }, icon(of.icon, 14));
 
@@ -346,6 +353,7 @@ var gSennit = window.gSennit ?? {};
   Object.assign(gSennit, {
     h,
     clickAway,
+    offerAgain,
     icon,
     tile,
     row,

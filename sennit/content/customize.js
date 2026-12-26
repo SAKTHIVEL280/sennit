@@ -351,9 +351,8 @@
   gSennit.customize = {
     open() {
       this.close();
-      gSennit.bookmarks.closeShelf();
       const { root, spaces } = gSennit;
-      spaces.closeForm();
+      spaces.leaveForms();
       gSennit.home.edit(false);
       const body = h("div", { class: "body" });
       const close = h("button", { type: "button", class: "sennit-button close", title: "Close", "aria-label": "Close Customize", onclick: () => this.close() });

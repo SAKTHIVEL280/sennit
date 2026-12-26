@@ -107,6 +107,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- The Focus window, the shelf, Remind me, Pick up here, Profiles and the window for a time block leave as soon as another page, Home, Settings or another Space comes, and only one of them is open at a time. Words typed into Focus, Remind me or a time block and not saved can be opened again. (DSN-02)
+- The window buttons work while the address is open in the middle. Before, the first click on Close only closed the address. (LAY-10)
 - Settings and Customize belong to the Space in front. Settings in the background could show another Space after something was saved, until it was reloaded, and a color picked there went to the wrong Space. Asking for Settings, Downloads or Extensions no longer jumps to another Space where that page was open: it comes to you. (SPC-01, CUS-10)
 - While the window buttons are hidden, Windows no longer looks for them on the page. In compact mode a click in the upper corner of a page still counted as one on Close, Maximize or Minimize there. (LAY-09)
 - A hidden column throws one shadow along its whole height when it comes, not only beside the tabs. (LAY-09)

@@ -4,6 +4,7 @@ param([string]$Exe = 'C:\Program Files\Sennit\sennit.exe')
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type 'using System; using System.Runtime.InteropServices; public class Hit {
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware(); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, uint d, UIntPtr e);
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
   [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l); }'
 [Hit]::SetProcessDPIAware() | Out-Null
@@ -21,9 +22,11 @@ foreach ($case in $cases.Keys) {
   $layout, $x, $y = $cases[$case]; $folder = "$env:TEMP\buttons-$(Get-Random)"; New-Item -ItemType Directory $folder | Out-Null
   Set-Content "$folder\user.js" "user_pref(`"sennit.layout`", $(ConvertTo-Json $layout));", 'user_pref("sennit.corner.told", true);', 'user_pref("browser.aboutwelcome.enabled", false);', 'user_pref("termsofuse.bypassNotification", true);' -Encoding ascii
   $before = @(Get-Process $name -ErrorAction SilentlyContinue | ForEach-Object Id)
+  (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1 # Another window on top would get the pointer.
   Start-Process $Exe "--no-remote --profile `"$folder`"" -WindowStyle Maximized; Start-Sleep 9
   $process = Get-Process $name | Where-Object { $_.MainWindowHandle -ne 0 -and $_.Id -notin $before } | Select-Object -First 1; $window = $process.MainWindowHandle
-  [Hit]::ShowWindow($window, 3) | Out-Null; [Hit]::SetForegroundWindow($window) | Out-Null; Go 700 500
+  [Hit]::ShowWindow($window, 3) | Out-Null; [Hit]::SetForegroundWindow($window) | Out-Null; Go 700 640
+  2, 4 | ForEach-Object { [Hit]::mouse_event($_, 0, 0, 0, [UIntPtr]::Zero) }; Start-Sleep 1 # A new window has the cursor in the address, which keeps the bar open.
   $page = { (115, 69, 23 | ForEach-Object { At ($wide - $_) 20 }) -join ' ' }
   Is "$case`: never shown, the page is the page" (& $page) '1 1 1'
   Go $x $y; Is "$case`: shown, Windows knows Minimize, Maximize and Close" (& $page) '8 9 20'

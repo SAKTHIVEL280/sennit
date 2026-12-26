@@ -156,6 +156,8 @@
       const all = await collections();
       this.closeShelf();
       gSennit.customize.close();
+      spaces.closeForm();
+      spaces.leavePops(this);
       const front = PlacesUtils.bookmarks.toolbarGuid; // Firefox's bar. What stood there in another browser comes first here.
       const find = h("input", { class: "sennit-field", type: "search", placeholder: "Find a bookmark", "aria-label": "Find a bookmark" });
       const results = h("div", { class: "tiles" });

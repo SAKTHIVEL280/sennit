@@ -79,8 +79,8 @@ gSennit.address = {
         gURLBar.getBrowserState(target.linkedBrowser).urlbarFocused = false; // Firefox would edit where someone left off.
       }
     });
-    // Only the field takes clicks while it is open. Every other one ends here and closes it.
-    window.addEventListener("mousedown", e => this.isOpen && !gURLBar.contains(e.target) && this.leave(e, "mouse"), true);
+    // Only the field takes clicks while it is open. Every other one ends here and closes it, except on the window buttons.
+    window.addEventListener("mousedown", e => this.isOpen && !gURLBar.contains(e.target) && !e.target.closest?.(".titlebar-button") && this.leave(e, "mouse"), true);
     window.addEventListener("keydown", e => this.key(e), true);
   },
 

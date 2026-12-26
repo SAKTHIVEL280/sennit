@@ -54,7 +54,7 @@ These are the numbers of the approved [clickable design](../design/screens.html)
 - **Sennit Settings → Address → Window buttons** and View → Layout offer **In the corner** (already selected) and **Always visible**, which brings the strip back.
 - With the spacing for touch the buttons are always visible, also in compact mode, because a finger has no pointer that finds a hidden corner.
 - With the column on the right they stand above it, as wide as the column, and nothing hides while the column is there.
-- **Proposed.** The window is moved by the free ground of the column and by the frame around the page, and a double click there makes it large, as with the free strip after the tabs when they are on top. In full screen there is no frame, so the last row of pixels at the corner brings the buttons.
+- **Proposed.** The window is moved by the free ground of the column and by the frame around the page, as with the free strip after the tabs when they are on top. A double click on the frame makes it large. On the column it opens a new tab, as in Firefox’s own column. In full screen there is no frame, so the last row of pixels at the corner brings the buttons.
 
 - **The address in the column (owner decision, 25 December 2026).** It shows only the site, as in Zen: `example.org` in place of `https://www.example.org/letters/2026?page=3`. A click, Ctrl+L or typing brings all of it, and resting the pointer on it shows it too. `http://` stays in front of a site that is not protected. Zen shows the whole address there. An address that is no website, such as `about:config`, stays whole.
 - If the site’s name alone is too long, its start is cut and its end stays, because the end says whose site it is.

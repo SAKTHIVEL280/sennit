@@ -132,7 +132,7 @@
         gSennit.say("Only web pages can be saved");
         return;
       }
-      gSennit.bookmarks.closeShelf();
+      gSennit.spaces.leavePops(this);
       const operation = Services.uuid.generateUUID().toString().slice(1, -1);
       const words = h("textarea", { class: "sennit-field", id: "sennit-next-words", rows: 3, maxlength: 2000, dir: "auto" });
       words.value = this.drafts.get(tab) ?? "";

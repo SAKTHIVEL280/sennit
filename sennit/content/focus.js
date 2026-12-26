@@ -409,17 +409,20 @@
     },
 
     close() {
-      this.form?.remove();
+      const { form } = this;
+      form?.remove();
       this.form = null;
       byId(BUTTON)?.removeAttribute("open");
+      gSennit.offerAgain(form, () => this.open(...form.again()));
     },
 
-    /** @param {object} [task] what someone wants to do */
-    open(task) {
+    /**
+     * @param {object} [task] what someone wants to do
+     * @param {object} [kept] what was typed before the form was closed
+     */
+    open(task, kept) {
       this.close();
-      gSennit.pickUp.close();
-      gSennit.remind.close();
-      gSennit.bookmarks.closeShelf();
+      spaces.leavePops(this);
       const { side, rail, hideTabs } = gSennit.now;
       const inColumn = side && !rail && !hideTabs;
       const { running, left, total } = HomeTimer;
@@ -427,9 +430,13 @@
       const lengths = running || left < total ? [["timer", `Timer, ${Math.ceil(left / MINUTE)} min`], [0, "No end"]] : [[25, "25 min"], [50, "50 min"], [0, "No end"]];
       const choices = this.choices();
       const plan = { what: choices.find(([value]) => value == "pair")?.[0] ?? choices[0][0], minutes: lengths[0][0] == "timer" ? "timer" : before.minutes };
+      if (kept) {
+        plan.what = choices.find(([value]) => value == kept.what)?.[0] ?? plan.what;
+        plan.minutes = lengths.find(([value]) => value == kept.minutes)?.[0] ?? plan.minutes;
+      }
       const wrong = h("p", { class: "sennit-wrong", role: "alert" });
-      const words = h("input", { class: "sennit-field", id: "sennit-focus-words", value: task?.title ?? "", maxlength: 500, dir: "auto", autocomplete: "off" });
-      const sites = h("input", { class: "sennit-field", value: FocusRules.show(before.sites, readable), autocomplete: "off", spellcheck: "false", dir: "ltr", placeholder: "Sites, such as news.example" });
+      const words = h("input", { class: "sennit-field", id: "sennit-focus-words", value: kept?.words ?? task?.title ?? "", maxlength: 500, dir: "auto", autocomplete: "off" });
+      const sites = h("input", { class: "sennit-field", value: kept?.sites ?? FocusRules.show(before.sites, readable), autocomplete: "off", spellcheck: "false", dir: "ltr", placeholder: "Sites, such as news.example" });
       const pick = (key, name, options, now, act) =>
         inColumn
           ? h("label", {}, h("span", {}, name), h("select", { class: "sennit-field", "data-key": key, onchange: ({ target }) => act(options[target.selectedIndex][0]) }, ...options.map(([value, text]) => h("option", { selected: value === now }, text))))
@@ -449,6 +456,7 @@
           sites.focus();
           return;
         }
+        form.typedIn = null;
         this.close();
         this.start({ text: words.value.trim() || "Focus", ...plan, sites: found.sites, task: task?.id });
         gBrowser.selectedBrowser.focus();
@@ -469,6 +477,9 @@
           leave();
         }
       });
+      form.addEventListener("input", event => (form.typedIn = event.target));
+      form.again = () => [task, { ...plan, words: words.value, sites: sites.value }];
+      form.typedIn = kept ? words : null; // They are still not saved.
       this.form = form;
       if (inColumn) {
         byId("sidebar-container").prepend(form);

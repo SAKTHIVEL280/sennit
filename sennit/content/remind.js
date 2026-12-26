@@ -85,8 +85,22 @@
     // The window
 
     close() {
-      this.form?.remove();
+      const { form } = this;
+      form?.remove();
       this.form = null;
+      gSennit.offerAgain(form, () => this.show(form));
+    },
+
+    show(form) {
+      this.close();
+      spaces.leavePops(this);
+      this.form = form;
+      document.body.append(form);
+      form.showPopover();
+      this.place(form.from);
+      gSennit.fade(form);
+      (form.typedIn ?? form.querySelector(".ready button")).focus();
+      gSennit.clickAway(form, "#sennit-remind", () => this.close());
     },
 
     /**
@@ -99,8 +113,6 @@
      */
     open({ title, named, remind, opener, save }) {
       this.close();
-      gSennit.pickUp.close();
-      gSennit.bookmarks.closeShelf();
       const from = opener?.getBoundingClientRect();
       const { key } = opener?.dataset ?? {};
       const name = named && h("input", { class: "sennit-field", "aria-label": "What about", value: title, maxlength: 500, dir: "auto", autocomplete: "off" });
@@ -200,14 +212,10 @@
           leave();
         }
       });
+      form.addEventListener("input", event => (form.typedIn = event.target));
+      form.from = from;
       ready();
-      this.form = form;
-      document.body.append(form);
-      form.showPopover();
-      this.place(from);
-      gSennit.fade(form);
-      body.querySelector("button").focus();
-      gSennit.clickAway(form, "#sennit-remind", () => this.close());
+      this.show(form);
     },
 
     /** Under what opened it, or where everything about the page opens. */

@@ -207,10 +207,15 @@
     /** Another page or Space comes to the front. What was open belonged to the one before. */
     leaveForms() {
       this.closeForm();
-      gSennit.pickUp.close();
-      gSennit.remind.close();
-      gSennit.bookmarks.closeShelf();
-      gSennit.profiles.close();
+      this.leavePops();
+    },
+
+    /** One small window at a time. `own` is the part that opens one now. */
+    leavePops(own) {
+      const { pickUp, remind, profiles, focus, bookmarks, day } = gSennit;
+      [pickUp, remind, profiles, focus].forEach(part => part != own && part.close());
+      own != bookmarks && bookmarks.closeShelf();
+      own != day && day.closeForm();
     },
 
     /** Firefox always needs a selected tab, so behind Home is a hidden blank one with the Space's logins. */

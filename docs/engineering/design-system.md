@@ -153,6 +153,7 @@ Build from these. A new component needs a reason the existing ones cannot serve.
 | Card | One item on Home | Heading, content, one menu. The card is a view, so removing it keeps the data. |
 | Panel | Side content | Resizable, has a close button, never covers the address bar |
 | Dialog | A decision that must be made now | States the consequence. The safe choice has focus. |
+| Small window | One thing about the page or the Space, such as Remind me or the shelf | One at a time, with the class `sennit-pop`. Leaves when another page or Space comes, and offers typed words again. |
 | Message | Result of an action | Announced once to screen readers. Offers Undo where undo exists. |
 
 **Required states.** Default, hover, pressed, keyboard focus, disabled, selected, loading, empty, error and long content. If a state cannot occur, say so in the pull request.

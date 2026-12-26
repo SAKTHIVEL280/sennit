@@ -295,8 +295,22 @@
     },
 
     closeForm() {
-      this.form?.remove();
+      const { form } = this;
+      form?.remove();
       this.form = null;
+      gSennit.offerAgain(form, () => this.showForm(form));
+    },
+
+    showForm(form) {
+      this.closeForm();
+      spaces.leavePops(this);
+      this.form = form;
+      document.body.append(form);
+      form.showPopover();
+      gSennit.remind.place(form.from, form);
+      gSennit.fade(form);
+      (form.typedIn ?? form.querySelector("input")).focus();
+      gSennit.clickAway(form, "#sennit-block", () => this.closeForm());
     },
 
     /** The window for one block, or for a new one. */
@@ -366,6 +380,7 @@
       };
       const remove = async () => {
         if (await library.did("Deleted the time block", library.store.remove(block))) {
+          form.typedIn = null;
           leave();
         }
       };
@@ -387,14 +402,10 @@
           leave();
         }
       });
-      this.form = form;
-      document.body.append(form);
-      form.showPopover();
+      form.addEventListener("input", event => (form.typedIn = event.target));
+      form.from = opener.getBoundingClientRect();
       look();
-      gSennit.remind.place(opener.getBoundingClientRect(), form);
-      gSennit.fade(form);
-      name.focus();
-      gSennit.clickAway(form, "#sennit-block", () => this.closeForm());
+      this.showForm(form);
     },
   };
 }
