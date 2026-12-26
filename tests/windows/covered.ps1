@@ -22,7 +22,9 @@ $cover = [Windows.Forms.Form]@{ FormBorderStyle = 'None'; WindowState = 'Maximiz
 $cover.Show(); Wait-Drawing 1
 "covered:   $(Close-Window (Open-Window 25))"
 $cover.Close(); Wait-Drawing 1
-$after = Close-Window (Open-Window 8)
+# Nothing may cover the last one, or it proves nothing: another window that was already open did once.
+(New-Object -ComObject Shell.Application).MinimizeAll(); Wait-Drawing 2
+$after = Close-Window (Open-Window 10)
 "afterward: $after"
 Remove-Item $folder -Recurse -Force
 if ($after -like 'Greenhouse rota*') { 'PASS the tabs are still there'; exit 0 }
