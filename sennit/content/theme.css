@@ -1191,7 +1191,7 @@ menuseparator[sennit-double] {
   }
 
   /* At rest the field shows the site and its logins. The star comes with the pointer or the keyboard. */
-  #nav-bar:not(:hover, :focus-within) #page-action-buttons > :not(#userContext-icons) {
+  #nav-bar:not(:hover, :focus-within, [sennit-answers]) #page-action-buttons > :not(#userContext-icons) {
     display: none;
   }
 

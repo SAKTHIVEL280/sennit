@@ -16,16 +16,18 @@ const COMES = {
   "another Space": () => S.switchTo(garden),
   "Home": () => by("home-button").click(),
   "Settings": () => openPreferences(),
+  "a new layout": () => gSennit.Layout.set({ edge: gSennit.now.edge == "right" ? "left" : "right" }),
 };
 for (const how of [{ edge: "left" }, { edge: "top" }]) {
   await layout(how, 1280, 800);
   for (const [id, show] of Object.entries(FORMS)) for (const [what, act] of Object.entries(COMES)) {
+    if (what == "a new layout" && ["sennit-sheet", "sennit-block"].includes(id)) continue; // A sheet stands where the page is, in every layout.
     S.switchTo(home); gBrowser.selectedTab = a; await wait(150); await show(); await wait(250);
     if (!there(id)) { bad.push(`${how.edge} ${id}: did not open for ${what}`); continue; }
     await act(); await wait(350);
     is(`${Object.values(how).join(" ")}, ${id}: leaves when ${what} comes`, there(id), false);
     is(`${Object.values(how).join(" ")}, ${id}: no button stays pressed after ${what}`, [...document.querySelectorAll('[aria-expanded="true"], #nav-bar [open], #sennit-focus-button[open]')].filter(e => e.checkVisibility() && !e.closest("tab-group, .tab-group-label-container")).map(e => e.id || e.className), []);
     for (const tab of gBrowser.tabs.filter(t => /Settings/.test(t.label))) gBrowser.removeTab(tab);
-    by(id) && by(id).remove();
+    by(id) && by(id).remove(); gSennit.Layout.set(how);
   }
 }

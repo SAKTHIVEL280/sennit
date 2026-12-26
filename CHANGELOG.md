@@ -107,6 +107,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- Translate works from the tab column. Its window closed as soon as it opened, and Firefox's own offer to translate a page was never seen there. (DLY-05, LAY-10)
+- A small window such as Remind me also leaves when the layout changes, instead of standing beside a button that has moved. (DSN-02)
 - The Focus window, the shelf, Remind me, Pick up here, Profiles and the window for a time block leave as soon as another page, Home, Settings or another Space comes, and only one of them is open at a time. Words typed into Focus, Remind me or a time block and not saved can be opened again. (DSN-02)
 - The window buttons work while the address is open in the middle. Before, the first click on Close only closed the address. (LAY-10)
 - Settings and Customize belong to the Space in front. Settings in the background could show another Space after something was saved, until it was reloaded, and a color picked there went to the wrong Space. Asking for Settings, Downloads or Extensions no longer jumps to another Space where that page was open: it comes to you. (SPC-01, CUS-10)

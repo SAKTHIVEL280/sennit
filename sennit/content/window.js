@@ -119,6 +119,7 @@ var gSennit = {
     const { hideTabs, hideBar, edge, column } = this.now ?? {};
     this.now = now;
     this.address.close();
+    this.spaces?.leavePops?.(); // They stand beside buttons that go to another place now.
     const set = (name, value) =>
       value === false || value === ""
         ? this.root.removeAttribute(name)
@@ -715,13 +716,21 @@ var gSennit = {
       () => gBrowser.removeProgressListener(listener),
       { once: true }
     );
-    // A prompt brings the address with it and keeps it until it is answered.
-    PopupNotifications.panel.addEventListener("popupshowing", () => {
-      if (this.isHidden(this.addressSide)) {
+    // A prompt brings the address with it and keeps it until it is answered. So does a window of a button in it, such as the one
+    // for translating, and that button stays with it: without the button Firefox would close the window at once.
+    const bar = document.getElementById("nav-bar");
+    const actions = document.getElementById("page-action-buttons");
+    window.addEventListener("popupshowing", ({ target }) => {
+      const own = target.localName == "panel" && actions.contains(target.anchorNode);
+      if (own) {
+        bar.setAttribute("sennit-answers", target.id);
+      }
+      if ((own || target == PopupNotifications.panel) && this.isHidden(this.addressSide)) {
         this.show(this.addressSide, true);
         this.leave(this.addressSide);
       }
     });
+    window.addEventListener("popuphidden", ({ target }) => target.id && bar.getAttribute("sennit-answers") == target.id && bar.removeAttribute("sennit-answers"));
   },
 
   /** Firefox lists its panels below the tabs. They stay in View > Sidebar, and Spaces stand there. */
