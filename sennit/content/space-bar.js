@@ -198,7 +198,7 @@
       byId("tabbrowser-arrowscrollbox").before(this.name);
       this.button = h("button", { class: "sennit-space-button", "aria-haspopup": "menu", onclick: list, oncontextmenu: list });
       tabs.prepend(this.button, ...gSennit.bookmarks.ribbon());
-      this.dock = h("div", { class: "sennit-dock", role: "group", "aria-label": "Spaces", onkeydown: e => this.arrows(e) });
+      this.dock = h("div", { class: "sennit-dock", role: "group", "aria-label": "Spaces", onkeydown: e => this.arrows(e), onwheel: e => this.wheel(e) });
       this.railButton = h("button", { class: "sennit-space-button", "aria-haspopup": "menu", onclick: list, oncontextmenu: list });
       this.more = h("button", { class: "sennit-more", "aria-haspopup": "menu", "aria-label": "All Spaces", title: "All Spaces", onclick: list });
       this.row = h(
@@ -336,6 +336,7 @@
 
     fitDock() {
       const { dock, more } = this;
+      const place = dock.scrollLeft; // Measuring makes the row wider for a moment, which pulls its end back.
       more.hidden = true;
       dock.classList.remove("full");
       if (dock.scrollWidth > dock.clientWidth + 1) {
@@ -344,7 +345,17 @@
         const first = parseFloat(getComputedStyle(dock).paddingInlineStart);
         dock.style.setProperty("--rest", `${(dock.clientWidth - first) % 24}px`); // Each icon takes 24 px.
       }
+      dock.scrollLeft = place;
       dock.querySelector(".on")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    },
+
+    /** The wheel of a mouse moves a row that is too long. A touchpad does that by itself, sideways. */
+    wheel(event) {
+      if (event.deltaY && event.deltaMode == WheelEvent.DOM_DELTA_LINE && !event.ctrlKey) {
+        event.preventDefault();
+        const rtl = gSennit.root.matches(":-moz-locale-dir(rtl)") ? -1 : 1;
+        this.dock.scrollBy({ left: event.deltaY * 24 * rtl }); // Each icon takes 24 px.
+      }
     },
 
     /** Left and right move between the icons, and only one of them is a stop for Tab. */

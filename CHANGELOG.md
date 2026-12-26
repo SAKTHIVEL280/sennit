@@ -105,6 +105,10 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- With tabs on top or at the bottom a tab group shows its color too, on the arrow before its name, and half a tab's height is free before and after a group on every edge. Before, nobody could see there which tabs belonged to it. Seen in Firefox for Linux, not yet in Windows. (SPC-06)
+- The row of Spaces keeps its place when you press an icon near its end. Before, the icon jumped away from under the pointer. The mouse wheel moves the row. Seen in Firefox for Linux, not yet in Windows. (SPC-12)
+- After Undo in Edit Home the message about that change goes away. Before, it offered the same Undo again, which then said that Home had changed since. (HOM-02)
+- The import of bookmarks speaks of one bookmark as one. (BKM-04)
 - The board of your day has the same margins as every other page. (TIM-04)
 - A click on an alert of Windows opens the profile that set the reminder, and brings its window to the front with the list. Before it opened the profile that is used normally. (TIM-02, SPC-07)
 - During Focus Ctrl+Tab goes through the pages of the work only, and an open list of missed reminders no longer covers the address. (FOC-01)

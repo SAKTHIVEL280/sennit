@@ -556,7 +556,7 @@
       }
       const [act, done] = plan.fresh
         ? [`Import ${count(plan.fresh, "bookmark", "bookmarks")}`, `Imported ${count(plan.fresh, "bookmark", "bookmarks")}`]
-        : ["Add what they lack", "Added what your bookmarks lacked"];
+        : [plan.there == 1 ? "Add what it lacks" : "Add what they lack", "Added what your bookmarks lacked"];
       const go = button(act, async () => {
         go.disabled = true;
         await library.did(done, plan.apply());
@@ -570,8 +570,9 @@
             "ul",
             { class: "sennit-list" },
             h("li", {}, `${plan.fresh} new`),
-            plan.there > 0 && h("li", {}, `${plan.there} there already. They stay where they are and only get what they lack.`),
-            plan.refused > 0 && h("li", {}, `${plan.refused} left out, because they are not web addresses`)
+            plan.there > 0 &&
+              h("li", {}, `${plan.there} there already. ${plan.there == 1 ? "It stays where it is and only gets what it lacks" : "They stay where they are and only get what they lack"}.`),
+            plan.refused > 0 && h("li", {}, `${plan.refused} left out, because ${plan.refused == 1 ? "it is not a web address" : "they are not web addresses"}`)
           ),
           h("div", { class: "sennit-row" }, plan.fresh + plan.there > 0 && go, stop),
         ],

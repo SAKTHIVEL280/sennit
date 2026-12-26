@@ -11,3 +11,13 @@ for (const [edge, forward] of [["left", "ArrowRight"], ["right", "ArrowRight"]])
   is(`${edge}: the arrow key meets each one once`, new Set(met).size, 40); is(`${edge}: and each is in view`, unseen, []); is(`${edge}: each has its name`, met.filter(n => !/^(Personal|Client \d+)/.test(n)), []);
 }
 icons40: { const icons = [...S.dock.querySelectorAll(".sennit-space")]; icons[37].focus(); await wait(100); await picture("forty"); icons[37].click(); await wait(500); is("a press opens it", S.now.name, "Client 37"); }
+// The row keeps its place when it is drawn anew, so the icon someone pressed stays under the pointer.
+{ await layout({ edge: "left", width: 256 }, 1000, 700); const icon = n => S.dock.querySelectorAll(".sennit-space")[n], x = n => Math.round(icon(n).getBoundingClientRect().left);
+  for (const place of ["middle", "end"]) {
+    S.switchTo(Spaces.all[place == "end" ? 39 : 0]); S.dock.scrollLeft = place == "end" ? 9999 : 20 * 24; await wait(300);
+    const box = S.dock.getBoundingClientRect(), at = [...S.dock.children].findIndex(b => b.getBoundingClientRect().left >= box.left) + 1, before = x(at); icon(at).click(); await wait(500);
+    is(`${place}: the pressed icon is the Space`, S.now.name, `Client ${at}`); is(`${place}: and stays where it is`, x(at), before);
+  }
+  S.dock.scrollLeft = 0;
+  const box = S.dock.getBoundingClientRect(), left = S.dock.scrollLeft; window.windowUtils.sendWheelEvent(box.left + 40, box.top + 10, 0, 3, 0, WheelEvent.DOM_DELTA_LINE, 0, 0, 3, 0); await wait(600);
+  is("the wheel moves the row", S.dock.scrollLeft > left, true); }

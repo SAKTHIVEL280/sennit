@@ -169,6 +169,7 @@ Private windows and Focus show no profile. Firefox’s own entries for profiles 
 
 - Create one from selected tabs, by menu, keyboard or dragging. Tabs from different containers may share a group, and each keeps its own label.
 - Collapsing hides the tabs without closing them or putting them to sleep. If the active tab is inside, the next visible tab becomes active. If there is none, the group stays open.
+- The arrow before the name has the color of the group on every edge, and half a tab’s height is free before and after the group.
 - Ungrouping keeps every tab. Closing a group closes its tabs with the normal page warnings, and one undo brings back the group in order.
 - Moving a group to another Space moves all of its tabs and never changes a container.
 - Essentials and pins cannot join a group.

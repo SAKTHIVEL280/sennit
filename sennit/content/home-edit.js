@@ -96,6 +96,7 @@
     /** One change, also when it was made before Home was opened for editing again. */
     takeBack(undo) {
       this.undos = this.undos.filter(other => other != undo);
+      document.getElementById("sennit-message")?.remove(); // It offers the same Undo.
       if (!undo()) {
         gSennit.say("Home was changed since, so this stays as it is");
       }

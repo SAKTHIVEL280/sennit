@@ -105,6 +105,9 @@ await F.eraseEverything(); await wait(400); await M.importFile(file);
 is("an import is shown first", [heading(), sheet().querySelector("li").textContent, (await B.list()).length], ["Import bookmarks", "3 new", 0]); is("and nothing else", sheet().innerText.split("\n").filter(Boolean), ["Import bookmarks", "3 new", "Import 3 bookmarks", "Cancel"]); await wait(400); await picture("import");
 await press("Import 3 bookmarks"); await wait(500);
 is("then it is there", [(await B.list()).length, heading()], [3, "Bookmarks"]);
+await IOUtils.writeUTF8(file, `<!DOCTYPE NETSCAPE-Bookmark-file-1><DL><p><DT><A HREF="${url("One of them")}">One of them</A><DT><A HREF="javascript:1">Script</A></DL>`); await M.importFile(file); const first = [...sheet().querySelectorAll("li")].map(l => l.textContent);
+is("one that is left out is spoken of as one", first, ["1 new", "1 left out, because it is not a web address"]); sheet().querySelector(".main").click(); await wait(500); await M.importFile(file);
+is("and so is one that is there", [...sheet().querySelectorAll("li")].map(l => l.textContent)[1], "1 there already. It stays where it is and only gets what it lacks."); is("the button too", sheet().querySelector(".main").textContent, "Add what it lacks"); sheet().querySelector(".main").click(); await wait(500); await F.remove((await F.fetch({ url: url("One of them") })).guid);
 await IOUtils.writeUTF8(file, "no bookmarks"); await M.importFile(file); is("another file is refused in words", said(), "This file holds no bookmarks that Sennit can read"); await IOUtils.remove(file);
 await press("Done");
 

@@ -510,46 +510,46 @@ body {
   display: none !important;
 }
 
-#tabbrowser-tabs[orient="vertical"] {
-  .tab-group-label-container.tab-group-label-container {
-    padding-block: 0 !important; /* Firefox leaves room for a line below an open group, and its name would jump. */
+/* Half a tab's height is free before and after a group, where tabs of this Space stand beside it. A group has no box. */
+#tabbrowser-tabs {
+  :is(.tabbrowser-tab, tab-split-view-wrapper):not([hidden]) ~ tab-group,
+  tab-group:has(> .tabbrowser-tab:not([hidden])) + tab-group {
+    --before: var(--sennit-half-step);
   }
 
-  .tab-group-label-container {
-    padding: 0;
-    margin-block: 0;
-    height: var(--sennit-tab-height);
-    padding-inline: var(--sennit-space-2);
+  tab-group:has(~ :is(.tabbrowser-tab, tab-split-view-wrapper):not([hidden])):not(:has(+ tab-group)) {
+    --after: var(--sennit-half-step);
+  }
 
-    tab-group:not(:first-child) > & {
-      margin-block-start: var(--sennit-half-step);
+  &[orient="horizontal"] {
+    tab-group > .tab-group-label-container {
+      margin-inline-start: var(--before, 0);
+    }
+
+    tab-group[collapsed] > .tab-group-label-container,
+    tab-group:not([collapsed]) > :nth-last-child(2) /* The last child is Firefox's count. */ {
+      margin-inline-end: var(--after, 0);
     }
   }
 
-  .tab-group-label-hover-highlight {
-    flex: 1;
-    border-radius: var(--sennit-radius-control);
-    box-shadow: none;
-    background: none;
+  &[orient="vertical"] {
+    tab-group > .tab-group-label-container {
+      margin-block-start: var(--before, 0);
+    }
 
-    &:hover {
-      background-color: var(--sennit-color-hover);
+    tab-group[collapsed] > .tab-group-label-container,
+    tab-group:not([collapsed]) > :nth-last-child(2) {
+      margin-block-end: var(--after, 0);
     }
   }
 
   .tab-group-label.tab-group-label {
-    flex: 1;
-    max-width: none;
-    width: auto;
-    height: var(--sennit-tab-height);
-    line-height: var(--sennit-tab-height);
     padding: 0 var(--sennit-space-2);
     background: url("chrome://global/skin/icons/arrow-down.svg") no-repeat left var(--sennit-space-2) center / var(--sennit-icon-size);
     -moz-context-properties: fill;
     fill: color-mix(in srgb, light-dark(var(--tab-group-color), var(--tab-group-color-invert)) 80%, var(--sennit-color-text)); /* The arrow has the color of the group. */
     color: var(--sennit-color-text);
     font-weight: var(--sennit-weight-regular);
-    text-align: start;
 
     &:not(.tablist-keyboard-focus) {
       outline-color: transparent;
@@ -571,6 +571,38 @@ body {
         background-image: url("chrome://global/skin/icons/arrow-left.svg");
       }
     }
+  }
+}
+
+#tabbrowser-tabs[orient="vertical"] {
+  .tab-group-label-container.tab-group-label-container {
+    padding-block: 0 !important; /* Firefox leaves room for a line below an open group, and its name would jump. */
+  }
+
+  .tab-group-label-container {
+    padding: 0;
+    height: var(--sennit-tab-height);
+    padding-inline: var(--sennit-space-2);
+  }
+
+  .tab-group-label-hover-highlight {
+    flex: 1;
+    border-radius: var(--sennit-radius-control);
+    box-shadow: none;
+    background: none;
+
+    &:hover {
+      background-color: var(--sennit-color-hover);
+    }
+  }
+
+  .tab-group-label.tab-group-label {
+    flex: 1;
+    max-width: none;
+    width: auto;
+    height: var(--sennit-tab-height);
+    line-height: var(--sennit-tab-height);
+    text-align: start;
   }
 }
 
@@ -893,7 +925,7 @@ menuseparator[sennit-double] {
     }
 
     .tab-group-label-container {
-      margin: 0;
+      margin-block: 0;
       padding: 0;
       height: var(--sennit-tab-height);
     }
@@ -901,11 +933,7 @@ menuseparator[sennit-double] {
     .tab-group-label.tab-group-label {
       height: var(--sennit-tab-height);
       line-height: var(--sennit-tab-height);
-      max-width: 140px;
-      padding: 0 var(--sennit-space-2);
-      background: none;
-      color: var(--sennit-color-text);
-      font-weight: var(--sennit-weight-regular);
+      max-width: 164px;
     }
 
     .tab-group-label-hover-highlight {

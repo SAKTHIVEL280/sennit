@@ -259,3 +259,8 @@ is("two pictures are left, and one is in use", (await pictures()).length, 2);
 
 // Sennit stopped while it saved a picture. home-edit.after.js looks whether the rest of it is gone.
 await IOUtils.writeUTF8(PathUtils.join(folder, "home-3f2a.webp.part"), "x");
+
+// The message goes with the change it speaks of. Its Undo after an Undo would say that Home was changed since.
+{ const H = gSennit.home; if (!H.editing) { H.edit(true); await wait(300); } H.alter(saved => saved.cards.pop(), "Removed a card"); await wait(200);
+  const text = () => document.getElementById("sennit-message")?.textContent ?? ""; is("a removed card is spoken of", text().includes("Removed a card"), true);
+  H.undoButton.click(); await wait(400); is("undone in the panel, nobody offers it again", text(), ""); H.edit(false); }
