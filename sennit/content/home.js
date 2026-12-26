@@ -162,6 +162,12 @@
 
     /** The Home button, Alt+Home and Firefox's own menu entry. A key or a menu comes without a pointer event. */
     command(event) {
+      const isCovered = spaces.sheet && spaces.isEmptyPage(gBrowser.selectedTab);
+      spaces.closeForm();
+      if (isCovered) {
+        gURLBar.focus();
+        return;
+      }
       if (this.isOver) {
         this.goBack();
         return;

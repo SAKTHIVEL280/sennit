@@ -36,23 +36,17 @@
   const stand = async make => {
     const { parts, focus } = await make();
     spaces.openSheet(parts, focus);
-    const { sheet, formClosed } = spaces;
-    const stop = library.store.listen(async () => {
-      const { parts: now } = await make();
+    const { sheet } = spaces;
+    drawn?.();
+    drawn = library.store.listen(async () => {
       if (spaces.sheet == sheet) {
+        const { parts: now } = await make();
         redraw(sheet, () => sheet.replaceChildren(...now.filter(Boolean)));
       }
     });
-    const end = () => {
-      stop();
-      window.removeEventListener("unload", end);
-    };
-    window.addEventListener("unload", end);
-    spaces.formClosed = () => {
-      end();
-      formClosed();
-    };
   };
+  let drawn; // stops drawing the last one
+  window.addEventListener("unload", () => drawn?.(), { once: true });
 
   gSennit.data = {
     open: () => stand(async () => {

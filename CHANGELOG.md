@@ -105,6 +105,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- The Home button and Alt+Home show Home also when Your data, a form or another screen of Sennit stands over it. (HOM-01)
 - Your data draws its lists again after Undo and after a change in another window, and the keyboard goes on to the next line after a deletion. (HOM-08)
 - The small window for a task, a countdown or a habit has one filled button like every other form, its other actions in pairs, and Delete in red beside the main button. (HOM-12)
 - A page with the logins of another container still cannot become an Essential here, but the message now offers to add it with the right logins. It opens fresh, and no login moves. (SPC-04)
