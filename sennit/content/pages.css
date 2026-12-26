@@ -720,6 +720,58 @@ body {
   background-color: transparent !important; /* Firefox paints its own page color behind the sign of a website. */
 }
 
+/* The calendar of a date field, like the one on Home */
+@-moz-document url-prefix("chrome://global/content/datetimepicker.xhtml") {
+  :root {
+    --font-size-default: var(--sennit-text-body) !important;
+    --border-radius: var(--sennit-radius-control) !important;
+    font-size: 12px !important; /* Firefox draws it in 10 px, with small days. theme.css gives its frame the same. */
+  }
+
+  @media not (forced-colors) {
+    :root {
+      --border-color: transparent !important;
+      --button-background: var(--sennit-color-sink) !important;
+      --button-background-hover: var(--sennit-color-sink-hover) !important;
+      --button-background-active: var(--sennit-color-sink-hover) !important;
+      --calendar-item-background-hover: var(--sennit-color-hover) !important;
+      --today-background: var(--sennit-color-action-soft) !important;
+      --weekend-font-color: var(--sennit-color-text) !important;
+    }
+
+    :root,
+    body {
+      background-color: var(--sennit-color-surface) !important;
+      color: var(--sennit-color-text) !important;
+    }
+
+    .days-view > tr > td.selection,
+    .spinner-container > .spinner:not(.scrolling) > div.selection {
+      background-color: var(--sennit-color-action) !important;
+      color: var(--sennit-color-on-action) !important;
+    }
+
+    .week-header > tr > th {
+      opacity: 1 !important;
+      color: var(--sennit-color-text-muted) !important;
+    }
+
+    :is(button, .days-view > tr > td, .spinner):focus-visible {
+      outline-color: var(--sennit-color-focus-ring) !important;
+    }
+  }
+
+  body,
+  button {
+    font-family: var(--sennit-font-ui) !important;
+  }
+
+  button:is(.month-year, #clear-button) {
+    font-size: var(--sennit-text-body) !important;
+    font-weight: var(--sennit-weight-strong) !important;
+  }
+}
+
 /* The box around them */
 .dialogBox {
   border-radius: var(--sennit-radius-card) !important;

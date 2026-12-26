@@ -173,6 +173,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Changed
 
+- The calendar that a page opens for a date has larger days, Sennit’s colors and no red weekends, like the calendar on Home. Seen in Firefox for Linux, not yet in Windows. (DSN-01)
 - The window is one piece in the color of the Space: tab column, bars and Home share one ground, mixed into white or near-black, without lines between them. The open tab, cards, fields, menus, Customize and settings match it, and only web pages stay out. The page is a rounded card with the color around it. Seen in Firefox for Linux, not yet in Windows (CUS-09, DSN-01).
 - With the floating address bar, Ctrl+T and the plus open the bar at once, and the tab comes with Enter. Escape leaves no empty tab behind. Used by hand in Windows on 25 December 2026 (LAY-12).
 - The clickable designs are aligned. With tabs on top, everything in the bar shares one line and the selected tab touches its page again. Close, pin and search share one column, colors start under their heading, and New Space has the same margins as Home.

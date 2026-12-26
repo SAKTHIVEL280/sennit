@@ -9,7 +9,7 @@ import { clearTimeout, setTimeout } from "resource://gre/modules/Timer.sys.mjs";
 const FILES = ["tokens.css", "pages.css"].map(name => `chrome://browser/content/sennit/${name}`);
 const PAGES = ["preferences", "addons", "downloads", "logins", "protections", "sessionrestore", "neterror", "certerror", "support", "privatebrowsing", "opentabs"].map(name => `about:${name}`);
 const DIALOGS = ["global/content/commonDialog.xhtml", "global/content/selectDialog.xhtml", "browser/content/sanitize_v2.xhtml", "browser/content/preferences/dialogs/", "browser/content/places/clearDataForSite.xhtml", "mozapps/content/handling/", "mozapps/content/downloads/unknownContentType.xhtml"];
-const PARTS = ["browser/content/sidebar/", "global/content/print.html", ...DIALOGS].map(name => `chrome://${name}`); // history beside the page, printing, and questions
+const PARTS = ["browser/content/sidebar/", "global/content/print.html", "global/content/datetimepicker.xhtml", ...DIALOGS].map(name => `chrome://${name}`); // history beside the page, printing, the calendar of a date field, and questions
 
 let started = false;
 let painted = null;

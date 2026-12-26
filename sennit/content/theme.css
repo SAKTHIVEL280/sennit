@@ -685,6 +685,14 @@ menuseparator[sennit-double] {
   }
 }
 
+/* The calendar of a date field (pages.css). Everything in it is counted in this size, which is 10 px in Firefox. */
+#DateTimePickerPanel#DateTimePickerPanel {
+  color-scheme: inherit;
+  --panel-background-color: var(--sennit-color-surface);
+  --panel-text-color: var(--sennit-color-text);
+  font-size: 12px !important;
+}
+
 /* The shield's panel, with the shield in place of Firefox's fox */
 #trustpanel-graphic-section#trustpanel-graphic-section {
   background: var(--sennit-color-hover);

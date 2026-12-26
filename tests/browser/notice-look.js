@@ -18,3 +18,11 @@ const other = await open("Letters"); gBrowser.selectedTab = other; await wait(40
 // Home makes room too
 gBrowser.selectedTab = tab; await wait(300); box().removeAllNotifications(true); const all = await gNotificationBox.appendNotification("whole", { label: "A new version is ready.", priority: 5 }, []); await wait(400); document.getElementById("home-button").click(); await until("Home comes", () => document.getElementById("sennit-home").checkVisibility()); await wait(500);
 is("a notice for the whole window stands above Home", Math.round(document.getElementById("sennit-home").getBoundingClientRect().top - all.getBoundingClientRect().bottom), 8); await picture("notice-home"); all.close();
+
+// F11: the whole window fills the screen, and the notice still stands above the page
+document.getElementById("home-button").click(); await wait(500); gBrowser.selectedTab = tab; await wait(400);
+for (const [name, change] of Object.entries({ left: LOOKS.left, column: LOOKS.column, top: LOOKS.top })) {
+  await layout({ compact: false, width: 240, ...change }, 1280, 800); const n = await tell("one", "This page wanted to open a new window.", 5); window.fullScreen = true; await until(`${name}: F11`, () => document.documentElement.hasAttribute("inFullscreen")); await wait(1200);
+  const a = n.getBoundingClientRect(), p = gBrowser.selectedBrowser.getBoundingClientRect(); is(`${name}: F11 keeps it, over nothing`, [seen(n), a.bottom <= p.top, Math.round(p.top - a.bottom) <= 8], [true, true, true]); await picture(`notice-f11-${name}`);
+  window.fullScreen = false; await until(`${name}: back`, () => !document.documentElement.hasAttribute("inFullscreen")); await wait(700); n.close(); await wait(300);
+}
