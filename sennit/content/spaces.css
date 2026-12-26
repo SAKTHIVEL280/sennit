@@ -1893,6 +1893,15 @@
     box-shadow: var(--sennit-shadow-soft);
   }
 
+  /* No room beside the fill there: it is as wide as its place, and a light line parts it from the focus ring. */
+  .full > &.on .sennit-tile {
+    width: 24px;
+  }
+
+  .full > &.on:focus-visible .sennit-tile {
+    box-shadow: inset 0 0 0 calc(var(--sennit-focus-width) + 1px) var(--sennit-color-on-mark);
+  }
+
   &.over {
     background-color: var(--sennit-color-divider);
   }
@@ -2541,6 +2550,10 @@ textarea.sennit-field {
 .sennit-wrong {
   margin-block-start: var(--sennit-space-1) !important;
   color: var(--sennit-color-danger);
+}
+
+.sennit-new-login {
+  margin-block-start: var(--sennit-space-3);
 }
 
 .sennit-icons {

@@ -21,3 +21,8 @@ icons40: { const icons = [...S.dock.querySelectorAll(".sennit-space")]; icons[37
   S.dock.scrollLeft = 0;
   const box = S.dock.getBoundingClientRect(), left = S.dock.scrollLeft; window.windowUtils.sendWheelEvent(box.left + 40, box.top + 10, 0, 3, 0, WheelEvent.DOM_DELTA_LINE, 0, 0, 3, 0); await wait(600);
   is("the wheel moves the row", S.dock.scrollLeft > left, true); }
+// The current Space among many: its fill fills its place exactly, and the ring of the keyboard shows on it.
+{ S.switchTo(Spaces.all[3]); await wait(400); const on = S.dock.querySelector(".on"), a = on.getBoundingClientRect(), b = on.querySelector(".sennit-tile").getBoundingClientRect();
+  is("the fill stands in the middle of its place", [b.left - a.left, a.right - b.right].map(v => Math.round(v * 2) / 2), [0, 0]);
+  const calm = getComputedStyle(on.querySelector(".sennit-tile")).boxShadow; Services.focus.setFocus(on, Services.focus.FLAG_BYKEY); await wait(300); await picture("ring");
+  is("the ring can be told from the fill", getComputedStyle(on.querySelector(".sennit-tile")).boxShadow != calm, true); }

@@ -105,6 +105,9 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- The arrow keys go through the collection of icons, Down leads into it from its search and Up leads back. Before, each of its icons was one stop for Tab. (SPC-11)
+- “Always open this site with…” says what it did and offers Undo. When a site then opens with its login, an empty tab from Ctrl+T no longer stays behind. (SPC-03)
+- With many Spaces the filled icon stands exactly in its place, and the ring of the keyboard shows on it. The name of a new container keeps its distance from the choice above it. (SPC-12, DSN-01)
 - With tabs on top or at the bottom a tab group shows its color too, on the arrow before its name, and half a tab's height is free before and after a group on every edge. Before, nobody could see there which tabs belonged to it. Seen in Firefox for Linux, not yet in Windows. (SPC-06)
 - The row of Spaces keeps its place when you press an icon near its end. Before, the icon jumped away from under the pointer. The mouse wheel moves the row. Seen in Firefox for Linux, not yet in Windows. (SPC-12)
 - After Undo in Edit Home the message about that change goes away. Before, it offered the same Undo again, which then said that Home had changed since. (HOM-02)

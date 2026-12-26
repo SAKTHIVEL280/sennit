@@ -515,8 +515,10 @@
       const always = item("", () => {
         const { currentURI } = TabContextMenu.contextTab.linkedBrowser;
         const { userContextId } = TabContextMenu.contextTab;
-        const isRule = Accounts.ruleFor(currentURI) === userContextId;
+        const before = Accounts.ruleFor(currentURI);
+        const isRule = before === userContextId;
         Accounts.choose(currentURI, isRule ? null : userContextId);
+        gSennit.say(`${currentURI.displayHostPort} ${isRule ? "no longer always opens" : "always opens"} ${Accounts.how(userContextId)}`, () => Accounts.choose(currentURI, before));
       });
       always.id = "sennit-account";
       always.setAttribute("type", "checkbox");
@@ -744,6 +746,7 @@
                     title: n.replaceAll("-", " "),
                     "aria-label": n.replaceAll("-", " "),
                     "aria-pressed": String(n == form.icon),
+                    tabindex: -1,
                     onclick: () => {
                       form.icon = n;
                       icons.hidden = true;
@@ -758,9 +761,39 @@
           ]),
           ...(groups.length ? [] : [h("p", {}, "No icon has that name.")])
         );
+        const stop = results.querySelector('[aria-pressed="true"]') ?? results.querySelector("button");
+        stop?.setAttribute("tabindex", "0");
       };
+      // One stop for Tab. The arrow keys go through the icons as they stand, and Up leads back to the search.
+      const step = key => {
+        const all = [...results.querySelectorAll("button")];
+        const now = all.indexOf(document.activeElement);
+        if (now < 0) {
+          return key == "ArrowDown" ? results.querySelector('[tabindex="0"]') : null;
+        }
+        const side = { ArrowLeft: -1, ArrowRight: 1 }[key];
+        if (side) {
+          return all[now + side * (gSennit.root.matches(":-moz-locale-dir(rtl)") ? -1 : 1)];
+        }
+        const box = all[now].getBoundingClientRect();
+        const far = b => {
+          const { left, top } = b.getBoundingClientRect();
+          return (key == "ArrowDown" ? top - box.top : box.top - top) * 1000 + Math.abs(left - box.left);
+        };
+        const beyond = (key == "ArrowDown" ? all.slice(now + 1) : all.slice(0, now)).filter(b => far(b) >= 1000);
+        return beyond.length ? beyond.reduce((a, b) => (far(b) < far(a) ? b : a)) : key == "ArrowUp" ? find : null;
+      };
+      results.addEventListener("focusin", event => {
+        results.querySelector('[tabindex="0"]')?.setAttribute("tabindex", "-1");
+        event.target.setAttribute("tabindex", "0");
+      });
       find.addEventListener("input", drawIcons);
       icons.addEventListener("keydown", event => {
+        const inText = event.target == find && event.key != "ArrowDown";
+        if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key) && !inText) {
+          event.preventDefault();
+          step(event.key)?.focus();
+        }
         if (event.key == "Escape") {
           event.stopPropagation(); // It closes the icons, not the whole form.
           icons.hidden = true;
@@ -855,7 +888,7 @@
         return names.length > 0 && `Shared with ${names.slice(0, 3).join(", ")}${names.length > 3 ? ` and ${names.length - 3} more` : ""}`;
       };
       const newName = h("input", { class: "sennit-field", id: "sennit-container-name", maxlength: 40, dir: "auto" });
-      const newBox = h("div", { hidden: true }, h("label", { class: "name", for: "sennit-container-name" }, "Container name"), newName);
+      const newBox = h("div", { class: "sennit-new-login", hidden: true }, h("label", { class: "name", for: "sennit-container-name" }, "Container name"), newName);
       const setContainer = value => {
         form.container = value;
         newBox.hidden = value != "new";

@@ -24,6 +24,9 @@ await show(mine);
 is("a tab offers its own account", [entry.hidden, entry.getAttribute("label"), entry.hasAttribute("checked")], [false, "Always open this site with Work", false]);
 menu.activateItem(entry); await wait(300);
 is("the rule is made", Accounts.ruleFor(Services.io.newURI(site("x"))), work);
+const said = () => document.getElementById("sennit-message"); is("and said, with a way back", [said()?.textContent.includes("localhost:8765 always opens with Work"), !!said()?.querySelector("button")], [true, true]);
+[...said()?.querySelectorAll("button") ?? []].find(b => b.textContent == "Undo")?.click(); await wait(300); is("Undo ends the rule", Accounts.ruleFor(Services.io.newURI(site("x"))), null);
+await show(mine); menu.activateItem(entry); await wait(300); is("made again", Accounts.ruleFor(Services.io.newURI(site("x"))), work);
 gBrowser.selectedTab = home; gBrowser.removeTab(mine); await wait(200); await asked();
 
 await go(site("Inbox"));
@@ -68,6 +71,9 @@ gBrowser.removeTab(page);
 const fresh = gBrowser.addTrustedTab("about:blank"); gBrowser.selectedTab = fresh; await wait(300);
 await go(site("Fresh")); await press("Open with Work");
 is("an empty tab does not stay behind", [now(), fresh.closing || !fresh.isConnected], [["Fresh", work, 2], true]);
+gBrowser.removeTab(gBrowser.selectedTab); await wait(200);
+BrowserCommands.openTab(); await wait(500); const real = gBrowser.selectedTab; await go(site("Typed")); await press("Open with Work");
+is("nor does the empty tab of Ctrl+T", [now()[0], real.closing || !real.isConnected], ["Typed", true]);
 gBrowser.removeTab(gBrowser.selectedTab); await wait(200);
 
 const secret = OpenBrowserWindow({ private: true }); await wait(2500);

@@ -68,7 +68,7 @@ export const Accounts = {
   },
 
   async ask(browser, uri, { from, to, isForm }) {
-    const { gBrowser } = browser.documentGlobal;
+    const { gBrowser, isBlankPageURL } = browser.documentGlobal;
     const tab = gBrowser.getTabForBrowser(browser);
     if (!tab) {
       return;
@@ -92,7 +92,7 @@ export const Accounts = {
           label: `Open ${there}`,
           primary: true,
           callback: () => {
-            const isFresh = browser.currentURI.spec == "about:blank" && !browser.canGoBack;
+            const isFresh = isBlankPageURL(browser.currentURI.spec) && !browser.canGoBack;
             gBrowser.selectedTab = gBrowser.addTab(uri.spec, { ...open(to), tabIndex: tab._tPos + 1 });
             if (isFresh) {
               gBrowser.removeTab(tab);
