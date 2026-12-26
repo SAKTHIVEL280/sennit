@@ -315,9 +315,10 @@ python3 checks/review.py
 <li>Fix what the owner finds. After the owner accepts the milestone, merge <code>develop</code> into <code>main</code> and start the next one.</li>
 </ol>
 <p>Status values are <strong>Not started</strong>, <strong>In progress</strong>, <strong>In test</strong>, <strong>Accepted</strong> and <strong>Blocked</strong>. Only the owner’s test moves a feature to Accepted.</p>
-<p><strong>In test, 25 December 2026.</strong> These features were used with real clicks and typing in Windows. Tests in Firefox for Linux check the main part of their “Accepted when” line, not every case of it. One is not finished and stays In progress: a Space does not keep a layout of its own yet (SPC-01). The words and outlines that show during a drag are newer than the last look in Windows (SPC-05). Others stay In progress while a part of their line has not been seen in Windows: touch (LAY-09), an input method such as Japanese (LAY-12), the full parity list (LAY-05), calls and uploads that keep a tab awake (SPC-09) and frame rates (SPC-11), among others.</p>
+<p><strong>In test, 25 December 2026.</strong> These features were used with real clicks and typing in Windows. Tests in Firefox for Linux check the main part of their “Accepted when” line, not every case of it. One is not finished and stays In progress: a Space does not keep a layout of its own yet (SPC-01). The words and outlines that show during a drag are newer than the last look in Windows (SPC-05). Others stay In progress while a part of their line has not been seen in Windows: touch (LAY-09), an input method such as Japanese (LAY-12) and frame rates (SPC-11), among others.</p>
 <p><strong>In test, 26 December 2026.</strong> Separate profiles, Focus, reminders, your day, missed reminders, picking up a step and the search for a missing control were used with real clicks and typing in Windows too (SPC-07, FOC-01 to FOC-03, TIM-02, TIM-04, TIM-05, PUH-01, PUH-02, CUS-02). Focus was seen in Windows without a real call (FOC-02), and three missed reminders stood in one list there, seven only in a test (TIM-05). Still In progress: real sleep (TIM-01), and a repeating reminder and a change of the clock in Windows (TIM-03).</p>
 <p>Later the same day these were used in Windows too: the three spacings, 100 tabs, resetting the layout by keyboard, containers, a rule for a site, tab groups after a restart, closing and bringing back tabs, 41 Spaces in one row, bookmarks in and out, hiding the card for the next step, one note written in two windows and an empty Home (LAY-03, LAY-04, LAY-07, SPC-02, SPC-03, SPC-06, SPC-08, SPC-12, BKM-04, PUH-03, HOM-03, HOM-05). Touch spacing was used with a mouse, not a finger. A container was made and used there; its color and deleting it were tested in Linux only (SPC-02). Of the Home decision table the last tab, Home itself and bringing a tab back were tried there; the other rows ran in Firefox for Linux (SPC-08).</p>
+<p>A third round followed that day: Essentials, sleeping tabs, collections, search of bookmarks, the cards of Home and their sizes, the quick tools, and a Home of its own for a Space (SPC-04, SPC-09, BKM-02, BKM-03, HOM-02, HOM-09, HOM-10, HOM-12, HOM-14). A connected test call without a camera, a running upload and a form with typed words stayed awake while a plain page went to sleep (SPC-09). Moving a bookmark between folders was not tried there (BKM-02). That no search text leaves the computer was measured in Firefox for Linux, not in Windows (BKM-03). Of the cards, only tasks were cleared there, and the calculator, tasks and clocks were used without a connection (HOM-12).</p>
 <p><strong>Checks that reach into a later milestone.</strong> Accept the feature on what exists, then run the remaining part when its other half arrives.</p>
 <div><table>
 <thead>
@@ -676,7 +677,7 @@ python3 checks/review.py
 <td>SPC-04</td>
 <td><a href="#product">Essentials that work as in Zen</a></td>
 <td>Every rule in the Essentials section passes, including full rows and separate sets per container</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>SPC-05</td>
@@ -706,7 +707,7 @@ python3 checks/review.py
 <td>SPC-09</td>
 <td><a href="#product">Sleeping tabs</a></td>
 <td>Calls, uploads and unsaved forms are never put to sleep</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>SPC-10</td>
@@ -755,7 +756,7 @@ python3 checks/review.py
 <td>HOM-02</td>
 <td>Card grid with add, move, resize and remove</td>
 <td>Everything works by keyboard and pointer</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>HOM-03</td>
@@ -797,13 +798,13 @@ python3 checks/review.py
 <td>HOM-09</td>
 <td>Quick tools</td>
 <td>Calculator, pinned sites, saved tasks and reading list open on demand</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>HOM-10</td>
 <td>Shared Home or own Home, chosen when creating a Space</td>
 <td>Changing the choice can be undone and never deletes notes or tasks</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>HOM-11</td>
@@ -815,7 +816,7 @@ python3 checks/review.py
 <td>HOM-14</td>
 <td><a href="#home">Resizing a card</a> by its corner, the arrow keys or its menu</td>
 <td>The content grows with the card, words are never cut and Undo restores the size</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>HOM-15</td>
@@ -827,7 +828,7 @@ python3 checks/review.py
 <td>HOM-12</td>
 <td><a href="#home">More cards</a>: world clock, countdown, calendar, shortcuts, other Spaces, recently closed and habits</td>
 <td>Each works offline, and its records can be listed, exported and cleared</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>HOM-13</td>
@@ -858,13 +859,13 @@ python3 checks/review.py
 <td>BKM-02</td>
 <td>Collections, folders and tags</td>
 <td>Deleting a collection keeps its bookmarks</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>BKM-03</td>
 <td>Local search across titles, notes and tags</td>
 <td>No search text leaves the computer</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>BKM-04</td>

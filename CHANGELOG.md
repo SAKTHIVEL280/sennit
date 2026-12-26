@@ -105,6 +105,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- A link or a copy of a tab opens beside its tab, and tabs make room while one is dragged, also when Essentials of other logins are hidden. Firefox counted those as if they stood in the row, so everything landed too far on. (SPC-04, LAY-05)
+- "Move before" and "Move after" in the menu of a tab have a letter, as every other command there. (LAY-05)
 - A split view leaves no empty place among the tabs of another Space. Along the top or bottom it was as wide as a tab and answered the pointer.
 - The developer console evaluates what is typed into it again. A default setting of Firefox was missing.
 - Ctrl+Alt+R no longer restarts Sennit without a question. It was an entry for people who build Firefox, also in the File menu. (DSN-01)

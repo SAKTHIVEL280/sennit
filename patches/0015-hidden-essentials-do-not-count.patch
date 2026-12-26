@@ -1,0 +1,187 @@
+Purpose: Essentials of other logins are pinned and hidden, which Firefox does not know. It counted them as if they stood
+         in the row, so a link, a copy or a dragged tab landed too far to the right or below.
+Feature: SPC-04
+Remove:  when Firefox can hide pinned tabs itself.
+
+--- a/browser/components/tabbrowser/content/drag-and-drop.js
++++ b/browser/components/tabbrowser/content/drag-and-drop.js
+@@ -212,9 +212,9 @@
+         let newIndex = this._getDropIndex(event);
+         if (
+           (isSplitViewWrapper(draggedTab) || isTabGroupLabel(draggedTab)) &&
+-          newIndex < gBrowser.pinnedTabCount
++          newIndex < gBrowser.visiblePinnedTabCount
+         ) {
+-          newIndex = gBrowser.pinnedTabCount;
++          newIndex = gBrowser.visiblePinnedTabCount;
+         }
+         let children = this._tabbrowserTabs.dragAndDropElements;
+         if (newIndex == children.length) {
+@@ -313,7 +313,7 @@
+         let newTranslateX = oldTranslateX - translateOffsetX;
+         let newTranslateY = oldTranslateY - translateOffsetY;
+         let isPinned = draggedTab.pinned;
+-        let numPinned = gBrowser.pinnedTabCount;
++        let numPinned = gBrowser.visiblePinnedTabCount;
+         let tabs = this._tabbrowserTabs.dragAndDropElements.slice(
+           isPinned ? 0 : numPinned,
+           isPinned ? numPinned : undefined
+@@ -533,10 +533,10 @@
+         }
+       } else if (isTabGroupLabel(draggedTab)) {
+         const dropIndex = this._getDropIndex(event);
+-        const droppedIntoPinnedArea = dropIndex < gBrowser.pinnedTabCount;
++        const droppedIntoPinnedArea = dropIndex < gBrowser.visiblePinnedTabCount;
+         gBrowser.adoptTabGroup(draggedTab.group, {
+           elementIndex: droppedIntoPinnedArea
+-            ? gBrowser.pinnedTabCount
++            ? gBrowser.visiblePinnedTabCount
+             : dropIndex,
+         });
+       } else if (draggedTab) {
+@@ -553,10 +553,10 @@
+             selectedTab = tab;
+             indexForSelectedTab = newIndex;
+           } else if (isSplitViewWrapper(tab)) {
+-            const droppedIntoPinnedArea = dropIndex < gBrowser.pinnedTabCount;
++            const droppedIntoPinnedArea = dropIndex < gBrowser.visiblePinnedTabCount;
+             const newSplitView = gBrowser.adoptSplitView(tab, {
+               elementIndex: droppedIntoPinnedArea
+-                ? gBrowser.pinnedTabCount
++                ? gBrowser.visiblePinnedTabCount
+                 : newIndex,
+               selectTab: true,
+             });
+@@ -606,10 +606,10 @@
+           }
+           if (unpinnedSplitViews.length) {
+             let firstUnpinnedSplitView =
+-              this._tabbrowserTabs.dragAndDropElements[gBrowser.pinnedTabCount];
++              this._tabbrowserTabs.dragAndDropElements[gBrowser.visiblePinnedTabCount];
+             let lastUnpinnedSplitView =
+               this._tabbrowserTabs.dragAndDropElements[
+-                gBrowser.pinnedTabCount + unpinnedSplitViews.length - 1
++                gBrowser.visiblePinnedTabCount + unpinnedSplitViews.length - 1
+               ];
+             gBrowser.addRangeToMultiSelectedTabs(
+               firstUnpinnedSplitView.tabs.at(0),
+@@ -1100,7 +1100,7 @@
+         // Set this before adjusting dragged tab's position
+         let pinnedTabs = this._tabbrowserTabs.visibleTabs.slice(
+           0,
+-          gBrowser.pinnedTabCount
++          gBrowser.visiblePinnedTabCount
+         );
+         let tabsPerRow = 0;
+         let position = RTL_UI
+@@ -1789,7 +1789,7 @@
+ 
+       let tabs = this._tabbrowserTabs.visibleTabs.slice(
+         0,
+-        gBrowser.pinnedTabCount
++        gBrowser.visiblePinnedTabCount
+       );
+ 
+       dragData.animLastScreenY = screenY;
+@@ -1976,7 +1976,7 @@
+       this.#clearPinnedDropIndicatorTimer();
+ 
+       let isPinned = draggedTab.pinned;
+-      let numPinned = gBrowser.pinnedTabCount;
++      let numPinned = gBrowser.visiblePinnedTabCount;
+       let dragAndDropElements = this._tabbrowserTabs.dragAndDropElements;
+       let tabs = dragAndDropElements.slice(
+         isPinned ? 0 : numPinned,
+@@ -2040,7 +2040,7 @@
+         translate = Math.min(Math.max(translate, startBound), endBound);
+       }
+ 
+-      if (!gBrowser.pinnedTabCount && !this._dragToPinPromoCard.shouldRender) {
++      if (!gBrowser.visiblePinnedTabCount && !this._dragToPinPromoCard.shouldRender) {
+         let pinnedDropIndicatorMargin = parseFloat(
+           window.getComputedStyle(this._pinnedDropIndicator).marginInline
+         );
+--- a/browser/components/tabbrowser/content/tabbrowser.js
++++ b/browser/components/tabbrowser/content/tabbrowser.js
+@@ -587,6 +587,11 @@
+       return i;
+     }
+ 
++    /** Pinned tabs in `visibleTabs` and `dragAndDropElements`. Essentials of other logins are pinned and hidden. */
++    get visiblePinnedTabCount() {
++      return this.visibleTabs.filter(tab => tab.pinned).length;
++    }
++
+     set selectedTab(val) {
+       if (
+         gSharedTabWarning.willShowSharedTabWarning(val) ||
+@@ -4888,9 +4893,11 @@
+ 
+       let allItems;
+       let index;
++      let numPinned = this.pinnedTabCount;
+       if (typeof elementIndex == "number") {
+         allItems = this.tabContainer.dragAndDropElements;
+         index = elementIndex;
++        numPinned = this.visiblePinnedTabCount;
+       } else {
+         allItems = this.tabs;
+         index = tabIndex;
+@@ -4898,9 +4905,9 @@
+       // Ensure index is within bounds.
+       if (tab.pinned) {
+         index = Math.max(index, 0);
+-        index = Math.min(index, this.pinnedTabCount);
++        index = Math.min(index, numPinned);
+       } else {
+-        index = Math.max(index, this.pinnedTabCount);
++        index = Math.max(index, numPinned);
+         index = Math.min(index, allItems.length);
+       }
+       /** @type {MozTabbrowserTab|undefined} */
+@@ -7539,7 +7546,10 @@
+       // We want to explicitly set this param rather than carry it over to
+       // avoid situations like an unpinned tab being dragged between pinned
+       // tabs but not getting pinned as expected.
+-      let numPinned = this.pinnedTabCount;
++      let numPinned =
++        typeof elementIndex == "number"
++          ? this.visiblePinnedTabCount
++          : this.pinnedTabCount;
+       if (index < numPinned || (aTab.pinned && index == numPinned)) {
+         params.pinned = true;
+       }
+@@ -10599,11 +10609,11 @@
+       !this.contextTabs[0].group &&
+       (this.contextTabs[0] === visibleOrCollapsedTabs[0] ||
+         this.contextTabs[0] ===
+-          visibleOrCollapsedTabs[gBrowser.pinnedTabCount]);
++          visibleOrCollapsedTabs[gBrowser.visiblePinnedTabCount]);
+     let splitAtStart =
+       isSplit &&
+       (firstInSplit === visibleOrCollapsedTabs[0] ||
+-        firstInSplit === visibleOrCollapsedTabs[gBrowser.pinnedTabCount]);
++        firstInSplit === visibleOrCollapsedTabs[gBrowser.visiblePinnedTabCount]);
+     contextMoveTabToStart.disabled =
+       (isFirstTab || splitAtStart) && allSelectedTabsAdjacent;
+ 
+--- a/browser/components/tabbrowser/content/tabs.js
++++ b/browser/components/tabbrowser/content/tabs.js
+@@ -1360,7 +1360,7 @@
+           // See bug 2007766, we need to find the first tab that isn't
+           // inside a split view, because those can be narrower than the threshold.
+           let tab = this.visibleTabs
+-            .slice(gBrowser.pinnedTabCount)
++            .slice(gBrowser.visiblePinnedTabCount)
+             .find(t => !t.splitview);
+           if (tab && rect(tab).width <= this._tabClipWidth) {
+             this.setAttribute("closebuttons", "activetab");
+@@ -1401,7 +1401,7 @@
+       }
+ 
+       let tabs = this.visibleTabs;
+-      let numPinned = gBrowser.pinnedTabCount;
++      let numPinned = gBrowser.visiblePinnedTabCount;
+ 
+       if (tabs.length <= numPinned) {
+         // There are no unpinned tabs left.

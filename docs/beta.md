@@ -17,11 +17,13 @@ This page is the only place that records feature status. Other chapters explain 
 
 Status values are **Not started**, **In progress**, **In test**, **Accepted** and **Blocked**. Only the owner’s test moves a feature to Accepted.
 
-**In test, 25 December 2026.** These features were used with real clicks and typing in Windows. Tests in Firefox for Linux check the main part of their “Accepted when” line, not every case of it. One is not finished and stays In progress: a Space does not keep a layout of its own yet (SPC-01). The words and outlines that show during a drag are newer than the last look in Windows (SPC-05). Others stay In progress while a part of their line has not been seen in Windows: touch (LAY-09), an input method such as Japanese (LAY-12), the full parity list (LAY-05), calls and uploads that keep a tab awake (SPC-09) and frame rates (SPC-11), among others.
+**In test, 25 December 2026.** These features were used with real clicks and typing in Windows. Tests in Firefox for Linux check the main part of their “Accepted when” line, not every case of it. One is not finished and stays In progress: a Space does not keep a layout of its own yet (SPC-01). The words and outlines that show during a drag are newer than the last look in Windows (SPC-05). Others stay In progress while a part of their line has not been seen in Windows: touch (LAY-09), an input method such as Japanese (LAY-12) and frame rates (SPC-11), among others.
 
 **In test, 26 December 2026.** Separate profiles, Focus, reminders, your day, missed reminders, picking up a step and the search for a missing control were used with real clicks and typing in Windows too (SPC-07, FOC-01 to FOC-03, TIM-02, TIM-04, TIM-05, PUH-01, PUH-02, CUS-02). Focus was seen in Windows without a real call (FOC-02), and three missed reminders stood in one list there, seven only in a test (TIM-05). Still In progress: real sleep (TIM-01), and a repeating reminder and a change of the clock in Windows (TIM-03).
 
 Later the same day these were used in Windows too: the three spacings, 100 tabs, resetting the layout by keyboard, containers, a rule for a site, tab groups after a restart, closing and bringing back tabs, 41 Spaces in one row, bookmarks in and out, hiding the card for the next step, one note written in two windows and an empty Home (LAY-03, LAY-04, LAY-07, SPC-02, SPC-03, SPC-06, SPC-08, SPC-12, BKM-04, PUH-03, HOM-03, HOM-05). Touch spacing was used with a mouse, not a finger. A container was made and used there; its color and deleting it were tested in Linux only (SPC-02). Of the Home decision table the last tab, Home itself and bringing a tab back were tried there; the other rows ran in Firefox for Linux (SPC-08).
+
+A third round followed that day: Essentials, sleeping tabs, collections, search of bookmarks, the cards of Home and their sizes, the quick tools, and a Home of its own for a Space (SPC-04, SPC-09, BKM-02, BKM-03, HOM-02, HOM-09, HOM-10, HOM-12, HOM-14). A connected test call without a camera, a running upload and a form with typed words stayed awake while a plain page went to sleep (SPC-09). Moving a bookmark between folders was not tried there (BKM-02). That no search text leaves the computer was measured in Firefox for Linux, not in Windows (BKM-03). Of the cards, only tasks were cleared there, and the calculator, tasks and clocks were used without a connection (HOM-12).
 
 **Checks that reach into a later milestone.** Accept the feature on what exists, then run the remaining part when its other half arrives.
 
@@ -114,12 +116,12 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | LAY-06 | Profile, Space and single-window layouts | The worked example in [field tests](field-tests.md) passes | Not started |
 | SPC-02 | Containers people create, name, color and delete | A link opens in the container the rules predict and its label is visible | In test |
 | SPC-03 | Destination and account rules | No case in the routing tests opens another account silently | In test |
-| SPC-04 | [Essentials that work as in Zen](product.md) | Every rule in the Essentials section passes, including full rows and separate sets per container | In progress |
+| SPC-04 | [Essentials that work as in Zen](product.md) | Every rule in the Essentials section passes, including full rows and separate sets per container | In test |
 | SPC-05 | [Pinned tabs](product.md) | A tab can be pinned by menu, keyboard and dragging. Unpinning, closing and changing the address stay separate actions | In test |
 | SPC-06 | [Tab groups](product.md) | Groups survive layout changes and restart | In test |
 | SPC-07 | Separate profiles | One profile cannot see another’s titles, notes or logins | In test |
 | SPC-08 | Close, undo and session restore | The [Home decision table](home.md) passes in the real browser | In test |
-| SPC-09 | [Sleeping tabs](product.md) | Calls, uploads and unsaved forms are never put to sleep | In progress |
+| SPC-09 | [Sleeping tabs](product.md) | Calls, uploads and unsaved forms are never put to sleep | In test |
 | SPC-10 | Private windows | Nothing personal is shown in them or saved from them | In test |
 | SPC-11 | Icon collection for containers and Spaces | Any icon is found by search or keyboard, offline, and scrolling holds 60 FPS | In progress |
 | SPC-12 | [Spaces as a row of icons](product.md) | With 40 Spaces every one is reachable by pointer and keyboard, each icon is at least 24 pixels and names appear on hover and focus | In test |
@@ -130,19 +132,19 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
 | HOM-01 | [Home when no tab is open](home.md) | It appears without creating a tab or taking focus from the address bar | In test |
-| HOM-02 | Card grid with add, move, resize and remove | Everything works by keyboard and pointer | In progress |
+| HOM-02 | Card grid with add, move, resize and remove | Everything works by keyboard and pointer | In test |
 | HOM-03 | Blank Home | No update or suggestion ever refills it | In test |
 | HOM-04 | Clock | Follows system time and 12 or 24-hour choice | In test |
 | HOM-05 | Notes | Two windows editing one note never lose text | In test |
 | HOM-06 | Tasks | Removing the card keeps the tasks | In test |
 | HOM-07 | Local library | Storage passes every drill in [resilience](resilience.md) | In progress |
 | HOM-08 | Data manager | Lists, exports and clears everything Sennit stores | In test |
-| HOM-09 | Quick tools | Calculator, pinned sites, saved tasks and reading list open on demand | In progress |
-| HOM-10 | Shared Home or own Home, chosen when creating a Space | Changing the choice can be undone and never deletes notes or tasks | In progress |
+| HOM-09 | Quick tools | Calculator, pinned sites, saved tasks and reading list open on demand | In test |
+| HOM-10 | Shared Home or own Home, chosen when creating a Space | Changing the choice can be undone and never deletes notes or tasks | In test |
 | HOM-11 | [Card styles, sizes and backgrounds](home.md) | Every style of every card fits at every size, a card keeps the size it was given, and a card’s data never depends on its style | In progress |
-| HOM-14 | [Resizing a card](home.md) by its corner, the arrow keys or its menu | The content grows with the card, words are never cut and Undo restores the size | In progress |
+| HOM-14 | [Resizing a card](home.md) by its corner, the arrow keys or its menu | The content grows with the card, words are never cut and Undo restores the size | In test |
 | HOM-15 | [The look of Home](home.md): colors, blends, picture, lettering, spacing | Text passes its contrast on every choice, and a picture never leaves the computer | In test |
-| HOM-12 | [More cards](home.md): world clock, countdown, calendar, shortcuts, other Spaces, recently closed and habits | Each works offline, and its records can be listed, exported and cleared | In progress |
+| HOM-12 | [More cards](home.md): world clock, countdown, calendar, shortcuts, other Spaces, recently closed and habits | Each works offline, and its records can be listed, exported and cleared | In test |
 | HOM-13 | Home button | It follows the Home decision table and can be hidden | In test |
 
 ### M5 Pick up here
@@ -150,8 +152,8 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
 | BKM-01 | [Bookmarks with a reason](product.md) | Ctrl+D saves in one step and the reason stays optional | In test |
-| BKM-02 | Collections, folders and tags | Deleting a collection keeps its bookmarks | In progress |
-| BKM-03 | Local search across titles, notes and tags | No search text leaves the computer | In progress |
+| BKM-02 | Collections, folders and tags | Deleting a collection keeps its bookmarks | In test |
+| BKM-03 | Local search across titles, notes and tags | No search text leaves the computer | In test |
 | BKM-04 | Duplicate handling, import and export | A round trip preserves folders, order and notes | In test |
 | PUH-01 | [Pick up here](identity.md) | The source and next step reappear together after restart | In test |
 | PUH-02 | Reopen a check, return to a question, compare two sources | Each action has its safe fallback | In test |

@@ -571,11 +571,15 @@
     /** What dragging a tab does, as commands. */
     addMoves() {
       const popup = byId("moveTabOptionsMenu");
-      const steps = [["Move before", -1], ["Move after", 1]].map(([name, direction]) => ({
+      const steps = [["Move before", -1, "b"], ["Move after", 1, "a"]].map(([name, direction, letter]) => ({
         direction,
         entry: item("", () => this.step(TabContextMenu.contextTab, direction)),
+        letter,
         name,
       }));
+      for (const { entry, letter } of steps) {
+        entry.setAttribute("accesskey", letter);
+      }
       let windows = [];
       byId("context_moveToStart").before(...steps.map(s => s.entry));
       popup.addEventListener("popupshowing", () => {

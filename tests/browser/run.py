@@ -90,6 +90,8 @@ def packaged(plain, path):
         return None
     name = path.rpartition('/')[2]
     found = [(package, file) for package in PACKAGES for file in (plain / package).rglob(name)]
+    if len(found) > 1:  # "tabs.js" exists in several parts of Firefox. The folder says which one is meant.
+        found = [(package, file) for package, file in found if f'/{file.parent.name}/content/{name}' in path]
     if len(found) != 1:
         sys.exit(f'{path} was found {len(found)} times in Firefox for Linux, expected once')
     return found[0][0], found[0][1].relative_to(plain / found[0][0])
