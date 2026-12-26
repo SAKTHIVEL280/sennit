@@ -313,14 +313,23 @@ var gSennit = window.gSennit ?? {};
     ].filter(Boolean);
   };
 
-  /** Draws a part again and keeps the keyboard and the place in it where they were. */
+  /** Draws a part again and keeps the keyboard, the place in it and what is being typed. */
   const redraw = (part, draw) => {
     const { scrollTop } = part;
-    const key = part.contains(document.activeElement) && document.activeElement.dataset.key;
+    const old = part.contains(document.activeElement) && document.activeElement;
+    const { key } = old ? old.dataset : {};
+    // Words count as typed when they differ from the saved ones, which `value` in the markup holds.
+    const typed = old?.matches?.('input:not([type="radio"], [type="checkbox"], [type="range"])') && old.value != old.defaultValue;
+    const { value, defaultValue: saved, selectionStart: from, selectionEnd: to } = old || {};
     draw();
     part.scrollTop = scrollTop;
     if (key) {
-      (part.querySelector(`[data-key="${CSS.escape(key)}"]`) ?? part.querySelector("input, button"))?.focus({ preventScroll: true });
+      const now = part.querySelector(`[data-key="${CSS.escape(key)}"]`) ?? part.querySelector("input, button");
+      now?.focus({ preventScroll: true });
+      if (typed && now?.dataset.key == key && now.defaultValue == saved) {
+        now.setUserInput(value); // As if it was typed again, so leaving the field still saves it.
+        from != null && now.setSelectionRange(from, to);
+      }
     }
   };
 

@@ -11,3 +11,10 @@ for (const [id, show] of Object.entries(FORMS)) {
   if (id != "sennit-shelf") { Spaces.change(data => { data.home.look = { ...data.home.look }; }); await wait(400); is(`${id}: a save leaves it`, there(id), true); }
   gBrowser.selectedTab = b; await wait(400); is(`${id}: another tab takes it away`, there(id), false);
 }
+// What is typed stays too, in Settings, Customize and the menu of a card, which draw all their parts again after a save.
+openPreferences(); await until("the settings", () => gBrowser.selectedBrowser.contentDocument?.querySelector(".swatches")); await wait(500); const page = gBrowser.selectedBrowser.contentDocument, own = () => page.querySelector('[data-key="own"]');
+is("there is a field for a color", !!own(), true);
+if (own()) { const field = own(); field.focus(); field.value = "#4a8"; field.setSelectionRange(4, 4); field.dispatchEvent(new page.defaultView.Event("input", { bubbles: true })); Spaces.change(data => { data.home.look = { ...data.home.look }; }); await wait(500);
+  is("a save leaves what is typed, and the cursor", [own()?.value, page.activeElement == own(), own()?.selectionStart], ["#4a8", true, 4]);
+  own().value = own().defaultValue; own().focus(); own().setUserInput("#4a8c2a"); Spaces.change(data => { data.home.look = { ...data.home.look }; }); await wait(400); own().blur(); await wait(400);
+  is("and it still counts when the field is left", S.now.theme.colors, ["#4a8c2a"]); }

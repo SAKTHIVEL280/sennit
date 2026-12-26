@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Sennit: three designs for the strip along the top</title>
+<!-- LAY-10, three designs for the owner to choose from (docs/beta.md). Works without a network. Pages, names and bookmarks are invented. -->
+<link rel="stylesheet" href="tokens.css">
+<style>
+* { box-sizing: border-box; margin: 0; }
+:root { --space: #2560b0; }
+body { height: 100vh; display: grid; grid-template-rows: auto minmax(0, 1fr); font: var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui); color: var(--sennit-color-text); background: var(--sennit-color-divider); }
+button { appearance: none; border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: start; cursor: default; }
+:focus-visible { outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring); outline-offset: 2px; }
+svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+/* Above the window: the choice, not part of the design */
+.top { display: flex; align-items: center; gap: 16px; height: 56px; padding: 0 16px; background: var(--sennit-color-surface); }
+.top p { margin-inline-start: auto; color: var(--sennit-color-text-muted); max-width: 74ch; }
+.set { display: flex; gap: 4px; }
+.set button { height: 32px; white-space: nowrap; padding: 0 12px; border-radius: 8px; transition: background-color var(--sennit-duration-fast) var(--sennit-ease-fade); }
+.set button:hover { background: var(--sennit-color-hover); }
+.set [aria-pressed="true"] { background: var(--sennit-color-text); color: var(--sennit-color-surface); }
+
+/* The window */
+.win { --strip: 40px; position: relative; min-height: 0; overflow: hidden; display: grid; grid-template: var(--strip) minmax(0, 1fr) / 248px minmax(0, 1fr); background: var(--sennit-color-frame); }
+.col { grid-area: 1 / 1 / 3; display: flex; flex-direction: column; padding: 0 8px 8px; min-height: 0; }
+.tools { display: flex; align-items: center; justify-content: space-between; height: 40px; padding: 0 8px; margin-inline: -8px; }
+.tools i { width: 32px; height: 32px; display: grid; place-items: center; }
+.field { height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border-radius: 12px; background: var(--sennit-color-surface); box-shadow: var(--sennit-shadow-soft); }
+.name { font-weight: var(--sennit-weight-strong); padding: 16px 8px 8px; }
+.tab { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px; border-radius: 8px; }
+.tab > i { width: 16px; height: 16px; border-radius: 4px; background: var(--c); flex: none; }
+.tab.on { background: var(--sennit-color-selected); box-shadow: var(--sennit-shadow-soft); font-weight: var(--sennit-weight-strong); }
+.strip { grid-area: 1 / 2; display: flex; align-items: center; min-width: 0; z-index: 2; }
+.caption { margin-inline-start: auto; display: flex; height: 100%; }
+.caption button { width: 46px; height: 40px; display: grid; place-items: center; transition: background-color var(--sennit-duration-fast) var(--sennit-ease-fade); }
+.caption button:hover { background: var(--sennit-color-frame-hover); }
+.caption button:last-child:hover { background: #c42b1c; color: #fff; }
+.page { grid-area: 2 / 2; margin: 0 8px 8px 0; border-radius: 16px; background: #fff; color: #1c1c1c; overflow: auto; scrollbar-width: thin; }
+.site { display: flex; align-items: center; gap: 24px; padding: 16px 32px; font: 15px/24px Georgia, serif; }
+.site b { font-size: 19px; margin-inline-end: auto; } .site span { color: #2560b0; }
+.text { padding: 24px 32px 64px; font: 17px/28px Georgia, serif; } .text h1 { font: 600 30px/38px Georgia, serif; } .text p { max-width: 66ch; margin-top: 16px; }
+
+/* 1. The page reaches the top. The strip comes when the pointer is thrown up there. */
+.win[data-design="edge"] { --strip: 8px; }
+.win[data-design="edge"] .strip { position: absolute; inset: 0 0 auto 248px; height: 40px; background: var(--sennit-color-frame); transform: translateY(-100%); transition: transform var(--sennit-duration-moderate) var(--sennit-ease-out); }
+.win[data-design="edge"] :is(.strip:hover, .strip:focus-within, .reach:hover + .strip) { transform: none; }
+.reach { display: none; }
+.win[data-design="edge"] .reach { display: block; position: absolute; inset: 0 0 auto 248px; height: 8px; z-index: 1; }
+
+/* 2. Only the corner. The page reaches the top and leaves a corner to the window buttons. */
+.win[data-design="corner"] { --strip: 8px; }
+.win[data-design="corner"] .strip { position: absolute; inset: 0 0 auto auto; width: 146px; height: 40px; background: var(--sennit-color-frame); border-end-start-radius: 16px; }
+
+/* 3. The strip works: the bookmarks of this Space, one click away, and the window buttons. */
+.marks { display: none; align-items: center; gap: 4px; min-width: 0; overflow: hidden; }
+.win[data-design="marks"] .marks { display: flex; }
+.marks button { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border-radius: 8px; white-space: nowrap; transition: background-color var(--sennit-duration-fast) var(--sennit-ease-fade); }
+.marks button:hover { background: var(--sennit-color-frame-hover); }
+.marks i { width: 16px; height: 16px; border-radius: 4px; background: var(--c); }
+@media (prefers-reduced-motion: reduce) { * { transition-duration: 0s !important; } }
+</style>
+<div class="top"><div class="set" role="group" aria-label="Design"></div><p></p></div>
+<main class="win">
+  <div class="col"><div class="tools"></div><div class="field"></div><div class="name">Allotment</div><div class="tabs"></div></div>
+  <div class="reach"></div>
+  <div class="strip"><div class="marks"></div><div class="caption"></div></div>
+  <div class="page" tabindex="0" aria-label="Page"><div class="site"><b>Seed library</b><span>Catalog</span><span>Swap days</span><span>Create account</span><span>Log in</span></div>
+  <div class="text"><h1>Beans that climb</h1><p>Runner beans like a warm wall and a deep bed. Sow them two by two at the foot of a pole, once the nights stay above eight degrees, and give them water in the morning.</p><p>After three weeks they find the pole by themselves. Pinch out the tip when they reach the top, so the strength goes into the pods.</p><p>Pick often. A plant that is picked every second day goes on until the first frost, and one that is left alone stops in August.</p><p>Leave the last pods on the plant until they rattle. They are next year’s seed.</p></div></div>
+</main>
+<script>
+const ICONS = {"menu": "<path d=\"M4 8h16\"/><path d=\"M4 16h16\"/>", "puzzle": "<path d=\"M4 7h3a1 1 0 0 0 1 -1v-1a2 2 0 0 1 4 0v1a1 1 0 0 0 1 1h3a1 1 0 0 1 1 1v3a1 1 0 0 0 1 1h1a2 2 0 0 1 0 4h-1a1 1 0 0 0 -1 1v3a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-1a2 2 0 0 0 -4 0v1a1 1 0 0 1 -1 1h-3a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1h1a2 2 0 0 0 0 -4h-1a1 1 0 0 1 -1 -1v-3a1 1 0 0 1 1 -1\"/>", "chevron-left": "<path d=\"M15 6l-6 6l6 6\"/>", "chevron-right": "<path d=\"M9 6l6 6l-6 6\"/>", "search": "<circle cx=\"10\" cy=\"10\" r=\"7\"/><path d=\"M21 21l-6-6\"/>", "plus": "<path d=\"M12 5l0 14\"/><path d=\"M5 12l14 0\"/>", "x": "<path d=\"M18 6L6 18\"/><path d=\"M6 6l12 12\"/>", "minus": "<path d=\"M5 12l14 0\"/>", "shield": "<path d=\"M12 3a12 12 0 0 0 8.5 3A12 12 0 0 1 12 21 12 12 0 0 1 3.5 6 12 12 0 0 0 12 3\"/>", "user": "<path d=\"M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0\"/><path d=\"M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2\"/>", "square": "<path d=\"M5 5h14v14h-14z\"/>"};
+const icon = (name, size = 16) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", width: size, height: size, "aria-hidden": "true" })) s.setAttribute(k, v); s.innerHTML = ICONS[name]; return s; };
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const $ = q => document.querySelector(q);
+const DESIGNS = {
+  now: ["Today", "40 pixels across the whole window, for three buttons."],
+  edge: ["1 To the top", "The page gains 32 pixels. The window buttons come when the pointer goes to the top edge, as in Zen. Try it."],
+  corner: ["2 Only the corner", "The page gains the same. The window buttons always show, but they cover the corner of every page: look at “Log in”."],
+  marks: ["3 A strip that works", "The strip stays and holds the bookmarks of the Space, one click away. Nothing is gained in height."],
+};
+const show = id => { $(".win").dataset.design = id; $(".top p").textContent = DESIGNS[id][1]; document.querySelectorAll(".set button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id == id))); history.replaceState(null, "", `#${id}`); };
+for (const [id, [name]] of Object.entries(DESIGNS)) { const b = el("button", { onclick: () => show(id) }, name); b.dataset.id = id; $(".set").append(b); }
+$(".tools").append(...["menu", "puzzle", "chevron-left", "chevron-right"].map(n => el("i", {}, icon(n))));
+$(".field").append(icon("shield"), el("span", { className: "cut" }, "seedlibrary.example"));
+[["Beans that climb", "#4a8c2a", true], ["Watering in July", "#0e7490"], ["Compost, step by step", "#8a5a2b"], ["Swap day in May", "#7a3e9d"]].forEach(([name, c, on]) => { const t = el("div", { className: `tab${on ? " on" : ""}` }, el("i"), el("span", { className: "cut" }, name)); t.style.setProperty("--c", c); $(".tabs").append(t); });
+$(".tabs").append(el("div", { className: "tab" }, icon("plus"), "New Tab"));
+[["Sowing calendar", "#4a8c2a"], ["Weather", "#2560b0"], ["Plot map", "#8a5a2b"], ["Tool shed", "#5b6672"], ["Swap days", "#7a3e9d"]].forEach(([name, c]) => { const b = el("button", {}, el("i"), name); b.style.setProperty("--c", c); $(".marks").append(b); });
+["Minimize", "Maximize", "Close"].forEach((n, i) => { const b = el("button", { title: n }, icon(["minus", "square", "x"][i], 14)); b.setAttribute("aria-label", n); $(".caption").append(b); });
+show(DESIGNS[location.hash.slice(1)] ? location.hash.slice(1) : "now");
+</script>
+</html>
