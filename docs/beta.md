@@ -27,6 +27,8 @@ A third round followed that day: Essentials, sleeping tabs, collections, search 
 
 In the evening of 26 December 2026 the window buttons in the corner were used in Windows with a real mouse: the dots, a click thrown into the corner, links of a page right beside them, the Snap choices, moving the window by the column, the column on the right and spacing for touch (LAY-10). `tests/windows/window-buttons.ps1` passed there with 20 checks. Settings in two Spaces and translating a page from the column were tried too (CUS-10, DLY-05). A daily reminder for 2:30 in the night of 28 March 2027 said that there is no 2:30, and Windows had one alert planned for 3:00 and one at 2:30 for every day after it. The clock of the test PC set itself back, so no alert was seen in such a night, and the night in October is unproven there (TIM-03). Every control has a name for a screen reader in Firefox for Linux. Narrator and NVDA were not tried (DLY-07).
 
+Late that evening the curved line took the place of the dots. In Windows, with build 20261226174133 of commit `365f85b`, it was seen with soft, round and square corners, it left for the window buttons and came back, a link right beside it got its click, and a click thrown into the corner closed the window. `window-buttons.ps1` passed again with 20 checks, and all 130 browser tests passed in Firefox for Linux. How smoothly the line moves was measured in Linux only (LAY-10).
+
 **Checks that reach into a later milestone.** Accept the feature on what exists, then run the remaining part when its other half arrives.
 
 | Feature | Accepted first on | Finished in |
