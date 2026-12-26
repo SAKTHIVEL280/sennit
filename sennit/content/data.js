@@ -11,6 +11,7 @@
   const { Layout } = ChromeUtils.importESModule("resource:///modules/sennit/Layout.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { h, button, library, row, spaces } = gSennit;
+  const { redraw } = gSennit.controls;
 
   const AT_ONCE = 100;
   const WORDS = {
@@ -27,14 +28,40 @@
   const size = bytes => DownloadUtils.convertByteUnits(bytes).join(" ");
   const SIGNS = { note: "notes", task: "receipt", habit: "leaf", countdown: "calendar", step: "pick-up", block: "calendar-time", collection: "books", bookmark: "bookmark" };
 
+  /**
+   * Opens a sheet and draws it again when a record changes, here, by Undo or in another window.
+   *
+   * @param {Function} make gives its parts and the button that gets the keyboard at first
+   */
+  const stand = async make => {
+    const { parts, focus } = await make();
+    spaces.openSheet(parts, focus);
+    const { sheet, formClosed } = spaces;
+    const stop = library.store.listen(async () => {
+      const { parts: now } = await make();
+      if (spaces.sheet == sheet) {
+        redraw(sheet, () => sheet.replaceChildren(...now.filter(Boolean)));
+      }
+    });
+    const end = () => {
+      stop();
+      window.removeEventListener("unload", end);
+    };
+    window.addEventListener("unload", end);
+    spaces.formClosed = () => {
+      end();
+      formClosed();
+    };
+  };
+
   gSennit.data = {
-    async open() {
+    open: () => stand(async () => {
       const { records, files, folder } = await Stored.list();
       const old = files.filter(file => file.old);
       const done = button("Done", () => spaces.closeForm(), { class: "sennit-button main" });
       const kinds = Object.entries(records).filter(([, n]) => n);
-      spaces.openSheet(
-        [
+      return {
+        parts: [
           h("h1", {}, "Your data"),
           h("p", {}, "This is what Sennit itself keeps, only on this computer. Tabs, logins, history and bookmarks are in the other files of your browser profile."),
           h(
@@ -46,8 +73,8 @@
                 SIGNS[kind],
                 counted(kind, n),
                 kind == "bookmark" ? "When you saved it, your reason and whether you read it. The bookmark itself is separate." : "",
-                button("Show", () => (kind == "bookmark" ? gSennit.bookmarks.open() : this.show(kind)), { "aria-label": `Show ${WORDS[kind][1]}` }),
-                button("Delete all", () => this.askToClear(kind, n), { "aria-label": `Delete all ${WORDS[kind][1]}` })
+                button("Show", () => (kind == "bookmark" ? gSennit.bookmarks.open() : gSennit.data.show(kind)), { "aria-label": `Show ${WORDS[kind][1]}` }),
+                button("Delete all", () => gSennit.data.askToClear(kind, n), { "aria-label": `Delete all ${WORDS[kind][1]}` })
               )
             ),
             Spaces.all.length == 1
@@ -66,39 +93,37 @@
             "div",
             { class: "sennit-row" },
             done,
-            button("Export", () => this.export()),
-            old.length > 0 && button("Delete old copies", () => this.removeOld()),
-            kinds.length > 0 && button("Delete everything you wrote", () => this.askToClear(), { class: "sennit-button danger" })
+            button("Export", () => gSennit.data.export()),
+            old.length > 0 && button("Delete old copies", () => gSennit.data.removeOld()),
+            kinds.length > 0 && button("Delete everything you wrote", () => gSennit.data.askToClear(), { class: "sennit-button danger" })
           ),
         ],
-        done
-      );
-    },
+        focus: done,
+      };
+    }),
 
     /** Also what no card on Home shows, such as finished tasks. */
-    async show(kind, most = AT_ONCE) {
+    show: (kind, most = AT_ONCE) => stand(async () => {
       const all = await library.store.list(kind);
-      const back = button("Back", () => this.open(), { class: "sennit-button main" });
-      spaces.openSheet(
-        [
+      const back = button("Back", () => gSennit.data.open(), { class: "sennit-button main" });
+      return {
+        parts: [
           h("h1", {}, counted(kind, all.length)),
           h(
             "ul",
             { class: "sennit-list" },
-            ...all.slice(0, most).map(record => {
+            ...all.slice(0, most).map((record, at) => {
               const name = record.title || record.text.trim().split("\n")[0].slice(0, 200) || "Empty note";
-              const remove = async () => {
-                await library.did(`Deleted the ${WORDS[kind][0]}`, library.store.remove(record));
-                this.show(kind, most);
-              };
-              return row(null, name, { done: "Done", archived: "Archived" }[record.state], button("Delete", remove, { "aria-label": `Delete ${name}` }));
-            })
+              const remove = () => library.did(`Deleted the ${WORDS[kind][0]}`, library.store.remove(record));
+              return row(null, name, { done: "Done", archived: "Archived" }[record.state], button("Delete", remove, { "aria-label": `Delete ${name}`, "data-key": `line-${at}` }));
+            }),
+            !all.length && row(SIGNS[kind], `No ${WORDS[kind][1]}`)
           ),
-          h("div", { class: "sennit-row" }, back, all.length > most && button(`Show more of ${all.length}`, () => this.show(kind, most + AT_ONCE))),
+          h("div", { class: "sennit-row" }, back, all.length > most && button(`Show more of ${all.length}`, () => gSennit.data.show(kind, most + AT_ONCE))),
         ],
-        back
-      );
-    },
+        focus: back,
+      };
+    }),
 
     /** @param {string} [kind] everything when left out */
     askToClear(kind = null, n = 0) {

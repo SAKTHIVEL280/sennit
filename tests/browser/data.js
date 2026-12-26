@@ -22,6 +22,11 @@ await wait(400); await picture("data");
 await press("Show tasks");
 is("finished ones are listed too", [heading(), lines().filter(l => l != "Delete")], ["2 tasks", ["Marigold task", "Finished one", "Done"]]); await picture("tasks");
 await press("Delete Finished one"); is("one can be deleted", [heading(), said()], ["1 task", "Deleted the task"]);
+document.querySelector("#sennit-message button").click(); await wait(500); is("Undo shows it again", [heading(), lines().filter(l => l != "Delete")], ["2 tasks", ["Marigold task", "Finished one", "Done"]]);
+{ const remove = [...sheet().querySelectorAll("button")].filter(b => b.textContent == "Delete"); remove[0].focus(); remove[0].click(); await wait(500); is("the keyboard goes on to the next one", document.activeElement.getAttribute("aria-label"), "Delete Finished one"); }
+await L.add("task", { title: "From elsewhere" }); await wait(300); is("a change from another window shows too", heading(), "2 tasks");
+{ gURLBar.focus(); await L.add("task", { title: "And again" }); await wait(300); is("without taking the keyboard away", [heading(), gURLBar.focused], ["3 tasks", true]); }
+await L.clear("task"); await wait(300); is("an empty list says so", [heading(), lines()], ["0 tasks", ["No tasks"]]); await L.add("task", samples.task); await wait(300);
 await press("Back"); await press("Delete all notes");
 is("deleting many asks first", [heading(), document.activeElement.textContent, (await L.list("note")).length], ["Delete 1 note?", "Cancel", 1]); await picture("ask");
 is("in words for one or many, with the same order of buttons as elsewhere", [sheet().querySelector("p").textContent, [...sheet().querySelectorAll(".sennit-row button")].map(b => b.textContent)], ["Sennit’s own copy goes too. This cannot be undone.", ["Delete for good", "Cancel"]]);

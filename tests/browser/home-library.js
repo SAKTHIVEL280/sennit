@@ -31,6 +31,7 @@ boxes()[0].click(); await wait(300);
 is("and can be opened again", (await store.list("task", { state: "open" })).length, 4);
 button(card("tasks"), "Change Mail Ines").click(); await wait(200);
 is("a task has a menu", menu()?.getAttribute("aria-label"), "Change task");
+{ const go = [...menu().querySelectorAll(".sennit-button.main")]; is("one filled button, in the words of the other forms", go.map(b => b.textContent), ["Save changes"]); await picture("change-task"); }
 type(menu().querySelector("[data-key=title]"), "Mail Ines and Tom"); type(menu().querySelector("[type=date]"), day(1)); await enter(menu().querySelector("[data-key=title]"));
 is("which changes its words and its day", [texts("tasks", ".task .title")[1], texts("tasks", ".task .due")], ["Mail Ines and Tom", ["Tomorrow"]]);
 await undo();

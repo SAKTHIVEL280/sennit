@@ -1201,6 +1201,16 @@
     gap: var(--sennit-space-2);
   }
 
+  .pairs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sennit-space-2);
+
+    &:empty {
+      display: none;
+    }
+  }
+
   .places {
     display: flex;
     align-items: center;

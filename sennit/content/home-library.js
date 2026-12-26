@@ -110,9 +110,10 @@ if (gSennit.library.store) {
    * @param {string} [what.date] the name of the field for a day, for records that have one
    * @param {boolean} [what.needsDate]
    * @param {Function} what.save gets { title, date }, saves it and tells the person
+   * @param {Function} [what.remove] deletes the record and tells the person
    * @param {Function} [what.more] gives more buttons. It gets a function that closes the window and then acts.
    */
-  const ask = (opener, { label, record, date, needsDate, save, more = () => [] }) =>
+  const ask = (opener, { label, record, date, needsDate, save, remove, more = () => [] }) =>
     home.popup(label, opener, menu => {
       const leave = act => () => (menu.hidePopover(), act());
       const title = h("input", { class: "sennit-field", "data-key": "title", value: record?.title ?? "", maxlength: 500, autocomplete: "off", dir: "auto" });
@@ -136,7 +137,13 @@ if (gSennit.library.store) {
           h("label", {}, h("span", {}, "Name"), title),
           ...(day ? [h("label", {}, h("span", {}, date), day)] : []),
           problem,
-          h("div", { class: "sennit-row" }, h("button", { class: "sennit-button", "data-key": "save" }, "Save"), ...more(leave))
+          h("div", { class: "pairs" }, ...more(leave)),
+          h(
+            "div",
+            { class: "sennit-row" },
+            h("button", { class: "sennit-button main", "data-key": "save" }, record ? "Save changes" : "Add"),
+            remove && button("delete", "Delete", leave(remove), { class: "sennit-button danger" })
+          )
         )
       );
     });
@@ -171,12 +178,12 @@ if (gSennit.library.store) {
       record: task,
       date: "Due",
       save: ({ title, date }) => library.did("Changed the task", store.change(task, { title, due: date })),
+      remove: () => remove(task, "the task"),
       more: leave => [
         task.state == "open" && button("remind", "Remind me", leave(() => gSennit.remind.task(task, opener))),
         task.state == "open" && button("focus", "Focus on this", leave(() => gSennit.focus.open(task))),
         button("up", "Move up", leave(() => move(shown[at - 1].id)), { disabled: !at }),
         button("down", "Move down", leave(() => move(shown[at + 2]?.id ?? null)), { disabled: at == shown.length - 1 }),
-        button("delete", "Delete", leave(() => remove(task, "the task"))),
       ],
     });
   };
@@ -419,7 +426,7 @@ if (gSennit.library.store) {
       date: "Day",
       needsDate: true,
       save: fields => library.did("Changed the countdown", store.change(date, fields)),
-      more: leave => [button("delete", "Delete", leave(() => remove(date, "the countdown")))],
+      remove: () => remove(date, "the countdown"),
     });
 
   // Habits
@@ -434,7 +441,7 @@ if (gSennit.library.store) {
       label: "Change habit",
       record: habit,
       save: ({ title }) => library.did("Changed the habit", store.change(habit, { title })),
-      more: leave => [button("delete", "Delete", leave(() => remove(habit, "the habit")))],
+      remove: () => remove(habit, "the habit"),
     });
 
   // Shortcuts are bookmarks in a collection, so they are listed, exported and cleared with the others.
