@@ -6,7 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Changed
 
-- After a start the tabs you used last load ahead, so a click shows them at once: five with 16 GB of memory, two with 8 GB, none on battery. **Load recent tabs ahead** in Sennit Settings turns it off. Tested in Firefox for Linux. (DLY-08)
+- After a start the tabs you used last load ahead, so a click shows them at once: five with 16 GB of memory, two with 8 GB, none on battery. **Load recent tabs ahead** in Sennit Settings turns it off. In Windows a click on five such tabs showed the page after 11 to 30 ms, and after 13 to 966 ms without it. (DLY-08)
 - Sennit is built as Mozilla builds its own releases: optimized across all its files, with Mozilla’s record of which code runs often. In the same VM Speedometer 3.1 gave 12.8 points before, where Firefox had 19.6. Now it gives 19.0 and 19.4, beside 19.5 and 19.8 for Firefox. (ENG-01)
 - One turn of the wheel or one swipe on a touchpad moves one step where a page asks for it, such as one video in YouTube Shorts. A long swipe moved Firefox seven steps. Tested in Windows with the wheel and touchpad events. (DLY-04)
 

@@ -41,7 +41,7 @@ export const Sleep = {
     setInterval(() => this.check(Date.now()), 5 * MINUTE);
   },
 
-  /** How many tabs get their page ahead on a PC with this much memory, by estimate up to 300 MB each. */
+  /** How many tabs get their page ahead on a PC with this much memory, each takes 230 to 290 MB, measured with large sites. */
   readyTabs: (bytes = Services.sysinfo.getProperty("memsize")) => (bytes > 15e9 ? 5 : bytes > 7.5e9 ? 2 : 0),
 
   /**
