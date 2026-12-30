@@ -6,10 +6,10 @@ for (const [name, change] of Object.entries(LOOKS)) {
   await layout({ compact: false, ...change }, 1280, 800); gBrowser.selectedBrowser.focus(); DownloadsButton.hide(); await wait(700);
   is(`${name}: before a download there is no button`, button.checkVisibility(), false);
   DownloadsPanel.showPanel(); await until(`${name}: the downloads open`, () => panel()?.state == "open"); await wait(400);
-  const more = document.getElementById("nav-bar-overflow-button"), from = button.checkVisibility() ? button : more, a = from.getBoundingClientRect(), p = panel().getOuterScreenRect();
+  const more = document.getElementById("nav-bar-overflow-button"), from = button.checkVisibility() ? button : more, a = from.getBoundingClientRect(), p = drawn(panel());
   is(`${name}: the button stands whole in the window, or behind the »`, [from.checkVisibility(), a.left >= 0, a.right <= innerWidth], [true, true, true]);
   if (["wide", "narrow"].includes(name)) is(`${name}: and inside the column`, a.right <= gSennit.width, true);
-  const x = window.mozInnerScreenX + a.left + a.width / 2, y = window.mozInnerScreenY + a.bottom; is(`${name}: under its button`, [p.left <= x && p.right >= x, Math.abs(p.top - y) < 24], [true, true]);
+  const x = a.left + a.width / 2, y = a.bottom; is(`${name}: under its button`, [p.left <= x && p.right >= x, Math.abs(p.top - y) < 24], [true, true]);
   await picture(`downloads-${name}`); panel().hidePopup(); await wait(500);
 }
 // A click on it

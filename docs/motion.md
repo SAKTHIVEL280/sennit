@@ -55,7 +55,7 @@ Every animation in the beta appears here. Add a row before adding an animation.
 | Tab dragged | Tab follows the pointer exactly, then settles on release. One that is let go among the Essentials, or taken out of them, settles from the pointer while the others make room. | transform | base, out |
 | Site chosen in setup | Its icon travels to its place in the small browser | transform | moderate, out |
 | Setup ends | The small browser grows into the real window | transform | slow, out |
-| Menu or popover | Grows from the place that was clicked. After a key it only fades, over fast. | opacity, transform | base, out |
+| Menu or popover, also a panel of Firefox | Grows from the place that was clicked. After a key it only fades, over fast. A panel of Firefox fades away over fast. | opacity, transform | base, out |
 | Screen over the page, such as New Space or Bookmarks | It comes up 8 pixels as it fades in. After a key it only fades, over fast. | opacity, transform | base, out |
 | Section of the settings | The same. A search changes nothing but the results. | opacity, transform | base, out |
 | Floating address bar opens or closes with the mouse | The window darkens and the bar fades in. It never moves. | opacity | base then fast, out |

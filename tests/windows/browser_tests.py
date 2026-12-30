@@ -79,10 +79,14 @@ exit [int]($failed -gt 0)
 '''
 
 
+# They need something of the Linux runner: a home folder of their own, a second folder for a profile, a kill by the C library.
+LINUX_ONLY = {'import', 'library-kill', 'profiles'}
+
+
 def main():
     here = ROOT / 'tests/browser'
     every = sorted(f.stem for f in here.glob('*.js') if f.name != 'kit.js' and not f.name.endswith(('.after.js', '.other.js')))
-    names = sys.argv[1:] or every
+    names = sys.argv[1:] or [name for name in every if name not in LINUX_ONLY]
     if unknown := set(names) - set(every):
         sys.exit(f'No such test: {", ".join(sorted(unknown))}')
     folder = SHARED / 'tests'

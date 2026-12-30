@@ -33,9 +33,12 @@ const open = async (name, options = {}, color) => {
   return tab;
 };
 
-/** For example layout({ edge: "right" }, 900, 600) */
-const layout = async (settings, width = window.outerWidth, height = window.outerHeight) => {
-  window.resizeTo(width, height);
+/** The part of a panel that can be seen. In Windows there is room for its shadow around it. */
+const drawn = panel => panel.shadowRoot.querySelector("[part=content]").getBoundingClientRect();
+
+/** For example layout({ edge: "right" }, 900, 600). The size is what can be seen: a window in Windows has a frame nobody sees around it. */
+const layout = async (settings, width = window.innerWidth, height = window.innerHeight) => {
+  window.resizeTo(width + window.outerWidth - window.innerWidth, height + window.outerHeight - window.innerHeight);
   Services.prefs.setStringPref("sennit.layout", JSON.stringify(settings));
   await wait(700);
 };

@@ -244,7 +244,7 @@ for (const [width, style] of [[1280, "day"], [1280, "digits"], [1000, "day"], [6
 // With fewer columns, moving changes the order
 await layout({ edge: "left" }, 600, 800);
 home.change(saved => (saved.cards = [["clock", { w: 4, h: 1 }], ["tasks"], ["calc"]].map(([kind, more], i) => HomeRules.makeCard(kind, { id: `n${i}`, ...more })))); await wait(200);
-is("there are fewer columns", $(".cards").hasAttribute("wide"), false);
+if (AppConstants.platform == "linux") is("there are fewer columns", $(".cards").hasAttribute("wide"), false); // The window buttons keep a window in Windows wider.
 await press(named("Change Clock"), "Enter", 13); await press(named("Move down"), "Enter", 13);
 is("one step down is one place later", shown(), ["tasks", "clock", "calc"]);
 await press(named("Move up"), "Enter", 13);

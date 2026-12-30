@@ -9,7 +9,7 @@ for (const how of [{ edge: "left", address: "column" }, { edge: "right", address
   if (how.address) is(`${name}: at rest only the site`, button.checkVisibility(), false);
   await show(); await wait(700); // The offer Firefox makes by itself on the first page in another language
   is(`${name}: the offer is seen`, [panel.state, button.checkVisibility()], ["open", true]);
-  { const b = box(button), p = box(panel); is(`${name}: under its button`, p.top >= b.bottom - 2 && p.top <= b.bottom + 12 && p.left < b.right && p.right > b.left, true); }
+  { const b = box(button), p = drawn(panel); is(`${name}: under its button`, p.top >= b.bottom - 2 && p.top <= b.bottom + 12 && p.left < b.right && p.right > b.left, true); }
   if (how == undefined || how.address) await picture(`action-panel-${name.replaceAll(" ", "-")}`);
   point(640, 600); await wait(600); is(`${name}: it stays when the pointer is elsewhere`, panel.state, "open");
   PanelMultiView.hidePopup(panel); await wait(900); if (how.address) is(`${name}: afterwards only the site again`, button.checkVisibility(), false);

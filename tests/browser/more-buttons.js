@@ -9,7 +9,7 @@ const r_ = e => e.getBoundingClientRect().width, round = n => Math.round(n * 2) 
 is("several are there, also Home", [rows.length > 5, rows.some(r => r.id == "home-button")], [true, true]);
 is("one height, one icon, one line for the words", rows.filter(r => r.height != 32 || JSON.stringify(r.icon) != "[16,16,12]" || r.middle || r.text != 40), []);
 const home = document.getElementById("home-button"), icon = home.querySelector(".toolbarbutton-icon"); is("the open Home colors its row, not a square behind its icon", [getComputedStyle(icon).backgroundColor, getComputedStyle(home).backgroundColor != "rgba(0, 0, 0, 0)"], ["rgba(0, 0, 0, 0)", true]);
-is("only as wide as its words", r_(panel) < 330, true);
+is("only as wide as its words", drawn(panel).width < 330, true);
 panel.hidePopup(); await wait(300); CUI.reset(); await wait(500);
 const field = gURLBar.querySelector("moz-input-box").menupopup; field.openPopup(gURLBar.inputField, "after_start"); await until("the menu of the address", () => field.state == "open"); await wait(300);
 is("Paste and go is written like the rest", field.querySelector("#paste-and-go").getAttribute("label"), "Paste and go"); field.hidePopup(); await wait(200);

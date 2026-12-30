@@ -81,6 +81,7 @@ var gSennit = {
       onSecurityChange: browser => browser.closest(".browserContainer")?.toggleAttribute("sennit-local", this.isLocal(browser)),
     });
     window.addEventListener("popupshowing", ({ target }) => target.localName == "menupopup" && this.tidyMenu(target));
+    this.growPanels();
     window.addEventListener("popupshowing", ({ target }) => {
       if (target.id == "tab-preview-panel" && !target.sennit) {
         target.sennit = true;
@@ -434,6 +435,21 @@ var gSennit = {
     const { left, top, width, height } = element.getBoundingClientRect();
     const [x, y] = [this.pressedAt[0] - left - width / 2, this.pressedAt[1] - top - height / 2].map(way => way * 0.04);
     return this.animate(element, [{ opacity: 0, transform: `translate(${x}px, ${y}px) scale(0.96)` }, { opacity: 1, transform: "none" }], duration, "out");
+  },
+
+  /** The same for Firefox's own panels, which have their animation in theme.css. What comes by pointing alone has no click. */
+  growPanels() {
+    const grows = panel => this.byMouse && panel.matches(':is([type="arrow"], .animatable-menupopup):not([id$="preview-panel"])');
+    window.addEventListener("popupshowing", ({ target }) => target.toggleAttribute("sennit-grow", grows(target)), true);
+    // Now it has its place, and nobody has seen it yet.
+    window.addEventListener("popuppositioned", ({ target }) => {
+      if (target.hasAttribute("sennit-grow")) {
+        target.style.transformOrigin = ""; // It starts smaller around its middle, so only the middle is where it will be.
+        const { left, top, width, height } = target.getBoundingClientRect();
+        const [x, y] = [this.pressedAt[0] - left - width / 2, this.pressedAt[1] - top - height / 2];
+        target.style.transformOrigin = `calc(50% + ${x}px) calc(50% + ${y}px)`;
+      }
+    }, true);
   },
 
   /** A whole screen, or a message. It comes up a little. */

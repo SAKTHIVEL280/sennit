@@ -1,5 +1,5 @@
 // DSN-04: with less movement nothing moves, fades last 100 ms at most, and every action still ends the same way.
-const PREF = "ui.prefersReducedMotion", { Layout } = gSennit; Services.prefs.clearUserPref(PREF); // Like Windows, which moves here.
+const PREF = "ui.prefersReducedMotion", { Layout } = gSennit; Services.prefs.clearUserPref(PREF); await wait(200); const WINDOWS = matchMedia("(prefers-reduced-motion: reduce)").matches; Services.prefs.setIntPref(PREF, 0); // Like Windows, which moves here.
 let act = "", watching = true; const moved = new Set(), long = new Set(), seen = { windows: new Set(), less: new Set() }; let mode = "windows";
 const watch = () => {
   for (const one of document.getAnimations()) {
@@ -42,5 +42,5 @@ is("it did move before", ["transform", "opacity"].every(part => seen.windows.has
 is("the fades are still there", seen.less.has("opacity"), true);
 // The choice: for every page too, with Undo, and Windows decides again afterwards
 is("pages are told", [matchMedia("(prefers-reduced-motion: reduce)").matches, Layout.get().motion], [true, "less"]);
-Layout.set({ motion: "windows" }); await wait(200); is("Windows decides", [Services.prefs.prefHasUserValue(PREF), matchMedia("(prefers-reduced-motion: reduce)").matches], [false, false]);
+Layout.set({ motion: "windows" }); await wait(200); is("Windows decides", [Services.prefs.prefHasUserValue(PREF), matchMedia("(prefers-reduced-motion: reduce)").matches], [false, WINDOWS]);
 Layout.undo(); await wait(200); is("Undo", matchMedia("(prefers-reduced-motion: reduce)").matches, true); Layout.set({ motion: "windows" }); await wait(200);

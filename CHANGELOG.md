@@ -4,7 +4,13 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ## Unreleased
 
-Nothing yet.
+Found by running every browser test in the installed Windows build:
+
+- The panels of Firefox, such as the main menu, the downloads and the site panel, open in Sennit's way: they grow from the click and only fade after a key. In Windows they slid down with a motion of their own. A question of a website is there at once.
+- The rows of every menu are as high as other controls. In Windows they were 2 pixels higher.
+- The address has the text size of the words around it, and its hint is no longer cut in a narrow column.
+- The menus that Alt brings no longer cover the top of the column.
+- The site panel begins on one line in Windows too.
 
 ## 0.1.0-alpha.2, 31 December 2026
 

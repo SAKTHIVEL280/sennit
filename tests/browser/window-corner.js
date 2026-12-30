@@ -4,7 +4,7 @@ const style = document.createElementNS("http://www.w3.org/1999/xhtml", "style");
 style.textContent = `.titlebar-buttonbox { display: flex !important; appearance: none !important; }
   .titlebar-button { display: flex !important; appearance: none !important; box-sizing: border-box; width: 46px !important; min-width: 46px !important; margin: 0 !important; border-radius: 0 !important; }
   .titlebar-button.titlebar-restore { display: none !important; }`;
-document.documentElement.append(style); document.documentElement.setAttribute("customtitlebar", "true"); document.getElementById("remote-control-box").style.display = "none"; // only there in tests
+if (AppConstants.platform == "linux") document.documentElement.append(style); document.documentElement.setAttribute("customtitlebar", "true"); document.getElementById("remote-control-box").style.display = "none"; // only there in tests
 const point = (x, y) => window.synthesizeMouseEvent("mousemove", x, y, { inputSource: MouseEvent.MOZ_SOURCE_MOUSE }, { isDOMEventSynthesized: false });
 const root = document.documentElement, box = e => e.getBoundingClientRect(), W = () => innerWidth;
 const strip = document.getElementById("TabsToolbar"), line = () => document.querySelector("#sennit-corner rect"), shown = () => !!line()?.checkVisibility();

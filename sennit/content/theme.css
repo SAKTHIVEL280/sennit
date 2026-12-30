@@ -101,6 +101,11 @@ body {
   padding-inline: calc(var(--sennit-space-2) - 2px);
 }
 
+/* Firefox makes the address a bit larger than the words around it, and more so in Windows. */
+:root[sennit] #urlbar {
+  font-size: var(--sennit-text-body);
+}
+
 #urlbar#urlbar {
   --urlbar-border-radius: var(--sennit-radius-card);
   --urlbar-background-border-radius: var(--sennit-radius-card);
@@ -182,6 +187,7 @@ body {
 }
 
 :root[sennit] {
+  font-size: var(--sennit-text-body); /* Firefox counts many places from it. Windows would give 12 px and Linux 14. */
   --page-edge: 0px;
   --page-top: calc(var(--page-edge) + var(--sennit-notice, 0px)); /* window.js measures the notices above the page. */
   --page-start: var(--sennit-space-2);
@@ -721,6 +727,11 @@ body {
     --menuitem-padding: calc((var(--sennit-control-height) - var(--sennit-line-body)) / 2) var(--sennit-space-3);
     --text-color-disabled: var(--sennit-color-text-muted);
 
+    .menu-text,
+    .menu-accel {
+      padding-block: 0; /* 1 px in Windows */
+    }
+
     :is(menu, menuitem) {
       &[_moz-menuactive]:not([disabled]) {
         background-color: var(--sennit-color-hover);
@@ -735,6 +746,8 @@ body {
 
   /* The list of a field on a page. In Windows Firefox gives it tighter rows of its own (windows/global/global.css). */
   :root[sennit] #ContentSelectDropdown > menupopup > :is(menucaption, menuitem) {
+    box-sizing: border-box;
+    min-height: var(--sennit-control-height); /* The words have the size of the page. */
     padding: var(--menuitem-padding);
 
     > .menu-text {
@@ -803,6 +816,27 @@ menuseparator[sennit-double] {
     --panel-box-shadow: var(--sennit-shadow-raised);
     --panel-box-shadow-margin: 20px;
   }
+}
+
+/* In Windows Firefox slides its panels down by 70 px. Ours grow from the click, and only fade without one (growPanels in window.js). */
+:root[sennit] :is(panel[type="arrow"], .animatable-menupopup):not([animate="false"]) {
+  transform: none;
+  transition: opacity var(--sennit-duration-fast) var(--sennit-ease-fade);
+
+  @media not (prefers-reduced-motion: reduce) {
+    &:not([animate]) {
+      transform: scale(0.96);
+    }
+
+    &[sennit-grow][animate="open"] {
+      transition: transform var(--sennit-duration-base) var(--sennit-ease-out), opacity var(--sennit-duration-base) var(--sennit-ease-out);
+    }
+  }
+}
+
+/* A question of a website is there at once, or not at all. */
+:root[sennit] #notification-popup#notification-popup {
+  transition: none;
 }
 
 /* Every menu has one size of text. Firefox gives its main menu the one of Windows, 12 px. */
@@ -1140,6 +1174,7 @@ menuseparator[sennit-double] {
     z-index: 5; /* A hidden strip waits behind it. */
     box-sizing: border-box;
     height: var(--sennit-control-height);
+    min-height: 0 !important; /* In Windows Firefox makes it as high as a bar with the address. */
   }
 
   &:not([inFullscreen]) body:has(#toolbar-menubar:not([autohide][inactive], [collapsed])) {

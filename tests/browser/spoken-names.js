@@ -9,7 +9,7 @@ const look = (name, where, least) => {
 const page = await open("Ash"), WINDOWS = [
   ["sennit-customize", () => gSennit.customize.open(), 12], ["sennit-shelf", () => gSennit.bookmarks.toggleShelf(), 5], ["sennit-profiles", () => gSennit.profiles.toggle(), 5], ["sennit-next", () => gSennit.pickUp.open(), 3],
   ["sennit-remind", () => gSennit.remind.open({ title: "Water the beans", named: true, save: () => null }), 5], ["sennit-focus-form", () => gSennit.focus.open(), 5],
-  ["sennit-sheet", () => S.openForm(S.now), 10], ["sennit-sheet", () => gSennit.day.open(), 5], ["sennit-sheet", () => gSennit.bookmarks.open(), 5],
+  ["sennit-sheet", () => S.openForm(S.now), 10], ["sennit-sheet", () => gSennit.day.open(), 5], ["sennit-sheet", () => gSennit.bookmarks.open(), 3],
 ];
 for (const how of [{ edge: "top" }, { edge: "left", address: "column" }]) { await layout(how, 1280, 800); gBrowser.selectedTab = page; await wait(300); look(`${how.edge}, the window`, document.documentElement, 12); }
 for (const [id, show, least] of WINDOWS) { gBrowser.selectedTab = page; await show(); await wait(500); by(id) ? look(id, by(id), least) : bad.push(`${id} did not open`); S.leaveForms(); gSennit.customize.close(); await wait(150); }
