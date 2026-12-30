@@ -14,7 +14,7 @@ Remove:  when Firefox lets a page decide how deep the edge is. Test: tests/windo
 +  } else if (!inResizeRegion ||
 +             (testResult == HTTOP &&
 +              point.y >= winRect.y + std::max(kResizableBorderMinSize,
-+                                              borderSize.top / 3) &&
++                                              borderSize.top.value / 3) &&
 +              mDraggableRegion.Contains(pt))) {
      // If we're in the resize region, avoid overriding that with either a
      // drag or a client result; resize takes priority over either (but not
