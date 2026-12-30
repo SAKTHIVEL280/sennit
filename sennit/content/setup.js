@@ -106,8 +106,22 @@
       this.watcher = new ResizeObserver(() => this.follow());
       this.watcher.observe(document.body);
       this.watcher.observe(gURLBar);
+      this.rise = event => event.newState == "open" && requestAnimationFrame(() => this.stayAbove());
+      gURLBar.addEventListener("beforetoggle", this.rise);
       this.draw();
       this.heading.focus({ focusVisible: false }); // Tab goes on to the answers.
+    },
+
+    /** What opens last lies on top, and Firefox opens the address field late at a start and again when it changes places. */
+    stayAbove() {
+      if (this.element) {
+        const { activeElement } = document;
+        const { scrollTop } = this.body;
+        this.element.hidePopover();
+        this.element.showPopover();
+        this.body.scrollTop = scrollTop;
+        this.element.contains(activeElement) && activeElement.focus({ preventScroll: true, focusVisible: activeElement != this.heading && undefined });
+      }
     },
 
     /** The keyboard belongs to the questions. A shortcut would change the browser behind them. */
@@ -188,6 +202,7 @@
         await gSennit.animate(picture, [{ transform: `translate(${left}px, ${top}px) scale(${width / window.innerWidth})` }, { transform: "none" }], "slow", "out")?.finished.catch(() => {});
       }
       this.watcher.disconnect();
+      gURLBar.removeEventListener("beforetoggle", this.rise);
       this.element = null;
       element.remove();
       document.body.inert = false;

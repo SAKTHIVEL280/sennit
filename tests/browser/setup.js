@@ -8,7 +8,10 @@ await wait(300);
 
 // 1 The tabs
 is("the first question has the keyboard, the browser behind it is out of reach", [title(), document.activeElement == $$("h1"), document.body.inert, key("place-top").checked, by("Back") ?? null, !!by("Skip setup")], ["Where do you want your tabs?", true, true, true, null, true]); await picture("setup-1");
-key("place-column").click(); await wait(400); is("one column, at once", [Layout.get().edge, Layout.get().address, gSennit.now.column], ["left", "column", true]); await picture("setup-1-column");
+// Firefox opens the address field late at a start, and again when it changes places. The questions stay above it, and the keyboard and what is scrolled stay too.
+const above = () => { const r = gURLBar.getBoundingClientRect(); document.body.inert = false; const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); document.body.inert = true; return !!hit?.closest("#sennit-setup"); }; // What is out of reach is never hit.
+gURLBar.hidePopover(); gURLBar.showPopover(); await wait(200); is("the address field stays behind the questions", [above(), document.activeElement == $$("h1")], [true, true]);
+key("place-column").click(); await wait(400); is("also in its other place", above(), true); is("one column, at once", [Layout.get().edge, Layout.get().address, gSennit.now.column], ["left", "column", true]); await picture("setup-1-column");
 key("place-left").click(); await wait(400); is("on the left", [Layout.get().edge, Layout.get().address], ["left", "bar"]); is("the keyboard stays on the answer", document.activeElement, key("place-left")); is("it fits", inside(), [true, true, true]); await picture("setup-1-left");
 // Shortcuts of the browser do nothing here
 const tabs = gBrowser.tabs.length; for (const k of ["t", "n", "l"]) window.synthesizeKeyEvent?.("keydown", { key: k, ctrlKey: true }); { const e = new KeyboardEvent("keydown", { key: "t", ctrlKey: true, bubbles: true, cancelable: true }); document.activeElement.dispatchEvent(e); is("Ctrl+T is held back", [e.defaultPrevented, gBrowser.tabs.length], [true, tabs]); const c = new KeyboardEvent("keydown", { key: "c", ctrlKey: true, bubbles: true, cancelable: true }); document.activeElement.dispatchEvent(c); is("copying is not", c.defaultPrevented, false); }
