@@ -33,7 +33,7 @@
 - Setup makes no network request before the person chooses something that needs one. The icons of the suggested sites ship with Sennit.
 - Which data each browser allows Sennit to copy, passwords above all, is unproven until M9.
 
-**As built, 31 December 2026.** The questions fill the browser’s own first window, and the window behind them is out of reach until the last answer. So the picture is not a drawing: it shows that window itself, smaller. Tested in Firefox for Linux, not yet in Windows. It differs from the design in these points:
+**As built, 31 December 2026.** The questions fill the browser’s own first window, and the window behind them is out of reach until the last answer. So the picture is not a drawing: it shows that window itself, smaller. Tested in Firefox for Linux and used by hand in Windows on 31 December 2026: history came from Microsoft Edge, uBlock Origin asked before it was added, the default browser opened the settings of Windows, and a second start asked nothing. Passwords and bookmarks from another browser are untested there. A site nobody has opened yet shows its drawing until its own icon is known. It differs from the design in these points:
 
 - There is no bookmarks bar any more, so the second question does not offer one. With everything in one column it asks only whether to hide the column.
 - Home always has the color of the window, so the third question does not ask about it.

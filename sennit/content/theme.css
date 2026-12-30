@@ -693,9 +693,10 @@ body {
   }
 }
 
-/* Windows would also drag the window by what stands above its free ground, because it does not ask which lies on top. */
-:root[sennit] :is(.sennit-pop, [popover]),
-:root[sennit] #urlbar::backdrop {
+/* Windows would also drag the window by what stands above its free ground, because it does not ask which lies on top.
+   The backdrop of the address field covers the whole window and is always there, so it counts only while the field is open in the middle. */
+:root[sennit] :is(.sennit-pop, [popover]:not(#sennit-setup)),
+:root[sennit][sennit-seek] #urlbar::backdrop {
   -moz-window-dragging: no-drag;
 }
 

@@ -13,7 +13,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
-- The first launch. Ten questions, one at a time, beside a small live picture of your own window that changes with every answer: tabs, hidden bars, color, another browser, daily sites, ads, search, links, default browser and a first task. Back keeps every answer, skipping keeps those already given, and it opens by itself only once. **Set up Sennit again** stands under Look in Sennit Settings and in View → Layout. Tested in Firefox for Linux, not yet in Windows. (CUS-07)
+- The first launch. Ten questions, one at a time, beside a small live picture of your own window that changes with every answer: tabs, hidden bars, color, another browser, daily sites, ads, search, links, default browser and a first task. Back keeps every answer, skipping keeps those already given, and it opens by itself only once. **Set up Sennit again** stands under Look in Sennit Settings and in View → Layout. Used by hand in Windows on 31 December 2026, with history from Microsoft Edge, uBlock Origin and the default browser. (CUS-07)
 - The menu of a card closes when Edit Home closes, also when the keyboard goes to another Space. It stayed open over Home. (HOM-05)
 - With several tabs chosen, their menu says “Add to Essentials” like that of a single tab, and one Undo takes all of them back. (SPC-05)
 - After “Pick up here” saved several tabs, a small list asks which of them to close. Tabs with unsent text, sound or running work are not ticked, and Undo opens the closed ones again. Used by hand in Windows on 31 December 2026. (PUH-04)
@@ -27,6 +27,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - Among the tabs, Windows no longer draws its picture of the page over the words that say what letting go will do. It comes back when the pointer leaves them. (SPC-05)
 - While there are no Essentials yet, the area for the first one is as large as it will be and covers no words. It lay over the name of the Space, under the dragged tab, and said the same twice. (SPC-05)
 - A tab goes to the place among the Essentials where you let it go, and out of them to the place in the list. A line shows that place, the dragged tab no longer covers the Essentials, and it settles from the pointer. Before, it always became the last one, or the first in the list, at once. (SPC-05)
+- With the address in the bar the window can be moved by its upper edge again. Since 26 December, also in 0.1.0-alpha.1, an invisible layer of the address field covered the whole window and held it in place. (LAY-10)
 - The frame above the page moves the window also when it is not maximized. All of it resized the window before, and with a long list of tabs nothing was left to move it by. Tested in Windows. (LAY-10)
 - A click on the tab in front leads back to its page from Your day, Bookmarks, Your data and New Space. (TIM-04)
 - The week in Your day shows every day and date also beside a wide tab column, and its buttons stay together. (TIM-04)

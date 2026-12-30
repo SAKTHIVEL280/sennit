@@ -22,7 +22,7 @@ $cases = @{
 }
 foreach ($case in $cases.Keys) {
   $layout, $x, $y = $cases[$case]; $folder = "$env:TEMP\buttons-$(Get-Random)"; New-Item -ItemType Directory $folder | Out-Null
-  Set-Content "$folder\user.js" "user_pref(`"sennit.layout`", $(ConvertTo-Json $layout));", 'user_pref("sennit.corner.told", true);', 'user_pref("browser.aboutwelcome.enabled", false);', 'user_pref("termsofuse.bypassNotification", true);' -Encoding ascii
+  Set-Content "$folder\user.js" "user_pref(`"sennit.layout`", $(ConvertTo-Json $layout));", 'user_pref("sennit.corner.told", true);', 'user_pref("sennit.setup.asked", true);', 'user_pref("browser.aboutwelcome.enabled", false);', 'user_pref("termsofuse.bypassNotification", true);' -Encoding ascii
   $before = @(Get-Process $name -ErrorAction SilentlyContinue | ForEach-Object Id)
   (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1 # Another window on top would get the pointer.
   Start-Process $Exe "--no-remote --profile `"$folder`"" -WindowStyle Maximized; Start-Sleep 9
@@ -44,6 +44,25 @@ foreach ($case in $cases.Keys) {
     foreach ($n in 1..10) { [Hit]::SetCursorPos($x + 8 * $n, $y + 6 * $n) | Out-Null; Start-Sleep -Milliseconds 30 }; [Hit]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep 1
     $now = New-Object Hit+Box; [Hit]::GetWindowRect($window, [ref]$now) | Out-Null
     Is "$case`: restored, pulling the frame moves it and keeps its size" "$($now.Left - $box.Left) $($now.Top - $box.Top) $(($now.Bottom - $now.Top) - ($box.Bottom - $box.Top))" '80 60 0'
+  }
+  Stop-Process -Id $process.Id -Force; Start-Sleep 1; Remove-Item $folder -Recurse -Force -ErrorAction SilentlyContinue
+}
+# A real pull at the free part of the upper edge, with the address in the bar and in the first launch, where a popover covers the whole window.
+foreach ($case in @('tabs on top', '{"edge":"top"}', 'true', 0.6, 20), @('tabs on the left', '{"edge":"left"}', 'true', 0.35, 20), @('first launch', '{"edge":"top"}', 'false', 0.6, 24)) {
+  $name2, $layout, $asked, $part, $down = $case; $folder = "$env:TEMP\buttons-$(Get-Random)"; New-Item -ItemType Directory $folder | Out-Null
+  Set-Content "$folder\user.js" "user_pref(`"sennit.layout`", $(ConvertTo-Json $layout));", 'user_pref("sennit.corner.told", true);', "user_pref(`"sennit.setup.asked`", $asked);", 'user_pref("browser.aboutwelcome.enabled", false);', 'user_pref("termsofuse.bypassNotification", true);' -Encoding ascii
+  $before = @(Get-Process $name -ErrorAction SilentlyContinue | ForEach-Object Id); (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1
+  Start-Process $Exe "--no-remote --profile `"$folder`""; Start-Sleep 9
+  $process = Get-Process $name | Where-Object { $_.MainWindowHandle -ne 0 -and $_.Id -notin $before } | Select-Object -First 1; $window = $process.MainWindowHandle
+  [Hit]::ShowWindow($window, 9) | Out-Null; [Hit]::MoveWindow($window, 60, 60, 1200, 700, $true) | Out-Null; [Hit]::SetForegroundWindow($window) | Out-Null; Start-Sleep 2
+  $box = New-Object Hit+Box; [Hit]::GetWindowRect($window, [ref]$box) | Out-Null; $y = $box.Top + $down
+  # The free ground is where nothing can be clicked, so look for it from there to the right.
+  $x = 0..40 | ForEach-Object { [int]($box.Left + 1200 * $part + 8 * $_) } | Where-Object { (At $_ $y) -eq 2 } | Select-Object -First 1
+  Is "$name2`: free ground at the upper edge moves the window" ([bool]$x) True
+  if ($x) {
+    [Hit]::SetCursorPos($x, $y) | Out-Null; Start-Sleep -Milliseconds 300; [Hit]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep -Milliseconds 200
+    foreach ($n in 1..10) { [Hit]::SetCursorPos($x + 8 * $n, $y + 6 * $n) | Out-Null; Start-Sleep -Milliseconds 30 }; [Hit]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero); Start-Sleep 1
+    $now = New-Object Hit+Box; [Hit]::GetWindowRect($window, [ref]$now) | Out-Null; Is "$name2`: a pull moves it" "$($now.Left - $box.Left) $($now.Top - $box.Top)" '80 60'
   }
   Stop-Process -Id $process.Id -Force; Start-Sleep 1; Remove-Item $folder -Recurse -Force -ErrorAction SilentlyContinue
 }
