@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Sennit: three designs for split view</title>
+<!-- FOC-04, three designs for the owner to choose from (docs/beta.md). Works without a network. The colors come from sennit/modules/Color.sys.mjs, most drawings from Tabler. Pages, names and prices are invented. -->
+<link rel="stylesheet" href="tokens.css">
+<style>
+@font-face { font-family: "Hanken Grotesk"; font-weight: 500; src: url("../sennit/content/hanken-grotesk-medium.woff2") format("woff2"); }
+* { box-sizing: border-box; margin: 0; }
+body { height: 100vh; display: grid; grid-template-rows: auto minmax(0, 1fr); font: var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui); color: var(--sennit-color-text); background: var(--sennit-color-frame); user-select: none; }
+button { font: inherit; color: inherit; appearance: none; border: 0; background: none; padding: 0; text-align: start; cursor: default; }
+:focus-visible { outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring); outline-offset: 2px; }
+svg { flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+b { font-weight: var(--sennit-weight-strong); }
+.note { color: var(--sennit-color-text-muted); font-size: var(--sennit-text-small); line-height: var(--sennit-line-small); }
+.cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+/* Above the window: the choice, not part of the design */
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 16px; background: var(--sennit-color-surface); }
+.top p { flex: 1; min-width: 320px; text-align: end; color: var(--sennit-color-text-muted); }
+.set { display: flex; gap: 4px; }
+.set button { height: 32px; white-space: nowrap; padding: 0 12px; border-radius: 8px; }
+.set button:hover { background: var(--sennit-color-hover); }
+.set [aria-pressed="true"] { background: var(--sennit-color-text); color: var(--sennit-color-surface); }
+
+/* The window */
+.win { position: relative; min-height: 0; display: grid; grid-template: "col bar" 44px "col page" minmax(0, 1fr) / 248px minmax(0, 1fr); background: var(--sennit-color-frame); }
+.col { grid-area: col; min-height: 0; display: flex; flex-direction: column; gap: 2px; padding: 8px; }
+.col > .name { font-weight: var(--sennit-weight-strong); padding: 6px 8px; }
+.tab { display: flex; align-items: center; gap: 12px; height: 36px; padding: 0 8px; border-radius: 8px; width: 100%; touch-action: none; }
+.tab:hover { background: var(--sennit-color-frame-hover); }
+.tab i, .tag i { flex: none; width: 16px; height: 16px; border-radius: 4px; background: var(--c); }
+.tab.on { background: var(--sennit-color-selected); box-shadow: var(--sennit-shadow-soft); font-weight: var(--sennit-weight-strong); }
+.twin { display: flex; gap: 2px; padding: 2px; border-radius: 10px; background: var(--sennit-color-sink); }
+.twin .tab { flex: 1; min-width: 0; height: 32px; gap: 8px; }
+.twin.many .cut { display: none; } .twin.many .tab { justify-content: center; }
+.bar { grid-area: bar; display: flex; align-items: center; gap: 4px; padding: 6px 8px 6px 0; }
+.icon { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 8px; }
+.icon:hover { background: var(--sennit-color-frame-hover); }
+.icon[disabled] { color: var(--sennit-color-text-muted); opacity: 0.5; background: none; }
+.field { flex: 1; min-width: 0; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-radius: 8px; background: var(--sennit-color-surface); box-shadow: var(--sennit-shadow-soft); }
+
+/* The pages, 8 px apart like everything in the frame */
+.page { grid-area: page; position: relative; min-height: 0; margin: 0 8px 8px 0; display: grid; gap: 8px; }
+.pane { position: relative; min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr); border-radius: 14px; }
+.site { min-width: 0; min-height: 0; overflow: auto; scrollbar-width: thin; background: #fff; color: #1c1c1c; padding: 40px clamp(24px, 9%, 64px); border-radius: 14px; }
+.site h1 { font: 600 28px/36px Georgia, serif; text-wrap: balance; }
+.site p { font: 16px/26px Georgia, serif; max-width: 60ch; margin: 16px 0 0; text-wrap: pretty; }
+/* The page the address belongs to: a line in the color of the Space inside the gap, so nothing of the page is covered */
+.many .pane.on::after { content: ""; position: absolute; inset: -3px; border: 2px solid var(--sennit-color-action); border-radius: 17px; pointer-events: none; }
+.split { position: absolute; z-index: 2; touch-action: none; border-radius: 4px; }
+.split::after { content: ""; position: absolute; inset: 0; margin: auto; border-radius: 2px; background: var(--sennit-color-control-border); opacity: 0; transition: opacity var(--sennit-duration-fast) var(--sennit-ease-fade); }
+.split:is(:hover, :focus-visible, .held)::after { opacity: 1; }
+.split.x { width: 8px; top: 0; bottom: 0; cursor: ew-resize; } .split.x::after { width: 4px; height: 48px; }
+.split.y { height: 8px; left: 0; right: 0; cursor: ns-resize; } .split.y::after { width: 48px; height: 4px; }
+
+/* What a page in a split can do: hold and move it, change its place, stand alone, close */
+.tools { display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 12px; background: var(--sennit-color-surface); box-shadow: var(--sennit-shadow-raised); }
+.tools .icon:hover, .tag .icon:hover { background: var(--sennit-color-hover); }
+.hold { cursor: grab; touch-action: none; }
+
+/* 1 On the page: the tools come when the pointer reaches the top of a page, as in Zen */
+.d1 .tools { position: absolute; z-index: 3; top: 8px; left: 50%; transform: translateX(-50%); opacity: 0; transition: opacity var(--sennit-duration-fast) var(--sennit-ease-fade); }
+.d1 .reach { position: absolute; z-index: 1; inset: 0 0 auto; height: 56px; pointer-events: none; }
+.d1 .pane.near .tools, .d1 .tools:focus-within { opacity: 1; }
+.d1 .pane:not(.near) .tools:not(:focus-within) { pointer-events: none; }
+
+/* 2 Name above each page: always there */
+.d2.many .pane { grid-template-rows: 36px minmax(0, 1fr); background: var(--sennit-color-surface); }
+.tag { display: flex; align-items: center; gap: 8px; padding: 0 2px 0 12px; min-width: 0; }
+.tag .cut { flex: 1; } .on > .tag .cut { font-weight: var(--sennit-weight-strong); }
+.d2.many .site { border-radius: 0 0 14px 14px; }
+
+/* 3 A small map in the tab column */
+.map { display: grid; gap: 8px; padding: 8px; border-radius: 14px; background: var(--sennit-color-surface); box-shadow: var(--sennit-shadow-soft); }
+.map .plan { display: grid; gap: 4px; height: 96px; }
+.map .plan button { display: grid; place-items: center; align-content: center; gap: 4px; min-width: 0; padding: 4px; border-radius: 8px; background: var(--sennit-color-sink); touch-action: none; }
+.map .plan button:hover { background: var(--sennit-color-sink-hover); }
+.map .plan button.on { background: var(--sennit-color-action-soft); box-shadow: inset 0 0 0 2px var(--sennit-color-action); }
+.map .plan i { width: 16px; height: 16px; border-radius: 4px; background: var(--c); }
+.map .plan .note { max-width: 100%; }
+.map .row { display: flex; justify-content: space-between; }
+.map .icon:hover { background: var(--sennit-color-hover); }
+
+/* A question of a page. It opens only for the page the address belongs to. */
+.ask { position: absolute; z-index: 5; top: 44px; left: 372px; width: 320px; display: grid; gap: 16px; padding: 16px; border-radius: 14px; background: var(--sennit-color-surface); box-shadow: var(--sennit-shadow-raised); }
+.acts { display: flex; gap: 8px; }
+.act { flex: none; height: 32px; padding: 0 16px; border-radius: 8px; background: var(--sennit-color-sink); font-weight: var(--sennit-weight-strong); }
+.act:hover { background: var(--sennit-color-sink-hover); }
+.act.main { background: var(--sennit-color-action); color: var(--sennit-color-on-action); }
+.waits { position: absolute; z-index: 2; bottom: 12px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 24px); display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 16px 0 12px; border-radius: 10px; background: var(--sennit-color-surface); color: var(--sennit-color-text); box-shadow: var(--sennit-shadow-raised); }
+.waits:hover { background: var(--sennit-color-hover); }
+
+/* Dragging a tab: the area it will get, and the tab in the hand */
+.land { position: absolute; z-index: 4; border-radius: 14px; background: color-mix(in srgb, var(--sennit-color-action) 24%, transparent); border: 2px solid var(--sennit-color-action); display: grid; place-items: center; pointer-events: none; transition: inset var(--sennit-duration-base) var(--sennit-ease-out); }
+.land.no { background: none; border-color: transparent; align-items: start; padding-top: 16px; }
+.land span, .carried { padding: 8px 12px; border-radius: 8px; background: var(--sennit-color-surface); color: var(--sennit-color-text); box-shadow: var(--sennit-shadow-raised); }
+.carried { position: fixed; z-index: 9; top: 0; left: 0; pointer-events: none; display: flex; gap: 8px; align-items: center; }
+.carried i { width: 16px; height: 16px; border-radius: 4px; background: var(--c); }
+@media (prefers-reduced-motion: reduce) { .land { transition: none; } }
+@media (width < 1000px) { .win { grid-template-columns: 208px minmax(0, 1fr); } .ask { left: 216px; } }
+@media (forced-colors: active) { .many .pane.on::after, .map .plan button.on { border-color: Highlight; outline: 2px solid Highlight; } .tools, .ask, .waits, .map, .field, .tab.on { border: 1px solid CanvasText; } }
+</style>
+<body>
+<script>
+"use strict";
+const LOOKS = [{"frame": "rgb(220 230 242)", "surface": "rgb(245 247 251)", "selected": "rgb(245 247 251)", "hover": "rgb(225 228 231)", "frame-hover": "rgb(203 212 223)", "text": "rgb(25 33 31)", "text-muted": "rgb(81 90 92)", "divider": "rgb(185 194 204)", "control-border": "rgb(107 116 120)", "action": "rgb(37 96 176)", "on-action": "rgb(255 255 255)", "action-soft": "rgb(211 223 239)", "raised": "rgb(252 253 254)", "focus-ring": "rgb(37 96 176)", "danger": "rgb(163 38 27)", "sink": "rgb(25 33 31 / 0.07)", "sink-hover": "rgb(25 33 31 / 0.13)", "veil-home": "rgb(255 255 255 / 0.32)", "surface-home": "rgb(245 247 251)"}, {"frame": "rgb(24 37 49)", "surface": "rgb(43 55 66)", "selected": "rgb(43 55 66)", "hover": "rgb(62 73 83)", "frame-hover": "rgb(45 57 68)", "text": "rgb(255 255 255)", "text-muted": "rgb(179 183 187)", "divider": "rgb(66 76 86)", "control-border": "rgb(146 152 157)", "action": "rgb(129 163 209)", "on-action": "rgb(25 33 31)", "action-soft": "rgb(57 72 89)", "raised": "rgb(81 91 100)", "focus-ring": "rgb(129 163 209)", "danger": "rgb(255 159 146)", "sink": "rgb(255 255 255 / 0.07)", "sink-hover": "rgb(255 255 255 / 0.13)", "veil-home": "rgb(0 0 0 / 0.19)", "surface-home": "rgb(43 55 66)"}];
+const ICONS = {"x": "<path d=\"M18 6l-12 12\"/><path d=\"M6 6l12 12\"/>", "layout-columns": "<path d=\"M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12\"/><path d=\"M12 4l0 16\"/>", "layout-grid": "<path d=\"M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\"/><path d=\"M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\"/><path d=\"M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\"/><path d=\"M14 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4\"/>", "lock": "<path d=\"M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6\"/><path d=\"M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0\"/><path d=\"M8 11v-4a4 4 0 1 1 8 0v4\"/>", "arrow-left": "<path d=\"M5 12l14 0\"/><path d=\"M5 12l6 6\"/><path d=\"M5 12l6 -6\"/>", "arrow-right": "<path d=\"M5 12l14 0\"/><path d=\"M13 18l6 -6\"/><path d=\"M13 6l6 6\"/>", "refresh": "<path d=\"M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4\"/><path d=\"M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4\"/>", "layout-rows": "<path d=\"M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12\"/><path d=\"M4 12h16\"/>", "maximize": "<path d=\"M4 9v-3a2 2 0 0 1 2 -2h3\"/><path d=\"M15 4h3a2 2 0 0 1 2 2v3\"/><path d=\"M20 15v3a2 2 0 0 1 -2 2h-3\"/><path d=\"M9 20h-3a2 2 0 0 1 -2 -2v-3\"/>", "grip": "<path d=\"M6 9h.01\" stroke-width=\"2.5\"/><path d=\"M12 9h.01\" stroke-width=\"2.5\"/><path d=\"M18 9h.01\" stroke-width=\"2.5\"/><path d=\"M6 15h.01\" stroke-width=\"2.5\"/><path d=\"M12 15h.01\" stroke-width=\"2.5\"/><path d=\"M18 15h.01\" stroke-width=\"2.5\"/>", "pin": "<circle cx=\"12\" cy=\"11\" r=\"3\"/><path d=\"M17.7 16.7l-4.3 4.2a2 2 0 0 1 -2.8 0l-4.3 -4.2a8 8 0 1 1 11.4 0z\"/>"};
+const asked = new URLSearchParams(location.search);
+const TABS = [
+  ["Birch hut", "teal", "birchhut.example/prices", "One room under the birches, with a stove and a porch that gets the evening sun. Dogs sleep inside. One night costs 82."],
+  ["Lakeside hut", "blue", "lakeside.example/hut", "Two small rooms by the water. The boat belongs to the house and may be used until dusk. One night costs 91."],
+  ["Train times", "orange", "rails.example/timetable", "Four trains a day stop at the lake. The last one back leaves at 20:12 and waits for the bus from the village."],
+  ["Map of the lake", "leaf", "maps.example/lake", "The path around the water is eleven kilometers long. Dogs must be on a lead between April and July."],
+  ["Packing list", "violet", "notes.example/packing", "Lamp, matches, two blankets, the red pot, dog food for five days, and the key that opens the boat shed."],
+];
+if (asked.get("long")) TABS[1][0] = "bartholomew.fitzgerald@northwind-industries-holdings.example.com";
+const count = Math.min(4, Math.max(1, +(asked.get("n") ?? 2)));
+const state = { design: +(asked.get("d") ?? 1), dark: asked.get("dark") == "1", panes: [0, 1, 2, 3].slice(0, count), active: 0, way: asked.get("way") ?? "columns", front: null, closed: [], ask: asked.has("ask") ? +asked.get("ask") : null, x: 50, y: 50, near: asked.get("near") ? +asked.get("near") - 1 : null };
+
+const h = (tag, attributes = {}, ...children) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attributes)) if (k.startsWith("on")) e[k] = v; else if (v !== false && v != null) e.setAttribute(k, v === true ? "" : v); e.append(...children.flat(2).filter(c => c != null && c !== false)); return e; };
+const icon = (name, size = 16) => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", width: size, height: size, "aria-hidden": "true" })) s.setAttribute(k, v); s.innerHTML = ICONS[name]; return s; };
+const button = (name, label, run, more = {}) => h("button", { class: "icon", type: "button", title: label, "aria-label": label, onclick: run, ...more }, icon(name));
+const color = tab => `--c: var(--sennit-mark-${TABS[tab][1]})`;
+const set = change => { Object.assign(state, change); draw(); };
+const seen = () => state.front == null ? state.panes : [state.front];
+const many = () => seen().length > 1;
+
+// What can be done
+const show = tab => { const at = state.panes.indexOf(tab); at >= 0 ? set({ active: at, front: null }) : set({ front: tab }); };
+const close = at => { state.closed.push(state.panes[at]); const panes = state.panes.toSpliced(at, 1); set({ panes, active: Math.min(state.active > at ? state.active - 1 : state.active, panes.length - 1), ask: null }); };
+const alone = at => set({ panes: [state.panes[at]], active: 0, ask: null });
+const swap = (from, to) => { const panes = [...state.panes]; [panes[from], panes[to]] = [panes[to], panes[from]]; set({ panes, active: to }); };
+const add = (tab, at, way) => { if (state.front != null) Object.assign(state, { panes: [state.front], front: null }); const old = state.panes.indexOf(tab); const panes = state.panes.filter(p => p != tab); const place = old >= 0 && old < at ? at - 1 : at; panes.splice(place, 0, tab); set({ panes, active: place, way, x: 50, y: 50 }); };
+const WAYS = [["columns", "layout-columns", "Side by side"], ["rows", "layout-rows", "One above the other"], ["grid", "layout-grid", "Grid"]];
+const nextWay = () => { const ways = WAYS.filter(([w]) => state.panes.length > 2 || w != "grid"); return ways[(ways.findIndex(([w]) => w == state.way) + 1) % ways.length]; };
+
+// Where the pages stand. Only the first line between them can be pulled in this drawing.
+function plan(n = seen().length) {
+  const { x, y } = state, way = n == 2 && state.way == "grid" ? "columns" : state.way;
+  const two = v => `minmax(0, ${v}fr) minmax(0, ${100 - v}fr)`, even = `repeat(${n}, minmax(0, 1fr))`;
+  if (n == 1) return { columns: "minmax(0, 1fr)", rows: "minmax(0, 1fr)", areas: '"a"' };
+  if (way == "columns") return { columns: n == 2 ? two(x) : even, rows: "minmax(0, 1fr)", areas: `"${"abcd".slice(0, n).split("").join(" ")}"`, pull: n == 2 && "x" };
+  if (way == "rows") return { columns: "minmax(0, 1fr)", rows: n == 2 ? two(y) : even, areas: "abcd".slice(0, n).split("").map(a => `"${a}"`).join(" "), pull: n == 2 && "y" };
+  return { columns: two(x), rows: two(y), areas: n == 3 ? '"a b" "a c"' : '"a b" "c d"', pull: "x" };
+}
+const laid = p => `grid-template-columns: ${p.columns}; grid-template-rows: ${p.rows}; grid-template-areas: ${p.areas}`;
+
+function tools(at) {
+  const [way, drawing, label] = nextWay();
+  return h("div", { class: "tools", role: "toolbar", "aria-label": TABS[state.panes[at]][0] },
+    button("grip", "Drag to another place", null, { class: "icon hold", "data-hold": state.panes[at] }),
+    button(drawing, label, () => set({ way })),
+    button("maximize", "Show alone", () => alone(at)),
+    button("x", "Close", () => close(at)));
+}
+function pane(tab, at) {
+  const on = state.front != null || at == state.active, [name, , , text] = TABS[tab];
+  return h("section", { class: `pane${on ? " on" : ""}${state.near == at ? " near" : ""}`, "data-at": at, style: `grid-area: ${"abcd"[at]}`, "aria-label": name, onpointerdown: event => { if (!on && !event.target.closest("button")) set({ active: at, near: at }); } },
+    many() && state.design == 2 && h("header", { class: "tag hold", "data-hold": tab, style: color(tab) }, h("i"), h("span", { class: "cut" }, name), button("maximize", "Show alone", () => alone(at)), button("x", "Close", () => close(at))),
+    h("article", { class: "site" }, h("h1", {}, name), h("p", {}, text), h("p", {}, "Prices and times are for next summer. The page was changed last week.")),
+    many() && state.design == 1 && tools(at),
+    state.front == null && state.ask == at && !on && h("button", { class: "waits", type: "button", onclick: () => set({ active: at }) }, icon("pin"), h("span", { class: "cut" }, "Asks for your location")));
+}
+function column() {
+  const row = tab => h("button", { class: `tab${(state.front ?? state.panes[state.active]) == tab ? " on" : ""}`, type: "button", "data-hold": tab, style: color(tab), title: TABS[tab][0], onclick: () => show(tab) }, h("i"), h("span", { class: "cut" }, TABS[tab][0]));
+  const pair = state.design == 3
+    ? h("div", { class: "map" }, h("div", { class: "plan", style: laid(plan(state.panes.length)) }, state.panes.map((tab, at) => h("button", { type: "button", class: state.front == null && at == state.active ? "on" : "", "data-hold": tab, style: `${color(tab)}; grid-area: ${"abcd"[at]}`, title: TABS[tab][0], onclick: () => set({ active: at, front: null }) }, h("i"), state.panes.length < 3 && h("span", { class: "note cut" }, TABS[tab][0])))),
+        h("div", { class: "row" }, button(nextWay()[1], nextWay()[2], () => set({ way: nextWay()[0] })), button("maximize", "Show alone", () => alone(state.active)), button("x", "Close", () => close(state.active))))
+    : h("div", { class: `twin${state.panes.length > 2 ? " many" : ""}` }, state.panes.map(row));
+  let placed = false;
+  return h("nav", { class: "col" }, h("div", { class: "name" }, "Holiday"), TABS.map((_, tab) => state.closed.includes(tab) ? null : state.panes.length < 2 || !state.panes.includes(tab) ? row(tab) : placed ? null : (placed = true, pair)));
+}
+function draw() {
+  const focus = document.activeElement?.title, look = LOOKS[state.dark ? 1 : 0], p = plan(), tab = TABS[state.front ?? state.panes[state.active]];
+  for (const [name, value] of Object.entries(look)) document.documentElement.style.setProperty(`--sennit-color-${name}`, value);
+  document.documentElement.style.colorScheme = state.dark ? "dark" : "light";
+  const pick = (name, value, text) => h("button", { type: "button", "aria-pressed": String(state[name] == value), onclick: () => set({ [name]: value }) }, text);
+  document.body.replaceChildren(
+    h("div", { class: "top" },
+      h("div", { class: "set", role: "group", "aria-label": "Design" }, pick("design", 1, "1 On the page"), pick("design", 2, "2 Names above"), pick("design", 3, "3 Map in the column")),
+      h("div", { class: "set", role: "group", "aria-label": "Pages" }, [2, 3, 4].map(n => h("button", { type: "button", "aria-pressed": String(state.panes.length == n), onclick: () => set({ panes: [0, 1, 2, 3].slice(0, n), active: 0, front: null, closed: [], way: n > 2 ? "grid" : "columns", ask: null }) }, `${n} pages`))),
+      h("div", { class: "set" }, h("button", { type: "button", "aria-pressed": String(state.ask != null), onclick: () => set({ ask: state.ask == null ? (state.active + 1) % state.panes.length : null }) }, "A page asks"), pick("dark", !state.dark, state.dark ? "Light" : "Dark")),
+      h("p", {}, "Drag a tab from the column onto the page. Drag the line between two pages.")),
+    h("div", { class: `win d${state.design}${many() ? " many" : ""}` }, column(),
+      h("div", { class: "bar" }, button("arrow-left", "Back"), button("arrow-right", "Forward", null, { disabled: true }), button("refresh", "Reload"), h("div", { class: "field" }, icon("lock"), h("span", { class: "cut" }, tab[2]))),
+      state.ask != null && state.front == null && state.ask == state.active && h("div", { class: "ask", role: "alertdialog", "aria-label": "Question of a page" }, h("p", {}, h("b", {}, tab[2].split("/")[0]), " asks for your location."), h("div", { class: "acts" }, h("button", { class: "act main", type: "button", onclick: () => set({ ask: null }) }, "Allow"), h("button", { class: "act", type: "button", onclick: () => set({ ask: null }) }, "Not now"))),
+      h("main", { class: "page", style: laid(p) }, seen().map(pane), p.pull && h("div", { class: `split ${p.pull}`, role: "separator", tabindex: 0, "aria-label": "Width of the pages", "aria-valuenow": Math.round(state[p.pull]), style: `${p.pull == "x" ? "left" : "top"}: calc(${state[p.pull]}% - ${(state[p.pull] / 100) * 8}px)`, onkeydown: event => { const by = { ArrowLeft: -2, ArrowUp: -2, ArrowRight: 2, ArrowDown: 2 }[event.key]; if (by) set({ [p.pull]: Math.min(80, Math.max(20, state[p.pull] + by)) }); } }))));
+  if (focus) [...document.querySelectorAll("[title]")].find(e => e.title == focus)?.focus({ preventScroll: true, focusVisible: false });
+}
+
+// Pulling the line, dragging a tab or a page
+const inside = (event, box) => event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+/** The half of a page under the pointer. Beside the first page all four sides count, later a page takes its place before or after. */
+function landing(event, tab) {
+  const page = document.querySelector(".page").getBoundingClientRect();
+  if (!inside(event, page)) return null;
+  const now = seen(), rest = now.filter(p => p != tab);
+  if (!rest.length || rest.length > 3) return rest.length ? { full: true, box: page, page } : null;
+  const under = [...document.querySelectorAll(".pane")].find(e => inside(event, e.getBoundingClientRect()));
+  if (!under || now[+under.dataset.at] == tab) return null;
+  const box = under.getBoundingClientRect(), x = (event.clientX - box.left) / box.width, y = (event.clientY - box.top) / box.height, at = +under.dataset.at;
+  const sideways = now.length > 1 && state.way != "grid" ? state.way == "columns" : Math.abs(x - 0.5) > Math.abs(y - 0.5);
+  const after = (sideways ? x : y) > 0.5;
+  const half = { left: box.left + (sideways && after ? box.width / 2 : 0), top: box.top + (!sideways && after ? box.height / 2 : 0), width: box.width / (sideways ? 2 : 1), height: box.height / (sideways ? 1 : 2) };
+  return { box: half, page, at: at + (after ? 1 : 0), way: rest.length > 1 ? (state.way == "columns" || state.way == "rows" ? (rest.length > 2 ? "grid" : state.way) : "grid") : sideways ? "columns" : "rows" };
+}
+addEventListener("pointerdown", down => {
+  if (down.button) return;
+  const line = down.target.closest(".split"), hold = down.target.closest("[data-hold]");
+  if (line) {
+    const axis = line.classList.contains("x") ? "x" : "y";
+    const move = event => { const page = document.querySelector(".page").getBoundingClientRect(); set({ [axis]: Math.min(80, Math.max(20, axis == "x" ? ((event.clientX - page.left) / page.width) * 100 : ((event.clientY - page.top) / page.height) * 100)) }); document.querySelector(".split")?.classList.add("held"); };
+    const up = () => { removeEventListener("pointermove", move); draw(); };
+    addEventListener("pointermove", move); addEventListener("pointerup", up, { once: true }); down.preventDefault();
+  } else if (hold && !down.target.closest(".tag .icon")) {
+    const tab = +hold.dataset.hold; let carried, land, to;
+    const move = event => {
+      if (!carried && Math.hypot(event.clientX - down.clientX, event.clientY - down.clientY) < 6) return;
+      if (!carried) document.body.append(carried = h("div", { class: "carried", style: color(tab) }, h("i"), h("span", { class: "cut" }, TABS[tab][0].slice(0, 32))));
+      carried.style.transform = `translate(${event.clientX + 12}px, ${event.clientY + 12}px)`;
+      to = landing(event, tab);
+      if (!to) { land?.remove(); land = null; return; }
+      if (!land) document.querySelector(".page").append(land = h("div", { class: "land" }, h("span")));
+      land.classList.toggle("no", !!to.full);
+      land.firstChild.textContent = to.full ? "Four pages at most" : to.way == "rows" ? "Show above or below" : "Show beside it";
+      land.style.inset = `${to.box.top - to.page.top}px ${to.page.right - to.box.left - to.box.width}px ${to.page.bottom - to.box.top - to.box.height}px ${to.box.left - to.page.left}px`;
+    };
+    const end = event => {
+      removeEventListener("pointermove", move); removeEventListener("pointerup", end); removeEventListener("pointercancel", end); removeEventListener("keydown", stop);
+      if (carried) { const eat = click => { click.stopPropagation(); click.preventDefault(); }; addEventListener("click", eat, true); setTimeout(() => removeEventListener("click", eat, true)); } // Letting go is no click.
+      carried?.remove(); land?.remove();
+      if (event.type == "pointerup" && carried && to && !to.full) add(tab, to.at, to.way);
+    };
+    const stop = event => event.key == "Escape" && end(event);
+    addEventListener("pointermove", move); addEventListener("pointerup", end); addEventListener("pointercancel", end); addEventListener("keydown", stop);
+  }
+});
+addEventListener("pointermove", event => {
+  if (state.design != 1 || event.buttons) return;
+  for (const e of document.querySelectorAll(".pane")) { const box = e.getBoundingClientRect(); e.classList.toggle("near", inside(event, box) && event.clientY < box.top + 64); }
+});
+draw();
+</script>
+</body>
+</html>
