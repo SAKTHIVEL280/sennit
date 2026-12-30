@@ -4,6 +4,12 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ## Unreleased
 
+Nothing yet.
+
+## 0.1.0-alpha.2, 31 December 2026
+
+Tag `v0.1.0-alpha.2`. It replaces 0.1.0-alpha.1, whose window could not be moved by its upper edge with the address in the bar.
+
 ### Changed
 
 - After a start the tabs you used last load ahead, so a click shows them at once: five with 16 GB of memory, two with 8 GB, none on battery. **Load recent tabs ahead** in Sennit Settings turns it off. In Windows a click on five such tabs showed the page after 11 to 30 ms, and after 13 to 966 ms without it. (DLY-08)
@@ -17,7 +23,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - The menu of a card closes when Edit Home closes, also when the keyboard goes to another Space. It stayed open over Home. (HOM-05)
 - With several tabs chosen, their menu says “Add to Essentials” like that of a single tab, and one Undo takes all of them back. (SPC-05)
 - After “Pick up here” saved several tabs, a small list asks which of them to close. Tabs with unsent text, sound or running work are not ticked, and Undo opens the closed ones again. Used by hand in Windows on 31 December 2026. (PUH-04)
-- Lengths with a name for the timer, such as “Tea, 4 min”, made in the options of its card in Edit Home. While it runs, the tab column shows its name and what is left. Tested in Firefox for Linux. (TIM-01)
+- Lengths with a name for the timer, such as “Tea, 4 min”, made in the options of its card in Edit Home. While it runs, the tab column shows its name and what is left. Used by hand in Windows on 31 December 2026. (TIM-01)
 - **Full** under Movement: Sennit moves even when Windows shows no animations. A note offers it once, and smooth scrolling and websites follow it. (DSN-04)
 - What a click opens grows from that place, screens such as New Space come up as they appear, and so do the sections of the settings. Before, they only faded for a tenth of a second or changed at once. A message fades out too. (DSN-03)
 
@@ -27,7 +33,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - Among the tabs, Windows no longer draws its picture of the page over the words that say what letting go will do. It comes back when the pointer leaves them. (SPC-05)
 - While there are no Essentials yet, the area for the first one is as large as it will be and covers no words. It lay over the name of the Space, under the dragged tab, and said the same twice. (SPC-05)
 - A tab goes to the place among the Essentials where you let it go, and out of them to the place in the list. A line shows that place, the dragged tab no longer covers the Essentials, and it settles from the pointer. Before, it always became the last one, or the first in the list, at once. (SPC-05)
-- With the address in the bar the window can be moved by its upper edge again. Since 26 December, also in 0.1.0-alpha.1, an invisible layer of the address field covered the whole window and held it in place. (LAY-10)
+- With the address in the bar the window can be moved by its upper edge again. Since 26 December, also in 0.1.0-alpha.1, an invisible layer of the address field covered the whole window and held it in place. Tested in Windows with a real pull, tabs on top and on the left. (LAY-10)
 - The frame above the page moves the window also when it is not maximized. All of it resized the window before, and with a long list of tabs nothing was left to move it by. Tested in Windows. (LAY-10)
 - A click on the tab in front leads back to its page from Your day, Bookmarks, Your data and New Space. (TIM-04)
 - The week in Your day shows every day and date also beside a wide tab column, and its buttons stay together. (TIM-04)

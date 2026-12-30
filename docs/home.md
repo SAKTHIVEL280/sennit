@@ -158,7 +158,7 @@ Tests cover sleep and a changed clock with an invented clock, and windows and a 
 
 **Lengths with a name.** Edit Home, then the options of the Timer card: up to six lengths of one’s own, such as “Tea, 4 min”, each up to a day. They stand on the card beside 5, 25 and 50. The name shows while the timer runs, and the message at its end says it: “Tea is over”.
 
-**In the tab column.** While the timer runs, a line above the Spaces shows its name and the time left. A click opens Home. It is not there while the timer is paused, during Focus, which shows the time itself, in the icon rail, or with tabs along the top or bottom. Tested in Firefox for Linux, not yet in Windows (30 December 2026).
+**In the tab column.** While the timer runs, a line above the Spaces shows its name and the time left. A click opens Home. It is not there while the timer is paused, during Focus, which shows the time itself, in the icon rail, or with tabs along the top or bottom. Used by hand in Windows on 31 December 2026.
 
 ### How reminders should work
 
