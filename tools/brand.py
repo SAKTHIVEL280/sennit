@@ -33,8 +33,13 @@ def fill(width, height, color, radius=0):
     return f'<rect width="{width}" height="{height}" rx="{radius}" fill="{color}"/>'
 
 
-APP = svg(48, 48, shapes('mark-light'))
-SMALL = svg(48, 48, shapes('mark-16-light'))  # drawn to the 16 pixel grid, which 32 pixels share
+# On a taskbar of either color. The logo's own dark green has too little contrast on a dark one (owner decision, 26 December 2026).
+def on_taskbar(name):
+    return svg(48, 48, shapes(name).replace('#0f6a4c', '#127a57'))
+
+
+APP = on_taskbar('mark-light')
+SMALL = on_taskbar('mark-16-light')  # drawn to the 16 pixel grid, which 32 pixels share
 PRIVATE = svg(48, 48, fill(48, 48, TEXT, 10), mark(9, 9, 30, 'mark-dark'))
 PAGE = svg(48, 48, f'<path d="M9 3h20l10 10v32H9z" fill="{SURFACE}" stroke="{LINE}" stroke-width="2" stroke-linejoin="round"/>',
            f'<path d="M29 3v10h10" fill="none" stroke="{LINE}" stroke-width="2"/>', mark(14, 19, 20))

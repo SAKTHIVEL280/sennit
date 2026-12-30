@@ -6,7 +6,7 @@ Questions asked and answered on 26 December 2026, in plain words. The [decision 
 | --- | --- | --- | --- |
 | 1 | When someone moves the tabs from left to top, right or bottom, does it change this Space only or every Space? | Every Space | It works like this already. A Space does not get a layout of its own. |
 | 2 | How does Sennit ask which tabs to close after saving them? | The small list, as recommended | To build (PUH-04), after number 2 of “Close tabs” in the [clickable page](../design/coming-back.html). |
-| 3 | May the darker green of the icon become `#127a57`? | Yes, and no need to ask about such things | To build (ENG-08). It can be seen better on a dark taskbar. |
+| 3 | May the darker green of the icon become `#127a57`? | Yes, and no need to ask about such things | Built on 30 December (ENG-08). It can be seen better on a dark taskbar. |
 | 4 | Which shape has the shelf of bookmarks, and which design does Home start with? | Whichever is recommended, and it has to be good | The shelf stays as it is built: a small window of tiles above its ribbon. Home starts with Tiles. |
 | 5 | Letters typed in the address bar go to Google for suggestions, before Enter is pressed. Keep that? | Keep it | Nothing changes. |
 | 6 | Keep the search of addons.mozilla.org on the page for extensions? | Keep it, so that people find a blocker or whatever they want | Nothing changes. |

@@ -290,7 +290,7 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Two settings pages with a link between them: Sennit Settings for look, tabs, Spaces and Home, and Engine Settings for privacy, passwords, downloads and search. Nothing in them overlaps. This replaces the one page decided earlier the same day. | Decided by the owner on 25 December 2026, built the same day. |
 | Setup’s ten questions, their order and first answers, beside a small live picture of the browser | Left to the agent by the owner on 26 December 2026, as long as every major thing is asked. Not built yet. |
 | The side of the tabs and the rest of the layout count for every Space | Decided by the owner on 26 December 2026. This replaces a layout for each Space. |
-| The darker green of the icon is `#127a57` | Decided by the owner on 26 December 2026. Not built yet. |
+| The darker green of the icon is `#127a57` | Decided by the owner on 26 December 2026. Built on 30 December, for the app icon only. The logo keeps its own green. |
 | Home starts with the design Tiles | Left to the agent by the owner on 26 December 2026 |
 | Suggestions of the search engine while typing, and the search of addons.mozilla.org on the page for extensions, stay | Decided by the owner on 26 December 2026 |
 | No line at the end of a tab group when the tabs are on top | Decided by the owner on 26 December 2026 |
