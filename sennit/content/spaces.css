@@ -739,7 +739,7 @@
   }
 }
 
-#sennit-next {
+:is(#sennit-next, #sennit-close-tabs) {
   inset: auto;
   width: 400px;
   max-height: calc(100vh - 16px);
@@ -824,6 +824,44 @@
     &:hover {
       background: var(--sennit-color-hover);
     }
+  }
+}
+
+/* The list after it: which of the saved tabs to close */
+#sennit-close-tabs {
+  &:popover-open {
+    grid-template-rows: auto minmax(0, 1fr) auto; /* A long list scrolls between its question and its buttons. */
+  }
+
+  .list {
+    min-height: 0;
+    margin-inline: calc(-1 * var(--sennit-space-2)); /* Each row has 8 px of its own, so its box stands under the question. */
+    overflow: hidden auto;
+    scrollbar-width: thin;
+  }
+
+  .cut {
+    flex: 1;
+  }
+
+  .note {
+    flex: none;
+    margin: 0;
+    color: var(--sennit-color-text-muted);
+    font-size: var(--sennit-text-small);
+    line-height: var(--sennit-line-small);
+  }
+
+  h2 + .note {
+    margin-block-start: var(--sennit-space-1);
+  }
+
+  .sennit-choice:has(:disabled) {
+    background: none;
+  }
+
+  .sennit-row {
+    padding-inline-start: 0;
   }
 }
 

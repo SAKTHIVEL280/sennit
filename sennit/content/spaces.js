@@ -860,6 +860,40 @@
       gSennit.say(`Moved ${space.name}`, undo);
     },
 
+    /**
+     * Firefox hears of a page's address and scroll position a little late, and without them Undo brings back blank tabs.
+     * A page that hangs must not hold this up.
+     */
+    flush(tabs) {
+      const asked = tabs.filter(tab => tab.linkedPanel).map(tab => TabStateFlusher.flush(tab.linkedBrowser));
+      return Promise.race([Promise.all(asked), new Promise(done => setTimeout(done, 2000))]);
+    },
+
+    /** Asked before `tabs` close. The answer brings them back to their place and group, asleep until the next click. */
+    bringBack(tabs) {
+      const closed = tabs.map(tab => ({ state: SessionStore.getTabState(tab), tabIndex: tab._tPos, group: tab.group && TabGroupState.collect(tab.group) }));
+      return () => {
+        const gone = new Map();
+        for (const { state, tabIndex, group } of closed.sort((a, b) => a.tabIndex - b.tabIndex)) {
+          const tabGroup = group && gBrowser.tabGroups.find(one => one.id == group.id);
+          const tab = gBrowser.addTrustedTab("about:blank", {
+            createLazyBrowser: true,
+            skipAnimation: true,
+            userContextId: JSON.parse(state).userContextId ?? 0,
+            tabIndex,
+            tabGroup,
+          });
+          SessionStore.setTabState(tab, state);
+          if (group && !tabGroup) {
+            gone.getOrInsertComputed(group.id, () => ({ ...group, tabs: [] })).tabs.push(tab);
+          }
+        }
+        for (const { id, name, color, collapsed, tabs: members } of gone.values()) {
+          gBrowser.addTabGroup(members, { id, label: name, color, insertBefore: members[0] }).collapsed = collapsed;
+        }
+      };
+    },
+
     /** Page warnings come first. One Undo brings the Space, its pins and its tabs back. */
     async delete(space) {
       if (Spaces.all.length < 2) {
@@ -869,17 +903,12 @@
       if (await gBrowser.runBeforeUnloadForTabs(tabs.filter(tab => tab.linkedPanel))) {
         return;
       }
-      // Firefox hears of a page's address and scroll position a little late, and without them Undo brings back blank
-      // tabs. A page that hangs must not hold this up.
-      const asked = tabs.filter(tab => tab.linkedPanel).map(tab => TabStateFlusher.flush(tab.linkedBrowser));
-      await Promise.race([Promise.all(asked), new Promise(done => setTimeout(done, 2000))]);
+      await this.flush(tabs);
       // Someone may have deleted it, or every other Space, while the pages answered.
       if (!Spaces.get(space.id) || Spaces.all.length < 2) {
         return;
       }
-      const closed = tabs
-        .filter(tab => !tab.closing && !read(tab, ANCHOR))
-        .map(tab => ({ state: SessionStore.getTabState(tab), group: tab.group && TabGroupState.collect(tab.group) }));
+      const back = this.bringBack(tabs.filter(tab => !tab.closing && !read(tab, ANCHOR)));
       const at = Spaces.all.findIndex(s => s.id == space.id);
       if (this.now.id == space.id) {
         this.switchTo(Spaces.all[at + 1] ?? Spaces.all[at - 1]);
@@ -888,22 +917,7 @@
       const undo = Spaces.change(data => SpaceRules.removeSpace(data, space.id));
       gSennit.say(`Deleted ${space.name}`, () => {
         undo();
-        const groups = new Map();
-        for (const { state, group } of closed) {
-          const tab = gBrowser.addTrustedTab("about:blank", {
-            createLazyBrowser: true,
-            skipAnimation: true,
-            userContextId: JSON.parse(state).userContextId ?? 0,
-          });
-          SessionStore.setTabState(tab, state);
-          if (group) {
-            const together = groups.getOrInsertComputed(group.id, () => ({ ...group, tabs: [] }));
-            together.tabs.push(tab);
-          }
-        }
-        for (const { id, name, color, collapsed, tabs: members } of groups.values()) {
-          gBrowser.addTabGroup(members, { id, label: name, color, insertBefore: members[0] }).collapsed = collapsed;
-        }
+        back();
         this.switchTo(Spaces.get(space.id));
       });
     },

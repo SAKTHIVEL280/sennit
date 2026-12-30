@@ -37,6 +37,8 @@ Start with an ordinary browser window. Show the return view only when requested.
 
 A page can reload at the same address while the user considers a warning. A queued close can also reach a replacement tab after the warning is accepted. Bind each decision to the original tab lifetime, document and edit revisions, profile and container. Validate all of them together with current activity in the same serialized engine action that closes that page. A navigation, new upload, edit, revoked consent or loss of reliable state cancels that close. Keep the saved links and list the skipped tabs. If the engine cannot guarantee the final check and close as one action, the review offers manual closing only.
 
+**As built (31 December 2026).** Firefox has no action that asks a page and closes it in one step. The page answers from its own process, and the tab closes right after the answer, with nothing in between in the window. A page that changes itself in that moment can still be closed. The owner chose the list with a closing button on 26 December 2026, and Undo opens the tabs again.
+
 ### The promise has limits
 
 A saved item contains a title, optional note, timestamp and ordered page titles and addresses in one profile. It cannot guarantee a page will still exist, a login will survive or a draft will return. Explain this before closing. Never capture form values, cookies or page contents automatically. A user may separately attach an explicit excerpt in the reading workflow. Addresses themselves can contain sensitive data. Show full addresses on inspection, allow exclusions and decline private windows, local files and internal pages in the prototype.

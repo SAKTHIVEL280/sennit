@@ -2,13 +2,16 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/* Answers for one page or frame whether putting it to sleep would lose something. */
+/* Answers for one page or frame what putting it to sleep or closing it would lose, as Sleep.busyWith names it. */
 
 const TEXT = "textarea, input:not([type=hidden], [type=checkbox], [type=radio], [type=button], [type=submit], [type=reset])";
 
 export class SennitSleepChild extends JSWindowActorChild {
   receiveMessage() {
-    return this.hasRequests() || this.hasWorker() || this.isPlaying() || this.hasText(this.document);
+    if (this.hasText(this.document)) {
+      return "text";
+    }
+    return this.isPlaying() ? "media" : this.hasRequests() || this.hasWorker() ? "work" : "";
   }
 
   /** Uploads, streams and live connections are all requests of the page. */

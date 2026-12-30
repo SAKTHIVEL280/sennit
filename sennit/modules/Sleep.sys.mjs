@@ -109,43 +109,65 @@ export const Sleep = {
     }
   },
 
-  /** A page is busy unless every part of it says that it is not. No answer counts as busy. */
   async isBusy(tab) {
     const browser = tab.linkedBrowser;
-    const top = browser.browsingContext;
-    if (
+    return (
       tab.selected ||
-      tab.splitview ||
-      tab.documentGlobal.gSennit?.peek.over(tab) ||
-      tab.soundPlaying ||
-      tab.pictureinpicture ||
+      !tab.linkedPanel ||
+      !!tab.splitview ||
       tab.undiscardable ||
-      tab.hasAttribute("busy") ||
       !browser.isRemoteBrowser ||
       browser.currentURI.schemeIs("about") || // the blank page behind Home, for one
-      !top ||
       lazy.PrivateBrowsingUtils.isBrowserPrivate(browser) ||
+      this.isKept(tab) ||
+      !!(await this.busyWith(tab))
+    );
+  },
+
+  /**
+   * What would be lost with the page of this tab. It is busy unless every part of it says that it is not, and no answer
+   * counts as work.
+   *
+   * @returns {Promise<"" | "sound" | "media" | "text" | "asks" | "work">} "asks" is a page that wants to warn first
+   */
+  async busyWith(tab) {
+    const browser = tab.linkedBrowser;
+    if (!tab.linkedPanel || tab.hasAttribute("pending")) {
+      return ""; // It sleeps.
+    }
+    if (tab.soundPlaying) {
+      return "sound";
+    }
+    if (tab.pictureinpicture) {
+      return "media";
+    }
+    const top = browser.browsingContext;
+    if (
+      !top ||
+      tab.documentGlobal.gSennit?.peek.over(tab) ||
+      tab.hasAttribute("busy") ||
       lazy.webrtcUI.browserHasStreams(browser) ||
-      ["geo", "xr", "serial"].some(use => browser._sharingState?.[use]) || // follows the location, for one
-      this.isKept(tab)
+      ["geo", "xr", "serial"].some(use => browser._sharingState?.[use]) // follows the location, for one
     ) {
-      return true;
+      return "work";
     }
     const frames = top.getAllBrowsingContextsInSubtree();
     try {
       const downloads = await (await lazy.Downloads.getList(lazy.Downloads.ALL)).getAll();
       if (downloads.some(d => !d.stopped && frames.some(frame => frame.id == d.source.browsingContextId))) {
-        return true;
+        return "work";
       }
-      const answers = frames.map(({ currentWindowGlobal: page }) =>
-        !page || page.hasBeforeUnload || page.hasActivePeerConnections()
-          ? true
-          : page.getActor("SennitSleep").sendQuery("isBusy")
-      );
-      const late = new Promise(done => setTimeout(() => done([true]), 2000));
-      return (await Promise.race([Promise.all(answers), late])).some(busy => busy);
+      const answers = frames.map(async ({ currentWindowGlobal: page }) => {
+        if (!page || page.hasActivePeerConnections()) {
+          return "work";
+        }
+        return (await page.getActor("SennitSleep").sendQuery("isBusy")) || (page.hasBeforeUnload ? "asks" : "");
+      });
+      const late = new Promise(done => setTimeout(() => done(["work"]), 2000));
+      const said = await Promise.race([Promise.all(answers), late]);
+      return ["text", "media", "asks", "work"].find(what => said.includes(what)) ?? "";
     } catch (e) {
-      return true; // The page closed or crashed while it was asked.
+      return "work"; // The page closed or crashed while it was asked.
     }
   },
 

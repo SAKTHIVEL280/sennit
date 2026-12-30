@@ -10,9 +10,11 @@
 {
   const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs");
   const { PickUp } = ChromeUtils.importESModule("resource:///modules/sennit/PickUp.sys.mjs");
+  const { Sleep } = ChromeUtils.importESModule("resource:///modules/sennit/Sleep.sys.mjs");
   const { h, button, library, spaces } = gSennit;
   const SVG = "http://www.w3.org/2000/svg";
   const ROW = 24; // one page beside the line, as in spaces.css
+  const STAYS = { sound: "Playing sound", media: "Playing", text: "Text not sent", asks: "May have changes", work: "Still busy" }; // Sleep.busyWith
 
   const draw = (tag, attributes, ...children) => {
     const element = document.createElementNS(SVG, tag);
@@ -26,6 +28,9 @@
     const url = Services.io.createExposableURI(gSennit.pageURI(tab.linkedBrowser)).spec;
     return /^https?:/.test(url) ? { url, title: tab.linkedBrowser.contentTitle || tab.label, container: tab.userContextId, icon: gBrowser.getIcon(tab) } : null;
   };
+
+  /** Another number after every load, also of the same address. */
+  const loadOf = tab => tab.linkedBrowser.browsingContext?.currentWindowGlobal?.innerWindowId;
 
   gSennit.pickUp = {
     drafts: new WeakMap(), // What was typed for a tab and not saved yet
@@ -116,9 +121,31 @@
     },
 
     close() {
+      const { left } = this;
+      this.left = null;
       this.form?.remove();
       this.form = null;
       this.button?.removeAttribute("open");
+      left?.();
+    },
+
+    /** The form, or the list after it. Only one is there at a time. */
+    show(form, first) {
+      form.addEventListener("keydown", event => {
+        if (event.key == "Escape") {
+          event.preventDefault();
+          this.close();
+          gBrowser.selectedBrowser.focus();
+        }
+      });
+      this.form = form;
+      document.body.append(form);
+      form.showPopover();
+      this.place();
+      this.button?.setAttribute("open", "true");
+      gSennit.arrive(form);
+      first.focus();
+      gSennit.clickAway(form, `#${PickUp.BUTTON}`, () => this.close());
     },
 
     /**
@@ -137,7 +164,9 @@
       const words = h("textarea", { class: "sennit-field", id: "sennit-next-words", rows: 3, maxlength: 2000, dir: "auto" });
       words.value = this.drafts.get(tab) ?? "";
       const wrong = h("p", { class: "sennit-wrong", role: "alert" });
-      const mates = [...(chosen ?? tab.group?.tabs ?? [])].map(pageOf).filter((other, at, all) => other && other.url != page.url && all.findIndex(one => one?.url == other.url) == at);
+      const mates = [...(chosen ?? tab.group?.tabs ?? [])]
+        .map(one => ({ tab: one, page: pageOf(one) }))
+        .filter(({ page: other }, at, all) => other && other.url != page.url && all.findIndex(one => one.page?.url == other.url) == at);
       const tick = checked => h("input", { type: "checkbox", checked });
       const row = (box, text) => h("label", { class: "sennit-choice" }, box, h("span", { class: "cut", dir: "auto", title: text }, text));
       const boxes = mates.map(() => tick(!!chosen));
@@ -146,7 +175,7 @@
       const sized = tick(false);
       const marked = tick(true);
       let mark = "";
-      const extra = h("fieldset", { hidden: !mates.length && !width }, h("legend", {}, "Save with it"), ...mates.map((mate, at) => row(boxes[at], mate.title)), width > 0 && row(sized, `The width of this page, ${width} pixels`));
+      const extra = h("fieldset", { hidden: !mates.length && !width }, h("legend", {}, "Save with it"), ...mates.map((mate, at) => row(boxes[at], mate.page.title)), width > 0 && row(sized, `The width of this page, ${width} pixels`));
       const say = text => {
         wrong.textContent = text;
         words.toggleAttribute("aria-invalid", false);
@@ -176,15 +205,26 @@
           return;
         }
         form.inert = true; // Two presses save once.
-        const pages = [page, ...mates.filter((mate, at) => boxes[at].checked)];
+        const kept = [{ tab, page }, ...mates.filter((mate, at) => boxes[at].checked)];
+        const { id: space, name } = spaces.now;
+        let undo;
         try {
-          const { undo } = await PickUp.save({ text, pages, space: spaces.now.id, operation, mark: marked.checked ? mark : "", width: sized.checked ? width : 0 });
-          this.drafts.delete(tab);
-          this.close();
-          this.told(undo);
+          ({ undo } = await PickUp.save({ text, pages: kept.map(one => one.page), space, operation, mark: marked.checked ? mark : "", width: sized.checked ? width : 0 }));
         } catch (error) {
           form.inert = false;
           say(library.explain(error));
+          return;
+        }
+        this.drafts.delete(tab);
+        const rows = kept.length > 1 ? await Promise.all(kept.map(this.closing)) : [];
+        const isHere = this.form == form; // Nobody went on to something else meanwhile.
+        if (isHere) {
+          this.close();
+        }
+        if (isHere && rows.some(one => one.can)) {
+          this.offerToClose(rows, () => this.told(undo, name));
+        } else {
+          this.told(undo, name);
         }
       };
       const form = h(
@@ -204,21 +244,7 @@
           })
         )
       );
-      form.addEventListener("keydown", event => {
-        if (event.key == "Escape") {
-          event.preventDefault();
-          this.close();
-          gBrowser.selectedBrowser.focus();
-        }
-      });
-      this.form = form;
-      document.body.append(form);
-      form.showPopover();
-      this.place();
-      this.button?.setAttribute("open", "true");
-      gSennit.arrive(form);
-      words.focus();
-      gSennit.clickAway(form, `#${PickUp.BUTTON}`, () => this.close());
+      this.show(form, words);
       tab.linkedBrowser.finder?.getInitialSelection().then(
         found => {
           mark = found?.selectedText ?? "";
@@ -246,11 +272,83 @@
       form.style.top = `${within(y, window.innerHeight - height)}px`;
     },
 
-    told(undo) {
+    // Closing the tabs that were saved: the small list, number 2 of "Close tabs" in design/coming-back.html
+
+    /** What the list says of a tab. `can` is false when closing it is not offered. */
+    async closing({ tab, page }) {
+      const { essential, pin } = spaces.describe(tab);
+      const load = loadOf(tab);
+      const busy = await Sleep.busyWith(tab);
+      const other = pageOf(tab)?.url != page.url && "Another page now"; // That one is not saved.
+      const fixed = (essential && "Essential") || (pin && "Pinned") || other;
+      return { tab, page, load, busy, can: !fixed && !tab.closing, note: fixed || STAYS[busy] };
+    },
+
+    /** @param {Function} saved says that the step is saved, when every tab stays */
+    offerToClose(rows, saved) {
+      const boxes = rows.map(({ can, note }) => h("input", { type: "checkbox", checked: can && !note, disabled: !can, onchange: () => draw() }));
+      const picked = () => rows.filter((row, at) => boxes[at].checked);
+      const shut = button("", () => {
+        const chosen = picked();
+        this.left = null;
+        this.close();
+        this.shut(chosen);
+      });
+      shut.classList.add("main");
+      const draw = () => {
+        const { length } = picked();
+        shut.textContent = length ? `Close ${length} ${length == 1 ? "tab" : "tabs"}` : "Close no tab";
+        shut.disabled = !length;
+      };
+      draw();
+      const list = h(
+        "section",
+        { id: "sennit-close-tabs", tabindex: -1, class: "sennit-pop", popover: "manual", role: "dialog", "aria-label": "Tabs to close" },
+        h("div", {}, h("h2", {}, "Saved. Close these tabs?"), h("p", { class: "note" }, "Home opens them again with your step.")),
+        h(
+          "div",
+          { class: "list" },
+          ...rows.map(({ page, note }, at) =>
+            h("label", { class: "sennit-choice", title: page.url }, boxes[at], h("img", { src: `page-icon:${page.url}`, alt: "", width: 16, height: 16 }), h("span", { class: "cut", dir: "auto" }, page.title || page.url), note && h("span", { class: "note" }, note))
+          )
+        ),
+        h("div", { class: "sennit-row" }, shut, button("Keep all open", () => this.close()))
+      );
+      this.show(list, boxes.find(box => !box.disabled)); // Not the button, so that Enter pressed twice closes nothing.
+      this.left = saved;
+    },
+
+    /** Closes what is still as the list showed it. Undo brings the tabs back. */
+    async shut(rows) {
+      const isSame = ({ tab, page, load }) => tab.isConnected && !tab.closing && loadOf(tab) == load && pageOf(tab)?.url == page.url;
+      const refused = new Set();
+      for (const row of rows) {
+        if (isSame(row) && row.tab.linkedPanel && (await gBrowser.runBeforeUnloadForTabs([row.tab]))) {
+          refused.add(row); // Someone chose to stay, and knows it.
+        }
+      }
+      const willing = rows.filter(row => !refused.has(row));
+      await spaces.flush(willing.filter(isSame).map(row => row.tab));
+      const busy = await Promise.all(willing.map(row => isSame(row) && Sleep.busyWith(row.tab)));
+      // From here to the last closed tab nothing else runs.
+      const ready = willing.filter((row, at) => isSame(row) && (!busy[at] || busy[at] == row.busy)).map(row => row.tab);
+      const stayed = willing.map(row => row.tab).filter(tab => !ready.includes(tab) && tab.isConnected && !tab.closing);
+      const back = spaces.bringBack(ready);
+      ready.forEach(tab => gBrowser.removeTab(tab, { skipPermitUnload: true, closeWindowWithLastTab: false }));
+      const said = [
+        ready.length && `${ready.length} ${ready.length == 1 ? "tab" : "tabs"} closed`,
+        stayed.length && (stayed.length == 1 ? `“${stayed[0].label}” changed and stays open` : `${stayed.length} tabs changed and stay open`),
+      ].filter(Boolean);
+      if (said.length) {
+        gSennit.say(said.join(". "), ready.length ? back : null);
+      }
+    },
+
+    told(undo, space) {
       const { home } = gSennit;
       const back = () => library.did("Not saved after all", undo());
       if (home.saved.cards.some(card => card.kind == "next")) {
-        gSennit.say(`Saved. ${spaces.now.name} Home shows it when you come back.`, back);
+        gSennit.say(`Saved. ${space} Home shows it when you come back.`, back);
         return;
       }
       const add = () => home.change(({ cards }) => cards.unshift(HomeRules.makeCard("next")));
