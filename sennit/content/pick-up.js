@@ -216,7 +216,7 @@
       form.showPopover();
       this.place();
       this.button?.setAttribute("open", "true");
-      gSennit.fade(form);
+      gSennit.arrive(form);
       words.focus();
       gSennit.clickAway(form, `#${PickUp.BUTTON}`, () => this.close());
       tab.linkedBrowser.finder?.getInitialSelection().then(
@@ -237,7 +237,7 @@
       const { column, side, edge } = gSennit.now;
       const seen = [this.button, document.getElementById("PanelUI-menu-button")].find(one => one?.getBoundingClientRect().width);
       const from = (seen ?? document.getElementById("nav-bar")).getBoundingClientRect();
-      const { width, height } = form.getBoundingClientRect();
+      const { offsetWidth: width, offsetHeight: height } = form; // Without the movement it opens with
       const bar = column && side && document.getElementById("nav-bar").getBoundingClientRect();
       const x = !bar ? from.left : edge == "right" ? bar.left - width - 8 : bar.right + 8;
       const y = bar ? from.top : from.bottom + 4;

@@ -252,6 +252,7 @@
         found.hidden = true;
         shown = category;
         show(isOurs(category) ? "sennit" : "engine");
+        win().gSennit.rise(panes);
       }
     });
     // A search that is cleared leads back to the section it began in. Firefox opens its first one.

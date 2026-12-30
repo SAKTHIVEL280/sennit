@@ -209,7 +209,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | DLY-05 | Search engines, reader, translation, PDF, zoom and downloads | Firefox’s versions work in every Sennit layout | In progress |
 | DLY-06 | [Privacy defaults and permissions](privacy.md) | A network capture of first launch shows only explained traffic | Not started |
 | DLY-07 | Accessibility | Main tasks pass with keyboard, Narrator and NVDA | Not started |
-| DLY-08 | Speed, memory and battery | Results against Edge are recorded on both reference setups and the [memory leak checks](engineering/leaks.md) pass | Not started |
+| DLY-08 | Speed, memory and battery | Results against Edge are recorded on both reference setups and the [memory leak checks](engineering/leaks.md) pass | In progress |
 | DLY-09 | Installer and clean uninstall, signed if free signing is available | Default apps change only when the person asks. If unsigned, testers are told about the Windows warning in advance. | Not started |
 | DLY-10 | Verified updates and failed-update recovery | A tampered update is refused and a bad one can be recovered without losing data | Not started |
 | DLY-11 | Crash reports that ask every time | Nothing is sent without consent and the contents are visible first | Not started |

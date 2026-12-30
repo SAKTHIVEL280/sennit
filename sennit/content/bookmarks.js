@@ -246,7 +246,7 @@
       document.body.append(shelf);
       shelf.showPopover();
       shelf.style.minHeight = `${shelf.offsetHeight}px`; // Its field stays where it is while someone types.
-      gSennit.fade(shelf);
+      gSennit.arrive(shelf);
       document.querySelectorAll(".sennit-ribbon").forEach(one => one.setAttribute("aria-expanded", "true"));
       find.focus();
       gSennit.clickAway(shelf, ".sennit-ribbon", () => this.closeShelf());

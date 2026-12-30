@@ -1,0 +1,6 @@
+// TIM-04: in half a window every day of the week says its name and its date.
+await gSennit.day.open(); await wait(300); [...document.querySelectorAll('[data-key="show-Week"]')][0].click(); await wait(400);
+const heads = () => [...document.querySelectorAll("#sennit-sheet .board > h2")], cut = () => heads().filter(e => e.scrollWidth > e.clientWidth || e.scrollHeight > e.clientHeight + 1 || [...e.children].some(c => c.getBoundingClientRect().right > e.getBoundingClientRect().right + 0.5)).map(e => e.innerText.trim());
+for (const [how, ...size] of [[{ edge: "left" }, 1280, 800], [{ edge: "left" }, 1024, 576], [{ edge: "left", width: 360 }, 1024, 576], [{ edge: "top" }, 1024, 576], [{ edge: "left" }, 960, 1040], [{ edge: "left" }, 720, 600], [{ edge: "left" }, 500, 600]]) {
+  await layout(how, ...size); await wait(500); const name = `${how.edge}${how.width ?? ""} ${size.join("x")}`; is(`${name}: seven days, none cut`, [heads().length, cut()], [7, []]); is(`${name}: the buttons stay together`, new Set([...document.querySelectorAll('#sennit-sheet .tools > *')].map(e => { const r = e.getBoundingClientRect(); return Math.round(r.top + r.height / 2); })).size, 1); await picture(`week-${name.replace(" ", "-")}`);
+}

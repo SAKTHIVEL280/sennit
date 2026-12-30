@@ -7,6 +7,14 @@ ac_add_options --enable-bootstrap
 ac_add_options --with-redist
 ac_add_options --disable-tests
 
+# As fast as Mozilla's own Firefox. Without this, Speedometer 3.1 gave 12.8 points where Firefox had 19.6 (30 December 2026).
+# The profile says which code runs often. Mozilla records it for each release, and engine.json names the one of our version.
+ac_add_options --enable-release
+ac_add_options --enable-lto=cross
+ac_add_options --enable-profile-use=cross
+ac_add_options --with-pgo-profile-path="$SENNIT_PROFILE/merged.profdata"
+ac_add_options --with-pgo-jarlog="$SENNIT_PROFILE/en-US.log"
+
 # Sennit's own name, icon and settings (sennit/branding, placed by tools/brand.py). ENG-02
 ac_add_options --with-app-name=sennit
 ac_add_options --with-app-basename=Sennit

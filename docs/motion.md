@@ -52,10 +52,12 @@ Every animation in the beta appears here. Add a row before adding an animation.
 | Button or tab hover, press | Background changes | background-color | fast, fade |
 | Tab opens by a click | Tab fades in as neighbors slide aside | opacity, transform | base, out |
 | Tab closes by a click | The tab is gone at once and neighbors close the gap | transform | base, out |
-| Tab dragged | Tab follows the pointer exactly, then settles on release | transform | base, out |
+| Tab dragged | Tab follows the pointer exactly, then settles on release. One that is let go among the Essentials, or taken out of them, settles from the pointer while the others make room. | transform | base, out |
 | Site chosen in setup | Its icon travels to its place in the small browser | transform | moderate, out |
 | Setup ends | The small browser grows into the real window | transform | slow, out |
-| Menu or popover | Fades in from its button | opacity, transform | base, out |
+| Menu or popover | Grows from the place that was clicked. After a key it only fades, over fast. | opacity, transform | base, out |
+| Screen over the page, such as New Space or Bookmarks | It comes up 8 pixels as it fades in. After a key it only fades, over fast. | opacity, transform | base, out |
+| Section of the settings | The same. A search changes nothing but the results. | opacity, transform | base, out |
 | Floating address bar opens or closes with the mouse | The window darkens and the bar fades in. It never moves. | opacity | base then fast, out |
 | Compact rail expands | Overlay slides from the window edge. The page stays still. | transform | moderate, out |
 | Hidden tabs or top bar come back | The bar slides in over the page from its edge, and out again | transform | moderate then base, out |
@@ -69,7 +71,7 @@ Every animation in the beta appears here. Add a row before adding an animation.
 | Home appears | Cards fade in together | opacity | base, fade |
 | Home card moved or resized | Other cards slide to their new places | transform | base, in-out |
 | Focus begins or ends | Panels fade, layout changes once | opacity | slow, fade |
-| Saved confirmation | Short message fades in and out | opacity | base, fade |
+| Saved confirmation | Short message comes up 8 pixels as it fades in, and fades out | opacity, transform | base, out. Leaving: fast, fade |
 
 These stay instant:
 
@@ -90,7 +92,9 @@ These stay instant:
 
 ## Reduced motion
 
-Follow the Windows animation setting and offer the same choice inside Sennit: **Movement** under Sennit Settings → Look and under View → Layout, with **Like Windows** and **Less**. Less also tells websites that the person wants less movement. Remove all movement. Keep fades of 100 ms or less so changes are still noticeable. Every action must finish with the same result. A custom theme can shorten or remove motion. It cannot add curves or exceed 320 ms.
+Follow the Windows animation setting and offer the same choice inside Sennit: **Movement** under Sennit Settings → Look and under View → Layout, with **Like Windows**, **Full** and **Less**. Full moves even when Windows shows no animations, and Less leaves only short fades. Websites hear of the choice too, and smooth scrolling follows it. When Windows shows no animations, a note says once that Sennit stands still for that reason, with **Let Sennit move** and **Keep it still**.
+
+With less movement, remove all movement. Keep fades of 100 ms or less so changes are still noticeable. Every action must finish with the same result. A custom theme can shorten or remove motion. It cannot add curves or exceed 320 ms.
 
 ## How to prove it
 
@@ -101,6 +105,7 @@ Follow the Windows animation setting and offer the same choice inside Sennit: **
 | No repeated layout | `tests/browser/frames.js` counts how often the window is laid out during each animation of Sennit. More than three fails. | Every change |
 | The check itself | The same test makes an animation slow on purpose and must catch it, by its missed frames and by its layouts | Every change |
 | Only the catalog | `tests/browser/motion.js` records every animation of tabs, Spaces and the side of the tabs, and rejects other properties, curves and times, movement after a key and work off the compositor | Every change |
+| What a click opens | `tests/browser/arrive.js` checks that it grows from the click, only fades after a key, and that Full moves when Windows does not | Every change |
 | Less movement | `tests/browser/reduced-motion.js` does the everyday actions twice, records every animation in the window, and compares how each action ended | Every change |
 | Real frame rate and evenness | Record presented frames, the time each one stays on screen and a Gecko profile on Windows for each catalog row | Each milestone and release |
 | Feel | Slow playback, interruption, reduced motion and a second person’s review | Each new animation |

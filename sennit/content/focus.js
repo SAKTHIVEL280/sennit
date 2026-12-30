@@ -489,7 +489,7 @@
         gSennit.clickAway(form, `#${BUTTON}`, () => this.close());
       }
       byId(BUTTON)?.setAttribute("open", "true");
-      gSennit.fade(form);
+      gSennit.arrive(form);
       words.focus();
     },
   };

@@ -53,6 +53,8 @@ SETTINGS = {
     'devtools.console.stdout.chrome': True,
     'marionette.port': PORT,
     'remote.prefs.recommended': False,
+    'sennit.ready.tabs': 0,  # Pages that load by themselves would disturb the other tests. ready-tabs.js turns it on.
+    'sennit.motion.told': True,  # The same. arrive.js shows it.
     'sennit.corner.told': True,  # The note would cover a part of the page. window-corner.js shows it.
     'sennit.layout': '{"edge":"left"}',
     'ui.prefersReducedMotion': 1,

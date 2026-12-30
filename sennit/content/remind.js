@@ -98,7 +98,7 @@
       document.body.append(form);
       form.showPopover();
       this.place(form.from);
-      gSennit.fade(form);
+      gSennit.arrive(form);
       (form.typedIn ?? form.querySelector(".ready button")).focus();
       gSennit.clickAway(form, "#sennit-remind", () => this.close());
     },
@@ -224,7 +224,7 @@
         gSennit.pickUp.place(form);
         return;
       }
-      const { width, height } = form.getBoundingClientRect();
+      const { offsetWidth: width, offsetHeight: height } = form;
       const within = (value, most) => Math.max(8, Math.min(value, most - 8));
       form.style.left = `${within(gSennit.root.matches(":-moz-locale-dir(rtl)") ? from.right - width : from.left, window.innerWidth - width)}px`;
       const below = from.bottom + 4;

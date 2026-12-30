@@ -1115,7 +1115,7 @@ python3 checks/review.py
 <td>DLY-08</td>
 <td>Speed, memory and battery</td>
 <td>Results against Edge are recorded on both reference setups and the memory leak checks pass</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 <tr>
 <td>DLY-09</td>
@@ -1808,7 +1808,7 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>Tab dragged</td>
-<td>Tab follows the pointer exactly, then settles on release</td>
+<td>Tab follows the pointer exactly, then settles on release. One that is let go among the Essentials, or taken out of them, settles from the pointer while the others make room.</td>
 <td>transform</td>
 <td>base, out</td>
 </tr>
@@ -1826,7 +1826,19 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>Menu or popover</td>
-<td>Fades in from its button</td>
+<td>Grows from the place that was clicked. After a key it only fades, over fast.</td>
+<td>opacity, transform</td>
+<td>base, out</td>
+</tr>
+<tr>
+<td>Screen over the page, such as New Space or Bookmarks</td>
+<td>It comes up 8 pixels as it fades in. After a key it only fades, over fast.</td>
+<td>opacity, transform</td>
+<td>base, out</td>
+</tr>
+<tr>
+<td>Section of the settings</td>
+<td>The same. A search changes nothing but the results.</td>
 <td>opacity, transform</td>
 <td>base, out</td>
 </tr>
@@ -1910,9 +1922,9 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>Saved confirmation</td>
-<td>Short message fades in and out</td>
-<td>opacity</td>
-<td>base, fade</td>
+<td>Short message comes up 8 pixels as it fades in, and fades out</td>
+<td>opacity, transform</td>
+<td>base, out. Leaving: fast, fade</td>
 </tr>
 </tbody>
 </table></div>
@@ -1934,7 +1946,8 @@ python3 checks/review.py
 <li><strong>Separate reading from writing.</strong> Measure layout with <code>promiseDocumentFlushed</code> before the animation, then write in <code>requestAnimationFrame</code>.</li>
 </ol>
 <h2>Reduced motion</h2>
-<p>Follow the Windows animation setting and offer the same choice inside Sennit: <strong>Movement</strong> under Sennit Settings → Look and under View → Layout, with <strong>Like Windows</strong> and <strong>Less</strong>. Less also tells websites that the person wants less movement. Remove all movement. Keep fades of 100 ms or less so changes are still noticeable. Every action must finish with the same result. A custom theme can shorten or remove motion. It cannot add curves or exceed 320 ms.</p>
+<p>Follow the Windows animation setting and offer the same choice inside Sennit: <strong>Movement</strong> under Sennit Settings → Look and under View → Layout, with <strong>Like Windows</strong>, <strong>Full</strong> and <strong>Less</strong>. Full moves even when Windows shows no animations, and Less leaves only short fades. Websites hear of the choice too, and smooth scrolling follows it. When Windows shows no animations, a note says once that Sennit stands still for that reason, with <strong>Let Sennit move</strong> and <strong>Keep it still</strong>.</p>
+<p>With less movement, remove all movement. Keep fades of 100 ms or less so changes are still noticeable. Every action must finish with the same result. A custom theme can shorten or remove motion. It cannot add curves or exceed 320 ms.</p>
 <h2>How to prove it</h2>
 <div><table>
 <thead>
@@ -1968,6 +1981,11 @@ python3 checks/review.py
 <tr>
 <td>Only the catalog</td>
 <td><code>tests/browser/motion.js</code> records every animation of tabs, Spaces and the side of the tabs, and rejects other properties, curves and times, movement after a key and work off the compositor</td>
+<td>Every change</td>
+</tr>
+<tr>
+<td>What a click opens</td>
+<td><code>tests/browser/arrive.js</code> checks that it grows from the click, only fades after a key, and that Full moves when Windows does not</td>
 <td>Every change</td>
 </tr>
 <tr>
@@ -2535,7 +2553,7 @@ python3 checks/review.py
 <p>With the column on the right they stand above it, as wide as the column, and nothing hides while the column is there.</p>
 </li>
 <li>
-<p><strong>Proposed.</strong> The window is moved by the free ground of the column and by the frame around the page, as with the free strip after the tabs when they are on top. A double click on the frame makes it large. On the column it opens a new tab, as in Firefox’s own column. In full screen there is no frame, so the last row of pixels at the corner brings the buttons.</p>
+<p><strong>Proposed.</strong> The window is moved by the free ground of the column and by the frame around the page, as with the free strip after the tabs when they are on top. Above the page the outer third of the frame resizes a window that is not maximized, and the rest moves it. A double click on the frame makes it large. On the column it opens a new tab, as in Firefox’s own column. In full screen there is no frame, so the last row of pixels at the corner brings the buttons.</p>
 </li>
 <li>
 <p><strong>The address in the column (owner decision, 25 December 2026).</strong> It shows only the site, as in Zen: <code>example.org</code> in place of <code>https://www.example.org/letters/2026?page=3</code>. A click, Ctrl+L or typing brings all of it, and resting the pointer on it shows it too. <code>http://</code> stays in front of a site that is not protected. Zen shows the whole address there. An address that is no website, such as <code>about:config</code>, stays whole.</p>
@@ -3108,6 +3126,13 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <li><strong>Keep this site awake</strong> is in the tab’s menu.</li>
 <li>A sleeping tab still counts as open. It is dimmed and named “sleeping” for screen readers.</li>
 <li>Before a tab sleeps its address and scroll position are saved. Waking offline shows the saved address and a retry, never an empty page.</li>
+</ul>
+<p><strong>Ready after a start.</strong> Firefox gives only the tab in front its page after a start, and every other tab loads when it is clicked. Sennit also loads the ones that were used last, one after the other, once the front page is there. A click then shows them at once.</p>
+<ul>
+<li>Five tabs with 16 GB of memory, two with 8 GB, none with less. None when Sennit starts on battery or offline, and none during Focus. All windows share this number.</li>
+<li>They are the last ones used in any Space of the window. An Essential or pin without an open page stays closed.</li>
+<li>Each page is asked for once, just as after a click. Sound and video wait until the tab is in front.</li>
+<li><strong>Sennit Settings → Tabs → Load recent tabs ahead</strong> turns it off.</li>
 </ul>
 <h2>Bookmarks that answer “why did I save this?”</h2>
 <p><a href="https://support.mozilla.org/en-US/kb/categorizing-bookmarks-make-them-easy-to-find?redirectlocale=en-US&amp;redirectslug=Bookmark+Tags">Firefox tags</a> support lookup beyond folders. <a href="https://www.reddit.com/r/browsers/comments/1d8dyip/years_of_bookmarks_how_do_you_keep_them_organized/">Bookmark users</a> describe pruning old links and relying on search. <a href="https://connect.mozilla.org/t5/ideas/avoid-duplicate-bookmarks-saved-urls/idc-p/4365">Duplicate bookmark feedback</a> and <a href="https://help.vivaldi.com/desktop/panels/notes/">source-linked notes</a> suggest a library where the reason to return survives filing mistakes.</p>

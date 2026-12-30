@@ -119,7 +119,7 @@
         document.body.append(this.float);
         this.float.showPopover();
         gSennit.remind.place(this.bells.find(bell => bell.checkVisibility())?.getBoundingClientRect(), this.float);
-        gSennit.fade(this.float);
+        gSennit.arrive(this.float);
       }
     },
 

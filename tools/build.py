@@ -57,6 +57,16 @@ def fetch():
     print('Unpacked', source)
 
 
+def fetch_profile():
+    """Mozilla's record of which code runs often in this Firefox version, for the compiler. Returns its folder."""
+    folder = engine / f'profile-{pin["profile-sha256"][:12]}'
+    if not (folder / 'merged.profdata').is_file() or [*folder.glob('*.tar.xz')]:  # The archive goes last, so an interrupted run starts again.
+        archive = download(pin['profile'], pin['profile-sha256'], folder)
+        subprocess.run(['tar', '-xf', archive, '-C', folder], check=True)
+        archive.unlink()
+    return folder
+
+
 def run_patch(file, *flags):
     # Lines may have moved, but the text around a change must match exactly.
     run = subprocess.run(['patch', '-p1', '--fuzz=0', '--forward', '--reject-file=-', '--no-backup-if-mismatch', *flags,
@@ -112,6 +122,7 @@ def build():
         fetch()
     if not origin.is_file() or origin.read_text(encoding='utf8') != pin['sha256']:
         sys.exit(f'{source} came from an older engine.json. Delete it and run build again.')
+    profile = fetch_profile()
     free = shutil.disk_usage(engine).free // 10**9
     if free < 20:
         sys.exit(f'Only {free} GB of disk is free. Stop below 20 GB, see R-14 in docs/engineering/risks.md.')
@@ -128,6 +139,7 @@ def build():
                     '--env=HOME=/engine/home', '--env=CARGO_HOME=/engine/home/.cargo',
                     # One build ID for every part. Otherwise mach makes a new one when it packages.
                     f'--env=MOZ_BUILD_DATE={datetime.now(timezone.utc):%Y%m%d%H%M%S}',
+                    f'--env=SENNIT_PROFILE=/engine/{profile.name}',
                     '--env=MOZBUILD_STATE_PATH=/engine/mozbuild', '--env=MOZCONFIG=/sennit/tools/mozconfig',
                     image, 'sh', '-ec', 'python3 /sennit/tools/brand.py && ./mach --no-interactive build && ./mach --no-interactive package'], check=True)
     installer, = output.glob('*.installer.exe')

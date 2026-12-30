@@ -15,6 +15,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 });
 
 const MINUTE = 60 * 1000;
+const READY = "sennit.ready.tabs";
 const KEEP = "sennit-keep-awake"; // the permission of a site that someone keeps awake
 
 /** The site of a tab. A sleeping tab has no page that could say it, only its address. */
@@ -40,6 +41,48 @@ export const Sleep = {
     setInterval(() => this.check(Date.now()), 5 * MINUTE);
   },
 
+  /** How many tabs get their page ahead on a PC with this much memory, by estimate up to 300 MB each. */
+  readyTabs: (bytes = Services.sysinfo.getProperty("memsize")) => (bytes > 15e9 ? 5 : bytes > 7.5e9 ? 2 : 0),
+
+  /**
+   * After a start only the tab in front has its page. Those that were used last before get theirs too, one after the
+   * other, so that a click shows them at once. An Essential or pin without an open page stays as it is, and during Focus
+   * nothing loads that nobody opened. All windows share one count, because they share the memory.
+   *
+   * @returns {number} how many were woken
+   */
+  async wakeRecent(window) {
+    const pref = Services.prefs.getIntPref(READY, 0);
+    const most = pref < 0 ? this.readyTabs() : pref;
+    const { gBrowser, gSennit } = window;
+    const before = this.ready;
+    const late = Date.now() + MINUTE;
+    const loaded = async tab => {
+      do {
+        await new Promise(done => setTimeout(done, 500));
+      } while (!window.closed && tab.hasAttribute("busy") && Date.now() < late);
+      return !window.closed && Date.now() < late;
+    };
+    const waiting = () =>
+      gBrowser.tabs
+        .filter(tab => tab.hasAttribute("pending") && !tab.closing && this.canKeep(tab) && gSennit.spaces.describe(tab).live)
+        .sort((a, b) => b.lastAccessed - a.lastAccessed)[0];
+    if (!most || !(await loaded(gBrowser.selectedTab)) || !(await window.navigator.getBattery()).charging) {
+      return 0;
+    }
+    for (let tab; this.ready < most && !Services.io.offline && !gSennit.focus?.now && (tab = waiting()); ) {
+      this.ready++;
+      this.woken.set(tab, Date.now());
+      tab.linkedBrowser.reload(); // Firefox's way for a tab that waits: it loads once, and sound and video wait for the person.
+      if (!(await loaded(tab))) {
+        break;
+      }
+    }
+    return this.ready - before;
+  },
+  ready: 0,
+  woken: new WeakMap(),
+
   /** Puts every tab to sleep that was unused for long enough and is not busy. */
   async check(now) {
     const minutes = Services.prefs.getIntPref("sennit.sleep.minutes", 120);
@@ -50,7 +93,7 @@ export const Sleep = {
     try {
       for (const { gBrowser } of Services.wm.getEnumerator("navigator:browser")) {
         for (const tab of gBrowser?.tabs ?? []) {
-          const due = () => tab.linkedPanel && !tab.selected && now - tab.lastAccessed >= minutes * MINUTE;
+          const due = () => tab.linkedPanel && !tab.selected && now - Math.max(tab.lastAccessed, this.woken.get(tab) ?? 0) >= minutes * MINUTE;
           if (!due() || (await this.isBusy(tab))) {
             continue;
           }

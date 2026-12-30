@@ -1736,21 +1736,26 @@ tab-split-view-wrapper[hidden] {
   }
 }
 
-/* The first time, a note says where they are. */
-:root[sennit-seek] #sennit-corner-note {
+/* A note that is shown once (window.js, TOLD) */
+:root[sennit-seek] .sennit-told {
   display: none; /* It waits until the address is closed. */
 }
 
-#sennit-corner-note {
+.sennit-told.sennit-told {
   z-index: 5;
-  inset: calc(var(--strip-height) + var(--sennit-space-2)) var(--sennit-space-4) auto auto;
+  position: absolute;
+  inset: calc(var(--page-top) + var(--below-corner, 0px) + var(--sennit-space-2)) calc(var(--page-end) + var(--sennit-space-2)) auto auto;
   display: grid;
   gap: var(--sennit-space-3);
   width: 296px;
   padding: var(--sennit-space-4);
 
+  :root[sennit-corner="line"] & {
+    --below-corner: var(--sennit-control-height);
+  }
+
   &:-moz-locale-dir(rtl) {
-    inset-inline: var(--sennit-space-4) auto;
+    inset-inline: calc(var(--page-start) + var(--sennit-space-2)) auto;
   }
 
   p {

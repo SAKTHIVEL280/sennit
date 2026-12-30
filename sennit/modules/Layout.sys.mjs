@@ -19,7 +19,7 @@ const CHOICES = {
   essentials: ["plain", "site", "none"],
   names: [false, true],
   close: ["pointer", "always"],
-  motion: ["windows", "less"],
+  motion: ["windows", "full", "less"],
 };
 
 /** Width of the tab column in pixels. The limits are the owner's, see docs/layouts.md. */
@@ -48,7 +48,7 @@ export const Layout = {
     ["spacing", "Spacing", { comfortable: "Comfortable", dense: "Dense", touch: "Touch" }],
     ["essentials", "Essentials", { plain: "Gray", site: "Site color", none: "No fill" }],
     ["close", "Close button on tabs", { pointer: "When pointing", always: "Always" }],
-    ["motion", "Movement", { windows: "Like Windows", less: "Less" }],
+    ["motion", "Movement", { windows: "Like Windows", full: "Full", less: "Less" }],
   ],
 
   /** Keeps known choices with known values and fills the rest with the defaults. */
@@ -160,14 +160,15 @@ export const Layout = {
 
 /** Firefox reads this before it asks Windows (widget/nsXPLookAndFeel.cpp). It holds for Sennit, Firefox's parts and pages. */
 const LESS_MOTION = "ui.prefersReducedMotion";
+const SAYS = { full: 0, less: 1 }; // Otherwise Windows does.
 let { motion } = Layout.get();
 
 Services.prefs.addObserver(PREF, () => {
   const before = motion;
   ({ motion } = Layout.get());
   if (motion != before) {
-    if (motion == "less") {
-      Services.prefs.setIntPref(LESS_MOTION, 1);
+    if (motion in SAYS) {
+      Services.prefs.setIntPref(LESS_MOTION, SAYS[motion]);
     } else {
       Services.prefs.clearUserPref(LESS_MOTION);
     }

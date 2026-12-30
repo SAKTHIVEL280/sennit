@@ -4,6 +4,29 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ## Unreleased
 
+### Changed
+
+- After a start the tabs you used last load ahead, so a click shows them at once: five with 16 GB of memory, two with 8 GB, none on battery. **Load recent tabs ahead** in Sennit Settings turns it off. Tested in Firefox for Linux. (DLY-08)
+- Sennit is built as Mozilla builds its own releases: optimized across all its files, with Mozilla’s record of which code runs often. In the same VM Speedometer 3.1 gave 12.8 points before, where Firefox had 19.6. Now it gives 19.0 and 19.4, beside 19.5 and 19.8 for Firefox. (ENG-01)
+- One turn of the wheel or one swipe on a touchpad moves one step where a page asks for it, such as one video in YouTube Shorts. A long swipe moved Firefox seven steps. Tested in Windows with the wheel and touchpad events. (DLY-04)
+
+### Added
+
+- **Full** under Movement: Sennit moves even when Windows shows no animations. A note offers it once, and smooth scrolling and websites follow it. (DSN-04)
+- What a click opens grows from that place, screens such as New Space come up as they appear, and so do the sections of the settings. Before, they only faded for a tenth of a second or changed at once. A message fades out too. (DSN-03)
+
+### Fixed
+
+- A tab goes to the place among the Essentials where you let it go, and out of them to the place in the list. A line shows that place, the dragged tab no longer covers the Essentials, and it settles from the pointer. Before, it always became the last one, or the first in the list, at once. (SPC-05)
+- The frame above the page moves the window also when it is not maximized. All of it resized the window before, and with a long list of tabs nothing was left to move it by. Not yet seen in Windows. (LAY-10)
+- A click on the tab in front leads back to its page from Your day, Bookmarks, Your data and New Space. (TIM-04)
+- The week in Your day shows every day and date also beside a wide tab column, and its buttons stay together. (TIM-04)
+- The search of the settings leaves no empty bar behind when it is cleared, and “Need help? Visit” without a link is gone. (CUS-02)
+
+## 0.1.0-alpha.1, 30 December 2026
+
+The first version the owner called usable. Tag `v0.1.0-alpha.1`.
+
 ### Added
 
 - With everything in the tab column the page reaches the top. The window buttons wait behind a curved line in the corner, which follows the round corner of the page, and come as soon as the pointer is on the frame there, never from the page. A note says so the first time, and **Always visible** keeps the strip. With the spacing for touch they are always visible. (LAY-10)

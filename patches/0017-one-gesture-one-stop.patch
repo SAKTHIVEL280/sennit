@@ -1,0 +1,176 @@
+Purpose: One turn of the wheel or one swipe on a touchpad never passes a place where a page says that scrolling must
+         stop (scroll-snap-stop: always), such as the next video in YouTube Shorts. Firefox counts every notch again
+         when Windows shows no animations, and lets a long swipe pass several places.
+Feature: DLY-04
+Remove:  when Firefox keeps one gesture at one such place itself. Test: tests/windows/snap-stop.ps1
+
+--- a/gfx/layers/apz/src/AsyncPanZoomController.cpp
++++ b/gfx/layers/apz/src/AsyncPanZoomController.cpp
+@@ -2686,6 +2686,18 @@
+     return nsEventStatus_eIgnore;
+   }
+ 
++  {
++    RecursiveMutexAutoLock lock(mRecursiveMutex);
++    // Notches that follow each other this closely are one gesture.
++    const auto pause = TimeDuration::FromMilliseconds(250);
++    if (mSnapStopWheelTime.IsNull() ||
++        aEvent.mTimeStamp - mSnapStopWheelTime > pause) {
++      mSnapStopStart = GetCurrentAnimationDestination(lock).valueOr(
++          Metrics().GetVisualScrollOffset());
++    }
++    mSnapStopWheelTime = aEvent.mTimeStamp;
++  }
++
+   switch (aEvent.mScrollMode) {
+     case ScrollWheelInput::SCROLLMODE_INSTANT: {
+       // Wheel events from "clicky" mouse wheels trigger scroll snapping to the
+@@ -2699,6 +2711,10 @@
+       Maybe<CSSSnapDestination> snapDestination =
+           MaybeAdjustDeltaForScrollSnappingOnWheelInput(aEvent, delta,
+                                                         startPosition);
++      if (snapDestination && LimitToSnapStop(snapDestination->mPosition) !=
++                                 snapDestination->mPosition) {
++        break;
++      }
+ 
+       ScreenPoint distance = ToScreenCoordinates(
+           ParentLayerPoint(fabs(delta.x), fabs(delta.y)), aEvent.mLocalOrigin);
+@@ -2753,6 +2769,10 @@
+       if (Maybe<CSSSnapDestination> snapDestination =
+               MaybeAdjustDeltaForScrollSnappingOnWheelInput(aEvent, delta,
+                                                             startPosition)) {
++        if (LimitToSnapStop(snapDestination->mPosition) !=
++            snapDestination->mPosition) {
++          break;
++        }
+         // If we're scroll snapping, use a smooth scroll animation to get
+         // the desired physics. Note that SmoothMsdScrollTo() will re-use an
+         // existing smooth scroll animation if there is one.
+@@ -2842,6 +2862,15 @@
+   StateChangeNotificationBlocker blocker(this);
+ 
+   MOZ_ASSERT(GetCurrentPanGestureBlock());
++  {
++    RecursiveMutexAutoLock lock(mRecursiveMutex);
++    const uint64_t block = GetCurrentPanGestureBlock()->GetBlockId();
++    if (mSnapStopPanBlock != block) {
++      mSnapStopPanBlock = block;
++      mSnapStopStart = GetCurrentAnimationDestination(lock).valueOr(
++          Metrics().GetVisualScrollOffset());
++    }
++  }
+   GetCurrentPanGestureBlock()->GetOverscrollHandoffChain()->CancelAnimations(
+       ExcludeOverscroll);
+ 
+@@ -3049,6 +3078,24 @@
+     }
+   }
+ 
++  {
++    RecursiveMutexAutoLock lock(mRecursiveMutex);
++    const CSSPoint offset = Metrics().GetVisualScrollOffset();
++    const CSSPoint wanted = offset + ToCSSPixels(logicalPanDisplacement);
++    const CSSPoint limited = LimitToSnapStop(wanted);
++    const auto zoom = Metrics().GetZoom();
++    if (limited.x != wanted.x) {
++      logicalPanDisplacement.x = ((limited - offset) * zoom).x;
++      physicalPanDisplacement.x = 0;
++      mX.SetVelocity(0);
++    }
++    if (limited.y != wanted.y) {
++      logicalPanDisplacement.y = ((limited - offset) * zoom).y;
++      physicalPanDisplacement.y = 0;
++      mY.SetVelocity(0);
++    }
++  }
++
+   HandlePanningUpdate(physicalPanDisplacement);
+ 
+   MOZ_ASSERT(GetCurrentPanGestureBlock());
+@@ -3200,6 +3247,18 @@
+             this, ScrollDirection::eVertical)) {
+       mY.SetVelocity(0);
+     }
++
++    // A gesture that ends on its last allowed snap position stays there.
++    const CSSPoint offset = Metrics().GetVisualScrollOffset();
++    const CSSPoint ahead(offset.x + (mX.GetVelocity() < 0 ? -2 : 2),
++                         offset.y + (mY.GetVelocity() < 0 ? -2 : 2));
++    const CSSPoint limited = LimitToSnapStop(ahead);
++    if (limited.x != ahead.x) {
++      mX.SetVelocity(0);
++    }
++    if (limited.y != ahead.y) {
++      mY.SetVelocity(0);
++    }
+   }
+ 
+   RequestContentRepaint();
+@@ -7130,6 +7189,40 @@
+   return Nothing();
+ }
+ 
++CSSPoint AsyncPanZoomController::LimitToSnapStop(
++    const CSSPoint& aDestination) const {
++  RecursiveMutexAutoLock lock(mRecursiveMutex);
++  const ScrollSnapInfo& info = mScrollMetadata.GetSnapInfo();
++  const nsPoint start = CSSPoint::ToAppUnits(mSnapStopStart);
++  const nsPoint wanted = CSSPoint::ToAppUnits(aDestination);
++  nsPoint limited = wanted;
++  auto limit = [](nscoord aStart, nscoord aStop, nscoord& aLimited) {
++    // The position where the gesture began does not count.
++    if (std::abs(aStop - aStart) <= AppUnitsPerCSSPixel()) {
++      return;
++    }
++    if (aStop > aStart ? aLimited > aStop : aLimited < aStop) {
++      aLimited = aStop;
++    }
++  };
++  for (const auto& target : info.mSnapTargets) {
++    if (target.mScrollSnapStop != StyleScrollSnapStop::Always) {
++      continue;
++    }
++    if (target.mSnapPoint.mX &&
++        info.mScrollSnapStrictnessX != StyleScrollSnapStrictness::None) {
++      limit(start.x, *target.mSnapPoint.mX, limited.x);
++    }
++    if (target.mSnapPoint.mY &&
++        info.mScrollSnapStrictnessY != StyleScrollSnapStrictness::None) {
++      limit(start.y, *target.mSnapPoint.mY, limited.y);
++    }
++  }
++  const CSSPoint result = CSSPoint::FromAppUnits(limited);
++  return CSSPoint(limited.x == wanted.x ? aDestination.x : result.x,
++                  limited.y == wanted.y ? aDestination.y : result.y);
++}
++
+ Maybe<CSSSnapDestination>
+ AsyncPanZoomController::MaybeAdjustDeltaForScrollSnappingOnWheelInput(
+     const ScrollWheelInput& aEvent, ParentLayerPoint& aDelta,
+--- a/gfx/layers/apz/src/AsyncPanZoomController.h
++++ b/gfx/layers/apz/src/AsyncPanZoomController.h
+@@ -1964,6 +1964,11 @@
+   Maybe<ParentLayerCoord> mMinimumVelocityDuringPan;
+   // This variable needs to be protected by |mRecursiveMutex|.
+   ScrollSnapTargetIds mLastSnapTargetIds;
++  // Where the current wheel or touchpad gesture began, see LimitToSnapStop.
++  // These variables need to be protected by |mRecursiveMutex|.
++  CSSPoint mSnapStopStart;
++  TimeStamp mSnapStopWheelTime;
++  uint64_t mSnapStopPanBlock = 0;
+   // This variable needs to be protected by |mRecursiveMutex|.
+   ScreenMargin mCompositorFixedLayerMargins;
+   // Extra offset to add to the async scroll position for testing
+@@ -2008,6 +2013,11 @@
+       ScrollUnit aUnit, ScrollSnapFlags aSnapFlags, ParentLayerPoint& aDelta,
+       const CSSPoint& aStartPosition);
+ 
++  // Returns |aDestination|, or the first `scroll-snap-stop: always` position
++  // between the start of the current gesture and it. One gesture never passes
++  // such a position, however far or often its events scroll.
++  CSSPoint LimitToSnapStop(const CSSPoint& aDestination) const;
++
+   // A wrapper function of MaybeAdjustDeltaForScrollSnapping for
+   // ScrollWheelInput.
+   Maybe<CSSSnapDestination> MaybeAdjustDeltaForScrollSnappingOnWheelInput(

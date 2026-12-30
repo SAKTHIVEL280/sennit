@@ -96,7 +96,7 @@
         Promise.resolve().then(() => {
           if (!tab.closing) {
             gBrowser.selectedTab = tab;
-            gSennit.animate(tab.linkedPanel && gBrowser.getPanel(tab.linkedBrowser), [{ opacity: 0, transform: "scale(0.96)" }, { opacity: 1, transform: "none" }], "moderate", "out");
+            gSennit.arrive(tab.linkedPanel && gBrowser.getPanel(tab.linkedBrowser), "moderate");
           }
         });
       }
