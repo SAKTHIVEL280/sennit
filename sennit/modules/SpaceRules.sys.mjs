@@ -62,7 +62,9 @@ export const SpaceRules = {
           }
           return good;
         })
-        .map(a => ({ id: text(a.id, 64) || newId(), url: a.url, title: text(a.title, 500) }));
+        .map(a => ({ id: text(a.id, 64) || newId(), url: a.url, title: text(a.title, 500), ...lookOf(a.look) }));
+    /** The drawing of a site that was chosen in setup, in place of an icon nobody has seen yet. */
+    const lookOf = look => (typeof look?.icon == "string" && /^[a-z0-9-]+$/.test(look.icon) && COLORS.includes(look.color) ? { look: { icon: look.icon, color: look.color } } : {});
     if (saved?.version > VERSION) {
       lost();
     }

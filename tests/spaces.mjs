@@ -143,3 +143,10 @@ assert.deepEqual(R.clean({ spaces: [{ name: "A", pins: [{ url: "junk" }] }] }, i
 assert.equal(lost({ version: 2, spaces: [{ id: "a", name: "A" }] }), 1);
 
 console.log("PASS Spaces: damaged files, containers, Essentials, pins, Home, Undo and the last Space");
+
+// A site chosen in setup keeps its drawing until it was open. Anything else in that place is left out, and nothing counts as lost.
+{
+  const look = value => R.clean({ version: 1, spaces: [{ id: "a", name: "A" }], essentials: { 0: [{ ...pin("x"), look: value }] } }, id).essentials[0][0].look;
+  assert.deepEqual(look({ icon: "movie", color: "rose", more: 1 }), { icon: "movie", color: "rose" });
+  assert.deepEqual([look({ icon: 7, color: "rose" }), look({ icon: "movie", color: "url(x)" }), look("movie"), look()], [undefined, undefined, undefined, undefined]);
+}

@@ -299,7 +299,15 @@
     /** A restart brings back only the icon of a page that was loaded. */
     keepIcon(tab) {
       if (read(tab, IDLE) && !tab.hasAttribute("image")) {
-        tab.setAttribute("image", `page-icon:${this.addressOf(tab)}`);
+        this.drawIcon(tab, this.addressOf(tab), this.anchorOf(tab)?.look);
+      }
+    },
+
+    /** The icon of the site. One that was chosen in setup and never opened shows its drawing. */
+    async drawIcon(tab, url, look) {
+      tab.setAttribute("image", look ? gSennit.tilePicture(look) : `page-icon:${url}`);
+      if (look && (await PlacesUtils.favicons.getFaviconForPage(Services.io.newURI(url), 16)) && read(tab, IDLE)) {
+        tab.setAttribute("image", `page-icon:${url}`);
       }
     },
 
@@ -475,7 +483,7 @@
       write(tab, ANCHOR, anchor.id);
       write(tab, IDLE, "1");
       write(tab, SPACE, space);
-      tab.setAttribute("image", `page-icon:${anchor.url}`);
+      this.drawIcon(tab, anchor.url, anchor.look);
       return tab;
     },
 

@@ -4,6 +4,13 @@
 
 /* The first launch: the question on one side, a live picture of the window behind it on the other. */
 
+/* A part that does not move the window keeps its place free for clicks even when something lies over it
+   (nsDisplayList.cpp, GetWindowDraggingRegion). Behind the questions none may. */
+#sennit-window,
+#sennit-window * {
+  -moz-window-dragging: default !important;
+}
+
 #sennit-setup {
   --colors: repeat(12, 28px);
   --blends: repeat(6, minmax(0, 1fr));

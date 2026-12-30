@@ -59,6 +59,8 @@
       )
     );
 
+  window.windowUtils.loadSheetUsingURIString("chrome://browser/content/sennit/setup.css", window.windowUtils.AUTHOR_SHEET); // Before the first frame, which a link would miss.
+
   const setup = (gSennit.setup = {
     /** @param {boolean} [first] at the first start, when closing the window ends Sennit */
     open(first = false) {
@@ -81,7 +83,6 @@
       this.element = h(
         "section",
         { id: "sennit-setup", popover: "manual", role: "dialog", "aria-modal": "true", "aria-label": "Set up Sennit" },
-        h("link", { rel: "stylesheet", href: "chrome://browser/content/sennit/setup.css" }),
         h("header", {}, h("span", { class: "logo", role: "img", "aria-label": "Sennit" }), h("button", { type: "button", title: "Minimize", "aria-label": "Minimize", onclick: () => window.minimize() }, icon("minus")), shut),
         h(
           "form",
@@ -211,15 +212,11 @@
       gSennit.tell();
       gSennit.sayHidden();
       await task;
-      if (later.from) {
-        await this.bring(later.from, [...later.kinds]);
-      }
-      if (later.block) {
-        await this.block();
-      }
       if (later.lead) {
-        await this.lead();
+        await this.lead(); // Windows opens its own window for it. The rest waits here for the person to come back.
       }
+      later.from && this.bring(later.from, [...later.kinds]);
+      later.block && this.block();
     },
 
     look(change) {
@@ -240,13 +237,9 @@
         return "Twelve are the most. Take one away first.";
       }
       if (!why) {
-        const anchor = { id: Spaces.newId(), url, title };
+        const anchor = { id: Spaces.newId(), url, title, look };
         Spaces.change(data => SpaceRules.addAnchor(data, { container }, anchor));
         const tab = gBrowser.tabs.find(one => one.pinned && one.userContextId == container && spaces.anchorOf(one)?.id == anchor.id);
-        const drawn = gSennit.tilePicture(look);
-        tab?.setAttribute("image", drawn);
-        // Kept until the site gives its own, also after a restart.
-        PlacesUtils.favicons.setFaviconForPage(Services.io.newURI(url), Services.io.newURI(`${url}#sennit`), Services.io.newURI(drawn)).catch(console.error);
         this.fly(from, tab, look);
       }
       this.draw();
@@ -282,7 +275,7 @@
       const found = await Promise.all(
         MigrationUtils.availableMigratorKeys.map(async key => {
           const migrator = await MigrationUtils.getMigrator(key);
-          if (!migrator || migrator.startupOnlyMigrator) {
+          if (!migrator?.enabled || migrator.startupOnlyMigrator) {
             return [];
           }
           const name = await names.formatValue(migrator.constructor.displayNameL10nID);
@@ -551,7 +544,7 @@
       "Open links from other apps in Sennit?",
       "A link in a chat or an email then opens here.",
       "You can change every answer later in Settings.",
-      picks("main", "Default browser", [["yes", "Make Sennit my default browser", "Windows may ask you to confirm."], ["", "Not now"]], setup.later.lead ? "yes" : "", answer => (setup.later.lead = !!answer)),
+      picks("main", "Default browser", [["yes", "Make Sennit my default browser", "Windows opens its settings, where you confirm it."], ["", "Not now"]], setup.later.lead ? "yes" : "", answer => (setup.later.lead = !!answer)),
     ],
 
     () => {
