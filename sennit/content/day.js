@@ -308,7 +308,7 @@
       document.body.append(form);
       form.showPopover();
       gSennit.remind.place(form.from, form);
-      gSennit.fade(form);
+      gSennit.arrive(form);
       (form.typedIn ?? form.querySelector("input")).focus();
       gSennit.clickAway(form, "#sennit-block", () => this.closeForm());
     },

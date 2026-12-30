@@ -51,7 +51,11 @@
   gSennit.say = function (text, undo, more) {
     byId("sennit-message")?.remove();
     clearTimeout(this.timers.message);
-    const close = () => message.remove();
+    const close = () => {
+      message.inert = true; // A second click on Undo does nothing.
+      const going = this.animate(message, [{ opacity: 1 }, { opacity: 0 }], "fast", "fade");
+      going.onfinish = () => message.remove();
+    };
     const message = h(
       "div",
       { id: "sennit-message", role: "status" },
@@ -60,7 +64,7 @@
       h("button", { class: "close", "aria-label": "Close message", title: "Close message", onclick: close })
     );
     byId("tabbrowser-tabbox").append(message);
-    this.animate(message, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], "base", "out");
+    this.rise(message, true);
     const wait = () => {
       this.timers.message = setTimeout(() => {
         if (message.matches(":hover, :focus-within")) {
@@ -678,7 +682,7 @@
       if (sheet.trying) {
         this.paint();
       }
-      gSennit.fade(sheet);
+      gSennit.rise(sheet);
       focus.focus({ preventScroll: true }); // Every screen starts at its heading.
     },
 

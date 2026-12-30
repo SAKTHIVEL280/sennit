@@ -230,7 +230,7 @@
           button("reset-theme", "Reset colors", () => act(setTheme([space.id], theme.look ? { look: theme.look } : {})))
         ),
         h("h3", {}, "The whole window"),
-        group(drawnOne("corners", [""]), drawnOne("spacing", { comfortable: ["", "", ""], dense: ["", "", "", ""], touch: ["", ""] }), one("motion", "Less leaves only short fades, also on websites that offer it.")),
+        group(drawnOne("corners", [""]), drawnOne("spacing", { comfortable: ["", "", ""], dense: ["", "", "", ""], touch: ["", ""] }), one("motion", "Full moves even when Windows shows no animations. Less leaves only short fades, also on websites that offer it.")),
       ];
     },
 
@@ -367,7 +367,7 @@
       this.panel.showPopover();
       root.toggleAttribute("sennit-customize", true);
       this.stop = gSennit.keepDrawn(body, () => gSennit.choices.most(window));
-      gSennit.fade(this.panel);
+      gSennit.arrive(this.panel);
       close.focus();
     },
 

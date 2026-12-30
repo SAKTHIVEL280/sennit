@@ -15,7 +15,6 @@ var gSennit = {
   CORNER_DELAY: 200,
   /** How far the corner reaches along both edges, and how deep: the frame around the page (theme.css, --page-edge). */
   CORNER: { reach: 48, depth: 8 },
-  CORNER_TOLD: "sennit.corner.told",
   /** How long the address shows after the page changed while its bar is hidden. */
   ADDRESS_TIME: 1600,
 
@@ -153,7 +152,7 @@ var gSennit = {
     for (const side of ["tabs", "bar"]) {
       this.show(side, false);
     }
-    this.tellCorner();
+    this.tell();
     this.fitButtons();
     if (edge) {
       this.address.renew(); // Not the first time, when no address is there yet. Moving the field takes the emphasis off the domain.
@@ -394,6 +393,21 @@ var gSennit = {
     return this.animate(element, [{ opacity: 0 }, { opacity: 1 }], "fast", "fade");
   },
 
+  /** What opens at a click grows from that place. After a key it only fades. */
+  arrive(element, duration = "base") {
+    if (!element || !this.byMouse) {
+      return this.fade(element);
+    }
+    const { left, top, width, height } = element.getBoundingClientRect();
+    const [x, y] = [this.pressedAt[0] - left - width / 2, this.pressedAt[1] - top - height / 2].map(way => way * 0.04);
+    return this.animate(element, [{ opacity: 0, transform: `translate(${x}px, ${y}px) scale(0.96)` }, { opacity: 1, transform: "none" }], duration, "out");
+  },
+
+  /** A whole screen, or a message. It comes up a little. */
+  rise(element, always = this.byMouse) {
+    return always ? this.animate(element, [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], "base", "out") : this.fade(element);
+  },
+
   /** Tabs make room for a new one and close the gap of an old one. Firefox would do it by their width, frame by frame. */
   watchTabs() {
     const firefoxMoves = on => (window.gReduceMotionOverride = on ? undefined : true); // Undefined asks Windows.
@@ -402,8 +416,9 @@ var gSennit = {
     window.addEventListener("dragstart", () => firefoxMoves(true), true);
     window.addEventListener("dragend", () => firefoxMoves(false), true);
     window.addEventListener("keydown", () => (this.pressed = 0), true);
-    window.addEventListener("mousedown", () => {
+    window.addEventListener("mousedown", event => {
       this.pressed = Date.now();
+      this.pressedAt = [event.screenX - window.mozInnerScreenX, event.screenY - window.mozInnerScreenY]; // A page counts from its own corner.
       this.places = this.tabPlaces(); // Now, because Firefox lays out the row before it tells of a new tab.
       firefoxMoves(false); // A tab that left for another window never tells its end.
     }, true);
@@ -659,33 +674,62 @@ var gSennit = {
     const [line, rect] = ["svg", "rect"].map(name => document.createElementNS("http://www.w3.org/2000/svg", name));
     line.append(rect);
     document.body.append(h("div", { id: "sennit-corner", "aria-hidden": "true" }, line), h("div", { id: "sennit-away", "aria-hidden": "true" }, h("i"), h("i"), h("i")));
-    const tell = () => this.tellCorner();
-    Services.prefs.addObserver(this.CORNER_TOLD, tell);
-    window.addEventListener("unload", () => Services.prefs.removeObserver(this.CORNER_TOLD, tell), { once: true });
+    this.watchNotes();
   },
 
-  /** The first time, a note says where the window buttons are. It stays until it is answered, in one window for all. */
-  tellCorner() {
+  /** What nobody can know by themselves is told once: when it is true, the words, and a second answer. */
+  TOLD: {
+    corner: {
+      due: gSennit => gSennit.now.corner == "line",
+      words: ["The window buttons are in this corner.", " Go to the curved line, or throw the pointer into the corner."],
+      answers: [["told", "Got it"], ["strip", "Always show them", { buttons: "strip" }]],
+    },
+    motion: {
+      due: gSennit => gSennit.Layout.get().motion == "windows" && gSennit.stillness.matches,
+      words: ["Sennit is standing still.", " Windows shows no animations on this computer, so Sennit does not either."],
+      answers: [["move", "Let Sennit move", { motion: "full" }], ["told", "Keep it still"]],
+    },
+  },
+  stillness: matchMedia("(prefers-reduced-motion: reduce)"),
+
+  watchNotes() {
+    const tell = () => this.tell();
+    const prefs = Object.keys(this.TOLD).map(name => `sennit.${name}.told`);
+    prefs.forEach(pref => Services.prefs.addObserver(pref, tell));
+    this.stillness.addEventListener("change", tell);
+    window.addEventListener("unload", () => prefs.forEach(pref => Services.prefs.removeObserver(pref, tell)), { once: true });
+  },
+
+  /** A note stays until it is answered, in one window for all. The next one waits for that. */
+  tell() {
     const { h } = this;
     const { button } = this.controls;
-    const note = document.getElementById("sennit-corner-note");
-    if (this.now.corner != "line" || this.now.focus || Services.prefs.getBoolPref(this.CORNER_TOLD, false)) {
-      note?.remove();
-    } else if (!note) {
-      const told = () => Services.prefs.setBoolPref(this.CORNER_TOLD, true);
-      const strip = () => {
-        told();
-        this.Layout.set({ buttons: "strip" });
-      };
-      const element = h(
-        "div",
-        { id: "sennit-corner-note", class: "sennit-pop", role: "status", onkeydown: event => event.key == "Escape" && told() },
-        h("p", {}, h("b", {}, "The window buttons are in this corner."), " Go to the curved line, or throw the pointer into the corner."),
-        h("div", { class: "sennit-row" }, button("told", "Got it", told, { class: "sennit-button main" }), button("strip", "Always show them", strip))
-      );
-      document.body.append(element);
-      this.fade(element);
+    const isTold = name => Services.prefs.getBoolPref(`sennit.${name}.told`, false);
+    const name = this.now.focus ? null : Object.keys(this.TOLD).find(one => !isTold(one) && this.TOLD[one].due(this));
+    const id = `sennit-${name}-note`;
+    const old = document.querySelector(".sennit-told");
+    if (old?.id == id) {
+      return;
     }
+    old?.remove();
+    if (!name) {
+      return;
+    }
+    const { words: [first, rest], answers } = this.TOLD[name];
+    const answer = change => {
+      Services.prefs.setBoolPref(`sennit.${name}.told`, true);
+      if (change) {
+        this.Layout.set(change);
+      }
+    };
+    const note = h(
+      "div",
+      { id, class: "sennit-pop sennit-told", role: "status", onkeydown: event => event.key == "Escape" && answer() },
+      h("p", {}, h("b", {}, first), rest),
+      h("div", { class: "sennit-row" }, ...answers.map(([key, text, change], at) => button(key, text, () => answer(change), { class: `sennit-button${at ? "" : " main"}` })))
+    );
+    document.getElementById("tabbrowser-tabbox").append(note);
+    this.fade(note);
   },
 
   /** While the address is hidden, it appears whenever the page changes to another site or tab. */

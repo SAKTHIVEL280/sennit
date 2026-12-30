@@ -121,7 +121,7 @@
       const name = this.names.find(one => one.checkVisibility());
       name?.setAttribute("aria-expanded", "true");
       gSennit.remind.place(name?.getBoundingClientRect(), pop);
-      gSennit.fade(pop);
+      gSennit.arrive(pop);
       (pop.querySelector(".first, input, li button") ?? pop.querySelector("button")).focus();
       gSennit.clickAway(pop, ".sennit-who, #sennit-message", () => this.close());
     },

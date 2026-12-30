@@ -1826,7 +1826,19 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>Menu or popover</td>
-<td>Fades in from its button</td>
+<td>Grows from the place that was clicked. After a key it only fades, over fast.</td>
+<td>opacity, transform</td>
+<td>base, out</td>
+</tr>
+<tr>
+<td>Screen over the page, such as New Space or Bookmarks</td>
+<td>It comes up 8 pixels as it fades in. After a key it only fades, over fast.</td>
+<td>opacity, transform</td>
+<td>base, out</td>
+</tr>
+<tr>
+<td>Section of the settings</td>
+<td>The same. A search changes nothing but the results.</td>
 <td>opacity, transform</td>
 <td>base, out</td>
 </tr>
@@ -1910,9 +1922,9 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>Saved confirmation</td>
-<td>Short message fades in and out</td>
-<td>opacity</td>
-<td>base, fade</td>
+<td>Short message comes up 8 pixels as it fades in, and fades out</td>
+<td>opacity, transform</td>
+<td>base, out. Leaving: fast, fade</td>
 </tr>
 </tbody>
 </table></div>
@@ -1934,7 +1946,8 @@ python3 checks/review.py
 <li><strong>Separate reading from writing.</strong> Measure layout with <code>promiseDocumentFlushed</code> before the animation, then write in <code>requestAnimationFrame</code>.</li>
 </ol>
 <h2>Reduced motion</h2>
-<p>Follow the Windows animation setting and offer the same choice inside Sennit: <strong>Movement</strong> under Sennit Settings → Look and under View → Layout, with <strong>Like Windows</strong> and <strong>Less</strong>. Less also tells websites that the person wants less movement. Remove all movement. Keep fades of 100 ms or less so changes are still noticeable. Every action must finish with the same result. A custom theme can shorten or remove motion. It cannot add curves or exceed 320 ms.</p>
+<p>Follow the Windows animation setting and offer the same choice inside Sennit: <strong>Movement</strong> under Sennit Settings → Look and under View → Layout, with <strong>Like Windows</strong>, <strong>Full</strong> and <strong>Less</strong>. Full moves even when Windows shows no animations, and Less leaves only short fades. Websites hear of the choice too, and smooth scrolling follows it. When Windows shows no animations, a note says once that Sennit stands still for that reason, with <strong>Let Sennit move</strong> and <strong>Keep it still</strong>.</p>
+<p>With less movement, remove all movement. Keep fades of 100 ms or less so changes are still noticeable. Every action must finish with the same result. A custom theme can shorten or remove motion. It cannot add curves or exceed 320 ms.</p>
 <h2>How to prove it</h2>
 <div><table>
 <thead>
@@ -1968,6 +1981,11 @@ python3 checks/review.py
 <tr>
 <td>Only the catalog</td>
 <td><code>tests/browser/motion.js</code> records every animation of tabs, Spaces and the side of the tabs, and rejects other properties, curves and times, movement after a key and work off the compositor</td>
+<td>Every change</td>
+</tr>
+<tr>
+<td>What a click opens</td>
+<td><code>tests/browser/arrive.js</code> checks that it grows from the click, only fades after a key, and that Full moves when Windows does not</td>
 <td>Every change</td>
 </tr>
 <tr>

@@ -6,6 +6,15 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- **Full** under Movement: Sennit moves even when Windows shows no animations. A note offers it once, and smooth scrolling and websites follow it. (DSN-04)
+- What a click opens grows from that place, screens such as New Space come up as they appear, and so do the sections of the settings. Before, they only faded for a tenth of a second or changed at once. A message fades out too. (DSN-03)
+
+## 0.1.0-alpha.1, 30 December 2026
+
+The first version the owner called usable. Tag `v0.1.0-alpha.1`.
+
+### Added
+
 - With everything in the tab column the page reaches the top. The window buttons wait behind a curved line in the corner, which follows the round corner of the page, and come as soon as the pointer is on the frame there, never from the page. A note says so the first time, and **Always visible** keeps the strip. With the spacing for touch they are always visible. (LAY-10)
 - Three clickable designs for the empty strip along the top when everything stands in the tab column, in `design/top-strip.html`. The owner chose the second. (LAY-10)
 - Separate profiles, for example for work and for the family: each has its own bookmarks, notes, passwords and Spaces, and its name stands on its windows. Deleting one first counts what will be gone. Seen in Windows. (SPC-07)
