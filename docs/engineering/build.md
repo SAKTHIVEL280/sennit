@@ -21,13 +21,15 @@ Stay on the same branch while a build runs, because it reads this folder. `build
 
 | File | Decides |
 | --- | --- |
-| `engine.json` | Which Firefox version, and the checksum it must have |
+| `engine.json` | Which Firefox version and which speed profile, and the checksum each must have |
 | `tools/Containerfile` | The tools the PC supplies. Its base image and Rust version are pinned. |
 | `tools/mozconfig` | Firefox’s build options |
 | `patches/` | Changes to Firefox’s own files. A patch that does not fit stops the build and is named. |
 | `sennit/branding/pref/firefox-branding.js` | Sennit’s default settings. Firefox reads this file last, so its values win. |
 | `engine/` | Source, compilers, caches and build output. Ignored by git. |
 | `dist/` | The finished installer. Ignored by git. |
+
+**As fast as Firefox.** Until 30 December 2026 our build left out what makes Mozilla’s own Firefox fast. In the same VM, Speedometer 3.1 gave Sennit 12.8 points, Firefox 153.9 19.6 and Zen 1.28 17.9. `tools/mozconfig` now builds like a release: without the extra checks for developers, optimized across all files at once, and with Mozilla’s **speed profile**. That is a record of which code runs often while real pages load. Mozilla makes one for every release, and `engine.json` names the one that belongs to our version. The new build gave 19.0 and 19.4, beside 19.5 and 19.8 for Firefox and 20.3 for Zen in the same session. It is not a profile of a person and holds no browsing data.
 
 **Building from nothing.** Delete `engine/` and `dist/` and run `build` again. To keep the 800 MB download, leave the `.source.tar.xz` file in `engine/`. It is checked again every time.
 
@@ -46,7 +48,7 @@ Read `engine/build.log` from the first line that says `error`, not the last. Fin
 
 ## How long it takes
 
-Measured on the Linux PC on 24 December 2026: 44 minutes for the first build with its downloads, 34 minutes when much of Firefox had to be compiled again, and about 2 minutes when only our scripts, styles or one small C++ file changed.
+Measured on the Linux PC on 24 December 2026: 44 minutes for the first build with its downloads, 34 minutes when much of Firefox had to be compiled again, and about 2 minutes when only our scripts, styles or one small C++ file changed. The first optimized build took 34 minutes on 30 December. Its last step puts all code together again whenever C++ changed, which took about 8 of them and 21 GB of memory.
 
 ## Using it by hand in Windows
 

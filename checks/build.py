@@ -36,6 +36,14 @@ def fetch(change_checksum):
         run = command('fetch')
         unpacked = (repo / 'engine/firefox/mach').is_file()
         if unpacked:
+            # The speed profile goes into the compiler, so a wrong one stops the build too.
+            (repo / 'profdata.tar.xz').write_text('something else', encoding='utf8')
+            profile = {'profile': (repo / 'profdata.tar.xz').as_uri(), 'profile-sha256': '0' * 64}
+            pinned = json.loads((repo / 'engine.json').read_text(encoding='utf8'))
+            (repo / 'engine.json').write_text(json.dumps(pinned | profile), encoding='utf8')
+            wrong = command('build')
+            if 'does not match engine.json' not in wrong.stderr:
+                sys.exit(f'FAIL a speed profile with a wrong checksum was not refused\n{wrong.stderr}')
             pin = json.loads((repo / 'engine.json').read_text(encoding='utf8'))
             (repo / 'engine.json').write_text(json.dumps(pin | {'sha256': '0' * 64}), encoding='utf8')
             later = command('build')
@@ -50,7 +58,7 @@ if code or not unpacked:
 code, output, unpacked = fetch(change_checksum=True)
 if not code or unpacked or 'SHA-256' not in output:
     sys.exit(f'FAIL source with a wrong checksum was accepted\n{output}')
-print('PASS source is unpacked and built only when it matches engine.json')
+print('PASS source and speed profile are used only when they match engine.json')
 
 # Patches: applied once, replaced when they change, and refused by name when they do not fit.
 with tempfile.TemporaryDirectory() as folder:

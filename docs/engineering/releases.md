@@ -37,7 +37,7 @@ Recheck these dates before planning around them.
 
 **Point release, proposed target of 72 hours once Sennit has testers.**
 
-1. Update `engine.json` on an `engine/` branch and verify the SHA-256.
+1. Update `engine.json` on an `engine/` branch and verify the SHA-256. It also names Mozilla’s speed profile. The one for a release is at `https://firefox-ci-tc.services.mozilla.com/api/index/v1/task/gecko.v2.mozilla-esr153.revision.<revision>.firefox.win64-profile/artifacts/public/build/profdata.tar.xz`, with the revision from `sourcestamp.txt` in the source. A profile of another version makes the build slower, not wrong.
 2. Reapply each patch. Fix conflicts by understanding the upstream change, and drop patches that are no longer needed.
 3. Run every check plus the uBlock Origin, container and profile-upgrade tests.
 4. Release. Publish known problems.

@@ -4,6 +4,11 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ## Unreleased
 
+### Changed
+
+- Sennit is built as Mozilla builds its own releases: optimized across all its files, with Mozilla’s record of which code runs often. In the same VM Speedometer 3.1 gave 12.8 points before, where Firefox had 19.6. Now it gives 19.0 and 19.4, beside 19.5 and 19.8 for Firefox. (ENG-01)
+- One turn of the wheel or one swipe on a touchpad moves one step where a page asks for it, such as one video in YouTube Shorts. A long swipe moved Firefox seven steps. Tested in Windows with the wheel and touchpad events. (DLY-04)
+
 ### Added
 
 - With everything in the tab column the page reaches the top. The window buttons wait behind a curved line in the corner, which follows the round corner of the page, and come as soon as the pointer is on the frame there, never from the page. A note says so the first time, and **Always visible** keeps the strip. With the spacing for touch they are always visible. (LAY-10)
