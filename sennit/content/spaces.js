@@ -65,6 +65,13 @@
       const tabs = gBrowser.tabContainer;
       const on = (type, act) => tabs.addEventListener(type, act);
       on("TabSelect", e => this.selected(e.target));
+      // The tab in front leads back to its page from a screen that stands over it. Firefox sees no change there.
+      on("click", e => {
+        const tab = e.target.closest?.(".tabbrowser-tab");
+        if (e.button == 0 && !e.ctrlKey && !e.shiftKey && tab?.selected && !e.target.closest(".tab-close-button, .tab-audio-button")) {
+          this.leaveForms();
+        }
+      });
       gBrowser.addProgressListener({
         QueryInterface: ChromeUtils.generateQI(["nsIWebProgressListener", "nsISupportsWeakReference"]),
         onLocationChange: () => this.arrived(),

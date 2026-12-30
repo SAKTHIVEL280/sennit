@@ -826,6 +826,7 @@
 /* Your day: hours down, days across. The board fills the page, and everything on it stays where its time is. */
 #sennit-sheet.sennit-day {
   display: grid;
+  container: day / inline-size; /* The column beside it takes room too, so the window says nothing. */
   grid-template-rows: auto minmax(360px, 1fr);
   align-content: stretch;
   gap: var(--sennit-space-4);
@@ -836,7 +837,8 @@
     padding: var(--sennit-space-6); /* The days need the room. */
   }
 
-  > .head {
+  > .head,
+  .tools {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1088,8 +1090,8 @@
   }
 }
 
-@media (width < 900px) {
-  /* A week on a small window: the bell alone, so that the names of the blocks can be read. */
+/* A week with little room: each day over its date, and the bell alone, so that the names of the blocks can be read. */
+@container day (width < 840px) {
   #sennit-sheet.sennit-day[data-week] .board {
     gap: var(--sennit-space-2) var(--sennit-space-1);
 

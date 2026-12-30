@@ -106,10 +106,14 @@
         h("button", { type: "button", "data-key": `show-${text}`, "aria-pressed": String(week == value), onclick: () => ((this.week = value), this.draw()) }, text);
       this.head.replaceChildren(
         h("h1", {}, this.title()),
-        h("div", { class: "way" }, tool("chevron-left", "Earlier", () => this.go(-1)), tool("chevron-right", "Later", () => this.go(1))),
-        this.days.includes(today()) ? "" : button("Go to today", () => this.go(0)),
-        h("div", { class: "switch", role: "group", "aria-label": "Show" }, show(false, "Day"), show(true, "Week")),
-        button("Add to the day", event => this.edit(null, event.currentTarget), { class: "sennit-button main", "data-key": "add" })
+        h(
+          "div",
+          { class: "tools" },
+          h("div", { class: "way" }, tool("chevron-left", "Earlier", () => this.go(-1)), tool("chevron-right", "Later", () => this.go(1))),
+          this.days.includes(today()) ? "" : button("Go to today", () => this.go(0)),
+          h("div", { class: "switch", role: "group", "aria-label": "Show" }, show(false, "Day"), show(true, "Week")),
+          button("Add to the day", event => this.edit(null, event.currentTarget), { class: "sennit-button main", "data-key": "add" })
+        )
       );
       for (const [at, name] of ["earlier", "later"].entries()) {
         this.head.querySelectorAll(".way > button")[at].dataset.key = name;
