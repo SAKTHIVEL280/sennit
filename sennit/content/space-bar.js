@@ -144,6 +144,7 @@
       // Windows draws a small picture of the page at the pointer, over everything. Among the tabs, where the tab itself
       // moves along, it would cover the words and what lies under them. Away from them it shows what is carried.
       const nothing = h("canvas", { width: 1, height: 1 });
+      nothing.getContext("2d"); // Without one a canvas has no picture, and Windows keeps the one before.
       let isBare = false;
       const draws = (dataTransfer, ...image) => DataTransfer.prototype.updateDragImage.call(dataTransfer, ...image);
       const bare = (event, on) => {
