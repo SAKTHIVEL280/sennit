@@ -655,7 +655,7 @@
         if (event.target != menu) {
           return;
         }
-        for (const [element, text] of [[essential, "Add to Essentials"], [loose, "Remove from Essentials"]]) {
+        for (const [element, text] of [[essential, "Add to Essentials"], [byId("context_pinSelectedTabs"), "Add to Essentials"], [loose, "Remove from Essentials"], [byId("context_unpinSelectedTabs"), "Remove from Essentials"]]) {
           element.removeAttribute("data-l10n-id");
           element.setAttribute("label", text);
           element.setAttribute("accesskey", "l"); // Firefox's letter belongs to its word, "pin".

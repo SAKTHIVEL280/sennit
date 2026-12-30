@@ -13,6 +13,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- With several tabs chosen, their menu says “Add to Essentials” like that of a single tab, and one Undo takes all of them back. (SPC-05)
 - After “Pick up here” saved several tabs, a small list asks which of them to close. Tabs with unsent text, sound or running work are not ticked, and Undo opens the closed ones again. Tested in Firefox for Linux. (PUH-04)
 - Lengths with a name for the timer, such as “Tea, 4 min”, made in the options of its card in Edit Home. While it runs, the tab column shows its name and what is left. Tested in Firefox for Linux. (TIM-01)
 - **Full** under Movement: Sennit moves even when Windows shows no animations. A note offers it once, and smooth scrolling and websites follow it. (DSN-04)

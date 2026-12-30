@@ -576,7 +576,18 @@
       write(tab, SPACE, "");
       const undo = Spaces.change(data => SpaceRules.addAnchor(data, { container }, anchor, this.landingAt ? this.landingAt.index++ : undefined));
       this.saveOrder();
-      gSennit.say("Added to Essentials", undo);
+      this.sayTogether("Added to Essentials", undo);
+    },
+
+    /** Firefox adds or removes several chosen tabs one after the other. They share one message and one Undo. */
+    sayTogether(text, undo) {
+      if (this.together?.text != text) {
+        this.together = { text, undos: [] };
+        setTimeout(() => (this.together = null));
+      }
+      const { undos } = this.together;
+      undos.push(undo);
+      gSennit.say(undos.length > 1 ? `${undos.length} tabs ${text[0].toLowerCase()}${text.slice(1)}` : text, () => undos.toReversed().forEach(one => one()));
     },
 
     /** Adds an address as an Essential of a container, and opens it there. */
@@ -601,7 +612,7 @@
       write(tab, IDLE, ""); // One that was not open stays in the list as a sleeping tab.
       write(tab, SPACE, this.now.id);
       const undo = Spaces.change(data => SpaceRules.removeAnchor(data, { container: tab.userContextId }, anchor));
-      gSennit.say("Removed from Essentials", () => {
+      this.sayTogether("Removed from Essentials", () => {
         this.putBack(tab, anchor);
         undo();
       });
