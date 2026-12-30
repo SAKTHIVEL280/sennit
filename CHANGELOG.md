@@ -13,8 +13,10 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- The first launch. Ten questions, one at a time, beside a small live picture of your own window that changes with every answer: tabs, hidden bars, color, another browser, daily sites, ads, search, links, default browser and a first task. Back keeps every answer, skipping keeps those already given, and it opens by itself only once. **Set up Sennit again** stands under Look in Sennit Settings and in View → Layout. Tested in Firefox for Linux, not yet in Windows. (CUS-07)
+- The menu of a card closes when Edit Home closes, also when the keyboard goes to another Space. It stayed open over Home. (HOM-05)
 - With several tabs chosen, their menu says “Add to Essentials” like that of a single tab, and one Undo takes all of them back. (SPC-05)
-- After “Pick up here” saved several tabs, a small list asks which of them to close. Tabs with unsent text, sound or running work are not ticked, and Undo opens the closed ones again. Tested in Firefox for Linux. (PUH-04)
+- After “Pick up here” saved several tabs, a small list asks which of them to close. Tabs with unsent text, sound or running work are not ticked, and Undo opens the closed ones again. Used by hand in Windows on 31 December 2026. (PUH-04)
 - Lengths with a name for the timer, such as “Tea, 4 min”, made in the options of its card in Edit Home. While it runs, the tab column shows its name and what is left. Tested in Firefox for Linux. (TIM-01)
 - **Full** under Movement: Sennit moves even when Windows shows no animations. A note offers it once, and smooth scrolling and websites follow it. (DSN-04)
 - What a click opens grows from that place, screens such as New Space come up as they appear, and so do the sections of the settings. Before, they only faded for a tenth of a second or changed at once. A message fades out too. (DSN-03)

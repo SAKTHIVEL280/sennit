@@ -12,7 +12,7 @@ Questions asked and answered on 26 December 2026, in plain words. The [decision 
 | 6 | Keep the search of addons.mozilla.org on the page for extensions? | Keep it, so that people find a blocker or whatever they want | Nothing changes. |
 | 7 | A thin line at the end of a group of tabs when the tabs are on top? | No | It is not built. |
 | 8 | May a timer have lengths with a name, and should the time left show in the tab column? | Whatever is recommended | Built on 30 December (TIM-01): both. Names such as “Tea, 4 min” that each person makes, and the time left in the column only while a timer runs. |
-| 9 | Which questions does the first launch ask? | The recommended ones, and every major thing | To build (CUS-07): the ten questions in the [product chapter](product.md). |
+| 9 | Which questions does the first launch ask? | The recommended ones, and every major thing | Built on 31 December (CUS-07): the ten questions in the [product chapter](product.md). |
 | 10 | How does split view look? | Like Zen Browser | To build (FOC-04). Zen’s split view is studied first, then a clickable design comes. |
 | 11 | With all in one column, the empty part of the column and the frame move the window, and with tabs on the right the window buttons stand above the column. All right? | Yes, unless it is a big matter | It stays as it is built. See “Not clear yet”. |
 

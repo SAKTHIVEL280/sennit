@@ -6,7 +6,7 @@ $share = '\\host.lan\Data\sennit'
 Get-Process firefox, sennit -ErrorAction SilentlyContinue | Stop-Process -Force
 
 # The test interface quietly turns off background connections and other defaults. This keeps the real ones.
-function Set-Honest([string]$Profile) { Set-Content "$Profile\user.js" 'user_pref("remote.prefs.recommended", false);' -Encoding ascii }
+function Set-Honest([string]$Profile) { Set-Content "$Profile\user.js" 'user_pref("remote.prefs.recommended", false); user_pref("sennit.setup.asked", true);' -Encoding ascii }
 
 # Without a profile folder it starts the way a person starts it, with the browser's own profile.
 function Start-Browser([string]$Exe, [string]$Profile, [string[]]$Arguments = @()) {

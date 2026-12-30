@@ -21,17 +21,8 @@
   /** The profile's icon on its color as a picture, for the taskbar of Windows. */
   const badge = async look => {
     const size = 48;
-    const mark = tile(look, true);
-    document.body.append(mark); // For its colors
-    const { backgroundColor, color } = getComputedStyle(mark);
-    mark.remove();
-    const drawing = icon(look.icon, size);
-    for (const [name, value] of Object.entries({ x: 8, y: 8, width: 32, height: 32, fill: "none", stroke: color, "stroke-width": 2.25, "stroke-linecap": "round", "stroke-linejoin": "round" })) {
-      drawing.setAttribute(name, value);
-    }
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="12" fill="${backgroundColor}"/>${new XMLSerializer().serializeToString(drawing)}</svg>`;
     const picture = new Image(size, size);
-    picture.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+    picture.src = gSennit.tilePicture(look, size);
     await picture.decode();
     const canvas = h("canvas", { width: size, height: size });
     canvas.getContext("2d").drawImage(picture, 0, 0);

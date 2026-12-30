@@ -264,3 +264,6 @@ await IOUtils.writeUTF8(PathUtils.join(folder, "home-3f2a.webp.part"), "x");
 { const H = gSennit.home; if (!H.editing) { H.edit(true); await wait(300); } H.alter(saved => saved.cards.pop(), "Removed a card"); await wait(200);
   const text = () => document.getElementById("sennit-message")?.textContent ?? ""; is("a removed card is spoken of", text().includes("Removed a card"), true);
   H.undoButton.click(); await wait(400); is("undone in the panel, nobody offers it again", text(), ""); H.edit(false); }
+// Editing can end while the menu of a card is open, as when the keyboard goes to another Space. The menu goes too, and the keyboard is not lost.
+{ const home = gSennit.home; BrowserCommands.home(); await wait(300); if (!home.editing) home.edit(true); await wait(300); const opener = document.querySelector("#sennit-home .card [data-icon=adjustments]").closest("button"); opener.click(); await until("the menu of a card opens", () => home.menu?.matches(":popover-open"));
+  home.edit(false); await wait(400); is("the menu closes with the editing", [!!document.querySelector("#sennit-home .menu"), document.activeElement == home.editButton], [false, true]); }

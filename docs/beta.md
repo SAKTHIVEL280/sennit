@@ -193,7 +193,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | CUS-04 | Shortcuts, mouse actions and gestures | Conflicts are shown and each action can be reset | Not started |
 | CUS-05 | [Side panels](customization.md) | Bookmarks, history, downloads, notes and reading list work on either side | Not started |
 | CUS-06 | Saved, shared and imported layouts | Import previews changes and never runs code | Not started |
-| CUS-07 | [First launch](product.md) in its own window, before the browser starts | All ten questions work by mouse and keyboard, Back keeps every answer, skipping keeps the answers already given, and setup never returns by itself | Not started |
+| CUS-07 | [First launch](product.md) in its own window, before the browser starts | All ten questions work by mouse and keyboard, Back keeps every answer, skipping keeps the answers already given, and setup never returns by itself | In progress |
 | CUS-09 | [A theme for each Space](customization.md) | No color, blend, strength or pattern makes text fail its contrast at any point, and contrast themes win | In test |
 | CUS-10 | [Customize panel](customization.md) | Every change shows at once, works by keyboard and can be undone | In test |
 | CUS-08 | [Role and interest suggestions](personalization.md) from Settings | Nothing changes until the person accepts a suggestion | Not started |

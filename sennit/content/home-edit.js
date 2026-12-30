@@ -35,7 +35,8 @@
       for (const box of this.boxes.values()) {
         box.inside.inert = on;
       }
-      const focused = this.panel?.contains(document.activeElement);
+      const focused = [this.panel, this.menu].some(part => part?.contains(document.activeElement));
+      !on && this.menu?.hidePopover();
       this.panel?.remove();
       this.panel = null;
       if (!on) {

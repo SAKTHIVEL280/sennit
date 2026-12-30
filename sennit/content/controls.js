@@ -64,6 +64,21 @@ var gSennit = window.gSennit ?? {};
   const tile = (of, full = false) =>
     h("span", { class: `sennit-tile${full ? " full" : ""}`, style: `--mark: var(--sennit-mark-${of.color})` }, icon(of.icon, 14));
 
+  /** The same as a picture file, where Windows or Firefox draws it. */
+  const tilePicture = (of, size = 32) => {
+    const mark = tile(of, true);
+    document.documentElement.append(mark); // For its colors
+    const { backgroundColor, color } = getComputedStyle(mark);
+    mark.remove();
+    const drawing = icon(of.icon, size);
+    const edge = size / 6;
+    for (const [name, value] of Object.entries({ x: edge, y: edge, width: size - 2 * edge, height: size - 2 * edge, fill: "none", stroke: color, "stroke-width": 2.25, "stroke-linecap": "round", "stroke-linejoin": "round" })) {
+      drawing.setAttribute(name, value);
+    }
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><rect width="${size}" height="${size}" rx="${size / 4}" fill="${backgroundColor}"/>${new XMLSerializer().serializeToString(drawing)}</svg>`;
+    return `data:image/svg+xml,${encodeURIComponent(svg)}`;
+  };
+
   let radios = 0;
 
   /** One of a few. `options` are pairs of a value and its name. With a third part, a drawing, the name is only said. */
@@ -175,6 +190,21 @@ var gSennit = window.gSennit ?? {};
     );
   };
 
+  /** The 12 ready-made mixtures. */
+  const blends = (colors, act) =>
+    h(
+      "div",
+      { class: "blends" },
+      ...Object.entries(BLENDS).map(([name, list]) =>
+        h(
+          "button",
+          { type: "button", "data-key": `blend-${name}`, "aria-pressed": String(list.join() == colors.join()), onclick: () => act([...list]) },
+          h("i", { style: `background: ${blend(list.map(rgb))}` }),
+          name
+        )
+      )
+    );
+
   const button = (key, text, act, more = {}) => h("button", { type: "button", class: "sennit-button", "data-key": key, onclick: act, ...more }, text);
 
   /** A list of names that can each be taken away. `items` are a key, a name and what to do. */
@@ -263,23 +293,7 @@ var gSennit = window.gSennit ?? {};
         "fieldset",
         {},
         h("legend", {}, "Ready-made blends"),
-        h(
-          "div",
-          { class: "blends" },
-          ...Object.entries(BLENDS).map(([name, list]) =>
-            h(
-              "button",
-              {
-                type: "button",
-                "data-key": `blend-${name}`,
-                "aria-pressed": String(list.join() == colors.join()),
-                onclick: () => set({ colors: [...list], strength: 60 }),
-              },
-              h("i", { style: `background: ${blend(list.map(rgb))}` }),
-              name
-            )
-          )
-        )
+        blends(colors, list => set({ colors: list, strength: 60 }))
       ),
       ...(colors.length > 1 ? [choice("shape", "Blend", [["line", "Straight"], ["round", "From the corner"]], look.shape, shape => set({ shape }))] : []),
       ...(colors.length > 1 && look.shape == "line"
@@ -356,8 +370,9 @@ var gSennit = window.gSennit ?? {};
     offerAgain,
     icon,
     tile,
+    tilePicture,
     row,
     button: (text, onclick, more = {}) => h("button", { type: "button", class: "sennit-button", onclick, ...more }, text),
-    controls: { button, choice, colorControls, drops, homeDesign, pairs, patterns, pictures, redraw, slider, spaceLook, swatches, tick },
+    controls: { blends, button, choice, colorControls, drops, homeDesign, pairs, patterns, pictures, redraw, slider, spaceLook, swatches, tick },
   });
 }

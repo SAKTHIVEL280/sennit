@@ -107,6 +107,7 @@ var gSennit = {
     BookmarkingUI.toggleBookmarksToolbar = () => this.bookmarks.toggleShelf();
     Services.prefs.setStringPref("browser.toolbars.bookmarks.visibility", "never");
     setToolbarVisibility(BookmarkingUI.toolbar, false, false, false);
+    this.askFirst();
   },
 
   /** Puts the layout on the window. A change of place fades, everything else is immediate. */
@@ -167,10 +168,39 @@ var gSennit = {
         this.fade(now.side && document.getElementById("sidebar-container"));
       }
     }
-    // Whoever hides everything is told the way back, once and in the window they are using.
-    if (changed && !now.focus && !hideTabs && !hideBar && (now.hideTabs || now.hideBar) && BrowserWindowTracker.getTopWindow() == window) {
-      const edges = new Set([now.hideTabs && this.tabsEdge, now.hideBar && "top"].filter(Boolean));
+    if (changed && !now.focus && !hideTabs && !hideBar && BrowserWindowTracker.getTopWindow() == window) {
+      this.sayHidden();
+    }
+  },
+
+  /** Whoever hides everything is told the way back, once and in the window they are using. */
+  sayHidden() {
+    const { hideTabs, hideBar } = this.now;
+    if ((hideTabs || hideBar) && !this.setup?.element) {
+      const edges = new Set([hideTabs && this.tabsEdge, hideBar && "top"].filter(Boolean));
       this.say(`Move to the ${[...edges].join(" or ")} edge to see the hidden bars`, () => this.Layout.set({ compact: false }));
+    }
+  },
+
+  /** The ten questions of the first start (setup.js), also from Settings and the Layout menu. */
+  setUp({ first = false } = {}) {
+    if (!this.setup) {
+      Services.scriptloader.loadSubScript("chrome://browser/content/sennit/setup.js", window);
+    }
+    first || BrowserCommands.home();
+    this.setup.open(first);
+  },
+
+  /** By itself only in a new profile, once, also when its window is closed halfway. A profile made inside Sennit has its answers already. */
+  askFirst() {
+    const ASKED = "sennit.setup.asked";
+    if (PrivateBrowsingUtils.isWindowPrivate(window) || Services.prefs.getBoolPref(ASKED, false)) {
+      return;
+    }
+    Services.prefs.setBoolPref(ASKED, true);
+    const { Profiles } = ChromeUtils.importESModule("resource:///modules/sennit/Profiles.sys.mjs");
+    if (Cc["@mozilla.org/browser/clh;1"].getService(Ci.nsIBrowserHandler).firstRunProfile && !Profiles.expected) {
+      this.setUp({ first: true });
     }
   },
 
@@ -712,7 +742,7 @@ var gSennit = {
     const { h } = this;
     const { button } = this.controls;
     const isTold = name => Services.prefs.getBoolPref(`sennit.${name}.told`, false);
-    const name = this.now.focus ? null : Object.keys(this.TOLD).find(one => !isTold(one) && this.TOLD[one].due(this));
+    const name = this.now.focus || this.setup?.element ? null : Object.keys(this.TOLD).find(one => !isTold(one) && this.TOLD[one].due(this));
     const id = `sennit-${name}-note`;
     const old = document.querySelector(".sennit-told");
     if (old?.id == id) {
@@ -972,7 +1002,9 @@ var gSennit = {
       item("Undo layout change", () => this.Layout.undo(), {
         disabled: !this.Layout.canUndo,
       }),
-      item("Reset layout", () => this.say("The layout is reset", this.resetLayout()))
+      item("Reset layout", () => this.say("The layout is reset", this.resetLayout())),
+      document.createXULElement("menuseparator"),
+      item("Set up Sennit again", () => this.setUp(), { disabled: PrivateBrowsingUtils.isWindowPrivate(window) })
     );
   },
 

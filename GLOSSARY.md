@@ -51,7 +51,7 @@ The address bar opened large in the middle of the window, over the darkened brow
 _Avoid_: URL bar, omnibox, command bar
 
 **Setup**:
-The window that asks a few questions before the browser starts for the first time.
+The questions Sennit asks before the browser starts for the first time. They fill its first window.
 _Avoid_: Onboarding, wizard, welcome screen
 
 ### Pages

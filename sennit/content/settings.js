@@ -94,7 +94,15 @@
 
   /** Drawing, name, and what is in it. With `true`, its changes can be undone. */
   const SECTIONS = {
-    look: ["palette", "Look", () => choices.look(win()), true],
+    look: [
+      "palette",
+      "Look",
+      () => [
+        ...choices.look(win()),
+        h("div", { class: "group" }, row("adjustments", "Set up Sennit again", "The questions of the first start, with your answers", go("Open", s => s.setUp(), { "data-key": "setup" }))),
+      ],
+      true,
+    ],
     tabs: ["layout-sidebar", "Tabs", () => choices.tabs(), true],
     address: ["layout-navbar", "Address", () => choices.address(), true],
     home: ["home", "Home", () => choices.home(win()), true],
