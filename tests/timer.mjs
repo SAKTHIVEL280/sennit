@@ -85,7 +85,7 @@ pc.go(MIN); assert.deepEqual(at(T), [900, true], "and it goes on");
 T.pause(); wall += 24 * 60 * MIN; T = await start();
 assert.deepEqual(at(T), [900, false], "a paused one is still paused the next day");
 T.start(); const end = wall + 15 * MIN; wall += 60 * MIN; T = await start();
-assert.deepEqual([at(T), T.over], [[1500, false], { total: 25 * MIN, at: end }], "over while closed, with the time it was over");
+assert.deepEqual([at(T), T.over], [[1500, false], { total: 25 * MIN, name: "", at: end }], "over while closed, with the time it was over");
 T = await start(); assert.equal(T.takeOver().at, end, "and told after another restart when nobody heard it");
 T = await start(); assert.equal(T.takeOver(), null, "but once");
 T.start(); wall -= 60 * MIN; T = await start();

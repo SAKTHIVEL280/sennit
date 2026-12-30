@@ -13,12 +13,14 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- Lengths with a name for the timer, such as “Tea, 4 min”, made in the options of its card in Edit Home. While it runs, the tab column shows its name and what is left. Tested in Firefox for Linux. (TIM-01)
 - **Full** under Movement: Sennit moves even when Windows shows no animations. A note offers it once, and smooth scrolling and websites follow it. (DSN-04)
 - What a click opens grows from that place, screens such as New Space come up as they appear, and so do the sections of the settings. Before, they only faded for a tenth of a second or changed at once. A message fades out too. (DSN-03)
 
 ### Fixed
 
 - The search of the settings knows everyday words, such as animation, sidebar, dark mode, wallpaper, speed and backup, and scrolls to the first line it found. (CUS-02)
+- Among the tabs, Windows no longer draws its picture of the page over the words that say what letting go will do. It comes back when the pointer leaves them. (SPC-05)
 - While there are no Essentials yet, the area for the first one is as large as it will be and covers no words. It lay over the name of the Space, under the dragged tab, and said the same twice. (SPC-05)
 - A tab goes to the place among the Essentials where you let it go, and out of them to the place in the list. A line shows that place, the dragged tab no longer covers the Essentials, and it settles from the pointer. Before, it always became the last one, or the first in the list, at once. (SPC-05)
 - The frame above the page moves the window also when it is not maximized. All of it resized the window before, and with a long list of tabs nothing was left to move it by. Tested in Windows. (LAY-10)

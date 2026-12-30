@@ -120,7 +120,7 @@
 .sennit-ribbon,
 .sennit-bell,
 .sennit-who,
-:where(#sennit-missed) > .plate, /* And so would this one. */
+:where(#sennit-missed, #sennit-timer) > .plate, /* And so would these. */
 .sennit-add {
   appearance: none;
   border: 0;
@@ -338,8 +338,8 @@
   }
 }
 
-/* The same in a wide column: one line there, or the list */
-#sennit-missed {
+/* The same in a wide column: one line there, or the list. A running timer has a line like it. */
+:is(#sennit-missed, #sennit-timer) {
   flex: none;
   box-sizing: border-box;
   margin: var(--sennit-space-2) var(--sennit-space-2) 0;
@@ -357,7 +357,7 @@
     box-sizing: border-box;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--sennit-space-2); /* Its words stand under the titles of the tabs. */
     width: 100%;
     min-height: 36px;
     padding: 0 var(--sennit-space-2);
@@ -368,6 +368,10 @@
     padding: var(--sennit-space-3);
     border-radius: var(--sennit-radius-card);
   }
+}
+
+#sennit-timer time {
+  margin-inline-start: auto;
 }
 
 #sennit-missed-list {
@@ -2715,6 +2719,7 @@ textarea.sennit-field {
 
     .sennit-pop,
     #sennit-missed,
+    #sennit-timer,
     #sennit-focus-form,
     :root[sennit-focus="column"] #sennit-focus,
     #sennit-focus .track,

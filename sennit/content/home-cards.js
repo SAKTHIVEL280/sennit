@@ -20,7 +20,7 @@
   const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { HomeTimer } = ChromeUtils.importESModule("resource:///modules/sennit/HomeTimer.sys.mjs");
-  const { h, spaces, tile } = gSennit;
+  const { h, spaces, tile, icon } = gSennit;
   const { button } = gSennit.controls;
 
   const count = (n, one, many) => `${n.toLocaleString(Services.locale.regionalPrefsLocales)} ${n == 1 ? one : many}`;
@@ -81,6 +81,8 @@
   };
 
   gSennit.timeText = timeText;
+  gSennit.lengthText = ({ name, minutes }) => `${name}, ${minutes} min`;
+  const leftText = seconds => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   gSennit.cardParts = { count, cut, empty, firstDay, format, list, row, siteIcon };
 
   gSennit.cards = {
@@ -118,13 +120,14 @@
       icon: "hourglass",
       every: () => HomeTimer.running && (HomeTimer.left % 1000) + 5, // A little late, or it could show the old second again.
       read() {
-        const { total, left, running } = HomeTimer;
+        const { total, name, left, running } = HomeTimer;
         const seconds = Math.ceil(left / 1000);
-        return { total, seconds, running, begun: running || left < total };
+        return { total, name, seconds, running, begun: running || left < total };
       },
-      draw({ style }, { total, seconds, running, begun }, box) {
+      draw({ style, lengths: own }, { total, name, seconds, running, begun }, box) {
         // Made once for each style: a button that is replaced every second would lose its press and the focus.
-        if (box.timer?.style != style) {
+        const made = JSON.stringify([style, own]);
+        if (box.timer?.made != made) {
           const time = h("time", { class: "num big", role: "timer" });
           const go = button("timer-go", "", () => (HomeTimer.running ? HomeTimer.pause() : HomeTimer.start()), { class: "sennit-button main" });
           const reset = button("timer-reset", "Reset", () => {
@@ -132,9 +135,14 @@
             go.focus(); // This button goes away.
           });
           const focus = button("timer-focus", "Focus", () => gSennit.focus.open());
-          const lengths = [5, 25, 50].map(minutes =>
-            h("button", { class: "plain num length", "data-key": `timer-${minutes}`, "aria-label": `${minutes} minutes`, onclick: () => HomeTimer.choose(minutes) }, String(minutes))
-          );
+          const length = (key, minutes, called, label, text) => {
+            const one = h("button", { class: "plain num length", "data-key": `timer-${key}`, "aria-label": label, title: called && text, onclick: () => HomeTimer.choose(minutes, called) }, called ? h("span", { class: "cut", dir: "auto" }, text) : text);
+            return { one, minutes, called };
+          };
+          const plain = [5, 25, 50].map(minutes => length(minutes, minutes, "", `${minutes} minutes`, String(minutes)));
+          const named = own.map((one, n) => length(`own-${n}`, one.minutes, one.name, `${one.name}, ${one.minutes} minutes`, gSennit.lengthText(one)));
+          const lengths = [...plain, ...named];
+          const called = h("span", { class: "small muted cut called", dir: "auto" });
           const track = { cx: 50, cy: 50, r: 45, pathLength: 1 };
           const rest = style == "ring" ? draw("circle", { ...track, class: "rest" }) : h("span");
           const face =
@@ -143,18 +151,20 @@
               : style == "bar"
                 ? h("div", {}, time, h("div", { class: "gauge" }, rest))
                 : time;
-          const parts = [h("div", { class: `timer ${style}` }, face, h("div", { class: "steps" }, go, reset, focus, h("div", { class: "lengths" }, ...lengths)))];
-          box.timer = { style, time, go, reset, focus, lengths, rest, parts };
+          const parts = [h("div", { class: `timer ${style}` }, face, h("div", { class: "steps" }, called, go, reset, focus, h("div", { class: "lengths" }, ...plain.map(({ one }) => one)), ...named.map(({ one }) => one)))];
+          box.timer = { made, time, go, reset, focus, lengths, called, rest, parts };
         }
-        const { time, go, reset, focus, lengths, rest, parts } = box.timer;
+        const { time, go, reset, focus, lengths, called, rest, parts } = box.timer;
         const part = Math.min(1, (seconds * 1000) / total);
-        time.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+        time.textContent = leftText(seconds);
+        called.textContent = name;
+        called.hidden = !name || !begun;
         go.textContent = running ? "Pause" : begun ? "Resume" : "Start";
         reset.hidden = !begun;
         focus.hidden = !begun || !!gSennit.focus.now;
-        for (const length of lengths) {
-          length.hidden = begun;
-          length.setAttribute("aria-pressed", total == length.textContent * 60000);
+        for (const { one, minutes, called: its } of lengths) {
+          one.hidden = begun;
+          one.setAttribute("aria-pressed", total == minutes * 60000 && its == name);
         }
         if (style == "ring") {
           rest.setAttribute("stroke-dasharray", `${part} 1`);
@@ -313,14 +323,42 @@
     if (!HomeTimer.over || Services.focus.activeWindow != window || PrivateBrowsingUtils.isWindowPrivate(window)) {
       return;
     }
-    const { total, at } = HomeTimer.takeOver();
-    const minutes = Math.round(total / 60000);
-    const what = minutes ? `Your ${minutes} minutes` : "Your timer";
+    const { total, name, at } = HomeTimer.takeOver();
+    const minutes = name ? 0 : Math.round(total / 60000);
+    const what = name || (minutes ? `Your ${minutes} minutes` : "Your timer");
     const then = new Date(at);
     const today = then.toDateString() == new Date().toDateString();
     const late = Date.now() - at > 60000 && (today ? `at ${timeText(then)}` : `on ${format(then, { dateStyle: "medium", timeStyle: "short" })}`);
     gSennit.say(late ? `${what} ended ${late}` : minutes ? `${what} are over` : `${what} is over`);
   };
+  /** What is left, in a wide column while the timer runs. Focus shows it itself, and otherwise Home does. */
+  gSennit.timerLine = {
+    init() {
+      if (PrivateBrowsingUtils.isWindowPrivate(window)) {
+        return;
+      }
+      this.time = h("time", { class: "num", role: "timer" });
+      this.name = h("span", { class: "cut", dir: "auto" });
+      this.element = h("section", { id: "sennit-timer", "aria-label": "Timer", hidden: true }, h("button", { class: "plate", title: "Open Home", onclick: () => BrowserCommands.home() }, icon("hourglass"), this.name, this.time));
+      gSennit.spaces.row.before(this.element);
+      const draw = () => this.draw();
+      const stop = HomeTimer.listen(draw);
+      window.addEventListener("unload", () => (stop(), clearTimeout(this.next)), { once: true });
+      new MutationObserver(draw).observe(gSennit.root, { attributes: true, attributeFilter: ["sennit-focus", "sennit-edge", "sennit-rail", "sennit-hide-tabs"] });
+      draw();
+    },
+
+    draw() {
+      clearTimeout(this.next);
+      this.element.hidden = !HomeTimer.running || !gSennit.missed.inColumn || !!gSennit.focus.now;
+      if (!this.element.hidden) {
+        this.name.textContent = HomeTimer.name || "Timer";
+        this.time.textContent = leftText(Math.ceil(HomeTimer.left / 1000));
+        this.next = setTimeout(() => this.draw(), (HomeTimer.left % 1000) + 5);
+      }
+    },
+  };
+
   const stop = HomeTimer.listen(() => {
     if (gSennit.home.page) {
       gSennit.home.refresh();

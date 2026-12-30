@@ -141,11 +141,26 @@
         strip.removeAttribute("sennit-over-essentials");
       };
 
+      // Windows draws a small picture of the page at the pointer, over everything. Among the tabs, where the tab itself
+      // moves along, it would cover the words and what lies under them. Away from them it shows what is carried.
+      const nothing = h("canvas", { width: 1, height: 1 });
+      let isBare = false;
+      const draws = (dataTransfer, ...image) => DataTransfer.prototype.updateDragImage.call(dataTransfer, ...image);
+      const bare = (event, on) => {
+        if (on != isBare) {
+          isBare = on;
+          on ? draws(event.dataTransfer, nothing, 0, 0) : draws(event.dataTransfer, strip._dndCanvas, -16, -16); // As in startTabDrag of Firefox
+        }
+      };
+
       // Measured before Firefox moves the tabs apart.
       strip.addEventListener("dragstart", event => {
         if (!dragged(event)) {
           return;
         }
+        const { dataTransfer } = event;
+        isBare = false;
+        dataTransfer.updateDragImage = (...image) => isBare || draws(dataTransfer, ...image); // Firefox calls it when the picture is ready.
         const shown = this.tabsShown.filter(tab => !this.isEmptyPage(tab));
         const pins = shown.filter(tab => this.describe(tab).pin);
         const place = places.filter(one => one.getClientRects().length).slice(0, 1);
@@ -174,6 +189,9 @@
       });
       strip.addEventListener("dragover", event => {
         const tab = dragged(event);
+        if (tab?._dragData) {
+          bare(event, true);
+        }
         const isFirst = !!tab?._dragData && first.hasAttribute("interactive");
         // In the column the area for the first one says it itself.
         say(event, (tab?._dragData && !(isFirst && text.checkVisibility()) && this.willDo(tab, tab._dragData, event.target)) || "");
@@ -181,6 +199,7 @@
       });
       strip.addEventListener("dragleave", event => {
         if (!strip.contains(event.relatedTarget)) {
+          bare(event, false);
           say(event, "");
           show(null);
         }

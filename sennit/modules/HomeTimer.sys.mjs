@@ -6,9 +6,9 @@
  * The timer of Home (docs/home.md). There is one for all windows, and every Timer card shows it.
  *
  *   const stop = HomeTimer.listen(draw);   // after every change, not every second
- *   HomeTimer.start();  HomeTimer.pause();  HomeTimer.reset();  HomeTimer.choose(minutes);
+ *   HomeTimer.start();  HomeTimer.pause();  HomeTimer.reset();  HomeTimer.choose(minutes, name);
  *   HomeTimer.left                          // milliseconds
- *   HomeTimer.takeOver()                    // { total, at } once after it ran out, for the window that tells the person
+ *   HomeTimer.takeOver()                    // { total, name, at } once after it ran out, for the window that tells the person
  *
  * While Sennit runs it counts with a clock that knows about sleep and that nobody can set. `end` is the time of day it
  * will be over. It is saved, and only used after a restart and for the alert of Windows.
@@ -27,8 +27,11 @@ ChromeUtils.defineESModuleGetters(lazy, {
 const uptime = () => Services.telemetry.msSinceProcessStartIncludingSuspend();
 const isTime = (value, most) => Number.isFinite(value) && value > 0 && value <= most;
 
+const asName = value => (typeof value == "string" ? value.slice(0, 40) : "");
+
 const listeners = new Set();
 let total = 25 * MINUTE;
+let name = ""; // what a person calls this length, such as Tea
 let left = total; // when it was last started or paused
 let end = 0; // 0 while it does not run
 let due = 0; // the same moment on the clock of uptime()
@@ -37,7 +40,7 @@ let tag = "";
 let next = 0;
 
 const save = () => {
-  Services.prefs.setStringPref(PREF, JSON.stringify({ total, left, end, over, tag }));
+  Services.prefs.setStringPref(PREF, JSON.stringify({ total, name, left, end, over, tag }));
   Services.prefs.savePrefFile(null); // Now, because a crash must not turn it back.
 };
 
@@ -46,7 +49,7 @@ const alert = (time = end) => {
   try {
     const alerts = Cc["@sennit/alerts;1"].getService(Ci.nsISennitAlerts);
     if (time) {
-      alerts.schedule(tag, "Time is up", time);
+      alerts.schedule(tag, name ? `${name} is over` : "Time is up", time);
     } else {
       alerts.cancel(tag);
     }
@@ -75,7 +78,7 @@ const check = () => {
   const rest = due - uptime();
   if (rest <= 0) {
     const planned = end;
-    over = { total, at: Math.round(Date.now() + rest) };
+    over = { total, name, at: Math.round(Date.now() + rest) };
     left = total;
     end = 0;
     save();
@@ -105,9 +108,10 @@ const load = () => {
     return;
   }
   total = saved.total;
+  name = asName(saved.name);
   left = isTime(saved.left, total) ? saved.left : total;
   if (isTime(saved.over?.total, MOST) && isTime(saved.over.at, 8e15)) {
-    over = { total: saved.over.total, at: saved.over.at };
+    over = { total: saved.over.total, name: asName(saved.over.name), at: saved.over.at };
   }
   if (!isTime(saved.end, 8e15)) {
     return;
@@ -120,7 +124,7 @@ const load = () => {
     alert();
     wait();
   } else {
-    over = { total, at: saved.end };
+    over = { total, name, at: saved.end };
     left = total;
     save();
   }
@@ -129,6 +133,10 @@ const load = () => {
 export const HomeTimer = {
   get total() {
     return total;
+  },
+
+  get name() {
+    return name;
   },
 
   get left() {
@@ -177,8 +185,9 @@ export const HomeTimer = {
     changed();
   },
 
-  choose(minutes) {
+  choose(minutes, called = "") {
     total = minutes * MINUTE;
+    name = asName(called);
     this.reset();
   },
 

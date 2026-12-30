@@ -980,10 +980,19 @@
       gap: var(--sennit-space-1); /* They stay together when they need a line of their own. */
     }
 
+    .called {
+      flex: 1 0 100%;
+    }
+
     .length {
       min-width: var(--sennit-control-height);
+      max-width: 100%;
       height: var(--sennit-control-height);
       text-align: center;
+
+      > .cut {
+        display: block; /* A long name of one's own */
+      }
 
       &[aria-pressed="true"] {
         background-color: var(--sennit-color-action-soft);
@@ -1236,6 +1245,12 @@
     justify-content: space-between;
     min-height: var(--sennit-control-height);
     margin-inline-end: calc(-1 * var(--sennit-space-2));
+  }
+
+  .new-length {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 88px auto;
+    gap: var(--sennit-space-2);
   }
 
   .found {

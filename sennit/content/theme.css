@@ -1615,7 +1615,7 @@ tab-split-view-wrapper[hidden] {
   }
 
   #tabbrowser-tabbox > *,
-  #sidebar-container :is(button, .tab-group-label-container, #pinned-tabs-container, #sennit-missed, #sennit-focus),
+  #sidebar-container :is(button, .tab-group-label-container, #pinned-tabs-container, #sennit-missed, #sennit-timer, #sennit-focus),
   #tabbrowser-tabs[overflow] > #tabbrowser-arrowscrollbox {
     -moz-window-dragging: no-drag;
   }

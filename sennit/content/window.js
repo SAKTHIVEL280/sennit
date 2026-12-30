@@ -71,6 +71,7 @@ var gSennit = {
     this.note.init();
     this.remind.init();
     this.missed.init();
+    this.timerLine.init();
     this.day.init();
     this.focus.init();
     this.addCustomize();

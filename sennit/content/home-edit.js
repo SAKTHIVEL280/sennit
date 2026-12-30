@@ -509,6 +509,33 @@
         return card.style == "digits" ? [hours, tick("seconds", "Seconds", card.seconds, on => set("seconds", on))] : [];
       },
 
+      timer(card, set) {
+        const full = card.lengths.length >= 6;
+        const field = (key, label, more) => h("input", { class: "sennit-field", "data-key": key, "aria-label": label, placeholder: label, disabled: full, onkeydown: event => event.key == "Enter" && add(), oninput: event => event.target.removeAttribute("aria-invalid"), ...more });
+        const name = field("length-name", full ? "Six are the most" : "Name, such as Tea", { maxlength: 40 });
+        const minutes = field("length-minutes", "Minutes", { inputmode: "numeric", maxlength: 4 });
+        const add = () => {
+          const number = /^\d+$/.test(minutes.value.trim()) ? Number(minutes.value) : 0;
+          const wrong = [!name.value.trim() && name, (number < 1 || number > 1440) && minutes].filter(Boolean);
+          wrong.forEach(one => one.setAttribute("aria-invalid", "true"));
+          if (wrong.length) {
+            wrong[0].focus();
+            return;
+          }
+          const fresh = { name: name.value.trim(), minutes: number };
+          name.value = minutes.value = ""; // What is typed stays when the menu is drawn again.
+          name.focus();
+          set("lengths", [...card.lengths, fresh]);
+        };
+        return [
+          drops(
+            "Lengths of your own",
+            card.lengths.map((one, n) => [`${one.name}-${n}`, gSennit.lengthText(one), () => set("lengths", card.lengths.toSpliced(n, 1))]),
+            h("div", { class: "new-length" }, name, minutes, button("length-add", "Add", add, { disabled: full }))
+          ),
+        ];
+      },
+
       zones(card, set) {
         const all = Intl.supportedValuesOf("timeZone").filter(zone => zone.includes("/"));
         const found = h("div", { class: "found" });

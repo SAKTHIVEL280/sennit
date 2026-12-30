@@ -94,6 +94,14 @@ const makeCard = (kind, saved = {}) => {
   if (kind == "tasks") {
     card.here = saved.here === true; // Only the tasks of this Space.
   }
+  if (kind == "timer") {
+    // Lengths with a name of their own. A day is the most the timer takes.
+    const lengths = Array.isArray(saved.lengths) ? saved.lengths : [];
+    card.lengths = lengths
+      .filter(one => typeof one?.name == "string" && one.name.trim() && Number.isInteger(one.minutes) && one.minutes > 0 && one.minutes <= 1440)
+      .map(({ name, minutes }) => ({ name: name.trim().slice(0, 40), minutes }))
+      .slice(0, 6);
+  }
   if (kind == "zones") {
     const zones = Array.isArray(saved.zones) ? saved.zones : ["Europe/London", "America/New_York", "Asia/Tokyo"];
     card.zones = zones.filter(zone => typeof zone == "string" && zone.length < 64).slice(0, 6);
