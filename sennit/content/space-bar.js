@@ -111,6 +111,14 @@
       const text = byId("pinned-drop-indicator-text"); // Firefox's area for the first one. A pin is something else here.
       text.removeAttribute("data-l10n-id");
       text.textContent = "Add to Essentials";
+      const first = byId("pinned-drop-indicator");
+      let mark = null; // What the area for pins lies on or beside, and where that stood. Firefox's area for the first one moves it.
+      new ResizeObserver(() => {
+        if (mark && !areas[1].hidden) {
+          const { left, top } = mark.on.getBoundingClientRect();
+          areas[1].style.translate = `${left - mark.left}px ${top - mark.top}px`;
+        }
+      }).observe(first);
       const dragged = event => {
         const tab = this.on && event.dataTransfer.mozGetDataAt("application/x-moz-tabbrowser-tab", 0);
         return gBrowser.isTab(tab) && tab.ownerDocument == document && !this.isEmptyPage(tab) ? tab : null;
@@ -142,6 +150,9 @@
         const pins = shown.filter(tab => this.describe(tab).pin);
         const place = places.filter(one => one.getClientRects().length).slice(0, 1);
         const parts = [shown.filter(tab => tab.pinned), pins.length ? [this.name, ...pins] : place];
+        const on = pins.length ? strip.arrowScrollbox : place[0];
+        mark = on && { on, left: on.getBoundingClientRect().left, top: on.getBoundingClientRect().top };
+        areas[1].style.translate = "";
         const { bottom, right } = strip.arrowScrollbox.getBoundingClientRect();
         for (const [n, area] of areas.entries()) {
           const boxes = parts[n].map(part => part.getBoundingClientRect()).filter(box => box.width && box.height);
@@ -163,8 +174,10 @@
       });
       strip.addEventListener("dragover", event => {
         const tab = dragged(event);
-        say(event, (tab?._dragData && this.willDo(tab, tab._dragData, event.target)) || "");
-        show(tab?._dragData && placeAt(tab, event));
+        const isFirst = !!tab?._dragData && first.hasAttribute("interactive");
+        // In the column the area for the first one says it itself.
+        say(event, (tab?._dragData && !(isFirst && text.checkVisibility()) && this.willDo(tab, tab._dragData, event.target)) || "");
+        show(isFirst ? { over: 0 } : tab?._dragData && placeAt(tab, event));
       });
       strip.addEventListener("dragleave", event => {
         if (!strip.contains(event.relatedTarget)) {

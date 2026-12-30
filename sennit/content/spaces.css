@@ -2049,6 +2049,50 @@
   pointer-events: none;
 }
 
+/* Firefox's area for the first Essential: as large as that will be, and where it will be */
+#tabbrowser-tabs > #pinned-drop-indicator[visible] {
+  box-sizing: border-box;
+  overflow: clip;
+  border-radius: var(--sennit-radius-control);
+  outline: var(--sennit-border-width) dashed var(--sennit-color-control-border);
+  outline-offset: calc(-1 * var(--sennit-border-width));
+  background: none;
+  color: var(--sennit-color-text);
+
+  &[interactive] {
+    outline-style: solid;
+    outline-color: var(--sennit-color-action);
+    background: var(--sennit-color-action-soft);
+  }
+
+  #tabbrowser-tabs[orient="vertical"][expanded] > & {
+    height: calc(var(--sennit-tab-height) + var(--sennit-space-1));
+    width: auto;
+    margin: 0 var(--sennit-space-2) var(--sennit-space-1);
+
+    @starting-style {
+      height: 0;
+    }
+
+  }
+
+  #tabbrowser-tabs[orient="horizontal"] > & {
+    align-self: auto; /* On the line of the tabs */
+    min-width: calc(var(--icon-size) + 2 * var(--tab-inline-padding));
+    height: var(--sennit-tab-height);
+    margin-inline: 0;
+    padding: 0;
+
+    @starting-style {
+      min-width: 0;
+    }
+  }
+
+  > #pinned-drop-indicator-icon {
+    display: none; /* A pin is something else here. */
+  }
+}
+
 /* Where it will stand */
 #sennit-drop-place {
   position: fixed;
