@@ -4,6 +4,11 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ## Unreleased
 
+### Changed
+
+- Sennit is built as Mozilla builds its own releases: optimized across all its files, with Mozilla’s record of which code runs often. In the same VM Speedometer 3.1 gave 12.8 points before, where Firefox had 19.6. Now it gives 19.0 and 19.4, beside 19.5 and 19.8 for Firefox. (ENG-01)
+- One turn of the wheel or one swipe on a touchpad moves one step where a page asks for it, such as one video in YouTube Shorts. A long swipe moved Firefox seven steps. Tested in Windows with the wheel and touchpad events. (DLY-04)
+
 ### Added
 
 - **Full** under Movement: Sennit moves even when Windows shows no animations. A note offers it once, and smooth scrolling and websites follow it. (DSN-04)
