@@ -17,8 +17,9 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- The search of the settings knows everyday words, such as animation, sidebar, dark mode, wallpaper, speed and backup, and scrolls to the first line it found. (CUS-02)
 - A tab goes to the place among the Essentials where you let it go, and out of them to the place in the list. A line shows that place, the dragged tab no longer covers the Essentials, and it settles from the pointer. Before, it always became the last one, or the first in the list, at once. (SPC-05)
-- The frame above the page moves the window also when it is not maximized. All of it resized the window before, and with a long list of tabs nothing was left to move it by. Not yet seen in Windows. (LAY-10)
+- The frame above the page moves the window also when it is not maximized. All of it resized the window before, and with a long list of tabs nothing was left to move it by. Not yet seen in Windows. Tested in Windows. (LAY-10)
 - A click on the tab in front leads back to its page from Your day, Bookmarks, Your data and New Space. (TIM-04)
 - The week in Your day shows every day and date also beside a wide tab column, and its buttons stay together. (TIM-04)
 - The search of the settings leaves no empty bar behind when it is cleared, and “Need help? Visit” without a link is gone. (CUS-02)

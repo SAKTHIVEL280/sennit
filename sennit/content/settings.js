@@ -88,7 +88,7 @@
   }, { once: true });
 
   /** Opens one of Sennit's screens, which stand over the page. */
-  const go = (text, open) => button(text, () => open(win().gSennit));
+  const go = (text, open, more) => button(text, () => open(win().gSennit), more);
 
   const row = (drawing, name, about, ...actions) => h("div", { class: "line" }, h("span", { class: "sennit-sign" }, icon(drawing, 18)), h("span", {}, name, h("span", { class: "small muted" }, about)), h("span", { class: "sennit-row" }, ...actions));
 
@@ -120,12 +120,35 @@
           "div",
           { class: "group" },
           row("bookmark", "Bookmarks", "Find, change and sort them", go("Open", s => s.bookmarks.open())),
-          row("notes", "Everything you write down", "Look at it, take it with you or delete it", go("Open", s => s.data.open())),
-          row("world", "Another browser", "Bring its bookmarks, passwords and history", button("Import", () => window.gMainPane.showMigrationWizardDialog()))
+          row("notes", "Everything you write down", "Look at it, take it with you or delete it", go("Open", s => s.data.open(), { "data-key": "written" })),
+          row("world", "Another browser", "Bring its bookmarks, passwords and history", button("Import", () => window.gMainPane.showMigrationWizardDialog(), { "data-key": "import" }))
         ),
         h("p", { class: "small muted" }, "All of it stays on this computer."),
       ],
     ],
+  };
+  /** Other words people search for, by the setting they mean. Firefox's search reads them and points at the line. */
+  const WORDS = {
+    edge: "sidebar, side bar, vertical tabs, horizontal tabs, position",
+    compact: "hide tabs, hide sidebar, auto-hide, full screen",
+    light: "dark mode, night mode, theme",
+    pattern: "wallpaper, background picture",
+    corners: "rounded, round corners",
+    spacing: "density, size",
+    motion: "animation, transition, smooth, effects",
+    ready: "speed, fast, faster, preload, performance",
+    links: "preview, pop-up",
+    import: "chrome, edge, firefox, switch",
+    written: "backup, export, copy",
+  };
+  const withWords = parts => {
+    for (const [key, words] of Object.entries(WORDS)) {
+      const control = parts.filter(Boolean).flatMap(part => [...part.querySelectorAll(`[data-key="${key}"], [data-key^="${key}-"]`)])[0];
+      const line = control?.closest("fieldset") ?? control?.closest("label");
+      const name = line ? [...line.querySelectorAll("legend, span")].find(part => part.textContent && !part.childElementCount) : control;
+      name?.setAttribute("searchkeywords", words);
+    }
+    return parts;
   };
   /** Its name, and what is there. */
   const PAGES = {
@@ -201,7 +224,7 @@
       const body = h("div", { class: "sennit-settings" });
       const head = h("header", {}, h("h1", {}, name), undoes && undoButton());
       panes.append(h("div", { class: "sennit-pane", "data-category": paneOf(id), hidden: true }, head, body));
-      window.register_module(paneOf(id), { init: () => keepDrawn(body, draw) });
+      window.register_module(paneOf(id), { init: () => keepDrawn(body, () => withWords(draw())) });
     }
     const engine = () => [...nav.querySelectorAll("moz-page-nav-button")].find(b => !b.hidden && !isOurs(b.view)).view;
     nav.append(leads("sennit", () => paneOf("look")));
@@ -253,6 +276,20 @@
         shown = category;
         show(isOurs(category) ? "sennit" : "engine");
         win().gSennit.rise(panes);
+      }
+    });
+    // A section shows whole, so what was found in it may be far below.
+    window.addEventListener("PreferencesSearchCompleted", () => {
+      if (!searching) {
+        return;
+      }
+      document.querySelector(".main-content").scrollTop = 0;
+      const { gSearchResultsPane: pane } = window;
+      const marked = pane.getFindSelection(window);
+      const words = Array.from({ length: marked.rangeCount }, (_, n) => marked.getRangeAt(n));
+      const [first] = [...words, ...pane.listSearchTooltips].filter(one => one.getBoundingClientRect().height).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+      if (first?.getBoundingClientRect().bottom > innerHeight) {
+        (first.startContainer?.parentElement ?? first).scrollIntoView({ block: "center" });
       }
     });
     // A search that is cleared leads back to the section it began in. Firefox opens its first one.
