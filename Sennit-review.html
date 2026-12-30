@@ -1115,7 +1115,7 @@ python3 checks/review.py
 <td>DLY-08</td>
 <td>Speed, memory and battery</td>
 <td>Results against Edge are recorded on both reference setups and the memory leak checks pass</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 <tr>
 <td>DLY-09</td>
@@ -3126,6 +3126,13 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <li><strong>Keep this site awake</strong> is in the tab’s menu.</li>
 <li>A sleeping tab still counts as open. It is dimmed and named “sleeping” for screen readers.</li>
 <li>Before a tab sleeps its address and scroll position are saved. Waking offline shows the saved address and a retry, never an empty page.</li>
+</ul>
+<p><strong>Ready after a start.</strong> Firefox gives only the tab in front its page after a start, and every other tab loads when it is clicked. Sennit also loads the ones that were used last, one after the other, once the front page is there. A click then shows them at once.</p>
+<ul>
+<li>Five tabs with 16 GB of memory, two with 8 GB, none with less. None when Sennit starts on battery or offline.</li>
+<li>They are the last ones used in any Space of the window. An Essential or pin without an open page stays closed.</li>
+<li>Each page is asked for once, just as after a click. Sound and video wait until the tab is in front.</li>
+<li><strong>Sennit Settings → Tabs → Load recent tabs ahead</strong> turns it off.</li>
 </ul>
 <h2>Bookmarks that answer “why did I save this?”</h2>
 <p><a href="https://support.mozilla.org/en-US/kb/categorizing-bookmarks-make-them-easy-to-find?redirectlocale=en-US&amp;redirectslug=Bookmark+Tags">Firefox tags</a> support lookup beyond folders. <a href="https://www.reddit.com/r/browsers/comments/1d8dyip/years_of_bookmarks_how_do_you_keep_them_organized/">Bookmark users</a> describe pruning old links and relying on search. <a href="https://connect.mozilla.org/t5/ideas/avoid-duplicate-bookmarks-saved-urls/idc-p/4365">Duplicate bookmark feedback</a> and <a href="https://help.vivaldi.com/desktop/panels/notes/">source-linked notes</a> suggest a library where the reason to return survives filing mistakes.</p>

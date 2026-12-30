@@ -30,7 +30,9 @@ var gSennit = {
       "resource:///modules/sennit/SpaceRules.sys.mjs"
     ));
     ({ tint: this.tint, css: this.css } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs"));
-    ChromeUtils.importESModule("resource:///modules/sennit/Sleep.sys.mjs").Sleep.start();
+    const { Sleep } = ChromeUtils.importESModule("resource:///modules/sennit/Sleep.sys.mjs");
+    Sleep.start();
+    window.addEventListener("SSWindowRestored", () => Sleep.wakeRecent(window));
     ChromeUtils.importESModule("resource:///modules/sennit/Accounts.sys.mjs").Accounts.start();
     ChromeUtils.importESModule("resource:///modules/sennit/Pages.sys.mjs").Pages.start();
     if (window.toolbar.visible === false || this.root.hasAttribute("taskbartab")) {

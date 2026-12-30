@@ -17,6 +17,7 @@
 
   const PEEK = "sennit.peek.links";
   const PEEK_PLACE = "sennit.peek.place";
+  const READY = "sennit.ready.tabs";
   const HOME = "home-button";
   const PICK_UP = "sennit-pick-up";
   const LIGHT = [["", "Like Windows", "contrast"], ["light", "Light", "sun"], ["dark", "Dark", "moon"]];
@@ -254,6 +255,7 @@
           tick("compact", "Compact mode", layout.compact, on => setLayout({ compact: on }), layout.hide == "titles" && !column ? `${side ? "Tabs show only their icons" : "Only the tab in front keeps its title"}, and nothing else is hidden` : "Move to the window edge to bring back what is hidden"),
           one("hide", undefined, value => value == "titles" && column, {}, column && layout.hide == "titles" ? "both" : layout.hide) // as Layout.resolve does
         ),
+        group(tick("ready", "Load recent tabs ahead", Services.prefs.getIntPref(READY, 0) != 0, on => setPref(READY, on ? -1 : 0), "After a start the tabs you used last get their pages by themselves, so a click shows them at once. This takes memory, so it needs a PC with 8 GB or more, and it is left out when Sennit starts on battery.")),
         h("div", { class: "sennit-row" }, button("reset-layout", "Reset the window", () => act(win().gSennit.resetLayout()))),
       ];
     },
@@ -311,7 +313,7 @@
   gSennit.keepDrawn = (body, draw) => {
     // A page that is closing hears that it is hidden, and has no window any more.
     const again = () => moving || !win() || redraw(body, () => body.replaceChildren(...draw().filter(Boolean))) || showUndo();
-    const prefs = [PEEK, PEEK_PLACE];
+    const prefs = [PEEK, PEEK_PLACE, READY];
     const buttons = { onWidgetAdded: again, onWidgetRemoved: again, onAreaReset: again };
     CustomizableUI.addListener(buttons);
     prefs.forEach(name => Services.prefs.addObserver(name, again));

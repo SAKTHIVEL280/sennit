@@ -93,6 +93,7 @@ pref("browser.toolbarbuttons.introduced.sidebar-button", true);
 pref("privacy.userContext.enabled", true);
 pref("privacy.userContext.ui.enabled", true);
 pref("browser.sessionstore.restore_pinned_tabs_on_demand", true);
+pref("sennit.ready.tabs", -1); // How many tabs load ahead after a start. -1 goes by the memory of the PC (Sleep.sys.mjs).
 pref("browser.tabs.closeWindowWithLastTab", false);
 // A site as an app in the taskbar would take the tab out of its Space into a window without Sennit's interface.
 pref("browser.taskbarTabs.enabled", false);

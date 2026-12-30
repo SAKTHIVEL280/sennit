@@ -186,6 +186,13 @@ Private windows and Focus show no profile. Firefox’s own entries for profiles 
 - A sleeping tab still counts as open. It is dimmed and named “sleeping” for screen readers.
 - Before a tab sleeps its address and scroll position are saved. Waking offline shows the saved address and a retry, never an empty page.
 
+**Ready after a start.** Firefox gives only the tab in front its page after a start, and every other tab loads when it is clicked. Sennit also loads the ones that were used last, one after the other, once the front page is there. A click then shows them at once.
+
+- Five tabs with 16 GB of memory, two with 8 GB, none with less. None when Sennit starts on battery or offline.
+- They are the last ones used in any Space of the window. An Essential or pin without an open page stays closed.
+- Each page is asked for once, just as after a click. Sound and video wait until the tab is in front.
+- **Sennit Settings → Tabs → Load recent tabs ahead** turns it off.
+
 ## Bookmarks that answer “why did I save this?”
 
 [Firefox tags](https://support.mozilla.org/en-US/kb/categorizing-bookmarks-make-them-easy-to-find?redirectlocale=en-US&redirectslug=Bookmark+Tags) support lookup beyond folders. [Bookmark users](https://www.reddit.com/r/browsers/comments/1d8dyip/years_of_bookmarks_how_do_you_keep_them_organized/) describe pruning old links and relying on search. [Duplicate bookmark feedback](https://connect.mozilla.org/t5/ideas/avoid-duplicate-bookmarks-saved-urls/idc-p/4365) and [source-linked notes](https://help.vivaldi.com/desktop/panels/notes/) suggest a library where the reason to return survives filing mistakes.
