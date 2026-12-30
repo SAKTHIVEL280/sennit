@@ -52,7 +52,7 @@ Every animation in the beta appears here. Add a row before adding an animation.
 | Button or tab hover, press | Background changes | background-color | fast, fade |
 | Tab opens by a click | Tab fades in as neighbors slide aside | opacity, transform | base, out |
 | Tab closes by a click | The tab is gone at once and neighbors close the gap | transform | base, out |
-| Tab dragged | Tab follows the pointer exactly, then settles on release | transform | base, out |
+| Tab dragged | Tab follows the pointer exactly, then settles on release. One that is let go among the Essentials, or taken out of them, settles from the pointer while the others make room. | transform | base, out |
 | Site chosen in setup | Its icon travels to its place in the small browser | transform | moderate, out |
 | Setup ends | The small browser grows into the real window | transform | slow, out |
 | Menu or popover | Grows from the place that was clicked. After a key it only fades, over fast. | opacity, transform | base, out |

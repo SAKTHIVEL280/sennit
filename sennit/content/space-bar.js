@@ -106,7 +106,8 @@
       const strip = gBrowser.tabContainer;
       const words = h("div", { id: "sennit-drag", "aria-hidden": "true", popover: "manual", hidden: true }); // A popover, to lie over the address field.
       const areas = [0, 1].map(() => h("div", { class: "sennit-drop", "aria-hidden": "true", hidden: true }));
-      document.body.append(...areas, words);
+      const line = h("div", { id: "sennit-drop-place", "aria-hidden": "true", hidden: true });
+      document.body.append(...areas, words, line);
       const text = byId("pinned-drop-indicator-text"); // Firefox's area for the first one. A pin is something else here.
       text.removeAttribute("data-l10n-id");
       text.textContent = "Add to Essentials";
@@ -127,8 +128,9 @@
       };
       const places = [this.name, this.button, this.railButton]; // One of them shows in every layout, and takes the first pin.
       const hide = () => {
-        [words, ...areas].forEach(one => (one.hidden = true));
+        [words, line, ...areas].forEach(one => (one.hidden = true));
         words.hidePopover();
+        strip.removeAttribute("sennit-over-essentials");
       };
 
       // Measured before Firefox moves the tabs apart.
@@ -162,8 +164,76 @@
       strip.addEventListener("dragover", event => {
         const tab = dragged(event);
         say(event, (tab?._dragData && this.willDo(tab, tab._dragData, event.target)) || "");
+        show(tab?._dragData && placeAt(tab, event));
       });
-      strip.addEventListener("dragleave", event => strip.contains(event.relatedTarget) || say(event, ""));
+      strip.addEventListener("dragleave", event => {
+        if (!strip.contains(event.relatedTarget)) {
+          say(event, "");
+          show(null);
+        }
+      });
+
+      // Into the Essentials and out of them. Firefox puts such a tab last, or first, wherever it was let go.
+      /** @returns {?object} what would stand after the tab there, how many before it, and the line that shows it */
+      const placeAt = (tab, { target, clientX, clientY }) => {
+        const over = [strip.pinnedTabsContainer, strip.arrowScrollbox].findIndex(part => part.contains(target));
+        if (over != (tab.pinned ? 1 : 0) || !gBrowser.isTab(tab) || tab.ownerDocument != document) {
+          return null;
+        }
+        const isRow = !over || !strip.verticalMode; // Essentials stand side by side in every layout, in one row or more.
+        const others = this.tabsShown.filter(one => one != tab && !this.isEmptyPage(one) && (over ? !one.pinned && !this.describe(one).pin : one.pinned));
+        const boxes = others.map(one => one.querySelector(".tab-background").getBoundingClientRect());
+        const isPast = ({ top, bottom, left, right }) =>
+          !isRow ? clientY > (top + bottom) / 2 : bottom < clientY || (top <= clientY && (clientX > (left + right) / 2) != window.RTL_UI);
+        const index = boxes.filter(isPast).length;
+        const before = boxes[index - 1];
+        const after = boxes[index];
+        const isAfter = !!before && (!after || (isRow && after.top > before.top && clientY < after.top)); // The end of a row, not the start of the next
+        const box = isAfter ? before : after;
+        if (!box) {
+          return { index, over };
+        }
+        const wide = 2;
+        const inset = parseFloat(gSennit.token("space-1"));
+        const [start, end] = !isRow ? ["top", "bottom"] : window.RTL_UI ? ["right", "left"] : ["left", "right"];
+        const isBetween = before && after && (!isRow || before.top == after.top);
+        const at = isBetween ? (before[end] + after[start]) / 2 : isAfter ? box[end] : box[start];
+        return {
+          index,
+          over,
+          next: others[index],
+          line: isRow ? { left: at - wide / 2, top: box.top + inset, width: wide, height: box.height - 2 * inset } : { left: box.left + inset, top: at - wide / 2, width: box.width - 2 * inset, height: wide },
+        };
+      };
+      const show = place => {
+        line.hidden = !place?.line;
+        strip.toggleAttribute("sennit-over-essentials", !!place && !place.over);
+        for (const [side, value] of Object.entries(place?.line ?? {})) {
+          line.style[side] = `${value}px`;
+        }
+      };
+      window.addEventListener("drop", event => {
+        const tab = strip.contains(event.target) && dragged(event);
+        const place = tab?._dragData && event.dataTransfer.dropEffect != "copy" && placeAt(tab, event);
+        if (!place) {
+          return;
+        }
+        const wasPinned = tab.pinned;
+        const from = gSennit.tabPlaces(one => one.getBoundingClientRect());
+        this.landingAt = { index: place.index };
+        // Firefox has moved it by then, and nothing was drawn yet.
+        setTimeout(() => {
+          this.landingAt = null;
+          if (wasPinned && !tab.pinned) {
+            const { next } = place;
+            next ? gBrowser.moveTabBefore(tab, next) : gBrowser.moveTabToEnd(tab);
+          }
+          this.sort();
+          const { width, height } = tab.getBoundingClientRect();
+          from.set(tab, new DOMRect(event.clientX - width / 2, event.clientY - height / 2, width, height));
+          gSennit.slideFrom(from);
+        });
+      }, true);
 
       const canPin = event => {
         const tab = dragged(event);

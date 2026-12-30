@@ -81,8 +81,8 @@
       on("TabPinned", e => this.pinned(e.target));
       on("TabUnpinned", e => this.unpinned(e.target));
       on("TabMove", e => {
-        if (e.target == this.refused) {
-          return;
+        if (e.target == this.refused || this.landingAt) {
+          return; // A drop puts it in its place at the end (space-bar.js, watchDrags).
         }
         this.cameFrom = e.detail.previousTabState.tabIndex;
         queueMicrotask(() => (this.cameFrom = null));
@@ -567,7 +567,7 @@
       const container = tab.userContextId;
       write(tab, ANCHOR, anchor.id);
       write(tab, SPACE, "");
-      const undo = Spaces.change(data => SpaceRules.addAnchor(data, { container }, anchor));
+      const undo = Spaces.change(data => SpaceRules.addAnchor(data, { container }, anchor, this.landingAt ? this.landingAt.index++ : undefined));
       this.saveOrder();
       gSennit.say("Added to Essentials", undo);
     },

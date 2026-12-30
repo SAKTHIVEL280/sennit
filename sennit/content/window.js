@@ -449,20 +449,24 @@ var gSennit = {
     this.sliding = true;
     requestAnimationFrame(() => {
       this.sliding = false;
-      this.slides?.forEach(slide => slide?.cancel());
-      this.slides = [];
-      const before = this.places;
-      this.places = this.tabPlaces(e => e.getBoundingClientRect());
-      for (const [element, now] of this.places) {
-        const old = before.get(element);
-        const [x, y] = old ? [old.left - now.left, old.top - now.top] : [0, 0];
-        if (x || y) {
-          this.slides.push(this.animate(element, [{ transform: `translate(${x}px, ${y}px)` }, { transform: "none" }], "base", "out"));
-        } else if (element == changed) {
-          this.slides.push(this.animate(element, [{ opacity: 0 }, { opacity: 1 }], "base", "out"));
-        }
-      }
+      this.slideFrom(this.places, changed);
     });
+  },
+
+  /** @param {Map} before where each tab comes from */
+  slideFrom(before, changed) {
+    this.slides?.forEach(slide => slide?.cancel());
+    this.slides = [];
+    this.places = this.tabPlaces(e => e.getBoundingClientRect());
+    for (const [element, now] of this.places) {
+      const old = before.get(element);
+      const [x, y] = old ? [old.left - now.left, old.top - now.top] : [0, 0];
+      if (x || y) {
+        this.slides.push(this.animate(element, [{ transform: `translate(${x}px, ${y}px)` }, { transform: "none" }], "base", "out"));
+      } else if (element == changed) {
+        this.slides.push(this.animate(element, [{ opacity: 0 }, { opacity: 1 }], "base", "out"));
+      }
+    }
   },
 
   /** The tabs of another Space come from its side. Essentials belong to every Space and stay. */

@@ -9,6 +9,10 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - **Full** under Movement: Sennit moves even when Windows shows no animations. A note offers it once, and smooth scrolling and websites follow it. (DSN-04)
 - What a click opens grows from that place, screens such as New Space come up as they appear, and so do the sections of the settings. Before, they only faded for a tenth of a second or changed at once. A message fades out too. (DSN-03)
 
+### Fixed
+
+- A tab goes to the place among the Essentials where you let it go, and out of them to the place in the list. A line shows that place, the dragged tab no longer covers the Essentials, and it settles from the pointer. Before, it always became the last one, or the first in the list, at once. (SPC-05)
+
 ## 0.1.0-alpha.1, 30 December 2026
 
 The first version the owner called usable. Tag `v0.1.0-alpha.1`.

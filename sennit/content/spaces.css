@@ -2047,6 +2047,20 @@
   pointer-events: none;
 }
 
+/* Where it will stand */
+#sennit-drop-place {
+  position: fixed;
+  z-index: 8;
+  border-radius: var(--sennit-border-width);
+  background: var(--sennit-color-action);
+  pointer-events: none;
+}
+
+/* The dragged row would cover the Essentials. The pointer carries the words. */
+#tabbrowser-tabs[sennit-over-essentials] .tabbrowser-tab[dragtarget] {
+  opacity: 0;
+}
+
 /* What letting go of a dragged tab will do, beside the pointer */
 #sennit-drag {
   position: fixed;
