@@ -1,5 +1,5 @@
 // DSN-05: the frame check catches an animation that is slow on purpose, and Sennit's own never lay out the window on each frame.
-Services.prefs.clearUserPref("ui.prefersReducedMotion"); await layout({ edge: "left" }, 1280, 800);
+Services.prefs.setIntPref("ui.prefersReducedMotion", 0); await layout({ edge: "left" }, 1280, 800);
 const box = document.createElement("div"); box.style.cssText = "position:fixed;top:200px;left:500px;width:120px;height:120px;background:teal;z-index:99"; document.body.append(box);
 const time = { duration: 320, easing: gSennit.token("ease-out") }, slide = [{ transform: "none" }, { transform: "translateX(300px)" }], grow = [{ width: "120px" }, { width: "400px" }];
 /** A script that needs 45 ms for each frame */

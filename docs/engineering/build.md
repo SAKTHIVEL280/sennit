@@ -52,6 +52,8 @@ Measured on the Linux PC on 24 December 2026: 44 minutes for the first build wit
 
 ## Using it by hand in Windows
 
+`python3 tests/windows/browser_tests.py` runs the browser tests of `tests/browser` in the Sennit that is installed in the VM, all of them or those named. They meet the real window buttons, fonts and compiled code there. The pages come from a small server inside the VM. A test for a window wider than the screen of the VM cannot pass there, and a second profile is tested on Linux only.
+
 `python3 tests/windows/hand.py install` installs the newest build in the VM and opens it with a new profile. After that, `hand.py picture.png c:900,63 "t:example.org" "k:{ENTER}" w:4` clicks and types with the real mouse and keyboard of Windows and saves a picture of the screen. `hand.py restart` closes and opens it again. The start of the file lists every step.
 
 Do this for every feature before calling it finished, and look at each picture. On 25 December 2026 it found nine faults that all tests in Firefox for Linux had passed, such as a Space button that Windows never let anyone click.

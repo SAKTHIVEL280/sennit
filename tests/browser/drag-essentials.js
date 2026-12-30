@@ -14,7 +14,7 @@ const drag = async (tab, [x, y], { drop = true, name } = {}) => {
   const moves = []; for (let n = 0; n < 4; n++) { await new Promise(requestAnimationFrame); moves.push(...tab.getAnimations().map(a => a.effect.getKeyframes()[0].transform)); }
   send("dragend", tab, x, y); await wait(500); return { ...shown, moves: moves.filter(Boolean) };
 };
-Services.prefs.clearUserPref("ui.prefersReducedMotion");
+Services.prefs.setIntPref("ui.prefersReducedMotion", 0);
 for (const edge of ["left", "top"]) {
   await layout({ edge }, 1280, 800); const tabs = {}; for (const name of ["Ash", "Beech", "Cedar", "Date", "Elder"]) tabs[name] = await open(name);
   for (const name of ["Ash", "Beech", "Cedar"]) { gBrowser.pinTab(tabs[name]); await wait(150); } gBrowser.selectedTab = tabs.Elder; await wait(300);

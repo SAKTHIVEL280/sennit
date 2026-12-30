@@ -1,5 +1,5 @@
 // DSN-03: only what the catalog in docs/motion.md allows moves, with its curves and times. Nothing moves after a key.
-Services.prefs.clearUserPref("ui.prefersReducedMotion"); const root = getComputedStyle(document.documentElement), token = name => root.getPropertyValue(`--sennit-${name}`).trim();
+Services.prefs.setIntPref("ui.prefersReducedMotion", 0); const root = getComputedStyle(document.documentElement), token = name => root.getPropertyValue(`--sennit-${name}`).trim();
 const times = ["fast", "base", "moderate", "slow"].map(name => parseFloat(token(`duration-${name}`))), curves = ["out", "in-out", "fade"].map(name => token(`ease-${name}`).replace(/\s/g, "")), allowed = ["transform", "translate", "opacity", "background-color", "color"];
 let act = "", watching = true; const wrong = new Set(), main = new Set(), ran = {};
 const watch = () => {

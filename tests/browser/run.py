@@ -185,6 +185,13 @@ class Pages(BaseHTTPRequestHandler):
         pass
 
 
+def wrapped(script, pictures):
+    """A test with its helpers around it. tests/windows/browser_tests.py uses it too."""
+    kit = (here / 'kit.js').read_text(encoding='utf8').replace('PICTURES', json.dumps(pictures))
+    return ('const [done] = arguments;' + kit + '(async () => { await until("Spaces start", () => S.row);' + script + '\n})()'
+            '.catch(e => `${e} ${e.stack}`).then(result => done(result === undefined ? bad : [...bad, result]));')
+
+
 class Browser:
     """One run of Firefox, driven through its own test interface."""
 
@@ -231,10 +238,7 @@ class Browser:
         return result
 
     def run(self, script, pictures):
-        kit = (here / 'kit.js').read_text(encoding='utf8').replace('PICTURES', json.dumps(pictures))
-        return self.ask('WebDriver:ExecuteAsyncScript', args=[], script=(
-            'const [done] = arguments;' + kit + '(async () => { await until("Spaces start", () => S.row);' + script + '\n})()'
-            '.catch(e => `${e} ${e.stack}`).then(result => done(result === undefined ? bad : [...bad, result]));'))['value']
+        return self.ask('WebDriver:ExecuteAsyncScript', args=[], script=wrapped(script, pictures))['value']
 
     def quit(self):
         self.ask('Marionette:Quit', flags=['eAttemptQuit'])
@@ -280,9 +284,12 @@ def run_test(name, program, work, settings, pictures, scale):
     return wrong + sorted(set(ours.findall(log_file.read_text(encoding='utf8', errors='replace'))))
 
 
+def lines(settings):
+    return ''.join(f'user_pref({json.dumps(name)}, {json.dumps(value)});\n' for name, value in settings.items())
+
+
 def write_settings(profile, settings):
-    (profile / 'user.js').write_text(''.join(
-        f'user_pref({json.dumps(name)}, {json.dumps(value)});\n' for name, value in settings.items()), encoding='utf8')
+    (profile / 'user.js').write_text(lines(settings), encoding='utf8')
 
 
 def main():

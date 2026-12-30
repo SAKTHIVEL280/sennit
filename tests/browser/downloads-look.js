@@ -19,7 +19,7 @@ try {
   const page = gBrowser.addTrustedTab("about:downloads"); gBrowser.selectedTab = page; await wait(1200); const far = page.linkedBrowser.contentDocument, onPage = [...far.querySelectorAll(".downloadProgress")].find(e => e.checkVisibility());
   const moves = () => [getComputedStyle(bar, "::-moz-progress-bar").animationName, onPage && far.defaultView.getComputedStyle(onPage, "::-moz-progress-bar").animationName];
   Services.prefs.setIntPref("ui.prefersReducedMotion", 0); await wait(500); is("a bar without an end moves", moves(), ["downloadProgressSlideX", "downloadProgressSlideX"]); Services.prefs.setIntPref("ui.prefersReducedMotion", 1); await wait(500);
-  is("and stands still with less motion", moves(), ["none", "none"]); Services.prefs.clearUserPref("ui.prefersReducedMotion"); gBrowser.removeTab(page); gBrowser.selectedTab = tab; DownloadsPanel.showPanel(); await until("it opens again", () => panel().state == "open");
+  is("and stands still with less motion", moves(), ["none", "none"]); Services.prefs.setIntPref("ui.prefersReducedMotion", 0); gBrowser.removeTab(page); gBrowser.selectedTab = tab; DownloadsPanel.showPanel(); await until("it opens again", () => panel().state == "open");
   await until("the list wakes up", () => !document.getElementById("downloadsListBox").hasAttribute("disabled")); await tidyPicture("downloads-list");
   Services.prefs.setIntPref("ui.systemUsesDarkTheme", 1); await wait(800); await tidyPicture("downloads-list-dark"); Services.prefs.clearUserPref("ui.systemUsesDarkTheme");
 } finally { panel()?.hidePopup(); for (const d of made) { await list.remove(d); await d.finalize(true).catch(() => {}); } await IOUtils.remove(folder, { recursive: true, ignoreAbsent: true }); }
