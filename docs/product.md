@@ -188,7 +188,7 @@ Private windows and Focus show no profile. Firefox’s own entries for profiles 
 
 **Ready after a start.** Firefox gives only the tab in front its page after a start, and every other tab loads when it is clicked. Sennit also loads the ones that were used last, one after the other, once the front page is there. A click then shows them at once.
 
-- Five tabs with 16 GB of memory, two with 8 GB, none with less. None when Sennit starts on battery or offline.
+- Five tabs with 16 GB of memory, two with 8 GB, none with less. None when Sennit starts on battery or offline, and none during Focus. All windows share this number.
 - They are the last ones used in any Space of the window. An Essential or pin without an open page stays closed.
 - Each page is asked for once, just as after a click. Sound and video wait until the tab is in front.
 - **Sennit Settings → Tabs → Load recent tabs ahead** turns it off.
