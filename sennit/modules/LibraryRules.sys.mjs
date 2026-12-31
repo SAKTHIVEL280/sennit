@@ -77,12 +77,14 @@ const remind = maybe(value => {
 
 const minute = value => (Number.isInteger(value) && value >= 0 && value <= 1440 ? value : fail("minute"));
 
+const container = value => (Number.isSafeInteger(value) && value >= 0 ? value : fail("container"));
+
 const title = text(500, { needed: true });
 const space = maybe(id);
 
 const KINDS = {
   note: { text: text(200000, { trim: false }), title: text(500), space, source: maybe(address), pinned: yes },
-  task: { title, due: maybe(date), space, source: maybe(address), bookmark: maybe(id), remind },
+  task: { title, due: maybe(date), space, source: maybe(address), container: maybe(container), bookmark: maybe(id), remind },
   habit: { title, days: value => [...new Set(list(date, 20000)(value))].sort(), space },
   countdown: { title, date, space },
   // "Pick up here": what to do next, and the bookmarks it belongs to, in the order they were chosen.
@@ -99,7 +101,7 @@ const KINDS = {
     reason: text(2000),
     collections: ids,
     unread: yes,
-    container: value => (value === undefined ? 0 : Number.isSafeInteger(value) && value >= 0 ? value : fail("container")),
+    container: value => container(value ?? 0),
     space,
     pending: yes,
     lost: yes,

@@ -462,17 +462,19 @@ if (gSennit.library.store) {
 
   const shortcutsOf = card => card.record || home.saved.cards.find(c => c.kind == "sites" && c.record)?.record;
 
-  /** Goes to the page if it is open in this Space, or opens it. */
-  const visit = url => {
-    const open = gBrowser.visibleTabs.find(tab => tab.linkedBrowser.currentURI.spec == url);
+  /** Goes to the page if it is open in this Space with its own login, or opens it. */
+  const visit = guid => {
+    const page = read("bookmark").find(b => b.guid == guid);
+    const container = gSennit.bookmarks.loginsOf(page);
+    const open = gBrowser.visibleTabs.find(tab => tab.linkedBrowser.currentURI.spec == page.url && tab.userContextId == container);
     if (open) {
       gBrowser.selectedTab = open;
     } else {
-      openTrustedLinkIn(url, "tab");
+      gSennit.bookmarks.openAt(page, "tab");
     }
   };
 
-  const site = ({ guid, url, title }) => row(guid, siteIcon(url), () => visit(url), cut(title || url));
+  const site = ({ guid, url, title }) => row(guid, siteIcon(url), () => visit(guid), cut(title || url));
 
   const without = async (url, collection) => {
     const bookmark = await Bookmarks.find(url);
@@ -530,6 +532,11 @@ if (gSennit.library.store) {
 
   /** Shows the pages that are open in this Space already with the same login, opens the others beside them, and brings the note of the step. */
   const pickUp = (step, pages) => {
+    const lost = pages.filter(gSennit.bookmarks.isLost);
+    if (lost.length) {
+      spaces.askWhere(lost, found => pickUp(step, pages.map(page => found.find(({ guid }) => guid == page.guid) ?? page)));
+      return;
+    }
     const all = pages.map(({ url, ...page }) => ({ url, userContextId: gSennit.bookmarks.loginsOf(page) }));
     const find = ({ url, userContextId }) => gBrowser.visibleTabs.find(tab => tab.linkedBrowser.currentURI.spec == url && tab.userContextId == userContextId);
     if (OpenInTabsUtils.confirmOpenInTabs(all.filter(page => !find(page)).length, window)) {
@@ -755,7 +762,7 @@ if (gSennit.library.store) {
           return [empty("Right-click a tab to add it here.")];
         }
         const small = ({ guid, url, title }) =>
-          h("button", { class: "plain", "data-key": guid, title: title || url, "aria-label": title || url, onclick: () => visit(url) }, siteIcon(url));
+          h("button", { class: "plain", "data-key": guid, title: title || url, "aria-label": title || url, onclick: () => visit(guid) }, siteIcon(url));
         return card.style == "names" ? [list(...sites.map(site))] : [h("div", { class: "scroll sites" }, ...sites.map(small))];
       },
     },
@@ -779,7 +786,7 @@ if (gSennit.library.store) {
             h(
               "div",
               { class: "sennit-row" },
-              button("read", "Read now", () => visit(first.url)),
+              button("read", "Read now", () => visit(first.guid)),
               button("done", "Mark as read", () => done(first)),
               pages.length > 1 && h("span", { class: "muted" }, `${pages.length - 1} more`)
             ),

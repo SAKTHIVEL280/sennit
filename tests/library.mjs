@@ -6,7 +6,7 @@ const bad = (kind, fields, why) => assert.throws(() => R.check(kind, fields), R.
 
 // Missing fields get their usual value, so a card never has to ask whether one is there.
 assert.deepEqual(R.check("note", { text: "Ask about plot 7" }), { text: "Ask about plot 7", title: "", space: null, source: null, pinned: false });
-assert.deepEqual(R.check("task", { title: "  Mail the library  " }), { title: "Mail the library", due: null, space: null, source: null, bookmark: null, remind: null });
+assert.deepEqual(R.check("task", { title: "  Mail the library  " }), { title: "Mail the library", due: null, space: null, source: null, container: null, bookmark: null, remind: null });
 
 // Nothing unknown, wrong or too long gets in.
 bad("diary", {}, "an unknown kind");

@@ -273,14 +273,21 @@
 
     // The list
 
-    /** The container it opens with: the one it was saved with, or that of the Space when it is gone. */
-    loginsOf(bookmark) {
-      const known = !bookmark.container || Containers.all.some(c => c.id == bookmark.container);
-      return known && bookmark.record ? bookmark.container : spaces.now.container;
-    },
+    /** The container it opens with. A bookmark from elsewhere has none of its own and takes that of the Space. */
+    loginsOf: bookmark => (bookmark.record ? bookmark.container : spaces.now.container),
+
+    /** Whether the container it was saved with was deleted. `spaces.askWhere` finds another one. */
+    isLost: bookmark => !!bookmark.record && !!bookmark.container && !Containers.all.some(c => c.id == bookmark.container),
 
     visit(bookmark, event) {
-      const where = BrowserUtils.whereToOpenLink(event, false, true);
+      this.openAt(bookmark, BrowserUtils.whereToOpenLink(event, false, true));
+    },
+
+    openAt(bookmark, where) {
+      if (this.isLost(bookmark)) {
+        spaces.askWhere([bookmark], ([found]) => this.openAt(found, where));
+        return;
+      }
       const isPage = isWeb(bookmark.url);
       if (!where.startsWith("tabshifted")) {
         spaces.closeForm();

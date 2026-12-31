@@ -68,7 +68,7 @@
       this.open({
         title: page.title || page.url,
         named: true,
-        save: ({ title, remind }) => this.told(remind, library.store.add("task", { title, source: page.url, space: spaces.now.id, remind })),
+        save: ({ title, remind }) => this.told(remind, library.store.add("task", { title, source: page.url, container: page.container, space: spaces.now.id, remind })),
       });
     },
 

@@ -24,6 +24,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- Shortcuts and the reading list on Home open a page with the container it was saved with, as the list of bookmarks does. Until now they took that of the Space, which could mean another account. A reminder about a page remembers the container too. (SPC-02, HOM-12, TIM-02)
+- When that container was deleted, Sennit asks where the page should open. It took that of the Space without a word. (HOM-07, SPC-02)
 - **Load again** brings back a page that crashed within seconds after it was opened. It came back empty, or as the page before. The page that says so has Sennit’s colors and plain words. (DLY-11, DSN-01)
 - Pages that could not be loaded say what happened in plain words, without “Hmm” and “Oops”. (ENG-02)
 - Removing Sennit takes the shortcut for private windows and its shared folder in ProgramData along, also after an earlier Sennit. (DLY-09)

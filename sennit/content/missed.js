@@ -152,8 +152,7 @@
       if (saved) {
         gSennit.bookmarks.visit(saved, event);
       } else {
-        spaces.closeForm();
-        openTrustedLinkIn(url, "tab", { userContextId: spaces.now.container });
+        gSennit.bookmarks.openAt({ url, title: record.title, record, container: record.container ?? spaces.now.container }, "tab");
       }
     },
 

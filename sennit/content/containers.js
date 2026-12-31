@@ -8,6 +8,7 @@
 
 {
   const { Containers } = ChromeUtils.importESModule("resource:///modules/sennit/Containers.sys.mjs");
+  const { Bookmarks } = ChromeUtils.importESModule("resource:///modules/sennit/Bookmarks.sys.mjs");
   const { h, tile, button, row } = gSennit;
 
   const some = names => names.slice(0, 5).join(", ") + (names.length > 5 ? ` and ${names.length - 5} more` : "");
@@ -104,6 +105,46 @@
           h("div", { class: "sennit-row" }, remove, keep),
         ],
         keep
+      );
+    },
+
+    /**
+     * Where saved pages open whose container was deleted. Another container means another account, so the person says it, once for each page.
+     *
+     * @param {object[]} lost bookmarks, or tasks as { url, title, record, container }
+     * @param {function(object[])} go gets the bookmarks with the chosen container
+     */
+    askWhere(lost, go) {
+      const own = this.now.container;
+      const all = [...Containers.all, { id: 0, name: "No container" }].sort((a, b) => (b.id == own) - (a.id == own));
+      const choose = async id => {
+        this.closeForm();
+        const saved = await gSennit.library.tried(Promise.all(lost.map(page => (page.guid ? Bookmarks : gSennit.library.store).change(page.guid ? page : page.record, { container: id }))));
+        if (saved) {
+          go(lost.map((page, i) => saved[i].bookmark ?? { ...page, record: saved[i].record, container: id }));
+        }
+      };
+      const cancel = button("Cancel", () => this.closeForm());
+      this.openSheet(
+        [
+          h("h1", {}, lost.length == 1 ? "Where should this page open?" : "Where should these pages open?"),
+          h(
+            "p",
+            { dir: "auto" },
+            lost.length == 1 ? `“${lost[0].title || lost[0].url}” was saved in a container that was deleted.` : `${lost.length} pages were saved in a container that was deleted.`,
+            " Another container means other logins."
+          ),
+          h(
+            "ul",
+            { class: "sennit-list" },
+            ...all.map(one => {
+              const { spaces } = one.id ? Containers.dependents(one.id) : { spaces: [] };
+              return row(one.id ? tile(one, true) : "world", one.name, spaces.length ? `Used by ${some(spaces)}` : "", button("Open", () => choose(one.id), { "aria-label": `Open in ${one.name}` }));
+            })
+          ),
+          h("div", { class: "sennit-row" }, cancel),
+        ],
+        cancel
       );
     },
 

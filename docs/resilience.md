@@ -41,6 +41,8 @@ An open item can be completed or archived. A completed item can also be archived
 | Disable the feature after an update | Ordinary browsing, exports and read-only access to saved work survive. |
 | Restore a supported build after a failed update | Rehearse app and data recovery separately. [MSIX version behavior](https://learn.microsoft.com/en-us/windows/msix/desktop/managing-your-msix-deployment-downgrading) is only relevant if MSIX is selected. Never rely on package rollback to reverse a profile migration. |
 
+**State on 31 December 2026.** These drills run as tests: `library-file.js` (writes that fail half way, a full disk, damage, a file from a newer Sennit), `library-kill.js` (the browser is killed while it saves), `library.js` and `two-notes.js` (the same request twice, two windows at once), `library-data.js` and `data.js` (clearing with drafts and other windows open), `lost-container.js` (a page whose container was deleted), `pick-up-close.js` (a save that fails closes nothing) and `find-tools.js` (chosen tools stay). All but the killed browser and the newest one, about a deleted container, also ran in the installed Windows build. Nothing can be captured from a page, so permission that is taken back during a capture does not apply yet. An update that turns a feature off has not happened yet.
+
 ## Release process
 
 1. On every change GitHub runs the schema fixtures, duplicate and conflict checks, and all role and interest combinations. In the Windows VM run the [96 layout states](field-tests.md) and migration tests from each supported prior version. Verify the clean path with every optional tool disabled.
