@@ -91,6 +91,10 @@ _Avoid_: Split screen, pane (in the interface)
 The part beside the page that shows one list at a time: bookmarks, reading list, history, downloads or notes.
 _Avoid_: Sidebar (that is the one of an extension), drawer
 
+**Gesture**:
+A move of the mouse on a page with the right button held, which does something when the button is let go.
+_Avoid_: Swipe (that is a finger or a touchpad), stroke
+
 **Sleeping tab**:
 A tab that is still open but has freed its memory.
 _Avoid_: Unloaded, discarded, suspended

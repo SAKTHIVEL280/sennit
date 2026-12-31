@@ -37,7 +37,7 @@ if (!home.isOpen) BrowserCommands.home(); await wait(400);
 for (const kind of Object.keys(HomeRules.CARDS).filter(k => gSennit.cards[k])) await visit(`card ${kind}`, () => home.change(saved => (saved.cards = [HomeRules.makeCard(kind, { id: "one" })])), () => home.element);
 await visit("edit-home", () => home.edit(true), () => home.element); await visit("card menu", () => document.querySelector('#sennit-home .card button[aria-haspopup], #sennit-home .card [data-key^="menu"]')?.click(), () => home.element); home.edit(false);
 const tab = gBrowser.addTrustedTab("about:preferences#sennitLook"); if (contrast) tab.linkedBrowser.browsingContext.top.forcedColorsOverride = "active"; gBrowser.selectedTab = tab; await until("Settings opens", () => tab.linkedBrowser.contentDocument?.querySelector(".sennit-settings .group")); const d = tab.linkedBrowser.contentDocument;
-for (const pane of ["Look", "Tabs", "Address", "Home", "Links", "Spaces", "Data"]) await visit(`settings-${pane}`, () => d.defaultView.gotoPref(`paneSennit${pane}`), () => d.body);
+for (const pane of ["Look", "Tabs", "Address", "Home", "Links", "Keys", "Spaces", "Data"]) await visit(`settings-${pane}`, () => d.defaultView.gotoPref(`paneSennit${pane}`), () => d.body);
 gBrowser.removeTab(tab);
 }
 window.browsingContext.forcedColorsOverride = "none"; is("enough kinds of controls were looked at", done.size > 120, true); for (const [state, names] of Object.entries(none)) is(`shows: ${state}`, [...names], []);

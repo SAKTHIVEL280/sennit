@@ -58,6 +58,7 @@ Every animation in the beta appears here. Add a row before adding an animation.
 | Menu or popover, also a panel of Firefox | Grows from the place that was clicked. After a key it only fades, over fast. A panel of Firefox fades away over fast. | opacity, transform | base, out |
 | Screen over the page, such as New Space or Bookmarks | It comes up 8 pixels as it fades in. After a key it only fades, over fast. | opacity, transform | base, out |
 | Whatever a click closes: a small window, a screen, Customize, a note | It fades away. It is closed at once and takes no more clicks. | opacity | fast, fade |
+| Sign of a gesture | It fades in when the direction is clear, and is gone when the button is let go | opacity | fast, fade |
 | Edit Home closes | The panel slides out to its side. Home has its room at once. | transform | base, out |
 | Tab group opens or shuts by a click | Its tabs fade in, and what stands below slides | opacity, transform | base, out |
 | Find bar | The page makes room once and the bar fades in, and out again | opacity | base, out. Leaving: fast, fade |

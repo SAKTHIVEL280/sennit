@@ -114,7 +114,7 @@
       }
       const one = h(
         "button",
-        { class: "sennit-ribbon", title: "Bookmarks (Ctrl+Shift+B)", "aria-label": "Bookmarks", "aria-expanded": "false", onclick: () => this.toggleShelf() },
+        { class: "sennit-ribbon", "aria-label": "Bookmarks", onmouseenter: () => (one.title = `Bookmarks ${gSennit.keyFor("viewBookmarksToolbarKb")}`.trim()), "aria-expanded": "false", onclick: () => this.toggleShelf() },
         icon("bookmark", 18)
       );
       const dragged = event => event.dataTransfer.mozItemCount && event.dataTransfer.mozGetDataAt(TAB, 0);
@@ -216,7 +216,7 @@
         results.replaceChildren(...sorted.slice(0, AT_ONCE).map(tileOf));
         results.hidden = !found.length;
         none.hidden = !!found.length;
-        none.textContent = find.value.trim() ? "Nothing found." : show == "all" ? "Drag a tab onto the ribbon, or press Ctrl+D on a page. It stands here from then on." : "Nothing here yet.";
+        none.textContent = find.value.trim() ? "Nothing found." : show == "all" ? `Drag a tab onto the ribbon. ${gSennit.saveHint} It stands here from then on.` : "Nothing here yet.";
       };
       find.addEventListener("input", draw);
       const tab = gBrowser.selectedTab;
@@ -337,7 +337,7 @@
         const nothing = find.value.trim()
           ? ["search", "Nothing found", "Search for another word, or for part of the address."]
           : wanted == "all"
-            ? ["bookmark", "No bookmarks yet", "Press Ctrl+D on a page to save it."]
+            ? ["bookmark", "No bookmarks yet", gSennit.saveHint]
             : ["bookmark", "Nothing here yet", "Open a bookmark with Edit to put it here."];
         results.replaceChildren(
           h("ul", { class: "sennit-list" }, ...(found.length ? found.slice(0, most).map(line) : [gSennit.row(...nothing)])),

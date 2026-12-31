@@ -21,7 +21,7 @@ Use the [layout specification](layouts.md) for the required combinations. Compac
 | Home | [Background, pattern, lettering, spacing and width](home.md), and every card with its style, size and color |
 | Links | Whether links open in [Peek](product.md), and where Peek appears |
 
-**Two settings pages (owner decision, 25 December 2026).** **Settings** in the main menu opens **Sennit Settings**. It shows the browser as a small picture with its tabs, address, Home and Spaces where they stand in the window and in its real colors. A click on a part opens its settings beside the picture. The picture stands on the Space’s color at its full strength. Buttons below it name every section: Look, Tabs, Address, Home, Links, Spaces and Your data. A link leads to **Engine Settings** with Firefox’s sections for search, privacy, passwords, downloads, languages and permissions in Sennit’s colors, and from there a link leads back. Nothing stands in both: Firefox’s own choices for things that Sennit already offers are taken out, see [One of each](engineering/architecture.md). Both are one document inside, so the search field finds the settings of both. A search that is cleared leads back to the section it began in (`settings.js`).
+**Two settings pages (owner decision, 25 December 2026).** **Settings** in the main menu opens **Sennit Settings**. It shows the browser as a small picture with its tabs, address, Home and Spaces where they stand in the window and in its real colors. A click on a part opens its settings beside the picture. The picture stands on the Space’s color at its full strength. Buttons below it name every section: Look, Tabs, Address, Home, Links, Keys, Spaces and Your data. A link leads to **Engine Settings** with Firefox’s sections for search, privacy, passwords, downloads, languages and permissions in Sennit’s colors, and from there a link leads back. Nothing stands in both: Firefox’s own choices for things that Sennit already offers are taken out, see [One of each](engineering/architecture.md). Both are one document inside, so the search field finds the settings of both. A search that is cleared leads back to the section it began in (`settings.js`).
 
 Below 1000 pixels the settings stand under the picture. Undo is beside the heading.
 
@@ -30,7 +30,7 @@ Below 1000 pixels the settings stand under the picture. Undo is beside the headi
 - **Essentials** are gray, take the color of their site’s icon, or have no fill. One or two can show their names, three or more have no room for them. The color of a site is drawn weaker if its name would be hard to read. A site with an icon in black, white and gray keeps the gray tile.
 - **The close button** is on the open tab and on the one under the pointer, or always on every tab. Tabs too narrow for it show it on the open one only.
 
-The fuller toolbar editor, shortcuts and shared layouts come later in M8.
+The fuller toolbar editor and shared layouts come later in M8.
 
 ### The side panel
 
@@ -48,6 +48,23 @@ One panel beside the page shows bookmarks, the reading list, history, downloads 
 | And the sidebar of an extension? | It keeps Firefox’s place. Only one of both is open at a time. |
 
 History shows the last 90 days, and its search finds everything Firefox still has.
+
+### Keys, mouse and gestures
+
+The section **Keys** in Sennit Settings lists every command with its key (CUS-04). Firefox keeps the changed keys in the profile (`customKeys.json`) and puts them on every window. Its own page for them, `about:keyboard`, reads the same file.
+
+| Question | Answer |
+| --- | --- |
+| How is a key changed? | Click it and press the new one. Escape, a click elsewhere or another tab leaves it as it was. |
+| What if the keys are taken? | The line says what they do now and asks. **Use it here** takes them away there. Nothing changes before that. |
+| Which keys are refused? | Those for writing, such as Ctrl+C. Those of Windows, such as Alt+F4. Ctrl+Tab and Ctrl+Page up and down. A letter without Ctrl or Alt. The keys of an extension, which are changed under Extensions. Each refusal says why. |
+| How does it come back? | Each changed line has **Reset**. **Reset all shortcuts** stands at the end, and Undo takes back any step. |
+| Which of Sennit’s commands have a key? | None at first, so that no key is taken from anybody: next and previous Space, New Space, Focus, Pick up here, the side panel and its lists, compact mode, split view, Search all tabs, Customize and the settings. |
+| Do hints follow? | Menus, tooltips and hints name the key of now. |
+
+**The mouse.** The wheel over the tabs scrolls them or changes the tab. A double click on a tab does nothing or closes it. Both are Firefox’s settings.
+
+**Gestures** are off at first. When they are on, the right button is held on a page and the mouse moves left, right, up or down. At first that means Back, Forward, New tab and Close the tab, and each direction can have another command or none. A sign in the middle of the page says what will happen when the button is let go. Moving back to the start, Escape or a slanted move takes it back. A plain right click still opens the menu, also when the hand shakes less than 16 pixels. In a split view the gesture belongs to the page under the pointer.
 
 ### A theme for each Space
 

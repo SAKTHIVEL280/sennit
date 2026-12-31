@@ -2208,6 +2208,30 @@
   margin-block-end: calc(var(--sennit-control-height) + var(--sennit-space-2));
 }
 
+/* What a gesture will do when the button is let go. In the middle of the page, so it is seen wherever the hand is. */
+#sennit-gesture {
+  position: absolute;
+  inset: var(--page-top) var(--page-end) var(--page-bottom) var(--page-start);
+  margin: auto;
+  width: fit-content;
+  height: fit-content;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: var(--sennit-space-2);
+  padding: var(--sennit-space-3) var(--sennit-space-4);
+  border-radius: var(--sennit-radius-card);
+  background: var(--sennit-color-text);
+  color: var(--sennit-color-surface);
+  box-shadow: var(--sennit-shadow-raised);
+  font: var(--sennit-weight-strong) var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
+  pointer-events: none;
+
+  @media (forced-colors) {
+    border: 1px solid CanvasText;
+  }
+}
+
 #sennit-message {
   position: absolute;
   /* In the middle of the page, also when a note takes some of its room */
@@ -2781,16 +2805,36 @@ textarea.sennit-field {
     }
 
     #home-button[aria-pressed="true"] > .toolbarbutton-icon,
+    .toolbarbutton-1:is(:hover:active, [open], [checked]):not([disabled]) > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack),
     #sennit-pick-up:is(:hover:active, [open]):not([disabled]),
     .sennit-space.over,
     .grid button[aria-pressed="true"],
     #sennit-sheet.sennit-day .switch > button[aria-pressed="true"] {
       background-color: Highlight;
       color: HighlightText;
+      fill: HighlightText;
       forced-color-adjust: none; /* Or a box in the color of the window stands behind the words. */
 
       > .toolbarbutton-icon {
         fill: HighlightText;
+      }
+    }
+
+    .toolbarbutton-1:is(:hover:active, [open], [checked]):not([disabled]) {
+      --toolbarbutton-icon-fill: HighlightText;
+      --toolbarbutton-icon-fill-attention: HighlightText;
+      fill: HighlightText;
+    }
+
+    #pinned-tabs-container .tabbrowser-tab:hover .tab-background,
+    #sennit-shelf .tiles > button:hover {
+      background-color: Canvas !important;
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
+
+      &:active {
+        outline-width: 4px;
+        outline-offset: -4px;
       }
     }
 

@@ -1031,6 +1031,56 @@
   }
 }
 
+/* Keys and mouse: many short lines, so they stand closer */
+.sennit-settings .sennit-keys {
+  > .line {
+    min-height: 44px;
+    margin: 0;
+    padding-block: var(--sennit-space-1);
+
+    /* Taking a key away comes with the pointer or the keyboard. A finger has neither, so it always sees it. */
+    @media (hover) {
+      .icon.x {
+        opacity: 0;
+        transition: opacity var(--sennit-duration-fast) var(--sennit-ease-fade);
+      }
+
+      &:is(:hover, :focus-within) .icon.x {
+        opacity: 1;
+      }
+    }
+
+    .sennit-row {
+      flex-wrap: nowrap;
+      margin: 0;
+    }
+  }
+
+  [role="status"]:empty {
+    display: none;
+  }
+
+  .icon {
+    width: var(--sennit-control-height);
+    min-width: 0;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .key {
+    min-width: 112px;
+    justify-content: center;
+  }
+
+  kbd {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--sennit-control-height);
+    font: inherit;
+    font-weight: var(--sennit-weight-strong);
+  }
+}
+
 /* A contrast theme takes away lifted colors and shadows, so a line shows where each thing ends, and a stronger one what is
    chosen. Inside the edge, so nothing moves. */
 @media (forced-colors) {

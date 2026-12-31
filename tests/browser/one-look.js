@@ -2,7 +2,8 @@
 const { Bookmarks: B } = ChromeUtils.importESModule("resource:///modules/sennit/Bookmarks.sys.mjs");
 const L = gSennit.library.store, seen = {}, sheet = () => document.getElementById("sennit-sheet");
 const KINDS = {
-  button: [".sennit-button:not(.icon, .file, .close)", ["height", "borderRadius", "fontSize", "fontWeight", "paddingInlineStart", "minWidth"]],
+  button: [".sennit-button:not(.icon, .file, .close, .key)", ["height", "borderRadius", "fontSize", "fontWeight", "paddingInlineStart", "minWidth"]],
+  key: ["button.key", ["height", "borderRadius", "fontSize", "fontWeight", "minWidth"]],
   tool: [".sennit-button.icon, button.tool", ["width", "height", "borderRadius"]],
   field: ["input.sennit-field, select.sennit-field", ["height", "borderRadius", "fontSize", "paddingInlineStart"]],
   tray: [".choice > div", ["borderRadius", "paddingInlineStart"]],
@@ -56,8 +57,9 @@ await visit("customize", () => gSennit.customize.open(), () => document.getEleme
 const home = gSennit.home; if (!home.isOpen) BrowserCommands.home(); await wait(400);
 await visit("home", () => {}, () => home.element); await visit("edit-home", () => home.edit(true), () => home.element);
 await visit("card", () => document.querySelector('#sennit-home .card button[aria-haspopup], #sennit-home .card [data-key^="menu"]')?.click(), () => home.element); home.edit(false);
+const { Shortcuts } = ChromeUtils.importESModule("resource:///modules/sennit/Shortcuts.sys.mjs"); Shortcuts.set(window, Shortcuts.all[0], { modifiers: "accel,alt", key: "G" }); // A changed line shows its tools.
 const tab = gBrowser.addTrustedTab("about:preferences#sennitLook"); gBrowser.selectedTab = tab; await until("Settings opens", () => tab.linkedBrowser.contentDocument?.querySelector(".sennit-settings .group"));
-const d = tab.linkedBrowser.contentDocument; for (const pane of ["Look", "Tabs", "Address", "Home", "Links", "Spaces", "Data"]) await visit(`settings-${pane}`, () => d.defaultView.gotoPref(`paneSennit${pane}`), () => d.body);
+const d = tab.linkedBrowser.contentDocument; for (const pane of ["Look", "Tabs", "Address", "Home", "Links", "Keys", "Spaces", "Data"]) await visit(`settings-${pane}`, () => d.defaultView.gotoPref(`paneSennit${pane}`), () => d.body);
 { const main = d.querySelector(".main-content").getBoundingClientRect(), field = d.getElementById("searchInput").getBoundingClientRect(); if (Math.round(field.top - main.top) != 32 || Math.abs(field.left - main.left - 48) > 2.5) margins.push(`settings: ${field.top - main.top} above, ${field.left - main.left} beside`); }
 for (const [kind, looks] of Object.entries(seen)) is(`${kind}: one look`, Object.keys(looks).length == 1 ? [] : Object.entries(looks).map(([look, where]) => `${look} <- ${[...where].slice(0, 7).join(" | ")} (${where.size})`), []);
 is("one page margin", margins, []); is("8 px between two buttons", [...gaps], []); is("nothing is cut off", cut, []);

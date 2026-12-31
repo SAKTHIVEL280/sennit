@@ -65,6 +65,8 @@ Modified Firefox files remain under the [Mozilla Public License](https://www.moz
 | Downloads | Firefox’s | The button in the toolbar, the side panel and `about:downloads` | Its library window |
 | Reading list | The unread mark of a bookmark, in the Library | The side panel, and “Reading list” in the shelf and in the list of bookmarks | None. Firefox for Windows has no list like it. |
 | Side panel | Two settings of its own, the side and the width, and the open list in the session | One panel for five lists | Its sidebars for bookmarks and history. Extensions keep theirs. |
+| Shortcuts | Firefox’s, `customKeys.json` in the profile | The section Keys of Sennit Settings (`keys.js`, `Shortcuts.sys.mjs`) | Nothing. `about:keyboard` reads the same file and no link leads to it. |
+| Gestures | `sennit.gestures` and `sennit.gestures.actions` | The same section, and a sign on the page (`gestures.js`) | None. Firefox has swipes of a touchpad only. |
 | Home and new tab | The Library | Sennit’s Home | Firefox Home, its stories, shortcuts and search box |
 | Open tabs | Firefox’s, with each tab’s Space noted in the session | One tab strip | Recent browsing, the list of all tabs in the toolbar, and in Windows the button that puts a site in the taskbar as an app (`browser.taskbarTabs.enabled`). That one takes the tab out of its Space and is not in the beta scope. |
 | Essentials | Firefox’s pinned tabs | Icons above the tabs | The word “pin” for them |

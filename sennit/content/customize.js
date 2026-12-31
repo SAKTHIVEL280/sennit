@@ -11,6 +11,7 @@
   const { Layout } = ChromeUtils.importESModule("resource:///modules/sennit/Layout.sys.mjs");
   const { CustomizableUI } = ChromeUtils.importESModule("moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
+  const { Shortcuts } = ChromeUtils.importESModule("resource:///modules/sennit/Shortcuts.sys.mjs");
   const { colorAt, field, placeOf } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
   const { h, icon, tile, controls } = gSennit;
   const { button, choice, homeDesign, pairs, pictures, redraw, slider, spaceLook, tick } = controls;
@@ -196,6 +197,11 @@
 
   /** The parts. `win` is the browser window they belong to. */
   gSennit.choices = {
+    // For the sections in files of their own
+    act,
+    setPref,
+    prefs: [PEEK, PEEK_PLACE, READY],
+
     /** Customize */
     most: win => [
       colorField(win),
@@ -313,11 +319,11 @@
   gSennit.keepDrawn = (body, draw) => {
     // A page that is closing hears that it is hidden, and has no window any more.
     const again = () => moving || !win() || redraw(body, () => body.replaceChildren(...draw().filter(Boolean))) || showUndo();
-    const prefs = [PEEK, PEEK_PLACE, READY];
+    const { prefs } = gSennit.choices;
     const buttons = { onWidgetAdded: again, onWidgetRemoved: again, onAreaReset: again };
     CustomizableUI.addListener(buttons);
     prefs.forEach(name => Services.prefs.addObserver(name, again));
-    const stops = [Spaces.listen(again), Layout.listen(again)];
+    const stops = [Spaces.listen(again), Layout.listen(again), Shortcuts.listen(again)];
     const top = win();
     top.addEventListener("SennitSpace", again);
     document.addEventListener("visibilitychange", again); // The settings may have moved to another window.

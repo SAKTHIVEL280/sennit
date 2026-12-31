@@ -160,6 +160,17 @@
       }
     },
 
+    /** For a key: the page in front beside the one before it, or both apart again. */
+    toggle() {
+      const { selectedTab: tab } = gBrowser;
+      if (tab.splitview) {
+        this.apart(tab.splitview);
+        return;
+      }
+      const before = gBrowser.visibleTabs.filter(one => one != tab && !one.splitview && !one.closing && !this.refuses([one], tab)).sort((a, b) => b.lastAccessed - a.lastAccessed)[0];
+      before ? this.join([before], tab, { at: 0 }) : gSennit.say("There is no other tab to put beside this page");
+    },
+
     /** The next arrangement that makes sense for so many pages */
     next(view) {
       const ways = WAYS.filter(([way]) => way != "grid" || this.pages(view).length > 2);

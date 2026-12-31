@@ -192,8 +192,8 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | CUS-01 | [Edit Layout for toolbars and controls](layouts.md) | Protected security controls cannot be removed or covered | Not started |
 | CUS-02 | [Find a missing control](layouts.md) | Searching settings reveals where any control lives | In test |
 | CUS-03 | Themes, fonts, colors and wallpaper | Contrast stays readable and contrast themes win | Not started |
-| CUS-04 | Shortcuts, mouse actions and gestures | Conflicts are shown and each action can be reset | Not started |
-| CUS-05 | [Side panels](customization.md) | Bookmarks, history, downloads, notes and reading list work on either side | In progress |
+| CUS-04 | [Shortcuts, mouse actions and gestures](customization.md) | Conflicts are shown and each action can be reset | In progress |
+| CUS-05 | [Side panels](customization.md) | Bookmarks, history, downloads, notes and reading list work on either side | In test |
 | CUS-06 | Saved, shared and imported layouts | Import previews changes and never runs code | Not started |
 | CUS-07 | [First launch](product.md) in its own window, before the browser starts | All ten questions work by mouse and keyboard, Back keeps every answer, skipping keeps the answers already given, and setup never returns by itself | In progress |
 | CUS-09 | [A theme for each Space](customization.md) | No color, blend, strength or pattern makes text fail its contrast at any point, and contrast themes win | In test |
@@ -300,6 +300,7 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Split view looks like the one of Zen Browser | Decided by the owner on 26 December 2026. Built on 31 December, see the next two rows. |
 | The tools of a page in split view stand on the page and come when the pointer reaches its top, and up to four pages stand beside each other. See design 1 of the [clickable page](../design/split-view.html). | Recommended, and agreed to by the owner on 31 December 2026 with “ok do all those things”. Built the same day (FOC-04). |
 | The side panel is one panel for five lists, opens away from the tabs and closes with the key that opened it. Ctrl+B opens the bookmarks there, and the whole list stays at Ctrl+Shift+O. | Recommended and built on 31 December 2026 (CUS-05), after the owner asked to finish the browser. The owner has not seen it yet. |
+| Sennit’s own commands have no key until someone gives them one. Gestures with the right button are off at first. | Recommended and built on 31 December 2026 (CUS-04), after the owner asked to finish the browser. The owner has not seen it yet. |
 | Letting a tab go on another tab opens a split view | Decided by the owner on 31 December 2026. In Firefox it makes a group. A group is made in the menu. |
 | The window buttons end exactly in the corner of the window in every layout | Decided by the owner on 25 December 2026 |
 | In one column they wait in the corner of the frame behind a curved line, and the page reaches the top | Decided by the owner on 26 December 2026. The first sign, three dots, did not suit. The owner approved the curved line that follows the round corner of the page the same day, a bit shorter and thicker than drawn, with a clean animation. The corner is there from the start, a note tells of it the first time, **Always visible** brings the strip back, and with the spacing for touch the buttons are always visible. See [top-strip.html](../design/top-strip.html), number 2, and the [layout chapter](layouts.md). |

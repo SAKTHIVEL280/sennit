@@ -1017,15 +1017,15 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>CUS-04</td>
-<td>Shortcuts, mouse actions and gestures</td>
+<td><a href="#customization">Shortcuts, mouse actions and gestures</a></td>
 <td>Conflicts are shown and each action can be reset</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 <tr>
 <td>CUS-05</td>
 <td><a href="#customization">Side panels</a></td>
 <td>Bookmarks, history, downloads, notes and reading list work on either side</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>CUS-06</td>
@@ -1452,6 +1452,10 @@ python3 checks/review.py
 <td>Recommended and built on 31 December 2026 (CUS-05), after the owner asked to finish the browser. The owner has not seen it yet.</td>
 </tr>
 <tr>
+<td>Sennit’s own commands have no key until someone gives them one. Gestures with the right button are off at first.</td>
+<td>Recommended and built on 31 December 2026 (CUS-04), after the owner asked to finish the browser. The owner has not seen it yet.</td>
+</tr>
+<tr>
 <td>Letting a tab go on another tab opens a split view</td>
 <td>Decided by the owner on 31 December 2026. In Firefox it makes a group. A group is made in the menu.</td>
 </tr>
@@ -1852,6 +1856,12 @@ python3 checks/review.py
 <tr>
 <td>Whatever a click closes: a small window, a screen, Customize, a note</td>
 <td>It fades away. It is closed at once and takes no more clicks.</td>
+<td>opacity</td>
+<td>fast, fade</td>
+</tr>
+<tr>
+<td>Sign of a gesture</td>
+<td>It fades in when the direction is clear, and is gone when the button is let go</td>
 <td>opacity</td>
 <td>fast, fade</td>
 </tr>
@@ -3316,14 +3326,14 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 </tr>
 </tbody>
 </table></div>
-<p><strong>Two settings pages (owner decision, 25 December 2026).</strong> <strong>Settings</strong> in the main menu opens <strong>Sennit Settings</strong>. It shows the browser as a small picture with its tabs, address, Home and Spaces where they stand in the window and in its real colors. A click on a part opens its settings beside the picture. The picture stands on the Space’s color at its full strength. Buttons below it name every section: Look, Tabs, Address, Home, Links, Spaces and Your data. A link leads to <strong>Engine Settings</strong> with Firefox’s sections for search, privacy, passwords, downloads, languages and permissions in Sennit’s colors, and from there a link leads back. Nothing stands in both: Firefox’s own choices for things that Sennit already offers are taken out, see One of each. Both are one document inside, so the search field finds the settings of both. A search that is cleared leads back to the section it began in (<code>settings.js</code>).</p>
+<p><strong>Two settings pages (owner decision, 25 December 2026).</strong> <strong>Settings</strong> in the main menu opens <strong>Sennit Settings</strong>. It shows the browser as a small picture with its tabs, address, Home and Spaces where they stand in the window and in its real colors. A click on a part opens its settings beside the picture. The picture stands on the Space’s color at its full strength. Buttons below it name every section: Look, Tabs, Address, Home, Links, Keys, Spaces and Your data. A link leads to <strong>Engine Settings</strong> with Firefox’s sections for search, privacy, passwords, downloads, languages and permissions in Sennit’s colors, and from there a link leads back. Nothing stands in both: Firefox’s own choices for things that Sennit already offers are taken out, see One of each. Both are one document inside, so the search field finds the settings of both. A search that is cleared leads back to the section it began in (<code>settings.js</code>).</p>
 <p>Below 1000 pixels the settings stand under the picture. Undo is beside the heading.</p>
 <p><strong>Built so far.</strong> Everything in the table. The name, icon and logins of a Space open in the form for that Space. Other toolbar buttons are moved on Firefox’s own screen for that, without its choices for things Sennit has itself.</p>
 <ul>
 <li><strong>Essentials</strong> are gray, take the color of their site’s icon, or have no fill. One or two can show their names, three or more have no room for them. The color of a site is drawn weaker if its name would be hard to read. A site with an icon in black, white and gray keeps the gray tile.</li>
 <li><strong>The close button</strong> is on the open tab and on the one under the pointer, or always on every tab. Tabs too narrow for it show it on the open one only.</li>
 </ul>
-<p>The fuller toolbar editor, shortcuts and shared layouts come later in M8.</p>
+<p>The fuller toolbar editor and shared layouts come later in M8.</p>
 <h3>The side panel</h3>
 <p>One panel beside the page shows bookmarks, the reading list, history, downloads or notes (CUS-05). It keeps nothing itself. Each list is the same one that the rest of Sennit shows.</p>
 <div><table>
@@ -3369,6 +3379,44 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 </tbody>
 </table></div>
 <p>History shows the last 90 days, and its search finds everything Firefox still has.</p>
+<h3>Keys, mouse and gestures</h3>
+<p>The section <strong>Keys</strong> in Sennit Settings lists every command with its key (CUS-04). Firefox keeps the changed keys in the profile (<code>customKeys.json</code>) and puts them on every window. Its own page for them, <code>about:keyboard</code>, reads the same file.</p>
+<div><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How is a key changed?</td>
+<td>Click it and press the new one. Escape, a click elsewhere or another tab leaves it as it was.</td>
+</tr>
+<tr>
+<td>What if the keys are taken?</td>
+<td>The line says what they do now and asks. <strong>Use it here</strong> takes them away there. Nothing changes before that.</td>
+</tr>
+<tr>
+<td>Which keys are refused?</td>
+<td>Those for writing, such as Ctrl+C. Those of Windows, such as Alt+F4. Ctrl+Tab and Ctrl+Page up and down. A letter without Ctrl or Alt. The keys of an extension, which are changed under Extensions. Each refusal says why.</td>
+</tr>
+<tr>
+<td>How does it come back?</td>
+<td>Each changed line has <strong>Reset</strong>. <strong>Reset all shortcuts</strong> stands at the end, and Undo takes back any step.</td>
+</tr>
+<tr>
+<td>Which of Sennit’s commands have a key?</td>
+<td>None at first, so that no key is taken from anybody: next and previous Space, New Space, Focus, Pick up here, the side panel and its lists, compact mode, split view, Search all tabs, Customize and the settings.</td>
+</tr>
+<tr>
+<td>Do hints follow?</td>
+<td>Menus, tooltips and hints name the key of now.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>The mouse.</strong> The wheel over the tabs scrolls them or changes the tab. A double click on a tab does nothing or closes it. Both are Firefox’s settings.</p>
+<p><strong>Gestures</strong> are off at first. When they are on, the right button is held on a page and the mouse moves left, right, up or down. At first that means Back, Forward, New tab and Close the tab, and each direction can have another command or none. A sign in the middle of the page says what will happen when the button is let go. Moving back to the start, Escape or a slanted move takes it back. A plain right click still opens the menu, also when the hand shakes less than 16 pixels. In a split view the gesture belongs to the page under the pointer.</p>
 <h3>A theme for each Space</h3>
 <ul>
 <li><strong>One piece (owner decision, 25 December 2026).</strong> The color is mixed into white in light mode and into near-black in dark mode. Tab column, bars, Home and Sennit’s forms draw this one ground, and its blend and pattern run through all of them. Tab column and top bar look the same. A thin veil lets Home and the forms differ a little from them, with a contrast of about 1.08 (owner decision, later the same day). The veil goes away from the color of the text, so nothing gets harder to read (<code>Color.sys.mjs</code>, <code>veil</code>). Home stands in a rounded card as a web page does. The open tab, cards, fields and menus lie one step above it. Sennit’s own pages, such as Settings, Extensions and Downloads, carry the blend too. The pattern shows only on those whose safety rules allow it, which Settings does and Extensions does not. Only web pages stay out. Permission prompts and warnings follow the same colors. What protects them is that their words always keep their contrast, and that a theme can change nothing about them but the color.</li>

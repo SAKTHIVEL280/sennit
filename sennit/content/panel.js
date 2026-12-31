@@ -99,7 +99,9 @@
       title: "Bookmarks",
       picture: "bookmark",
       find: "Find a bookmark",
-      none: "No bookmarks yet. Press Ctrl+D on a page to save it.",
+      get none() {
+        return `No bookmarks yet. ${gSennit.saveHint}`;
+      },
       ...fromBookmarks,
       rows: async search => {
         const front = PlacesUtils.bookmarks.toolbarGuid;

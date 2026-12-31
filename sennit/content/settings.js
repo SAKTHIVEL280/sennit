@@ -92,7 +92,7 @@
 
   const row = (drawing, name, about, ...actions) => h("div", { class: "line" }, h("span", { class: "sennit-sign" }, icon(drawing, 18)), h("span", {}, name, h("span", { class: "small muted" }, about)), h("span", { class: "sennit-row" }, ...actions));
 
-  /** Drawing, name, and what is in it. With `true`, its changes can be undone. */
+  /** Drawing, name, and what is in it. With `true`, its changes can be undone. Last a longer heading. */
   const SECTIONS = {
     look: [
       "palette",
@@ -107,6 +107,7 @@
     address: ["layout-navbar", "Address", () => choices.address(), true],
     home: ["home", "Home", () => choices.home(win()), true],
     links: ["link", "Links", () => choices.links(), true],
+    keys: ["keyboard", "Keys", () => choices.keys(win()), true, "Keys and mouse"],
     spaces: [
       "folder",
       "Spaces",
@@ -146,13 +147,15 @@
     motion: "animation, transition, smooth, effects",
     ready: "speed, fast, faster, preload, performance",
     links: "preview, pop-up",
+    gestures: "mouse gesture, swipe, right click",
+    key_newNavigatorTab: "shortcut, hotkey, key binding, keyboard",
     import: "chrome, edge, firefox, switch",
     written: "backup, export, copy",
   };
   const withWords = parts => {
     for (const [key, words] of Object.entries(WORDS)) {
       const control = parts.filter(Boolean).flatMap(part => [...part.querySelectorAll(`[data-key="${key}"], [data-key^="${key}-"]`)])[0];
-      const line = control?.closest("fieldset") ?? control?.closest("label");
+      const line = control?.closest("fieldset") ?? control?.closest("label, .sennit-keys > .line");
       const name = line ? [...line.querySelectorAll("legend, span")].find(part => part.textContent && !part.childElementCount) : control;
       name?.setAttribute("searchkeywords", words);
     }
@@ -226,11 +229,11 @@
     const first = nav.firstElementChild;
     const field = document.getElementById("searchInput");
     document.getElementById("category-about-firefox").setAttribute("iconsrc", INFO);
-    for (const [id, [drawing, name, draw, undoes]] of Object.entries(SECTIONS)) {
+    for (const [id, [drawing, name, draw, undoes, title = name]] of Object.entries(SECTIONS)) {
       // Firefox opens only sections that its list knows. On Sennit's page the picture stands in place of the list.
       nav.insertBefore(h("moz-page-nav-button", { view: paneOf(id) }, name), first);
       const body = h("div", { class: "sennit-settings" });
-      const head = h("header", {}, h("h1", {}, name), undoes && undoButton());
+      const head = h("header", {}, h("h1", {}, title), undoes && undoButton());
       panes.append(h("div", { class: "sennit-pane", "data-category": paneOf(id), hidden: true }, head, body));
       window.register_module(paneOf(id), { init: () => keepDrawn(body, () => withWords(draw())) });
     }

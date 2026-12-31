@@ -23,6 +23,7 @@ var gSennit = {
 
   init() {
     window.DevelopmentHelpers = { init() {} }; // Else Firefox adds "Restart (Developer)", which restarts without a question on Ctrl+Alt+R.
+    ({ Shortcuts: this.Shortcuts } = ChromeUtils.importESModule("resource:///modules/sennit/Shortcuts.sys.mjs"));
     ({ Layout: this.Layout } = ChromeUtils.importESModule(
       "resource:///modules/sennit/Layout.sys.mjs"
     ));
@@ -72,6 +73,9 @@ var gSennit = {
     this.pickUp.init();
     this.note.init();
     this.panel.init();
+    this.gestures.init();
+    this.Shortcuts.addTo(window);
+    window.addEventListener("unload", this.Shortcuts.listen(() => this.renewKeys()), { once: true });
     this.remind.init();
     this.missed.init();
     this.timerLine.init();
@@ -545,6 +549,26 @@ var gSennit = {
     for (const name of ["TabOpen", "TabClose", "TabGroupExpand", "TabGroupCollapse"]) {
       gBrowser.tabContainer.addEventListener(name, event => this.slideTabs(event.target));
     }
+  },
+
+  /** Firefox writes a key into its menus and tooltips once per window. After a change it has to do that again. */
+  renewKeys() {
+    for (const root of [document, document.getElementById("appMenu-viewCache")?.content].filter(Boolean)) {
+      root.querySelectorAll("[added-shortcuts]").forEach(view => view.removeAttribute("added-shortcuts"));
+      root.querySelectorAll("toolbarbutton[shortcut]").forEach(button => button.removeAttribute("shortcut"));
+    }
+    DynamicShortcutTooltip.cache.clear();
+  },
+
+  /** The key of a command as people can have changed it, such as "(Ctrl+D)", or nothing. */
+  keyFor(id) {
+    const key = this.Shortcuts.text(window, id);
+    return key && `(${key})`;
+  },
+
+  get saveHint() {
+    const key = this.Shortcuts.text(window, "addBookmarkAsKb");
+    return key ? `Press ${key} on a page to save it.` : "The star in the address saves a page.";
   },
 
   /** Whether a click just now is the reason for what happens. */
