@@ -197,8 +197,9 @@
 
     /** Customize */
     most: win => [
-      colorField(win),
-      choice("light", "Light or dark", LIGHT, win.gSennit.spaces.now.theme.look ?? "", look => themeOf(win).acts.set({ look })),
+      ...(win.gSennit.spaces.now // A private window has none.
+        ? [colorField(win), choice("light", "Light or dark", LIGHT, win.gSennit.spaces.now.theme.look ?? "", look => themeOf(win).acts.set({ look }))]
+        : []),
       one("edge", "", undefined, { top: "layout-navbar", bottom: "layout-bottombar", left: "layout-sidebar", right: "layout-sidebar-right" }),
       atSide() && one("address", "", undefined, { bar: "layout-navbar", column: "layout-sidebar" }),
       h(
@@ -208,16 +209,21 @@
           win.gSennit.customize.close();
           win.openPreferences("sennitLook");
         }),
-        button("edit-home", "Edit Home", () => {
-          win.gSennit.customize.close();
-          win.gSennit.home.customize();
-        })
+        win.gSennit.spaces.now &&
+          button("edit-home", "Edit Home", () => {
+            win.gSennit.customize.close();
+            win.gSennit.home.customize();
+          })
       ),
     ],
 
     // The sections of Sennit Settings. A group is a card of rows, and a name on its own starts the next one.
 
     look(win) {
+      return [...(win.gSennit.spaces.now ? this.lookOfSpace(win) : []), ...this.lookOfWindow()];
+    },
+
+    lookOfSpace(win) {
       const { space, theme, color, acts } = themeOf(win);
       const [light, ...colors] = spaceLook(theme, color, acts, win.gSennit.weaker);
       return [
@@ -229,6 +235,11 @@
           Spaces.all.length > 1 && button("everywhere", "Use in every Space", () => act(setTheme(Spaces.all.map(s => s.id), { ...theme, colors: theme.colors?.length ? theme.colors : [color] }))),
           button("reset-theme", "Reset colors", () => act(setTheme([space.id], theme.look ? { look: theme.look } : {})))
         ),
+      ];
+    },
+
+    lookOfWindow() {
+      return [
         h("h3", {}, "The whole window"),
         group(drawnOne("corners", [""]), drawnOne("spacing", { comfortable: ["", "", ""], dense: ["", "", "", ""], touch: ["", ""] }), lettering(), one("motion", "Full moves even when Windows shows no animations. Less leaves only short fades, also on websites that offer it.")),
       ];

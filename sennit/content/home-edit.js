@@ -28,6 +28,9 @@
 
     /** @param {Event} [event] what asked for it. Only the pointer gets an animation. */
     edit(on, event) {
+      if (!spaces.now) {
+        return; // Home of a private window has no cards.
+      }
       this.editing = on ? spaces.now.id : "";
       this.element.toggleAttribute("editing", on);
       this.drawCards();

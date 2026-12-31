@@ -15,3 +15,7 @@ for (const [what, act] of [
   gBrowser.selectedTab = rest; await wait(400); is(`${what}: another tab opens`, [gBrowser.selectedTab.label, gBrowser.selectedBrowser.currentURI.pathQueryRef, gSennit.peek.shown?.label], ["Rest", "/Rest?teal", undefined]);
   is(`${what}: nothing stays awake`, [gBrowser._printPreviewBrowsers.size, gBrowser.tabs.filter(t => t.linkedPanel && !t.selected && t.linkedBrowser.docShellIsActive).map(t => t.label)], [0, []]);
 }
+// The key for a split view, while Peek is open, does what "Open beside this page" does.
+const [near, far] = [await open("Near"), await open("Far")]; gBrowser.selectedTab = near; await wait(300); await peek("Beside"); const beside = gSennit.peek.shown;
+gSennit.split.toggle(); await wait(600);
+is("the key puts the page in Peek beside the one under it", [gSennit.peek.shown?.label, beside.splitview?.tabs.map(t => t.label), beside.hidden, gBrowser.selectedBrowser.checkVisibility()], [undefined, ["Near", "Beside"], false, true]);

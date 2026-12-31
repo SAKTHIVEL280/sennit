@@ -66,6 +66,7 @@ export class LibraryFile {
   #opened = null;
   #copied = 0;
   #changedSinceCopy = false;
+  #turn = Promise.resolve();
 
   constructor(folder, { copyAfter = 60 * 60 * 1000 } = {}) {
     this.#copyAfter = copyAfter;
@@ -88,11 +89,14 @@ export class LibraryFile {
     const db = await this.#open();
     let result;
     try {
-      result = await db.executeTransaction(() => work(db));
+      result = await this.#inTurn(async () => {
+        const value = await db.executeTransaction(() => work(db));
+        this.#changedSinceCopy = true;
+        return value;
+      });
     } catch (error) {
       throw new NotSaved("The change was not saved", { cause: error });
     }
-    this.#changedSinceCopy = true;
     if (Date.now() - this.#copied >= this.#copyAfter) {
       await this.#renewCopy(db);
     }
@@ -102,8 +106,7 @@ export class LibraryFile {
   async forget(work, { all = false } = {}) {
     const db = await this.#open();
     const result = await this.write(work);
-    await this.#renewCopy(db);
-    if (this.#changedSinceCopy) {
+    if (!(await this.#renewCopy(db))) {
       throw new NotSaved("The copy still holds what was cleared");
     }
     if (all) {
@@ -231,16 +234,31 @@ export class LibraryFile {
     return IOUtils.move(path, path.replace(/\.sqlite$/, `-damaged-${Date.now()}.sqlite`));
   }
 
-  /** VACUUM INTO leaves out what was deleted. */
-  async #renewCopy(db) {
+  /** Changes and copies wait for each other: SQLite makes no copy while a change is open. */
+  #inTurn(work) {
+    const done = this.#turn.then(work);
+    this.#turn = done.catch(() => {});
+    return done;
+  }
+
+  /**
+   * VACUUM INTO leaves out what was deleted.
+   *
+   * @returns {Promise<boolean>} whether the copy is the library as it is now
+   */
+  #renewCopy(db) {
     this.#copied = Date.now();
-    try {
-      await IOUtils.remove(this.#fresh, { ignoreAbsent: true });
-      await db.execute("VACUUM INTO ?", [this.#fresh]);
-      await IOUtils.move(this.#fresh, this.#copy);
-      this.#changedSinceCopy = false;
-    } catch (error) {
-      console.error("Sennit: the Library's copy was not renewed", error.result ?? error.name);
-    }
+    return this.#inTurn(async () => {
+      try {
+        await IOUtils.remove(this.#fresh, { ignoreAbsent: true });
+        await db.execute("VACUUM INTO ?", [this.#fresh]);
+        await IOUtils.move(this.#fresh, this.#copy);
+        this.#changedSinceCopy = false;
+        return true;
+      } catch (error) {
+        console.error("Sennit: the Library's copy was not renewed", error.result ?? error.name);
+        return false;
+      }
+    });
   }
 }

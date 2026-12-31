@@ -162,6 +162,10 @@
 
     /** For a key: the page in front beside the one before it, or both apart again. */
     toggle() {
+      if (gSennit.peek.shown) {
+        gSennit.peek.toBeside();
+        return;
+      }
       const { selectedTab: tab } = gBrowser;
       if (tab.splitview) {
         this.apart(tab.splitview);

@@ -110,4 +110,14 @@ const made = async (name, ...notes) => {
   await add(hourly, "n6", "soon after");
   is("a change soon after does not", (await IOUtils.read(k.copy)).length == old.length && !new TextDecoder("latin1").decode(await IOUtils.read(k.copy)).includes("soon after"), true);
   await hourly.close(); }
+{ // A change while the copy is being made is in the next one, at the latest when Sennit quits
+  const k = await made("meanwhile", "x".repeat(20_000_000)), file = k.again(), fresh = PathUtils.join(k.folder, "library-fresh.sqlite"); await texts(file);
+  const first = file.forget(db => db.execute("UPDATE records SET position = 2"));
+  while (!(await IOUtils.exists(fresh))) { await wait(1); }
+  const second = add(file, "n8", MARK); is("the first is told that it worked", await refused(() => first), "nothing"); await second; await file.close();
+  is("the change is in the copy", await holds(k.copy), true); }
+{ // Two things are deleted for good at the same time
+  const k = await made("twice", "one", "two", "x".repeat(5_000_000)), file = k.again(); await texts(file);
+  is("both are told that it worked", await Promise.all([0, 1, 2].map(n => refused(() => file.forget(db => db.execute("DELETE FROM records WHERE id = ?", [`n${n}`]))))), ["nothing", "nothing", "nothing"]);
+  await file.close(); }
 await IOUtils.remove(root, { recursive: true });

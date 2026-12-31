@@ -93,6 +93,9 @@
 
   const row = (drawing, name, about, ...actions) => h("div", { class: "line" }, h("span", { class: "sennit-sign" }, icon(drawing, 18)), h("span", {}, name, h("span", { class: "small muted" }, about)), h("span", { class: "sennit-row" }, ...actions));
 
+  /** A private window shows nothing of a Space (SPC-10). Its Settings say where to find it. */
+  const personal = draw => () => (win().gSennit.private.isOn ? [h("p", { class: "muted" }, "This belongs to your Spaces. Open the settings in a normal window to see it.")] : draw());
+
   /** Drawing, name, and what is in it. With `true`, its changes can be undone. Last a longer heading. */
   const SECTIONS = {
     look: [
@@ -101,19 +104,19 @@
       () => [
         ...choices.look(win()),
         ...choices.layouts(win()),
-        h("div", { class: "group" }, row("adjustments", "Set up Sennit again", "The questions of the first start, with your answers", go("Open", s => s.setUp(), { "data-key": "setup" }))),
+        !win().gSennit.private.isOn && h("div", { class: "group" }, row("adjustments", "Set up Sennit again", "The questions of the first start, with your answers", go("Open", s => s.setUp(), { "data-key": "setup" }))),
       ],
       true,
     ],
     tabs: ["layout-sidebar", "Tabs", () => choices.tabs(), true],
     address: ["layout-navbar", "Address", () => [...choices.address(), ...choices.buttons(win())], true],
-    home: ["home", "Home", () => [...choices.home(win()), h("div", { class: "group" }, row("tools", "Find tools for me", "Say what you do, and see what fits", go("Open", s => s.tools.open(), { "data-key": "find-tools" })))], true],
+    home: ["home", "Home", personal(() => [...choices.home(win()), h("div", { class: "group" }, row("tools", "Find tools for me", "Say what you do, and see what fits", go("Open", s => s.tools.open(), { "data-key": "find-tools" })))]), true],
     links: ["link", "Links", () => choices.links(), true],
     keys: ["keyboard", "Keys", () => choices.keys(win()), true, "Keys and mouse"],
     spaces: [
       "folder",
       "Spaces",
-      () => [
+      personal(() => [
         h(
           "div",
           { class: "group" },
@@ -121,12 +124,12 @@
           row("folder", "Another Space", "Each keeps the tabs of one task together", go("New Space", s => s.spaces.openForm())),
           row("key", "Containers", "Separate logins for the same website", go("Open", s => s.spaces.openContainers()))
         ),
-      ],
+      ]),
     ],
     data: [
       "notebook",
       "Your data",
-      () => [
+      personal(() => [
         h(
           "div",
           { class: "group" },
@@ -136,7 +139,7 @@
           row("alert-triangle", "Crashes", "What was recorded when something stopped", go("Look", s => s.crashReports.open(), { "data-key": "crashes" }))
         ),
         h("p", { class: "small muted" }, "All of it stays on this computer."),
-      ],
+      ]),
     ],
   };
   /** Other words people search for, by the setting they mean. Firefox's search reads them and points at the line. */
@@ -194,6 +197,9 @@
   const picture = () => {
     const { edge, address } = Layout.get();
     const { root, spaces } = win().gSennit;
+    if (!spaces.now) {
+      return chips(); // a private window
+    }
     const part = (id, name, ...inside) =>
       h("button", { type: "button", class: id, "data-key": `part-${id}`, title: name, "aria-label": name, "aria-pressed": String(paneOf(id) == shown), onclick: () => window.gotoPref(paneOf(id)) }, ...inside);
     const ground = what => root.style.getPropertyValue(`--sennit-ground-${what}`);
