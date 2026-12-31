@@ -13,7 +13,7 @@ if (gSennit.library.store) {
   const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { OpenInTabsUtils } = ChromeUtils.importESModule("moz-src:///browser/components/tabbrowser/OpenInTabsUtils.sys.mjs");
-  const { h, home, icon, library, spaces } = gSennit;
+  const { h, home, icon, library, once, spaces } = gSennit;
   const { button, choice, drops, tick } = gSennit.controls;
   const { count, cut, empty, format, list, row, siteIcon, firstDay } = gSennit.cardParts;
   const { store } = library;
@@ -445,9 +445,17 @@ if (gSennit.library.store) {
 
   // Habits
 
-  const mark = (habit, day) => {
-    const days = habit.days.includes(day) ? habit.days.filter(d => d != day) : [...habit.days, day];
-    return tried(store.change(habit, { days }));
+  let marked = Promise.resolve();
+
+  /** One after the other, so that a second day marked before the card is drawn again joins the first. */
+  const mark = (shown, day) => {
+    const isOff = shown.days.includes(day);
+    const change = async () => {
+      const habit = (await store.get(shown.id)) ?? shown;
+      const others = habit.days.filter(d => d != day);
+      return store.change(habit, { days: isOff ? others : [...others, day] });
+    };
+    return (marked = marked.catch(() => {}).then(() => tried(change())));
   };
 
   const changeHabit = (habit, opener) =>
@@ -587,7 +595,7 @@ if (gSennit.library.store) {
             "div",
             { class: `sennit-row${drawn ? " beside" : ""}` },
             pages.length > 0 && button("open", open, () => pickUp(step, pages), { class: "sennit-button main" }),
-            button("done", "Mark done", done),
+            button("done", "Mark done", once(done)),
             others > 0 && button("turn", `Show another (${others})`, turn)
           ),
         ];
@@ -619,7 +627,7 @@ if (gSennit.library.store) {
             h(
               "div",
               { class: "sennit-row" },
-              button("did", "Done", () => finish(open[0], true)),
+              button("did", "Done", once(() => finish(open[0], true))),
               h("span", { class: "muted" }, rest ? count(rest, "more task", "more tasks") : "The last one")
             ),
           ];
@@ -787,13 +795,13 @@ if (gSennit.library.store) {
               "div",
               { class: "sennit-row" },
               button("read", "Read now", () => visit(first.guid)),
-              button("done", "Mark as read", () => done(first)),
+              button("done", "Mark as read", once(() => done(first))),
               pages.length > 1 && h("span", { class: "muted" }, `${pages.length - 1} more`)
             ),
           ];
         }
         return [
-          list(...pages.map(page => h("div", { class: "line" }, site(page), tool(`done-${page.guid}`, "checks", `Mark ${page.title || page.url} as read`, () => done(page))))),
+          list(...pages.map(page => h("div", { class: "line" }, site(page), tool(`done-${page.guid}`, "checks", `Mark ${page.title || page.url} as read`, once(() => done(page)))))),
         ];
       },
     },

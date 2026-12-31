@@ -219,7 +219,7 @@ var gSennit = window.gSennit ?? {};
           "div",
           { class: "drop" },
           h("span", { class: "cut", dir: "auto" }, name),
-          h("button", { class: "plain tool close", title: "Remove", "aria-label": `Remove ${name}`, "data-key": `drop-${key}`, onclick: act })
+          h("button", { class: "plain tool close", title: "Remove", "aria-label": `Remove ${name}`, "data-key": `drop-${key}`, onclick: gSennit.once(act) })
         )
       ),
       ...more
@@ -450,6 +450,9 @@ var gSennit = window.gSennit ?? {};
     tilePicture,
     row,
     button: (text, onclick, more = {}) => h("button", { type: "button", class: "sennit-button", onclick, ...more }, text),
+
+    /** For a button that brings the next entry to its own place, where the second click of a double click would meet it. */
+    once: act => event => event.detail < 2 && act(event),
     controls: { blends, button, choice, colorControls, drops, homeDesign, keepPicture, pairs, patterns, pictureButton, pictures, redraw, slider, spaceLook, swatches, tick },
   });
 }

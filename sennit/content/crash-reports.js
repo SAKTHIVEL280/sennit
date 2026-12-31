@@ -40,7 +40,7 @@
                 what,
                 when.format(one.date),
                 button("Look", () => this.look(one, inside[i], what), { "aria-label": `Look into ${about}` }),
-                button("Delete", () => forget([one]), { "aria-label": `Delete ${about}` })
+                button("Delete", gSennit.once(() => forget([one])), { "aria-label": `Delete ${about}` })
               );
             })
           ),

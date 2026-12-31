@@ -390,8 +390,8 @@
               "li",
               {},
               h("span", { class: "text" }, h("span", { dir: "auto" }, one.title || one.url), h("span", { class: "note", dir: "auto" }, one.reason)),
-              button("Bring back", () => settled("Brought back", Bookmarks.recover(one).then(bookmark => ({ undo: () => Bookmarks.remove(bookmark) })))),
-              button("Forget", () => settled("Forgotten", library.store.remove(one.record)))
+              button("Bring back", gSennit.once(() => settled("Brought back", Bookmarks.recover(one).then(bookmark => ({ undo: () => Bookmarks.remove(bookmark) }))))),
+              button("Forget", gSennit.once(() => settled("Forgotten", library.store.remove(one.record))))
             )
           )
         )
@@ -433,6 +433,10 @@
       );
       const save = async event => {
         event.preventDefault();
+        const form = event.target;
+        if (form.inert) {
+          return;
+        }
         const address = url.value.trim();
         const parsed = URL.parse(address);
         wrong.hidden = address == bookmark.url || (isWeb(address) && !!parsed && !parsed.username && !parsed.password);
@@ -440,12 +444,19 @@
           url.focus();
           return;
         }
+        const at = document.activeElement;
+        form.inert = true; // Two presses save once.
+        const again = () => {
+          form.inert = false;
+          at.focus();
+        };
         const chosen = boxes.map(box => box.firstChild).filter(box => box.checked).map(box => box.value);
         const name = fresh.value.trim();
         if (name) {
           const there = all.find(c => c.title.toLowerCase() == name.toLowerCase());
           const made = there ? { record: there } : await library.tried(library.store.add("collection", { title: name }));
           if (!made) {
+            again();
             return;
           }
           chosen.push(made.record.id);
@@ -463,6 +474,8 @@
         const wanted = Object.fromEntries(Object.entries(now).filter(([key, value]) => !same(value, bookmark[key] ?? null)));
         if (!Object.keys(wanted).length || (await library.did("Changed the bookmark", Bookmarks.change(bookmark, wanted)))) {
           back();
+        } else {
+          again();
         }
       };
       spaces.openSheet(

@@ -52,7 +52,7 @@
               { class: "sennit-row" },
               button("Use", () => choices.act(Layouts.use(win, one)), { "data-key": `layout-use-${one.id}`, "aria-label": `Use ${one.name}` }),
               tool("file-text", "Export", one, `layout-file-${one.id}`, () => file(one)),
-              tool("x", "Delete", one, `layout-drop-${one.id}`, () => (Layouts.save(Layouts.list().filter(({ id }) => id != one.id)), choices.act(() => Layouts.save(saved))))
+              tool("x", "Delete", one, `layout-drop-${one.id}`, gSennit.once(() => (Layouts.save(Layouts.list().filter(({ id }) => id != one.id)), choices.act(() => Layouts.save(saved)))))
             )
           )
         ),

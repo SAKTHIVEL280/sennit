@@ -4,6 +4,17 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ## Unreleased
 
+## 0.1.0-alpha.7, 1 January 2027
+
+Tag `v0.1.0-alpha.7`. A double click never does more than one click meant.
+
+### Fixed
+
+- A double click on **Done** in the Tasks card finished the next task too, because that one had moved under the pointer. The same happened with next steps, the reading list on Home and in the side panel, the records under **Your data**, saved layouts, crash reports, bookmarks deleted outside Sennit, and names taken off a list in Edit Home. (HOM-06, BKM-02, CUS-05)
+- When a button was pressed twice before the first change was saved, the message “This was changed in another window” took the place of the first one and its Undo. (HOM-07)
+- **Save changes**, pressed twice in a bookmark with a new collection, made that collection twice. (BKM-02)
+- Of several days of a habit marked quickly one after the other, only the first was kept. (HOM-12)
+
 ## 0.1.0-alpha.6, 1 January 2027
 
 Tag `v0.1.0-alpha.6`. Hidden tabs and the hidden top bar no longer lie over each other, and faults found by using the window in hundreds of random orders are gone.

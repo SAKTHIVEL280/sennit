@@ -109,7 +109,7 @@
             ...all.slice(0, most).map((record, at) => {
               const name = record.title || record.text.trim().split("\n")[0].slice(0, 200) || "Empty note";
               const remove = () => library.did(`Deleted the ${WORDS[kind][0]}`, library.store.remove(record));
-              return row(null, name, { done: "Done", archived: "Archived" }[record.state], button("Delete", remove, { "aria-label": `Delete ${name}`, "data-key": `line-${at}` }));
+              return row(null, name, { done: "Done", archived: "Archived" }[record.state], button("Delete", gSennit.once(remove), { "aria-label": `Delete ${name}`, "data-key": `line-${at}` }));
             }),
             !all.length && row(SIGNS[kind], `No ${WORDS[kind][1]}`)
           ),

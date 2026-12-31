@@ -9,6 +9,9 @@
 {
   const { Library } = ChromeUtils.importESModule("resource:///modules/sennit/Library.sys.mjs");
 
+  const AGAIN = 1000; // ms in which the same change is a second press of the same button
+  let last = {};
+
   gSennit.library = {
     store: Library.for(window),
 
@@ -24,8 +27,12 @@
         const result = await change;
         // An undo that gives no way back is the end of it.
         gSennit.say(text, result?.undo && (() => this.did("Undone", result.undo())));
+        last = { text, at: Date.now() };
         return result ?? true;
       } catch (error) {
+        if (error instanceof Library.Conflict && last.text == text && Date.now() - last.at < AGAIN) {
+          return null; // The first press did it, and its message keeps its Undo.
+        }
         gSennit.say(this.explain(error));
         return null;
       }

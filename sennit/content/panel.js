@@ -116,7 +116,7 @@
       find: "Find a page to read",
       none: "Nothing to read. Add the page in front, or mark a bookmark to read later.",
       ...fromBookmarks,
-      rows: async search => (await Bookmarks.list({ search, unread: true })).map(one => () => bookmarkRow(one, [tool("check", `Mark ${one.title || hostOf(one.url)} as read`, () => library.did("Read", Bookmarks.change(one, { unread: false })))])),
+      rows: async search => (await Bookmarks.list({ search, unread: true })).map(one => () => bookmarkRow(one, [tool("check", `Mark ${one.title || hostOf(one.url)} as read`, gSennit.once(() => library.did("Read", Bookmarks.change(one, { unread: false }))))])),
       foot: () => [button("Add this page", () => gSennit.panel.keepForLater())],
     },
     history: {
