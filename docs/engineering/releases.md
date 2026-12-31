@@ -12,6 +12,22 @@ Each build records its Sennit version, Git commit and Firefox ESR version. A tag
 
 **Two kinds of signing.** Windows code signing stops the installer warning and is used only if it is free. Update signing proves that an update came from us. It uses our own key, is required for every build that can update itself, and has no fee. Neither key ever enters this repository.
 
+## Updates
+
+Sennit looks for updates at one address, the value `updates` in `engine.json`. **There is none yet, so nothing is asked and nothing is shown.** The owner decides where the files lie and who keeps the keys.
+
+An update is one signed file and `update.xml`, which names it. Sennit asks for `update.xml` as it is, so the request says nothing about the person or the PC beyond what every request carries. Windows asks before each update is put in place, because the service that does it silently needs a paid signature.
+
+1. Once, before the first release: `python3 tools/updates.py keys <folder outside this repository>`. Copy the two `.der` files to `sennit/updates/`. They are public. Keep `first.pem` offline and `spare.pem` in another place. **Whoever has one of them can send every person an update. If both are lost, nobody can be updated any more.**
+2. Set `updates` in `engine.json`, and `app.update.url.manual` in Sennit’s preferences to the page with the installer.
+3. For each release: build, then `SENNIT_UPDATE_KEYS=<folder> python3 tools/updates.py pack <address> <folder>`. Put both files at the address.
+
+Without `sennit/updates/`, a build trusts a pair made for tests in `engine/`. Such a build must not go to people.
+
+**Rehearsal**, before each release: `python3 tests/windows/updates.py keep` after building the older version, and `run` after building the new one. It installs a good update, offers one that was changed on the way and one of a stranger, then puts the older version back over the new one.
+
+An older version opens the profile of a newer one as long as both stand on the same Firefox ESR (`CompareCompatVersions` in `nsAppRunner.cpp`). Across two of them it offers only a new profile, so there the backup is the way back.
+
 ## Milestone build
 
 1. Every feature in the milestone is **In test** in the [beta scope](../beta.md), on `develop`.

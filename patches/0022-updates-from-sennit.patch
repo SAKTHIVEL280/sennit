@@ -1,0 +1,112 @@
+Purpose: Updates come from Sennit. Until engine.json names an address, the updater is there and asleep: nothing is asked, and
+         nothing about updates is shown. Its folder in ProgramData has a name of its own, apart from Firefox's.
+Feature: DLY-10
+Remove:  never. Tests: tests/windows/updates.ps1
+
+--- a/build/application.ini.in
++++ b/build/application.ini.in
+@@ -52,5 +52,5 @@
+ 
+ #if MOZ_UPDATER
+ [AppUpdate]
+-URL=https://@MOZ_APPUPDATE_HOST@/update/6/%PRODUCT%/%VERSION%/%BUILD_ID%/%BUILD_TARGET%/%LOCALE%/%CHANNEL%/%OS_VERSION%/%SYSTEM_CAPABILITIES%/%DISTRIBUTION%/%DISTRIBUTION_VERSION%/update.xml
++URL=@MOZ_APPUPDATE_HOST@
+ #endif
+--- a/build/moz.build
++++ b/build/moz.build
+@@ -92,9 +92,8 @@
+         if CONFIG[var]:
+             appini_defines[var] = True
+ 
+-    appini_defines["MOZ_APPUPDATE_HOST"] = "aus5.mozilla.org"
+-    if CONFIG["MOZ_APPUPDATE_HOST"]:
+-        appini_defines["MOZ_APPUPDATE_HOST"] = CONFIG["MOZ_APPUPDATE_HOST"]
++    # The whole address, from engine.json. It says nothing about the person or the PC.
++    appini_defines["MOZ_APPUPDATE_HOST"] = CONFIG["SENNIT_UPDATE_ADDRESS"] or ""
+ 
+     GeneratedFile(
+         "application.ini",
+--- a/build/moz.configure/update-programs.configure
++++ b/build/moz.configure/update-programs.configure
+@@ -134,6 +134,13 @@
+ 
+ # MAR channel ID configuration
+ # ==============================================================
++
++option(env="SENNIT_UPDATE_ADDRESS", nargs=1, help="Where Sennit looks for updates")
++
++set_config(
++    "SENNIT_UPDATE_ADDRESS",
++    depends_if("SENNIT_UPDATE_ADDRESS")(lambda address: address[0]),
++)
+ 
+ option(env="MAR_CHANNEL_ID", nargs=1, help="MAR channel identifier")
+ 
+--- a/toolkit/mozapps/update/common/commonupdatedir.cpp
++++ b/toolkit/mozapps/update/common/commonupdatedir.cpp
+@@ -43,7 +43,7 @@
+ // this problem in the future, we are including a UUID in the root update
+ // directory name to attempt to ensure that it will be created by this code and
+ // won't already exist with the wrong permissions.
+-#  define ROOT_UPDATE_DIR_NAME "Mozilla-1de4eec8-1241-4177-a864-e594e8d1fb38"
++#  define ROOT_UPDATE_DIR_NAME "Sennit-5973ff7d-9baf-44ef-b177-42c57815b279"
+ // This describes the directory between the "Mozilla" directory and the install
+ // path hash (i.e. C:\ProgramData\Mozilla\<UPDATE_PATH_MID_DIR_NAME>\<hash>)
+ #  define UPDATE_PATH_MID_DIR_NAME "updates"
+--- a/toolkit/mozapps/installer/windows/nsis/common.nsh
++++ b/toolkit/mozapps/installer/windows/nsis/common.nsh
+@@ -538,7 +538,7 @@
+ 
+       ; Add our subdirectory, this is hardcoded as grandparent of the update directory in
+       ; several other places.
+-      StrCpy $0 "$0\Mozilla-1de4eec8-1241-4177-a864-e594e8d1fb38"
++      StrCpy $0 "$0\Sennit-5973ff7d-9baf-44ef-b177-42c57815b279"
+ 
+       Exch $0   ; Restore original $0 and put our $0 on the stack.
+     FunctionEnd
+--- a/toolkit/mozapps/update/UpdateServiceStub.sys.mjs
++++ b/toolkit/mozapps/update/UpdateServiceStub.sys.mjs
+@@ -209,6 +209,11 @@
+    */
+   get updateDisabled() {
+     return (
++      // No address, no updates (Sennit). A policy can name one, which the test does.
++      !(
++        Services.appinfo.updateURL ||
++        Services.policies?.getActivePolicies()?.AppUpdateURL
++      ) ||
+       (Services.policies && !Services.policies.isAllowed("appUpdate")) ||
+       this.updateDisabledForTesting ||
+       Services.sysinfo.getProperty("isPackagedApp")
+--- a/browser/base/content/aboutDialog.js
++++ b/browser/base/content/aboutDialog.js
+@@ -101,7 +101,17 @@
+   }
+ 
+   if (AppConstants.MOZ_UPDATER) {
+-    gAppUpdater = new appUpdater({ buttonAutoFocus: true });
++    // Sennit has no pages for help and feedback yet, and without an address for updates there is nothing to look for.
++    for (let id of ["aboutDialogHelpLink", "submit-feedback"]) {
++      document.getElementById(id).hidden = true;
++    }
++    document.getElementById("currentChannelText").hidden = true;
++    if (AUS.disabled) {
++      document.getElementById("updateIcon").hidden = true;
++      document.getElementById("updateDeck").hidden = true;
++    } else {
++      gAppUpdater = new appUpdater({ buttonAutoFocus: true });
++    }
+ 
+     let channelLabel = document.getElementById("currentChannelText");
+     let channelAttrs = document.l10n.getAttributes(channelLabel);
+--- a/browser/components/preferences/config/about-firefox.mjs
++++ b/browser/components/preferences/config/about-firefox.mjs
+@@ -34,7 +34,7 @@
+     // displaying any update content here, and it would get confusing if we
+     // did, because our updater is not enabled.
+     return (
+-      AppConstants.MOZ_UPDATER && !Services.sysinfo.getProperty("isPackagedApp")
++      AppConstants.MOZ_UPDATER && !gApplicationUpdateService.disabled
+     );
+   },
+ 

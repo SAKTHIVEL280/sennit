@@ -132,7 +132,8 @@
           { class: "group" },
           row("bookmark", "Bookmarks", "Find, change and sort them", go("Open", s => s.bookmarks.open())),
           row("notes", "Everything you write down", "Look at it, take it with you or delete it", go("Open", s => s.data.open(), { "data-key": "written" })),
-          row("world", "Another browser", "Bring its bookmarks, passwords and history", go("Import", s => s.otherBrowsers.open(), { "data-key": "import" }))
+          row("world", "Another browser", "Bring its bookmarks, passwords and history", go("Import", s => s.otherBrowsers.open(), { "data-key": "import" })),
+          row("alert-triangle", "Crashes", "What was recorded when something stopped", go("Look", s => s.crashReports.open(), { "data-key": "crashes" }))
         ),
         h("p", { class: "small muted" }, "All of it stays on this computer."),
       ],
@@ -158,6 +159,7 @@
     key_newNavigatorTab: "shortcut, hotkey, key binding, keyboard",
     import: "chrome, edge, firefox, switch",
     written: "backup, export, copy",
+    crashes: "error, report, problem, freeze",
   };
   const withWords = parts => {
     for (const [key, words] of Object.entries(WORDS)) {

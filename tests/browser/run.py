@@ -92,7 +92,7 @@ def packaged(plain, path):
     """Where a script, window or page ends up in the packages. None for everything else, which only a real build shows."""
     if not path.endswith(('.js', '.mjs', '.xhtml', 'aboutLogins.html')):
         return None
-    name = path.rpartition('/')[2]
+    name = path.rpartition('/')[2].replace('.in.', '.')  # Firefox writes X.sys.mjs from X.in.sys.mjs.
     found = [(package, file) for package in PACKAGES for file in (plain / package).rglob(name)]
     if len(found) > 1:  # "tabs.js" exists in several parts of Firefox. The folder says which one is meant.
         found = [(package, file) for package, file in found if f'/{file.parent.name}/content/{name}' in path]

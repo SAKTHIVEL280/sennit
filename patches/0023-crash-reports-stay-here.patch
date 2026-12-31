@@ -1,0 +1,346 @@
+Purpose: A crash is recorded on this PC and sent nowhere. The window after a crash of the whole browser says so, shows what is
+         in the report and starts Sennit again. Mozilla's version sends a short message about each crash before it asks
+         anything, which is gone here. Sennit Settings list the reports.
+Feature: DLY-11
+Remove:  never. Tests: tests/windows/crash.ps1
+
+--- a/build/application.ini.in
++++ b/build/application.ini.in
+@@ -47,7 +47,7 @@
+ #if MOZ_CRASHREPORTER
+ [Crash Reporter]
+ Enabled=1
+-ServerURL=@MOZ_CRASHREPORTER_URL@/submit?id=@MOZ_APP_ID@&version=@MOZ_APP_VERSION@&buildid=@MOZ_BUILDID@
++ServerURL=
+ #endif
+ 
+ #if MOZ_UPDATER
+--- a/toolkit/moz.configure
++++ b/toolkit/moz.configure
+@@ -3500,7 +3500,7 @@
+     "MOZ_NORMANDY",
+ )
+ def data_reporting(telemetry, healthreport, crashreporter, normandy):
+-    return telemetry or healthreport or crashreporter or normandy
++    return telemetry or healthreport or normandy  # Sennit sends no crash reports.
+ 
+ 
+ set_config("MOZ_DATA_REPORTING", True, when=data_reporting)
+--- a/browser/modules/ContentCrashHandlers.sys.mjs
++++ b/browser/modules/ContentCrashHandlers.sys.mjs
+@@ -36,8 +36,8 @@
+ const CRASH_FILE_CLEANUP_DELAY_MS = (23 + 5 * 60) * 1000; // A little past 5mn
+ const CLEANUP_INTERVAL_DAYS = 7;
+ const INSTALL_TIME_MAX_AGE_MS = 90 * DAY; // ~3 months
+-const REPORT_MAX_AGE_MS = 180 * DAY; // ~6 months
+-const MAX_PENDING_REPORTS = 30;
++const REPORT_MAX_AGE_MS = 30 * DAY; // They can hold words from pages, so they do not stay long.
++const MAX_PENDING_REPORTS = 10;
+ 
+ // This is SIGUSR1 and indicates a user-invoked crash
+ const EXIT_CODE_CONTENT_CRASHED = 245;
+@@ -124,23 +124,8 @@
+ 
+         if (!dumpID) {
+           Glean.browserContentCrash.dumpUnavailable.add(1);
+-        } else if (AppConstants.MOZ_CRASHREPORTER) {
+-          this.childMap.set(childID, dumpID);
+-
+-          // If this is a subframe crash, show the crash notification. Only
+-          // show subframe notifications when there is a minidump available.
+-          if (subframeCrashItem) {
+-            let browsers =
+-              ChromeUtils.nondeterministicGetWeakMapKeys(subframeCrashItem) ||
+-              [];
+-            for (let browserItem of browsers) {
+-              let browser = subframeCrashItem.get(browserItem);
+-              if (browser.isConnected && !browser.documentGlobal.closed) {
+-                this.showSubFrameNotification(browser, childID, dumpID);
+-              }
+-            }
+-          }
+-        }
++        }
++        // A crashed page offers no report to send. Sennit's settings list them.
+ 
+         if (!this.flushCrashedBrowserQueue(childID)) {
+           this.unseenCrashedChildIDs.push(childID);
+--- a/toolkit/components/crashes/CrashManager.in.sys.mjs
++++ b/toolkit/components/crashes/CrashManager.in.sys.mjs
+@@ -53,6 +53,10 @@
+  * persisted by Glean).
+  */
+ function sendGleanPing(reason, annotations) {
++  if (!AppConstants.MOZ_DATA_REPORTING) {
++    return Promise.resolve(true);
++  }
++
+   const doSendPing = async () => {
+     // If we're shutting down, return false immediately so that the ping
+     // submission is retried in the future.
+@@ -128,6 +132,10 @@
+  * Returns whether the crashreporter exited without error.
+  */
+ async function cleanupPings() {
++  if (!AppConstants.MOZ_DATA_REPORTING) {
++    return true;
++  }
++
+   const uAppDataPath = Services.dirsvc.get("UAppData", Ci.nsIFile).path;
+   let profPath;
+   try {
+--- a/toolkit/crashreporter/client/app/src/settings.rs
++++ b/toolkit/crashreporter/client/app/src/settings.rs
+@@ -20,9 +20,10 @@
+ impl Default for Settings {
+     fn default() -> Self {
+         Settings {
+-            submit_report: true,
++            // Sennit sends nothing, so it needs no test of the memory either.
++            submit_report: false,
+             include_url: true,
+-            test_hardware: true,
++            test_hardware: false,
+         }
+     }
+ }
+--- a/toolkit/crashreporter/client/app/src/main.rs
++++ b/toolkit/crashreporter/client/app/src/main.rs
+@@ -33,8 +33,6 @@
+ #![cfg_attr(windows, windows_subsystem = "windows")]
+ 
+ use crate::std::sync::Arc;
+-#[cfg(not(test))]
+-use anyhow::Context;
+ use config::Config;
+ 
+ // A few macros are defined here to allow use in all submodules via textual scope lookup.
+@@ -258,20 +256,7 @@
+             extra
+         };
+ 
+-        // Initialize glean here since it relies on the data directory (which will not change after
+-        // this point). We could potentially initialize it even later (only just before we need
+-        // it), however we may use it for more than just the crash ping in the future, in which
+-        // case it makes more sense to do it as early as possible.
+-        //
+-        // When we are testing, glean will already be initialized (if needed).
+-        #[cfg(not(test))]
+-        let glean_handle = glean::InitOptions::from_config(&config)
+-            .init()
+-            .context("failed to acquire Glean store")?;
+-
+         let report_crash = logic::ReportCrash::new(config.clone(), extra)?;
+-        #[cfg(not(test))]
+-        let report_crash = report_crash.with_glean_handle(glean_handle);
+         report_crash.run()
+     }
+ }
+--- a/toolkit/crashreporter/client/app/src/logic.rs
++++ b/toolkit/crashreporter/client/app/src/logic.rs
+@@ -104,6 +104,7 @@
+ 
+     /// Take ownership of the Glean store, to release it once the crash ping has been sent.
+     #[cfg(not(test))]
++    #[allow(dead_code)]
+     pub fn with_glean_handle(mut self, handle: crashping::GleanHandle) -> Self {
+         self.glean_handle = Some(handle);
+         self
+@@ -115,7 +116,6 @@
+         self.set_log_file();
+         self.set_extra_context();
+         let hash = self.compute_minidump_hash();
+-        self.send_crash_ping();
+         self.release_glean_store();
+         if let Err(e) = self.update_events_file(hash.as_deref()) {
+             log::warn!("failed to update events file: {e:#}");
+@@ -131,7 +131,7 @@
+             );
+         }
+ 
+-        Ok(self.attempted_to_send.load(Relaxed))
++        Ok(true) // The report stays, however the window is closed. It says so.
+     }
+ 
+     /// Set the log file based on the current configured paths.
+@@ -178,7 +178,8 @@
+         }
+     }
+ 
+-    /// Send crash pings to legacy telemetry and Glean.
++    /// Send crash pings to legacy telemetry and Glean. Sennit never calls it.
++    #[allow(dead_code)]
+     fn send_crash_ping(&self) {
+         net::ping::CrashPing {
+             extra: &self.extra,
+@@ -686,11 +687,7 @@
+     /// Form the extra data, taking into account user input.
+     fn current_extra_data(&self) -> serde_json::Value {
+         let include_address = self.settings.borrow().include_url;
+-        let comment = if !self.config.auto_submit {
+-            self.ui().wait(|r| r.comment.get())
+-        } else {
+-            Default::default()
+-        };
++        let comment = String::new(); // Sennit's window has no field for one.
+ 
+         let mut extra = self.extra.clone();
+ 
+--- a/toolkit/crashreporter/client/app/src/glean.rs
++++ b/toolkit/crashreporter/client/app/src/glean.rs
+@@ -34,7 +34,7 @@
+         InitOptions {
+             data_dir,
+             locale: None,
+-            upload_enabled: true,
++            upload_enabled: false, // Sennit sends none, whatever the settings say.
+         }
+     }
+ 
+@@ -50,8 +50,7 @@
+     }
+ 
+     /// Set `upload_enabled` based on loaded preferences.
+-    pub fn with_prefs(mut self, prefs: &Prefs) -> Self {
+-        self.upload_enabled = prefs.telemetry_enabled().unwrap_or(true);
++    pub fn with_prefs(self, _prefs: &Prefs) -> Self {
+         self
+     }
+ 
+--- a/toolkit/crashreporter/client/app/src/ui/mod.rs
++++ b/toolkit/crashreporter/client/app/src/ui/mod.rs
+@@ -82,7 +82,7 @@
+     };
+ 
+     let window = ui! {
+-        Window title(string_or("crashreporter-branded-title", "Firefox Crash Reporter")) hsize(600) vsize(400)
++        Window title(string_or("crashreporter-branded-title", "Sennit")) hsize(600) vsize(400)
+             close_when(&close) halign(Alignment::Fill) valign(Alignment::Fill) {
+             VBox margin(10) spacing(10) halign(Alignment::Fill) valign(Alignment::Fill) {
+                 Label text(string_or(
+@@ -200,7 +200,7 @@
+             show_details,
+             test_hardware,
+             details,
+-            comment,
++            comment: _,
+             submit_state,
+             close_window,
+         } = state.borrow();
+@@ -219,21 +219,6 @@
+         }});
+ 
+         let input_enabled = submit_state.mapped(|s| s == &SubmitState::Initial);
+-        let send_report_and_input_enabled =
+-            data::Synchronized::join(send_report, &input_enabled, |s, e| *s && *e);
+-
+-        let submit_status_text = submit_state.mapped(cc! { (config) move |s| {
+-            config.string(match s {
+-                SubmitState::Initial => "crashreporter-submit-status",
+-                SubmitState::WaitingHardwareTests => "crashreporter-submit-waiting-hardware-tests",
+-                SubmitState::InProgress => "crashreporter-submit-in-progress",
+-                SubmitState::Success => "crashreporter-submit-success",
+-                SubmitState::Failure => "crashreporter-submit-failure",
+-            })
+-        }});
+-
+-        let progress_visible = submit_state.mapped(|s| s == &SubmitState::InProgress);
+-        let hardware_test_checkbox_visible = data::Synchronized::new(self.config.run_memtest);
+ 
+         let details_window = ui! {
+             Window["crash-details-window"] title(config.string("crashreporter-view-report-title"))
+@@ -252,7 +237,7 @@
+         };
+ 
+         let main_window = ui! {
+-            Window title(config.string("crashreporter-branded-title")) hsize(600) vsize(400)
++            Window title(config.string("crashreporter-branded-title")) hsize(520) vsize(220)
+                 halign(Alignment::Fill) valign(Alignment::Fill) close_when(close_window)
+                 child_window(details_window)
+             {
+@@ -260,13 +245,8 @@
+                     Label text(config.string("crashreporter-apology")) bold(true),
+                     Label text(config.string("crashreporter-crashed-and-restore")),
+                     Label text(config.string("crashreporter-plea")),
+-                    Checkbox["test-hardware"] checked(test_hardware)
+-                        label(config.string("crashreporter-checkbox-test-hardware"))
+-                        enabled(&input_enabled) visible(&hardware_test_checkbox_visible),
+-                    Checkbox["send"] checked(send_report) label(config.string("crashreporter-checkbox-send-report"))
+-                        enabled(&input_enabled),
+-                    VBox margin_start(20) spacing(5) halign(Alignment::Fill) valign(Alignment::Fill) {
+-                        Button["details"] enabled(&send_report_and_input_enabled) on_click(cc! { (config, details, show_details, logic) move || {
++                    VBox spacing(5) halign(Alignment::Fill) valign(Alignment::Fill) {
++                        Button["details"] enabled(&input_enabled) on_click(cc! { (config, details, show_details, logic) move || {
+                                 // Immediately display the window to feel responsive, even if forming
+                                 // the details string takes a little while (it really shouldn't
+                                 // though).
+@@ -276,18 +256,7 @@
+                             }})
+                         {
+                             Label text(config.string("crashreporter-button-details"))
+-                        },
+-                        Scroll halign(Alignment::Fill) valign(Alignment::Fill) {
+-                            TextBox["comment"] placeholder(config.string("crashreporter-comment-prompt"))
+-                                content(comment)
+-                                editable(true)
+-                                enabled(&send_report_and_input_enabled)
+-                                halign(Alignment::Fill) valign(Alignment::Fill)
+-                        },
+-                        Checkbox["include-url"] checked(include_address)
+-                            label(config.string("crashreporter-checkbox-include-url")) enabled(&send_report_and_input_enabled),
+-                        Label text(&submit_status_text) margin_top(20),
+-                        Progress halign(Alignment::Fill) visible(&progress_visible),
++                        }
+                     },
+                     HBox valign(Alignment::End) halign(Alignment::End) spacing(10) affirmative_order(true)
+                     {
+--- a/toolkit/locales/en-US/crashreporter/crashreporter.ftl
++++ b/toolkit/locales/en-US/crashreporter/crashreporter.ftl
+@@ -2,27 +2,27 @@
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+-crashreporter-branded-title = { -brand-short-name } Crash Reporter
++crashreporter-branded-title = { -brand-short-name }
+ 
+-crashreporter-apology = We’re Sorry
+-crashreporter-crashed-and-restore = { -brand-short-name } had a problem and crashed. We’ll try to restore your tabs and windows when it restarts.
+-crashreporter-plea = To help us diagnose and fix the problem, you can send us a crash report.
++crashreporter-apology = { -brand-short-name } had a problem and closed
++crashreporter-crashed-and-restore = Your tabs and windows come back when it starts again.
++crashreporter-plea = A report was saved on this PC. Nothing was sent. You find it in { -brand-short-name } Settings, under Your data.
+ 
+ crashreporter-information = This application is run after a crash to report the problem to { -vendor-short-name }. It should not be run directly.
+ 
+-crashreporter-error = { -brand-short-name } had a problem and crashed. Unfortunately, the crash reporter is unable to submit a report for this crash.
++crashreporter-error = { -brand-short-name } had a problem and closed. No report could be saved.
+ crashreporter-error-details-header = Details:
+ 
+ crashreporter-no-run-message = This application is run after a crash to report the problem to the application vendor. It should not be run directly.
+ 
+-crashreporter-button-details = Details…
++crashreporter-button-details = What is in the report
+ crashreporter-loading-details = Loading…
+ 
+-crashreporter-view-report-title = Report Contents
++crashreporter-view-report-title = What is in the report
+ 
+ crashreporter-comment-prompt = Add a comment (comments are publicly visible)
+ 
+-crashreporter-report-info = This report also contains technical information about the state of the application when it crashed.
++crashreporter-report-info = A second file holds parts of the memory from that moment. It can contain words from the pages that were open.
+ 
+ crashreporter-checkbox-test-hardware = Check for hardware and configuration problems on my device.
+ 
+@@ -38,9 +38,9 @@
+ 
+ crashreporter-resubmit-status = Resending reports that previously failed to send…
+ 
+-crashreporter-button-quit = Quit { -brand-short-name }
++crashreporter-button-quit = Close
+ 
+-crashreporter-button-restart = Restart { -brand-short-name }
++crashreporter-button-restart = Start { -brand-short-name } again
+ 
+ crashreporter-button-ok = OK
+ crashreporter-button-close = Close

@@ -39,6 +39,7 @@ browser.jar:
     content/browser/sennit/layouts.js   (content/layouts.js)
     content/browser/sennit/find-tools.js (content/find-tools.js)
     content/browser/sennit/other-browsers.js (content/other-browsers.js)
+    content/browser/sennit/crash-reports.js (content/crash-reports.js)
     content/browser/sennit/focus.svg    (content/focus.svg)
     content/browser/sennit/panel.svg    (content/panel.svg)
     content/browser/sennit/profiles.js  (content/profiles.js)

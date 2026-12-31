@@ -19,7 +19,7 @@ Remove:  never. This is the one door from the browser window to our code.
  
    <link rel="localization" href="branding/brand.ftl"/>
    <link rel="localization" href="browser/allTabsMenu.ftl"/>
-@@ -102,6 +109,36 @@
+@@ -102,6 +109,37 @@
  
    <script src="chrome://browser/content/global-scripts.js"></script>
    <script src="chrome://browser/content/browser-main.js"></script>
@@ -53,6 +53,7 @@ Remove:  never. This is the one door from the browser window to our code.
 +  <script src="chrome://browser/content/sennit/layouts.js"></script>
 +  <script src="chrome://browser/content/sennit/find-tools.js"></script>
 +  <script src="chrome://browser/content/sennit/other-browsers.js"></script>
++  <script src="chrome://browser/content/sennit/crash-reports.js"></script>
  </head>
  <html:body xmlns="http://www.mozilla.org/keymaster/gatekeeper/there.is.only.xul">
  # All sets except for popupsets (commands, keys, and stringbundles)

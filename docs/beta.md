@@ -198,14 +198,14 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | CUS-07 | [First launch](product.md) in its own window, before the browser starts | All ten questions work by mouse and keyboard, Back keeps every answer, skipping keeps the answers already given, and setup never returns by itself | In progress |
 | CUS-09 | [A theme for each Space](customization.md) | No color, blend, strength or pattern makes text fail its contrast at any point, and contrast themes win | In test |
 | CUS-10 | [Customize panel](customization.md) | Every change shows at once, works by keyboard and can be undone | In test |
-| CUS-08 | [Role and interest suggestions](personalization.md) from Settings | Nothing changes until the person accepts a suggestion | In progress |
+| CUS-08 | [Role and interest suggestions](personalization.md) from Settings | Nothing changes until the person accepts a suggestion | In test |
 
 ### M9 Daily use
 
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
-| DLY-01 | [Import from another browser](requirements.md) | The source browser is untouched and skipped items are listed | In progress |
-| DLY-02 | Passwords, passkeys and Windows Hello | Test accounts sign in and out in each container | In progress |
+| DLY-01 | [Import from another browser](requirements.md) | The source browser is untouched and skipped items are listed | In test |
+| DLY-02 | Passwords, passkeys and Windows Hello | Test accounts sign in and out in each container | In test |
 | DLY-03 | Extension compatibility report | The extensions named in the privacy chapter have recorded results | In progress |
 | DLY-04 | Website compatibility, including a protected video attempt | The site matrix passes or its limits are published | Not started |
 | DLY-05 | Search engines, reader, translation, PDF, zoom and downloads | Firefox’s versions work in every Sennit layout | In progress |
@@ -213,8 +213,8 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | DLY-07 | Accessibility | Main tasks pass with keyboard, Narrator and NVDA | In progress |
 | DLY-08 | Speed, memory and battery | Results against Edge are recorded on both reference setups and the [memory leak checks](engineering/leaks.md) pass | In progress |
 | DLY-09 | Installer and clean uninstall, signed if free signing is available | Default apps change only when the person asks. If unsigned, testers are told about the Windows warning in advance. | In progress |
-| DLY-10 | Verified updates and failed-update recovery | A tampered update is refused and a bad one can be recovered without losing data | Not started |
-| DLY-11 | Crash reports that ask every time | Nothing is sent without consent and the contents are visible first | Not started |
+| DLY-10 | Verified updates and failed-update recovery | A tampered update is refused and a bad one can be recovered without losing data | In progress |
+| DLY-11 | Crash reports that ask every time | Nothing is sent without consent and the contents are visible first | In progress |
 
 ## Outside the first beta
 

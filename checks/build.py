@@ -66,7 +66,8 @@ with tempfile.TemporaryDirectory() as folder:
     for name in ('tools', 'patches', 'engine/firefox', 'design'):
         (repo / name).mkdir(parents=True)
     (repo / 'design/tokens.css').write_text('tokens', encoding='utf8')
-    shutil.copy(root / 'tools/build.py', repo / 'tools')
+    for tool in 'build.py', 'updates.py':
+        shutil.copy(root / 'tools' / tool, repo / 'tools')
     (repo / 'engine.json').write_text('{"source": "x/y", "sha256": "0"}', encoding='utf8')
     file, patch = repo / 'engine/firefox/name.txt', repo / 'patches/0001-name.patch'
     file.write_text('one\nFirefox\nthree\n', encoding='utf8')
@@ -96,7 +97,17 @@ with tempfile.TemporaryDirectory() as folder:
         sys.exit('FAIL our own parts do not follow the sennit folder')
     if not (repo / 'engine/firefox/browser/components/sennit/content/tokens.css').is_file():
         sys.exit('FAIL the design tokens are not copied')
-print('PASS patches apply once, follow changes and are refused by name, and our own parts are copied')
+    # Which keys an update must fit: a pair for tests, until there is one for releases.
+    trusts = [repo / 'engine/firefox/toolkit/mozapps/update/updater' / name for name in ('dep1.der', 'dep2.der')]
+    if [f.read_bytes() for f in trusts] != [(repo / 'engine/update-keys' / f'{name}.der').read_bytes() for name in ('first', 'spare')]:
+        sys.exit('FAIL the build trusts other keys for updates than ours')
+    (repo / 'sennit/updates').mkdir()
+    for name in 'first', 'spare':
+        (repo / f'sennit/updates/{name}.der').write_text(name, encoding='utf8')
+    subprocess.run([sys.executable, 'tools/build.py', 'patch'], cwd=repo, check=True)
+    if [f.read_text(encoding='utf8') for f in trusts] != ['first', 'spare']:
+        sys.exit('FAIL the keys for releases do not win over the ones for tests')
+print('PASS patches apply once, follow changes and are refused by name, and our own parts and keys are copied')
 
 # A file of ours that no list names would be missing from the browser without any build error.
 lists = (root / 'sennit/jar.mn').read_text(encoding='utf8') + (root / 'sennit/moz.build').read_text(encoding='utf8')

@@ -19,9 +19,15 @@ ac_add_options --with-pgo-jarlog="$SENNIT_PROFILE/en-US.log"
 ac_add_options --with-app-name=sennit
 ac_add_options --with-app-basename=Sennit
 ac_add_options --with-branding=browser/branding/sennit
-# Reports to Mozilla, and helpers that act while the browser is closed. ENG-02
-ac_add_options --disable-crashreporter
+# Helpers that act while the browser is closed. ENG-02
 ac_add_options --disable-default-browser-agent
-# Sennit has no update address yet, and Mozilla's would install Firefox over it. DLY-10 brings updates.
-ac_add_options --disable-updater
+ac_add_options --disable-update-agent
+# A crash is recorded on the PC and sent nowhere, see patch 0023. DLY-11
+ac_add_options --enable-crashreporter
+# Without an address in engine.json the updater sleeps, see patch 0022. The service that installs without asking needs a paid
+# signature, so Windows asks before each update. DLY-10
+ac_add_options --enable-updater
+ac_add_options --disable-maintenance-service
+export MAR_CHANNEL_ID=sennit
+export ACCEPTED_MAR_CHANNEL_IDS=sennit
 mk_add_options MOZ_OBJDIR=/engine/obj

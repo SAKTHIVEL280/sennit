@@ -52,5 +52,6 @@ subprocess.run([sys.executable,'checks/concept.py'],cwd=root,check=True)
 subprocess.run([sys.executable,'checks/spec.py'],cwd=root,check=True)
 subprocess.run([sys.executable,'-B','checks/storage.py'],cwd=root,check=True)
 subprocess.run([sys.executable,'-B','checks/build.py'],cwd=root,check=True)
+subprocess.run([sys.executable,'-B','tests/updates.py'],cwd=root,check=True)
 for test in sorted((root/'tests').glob('*.mjs')):
     subprocess.run(['node',test],cwd=root,check=True)

@@ -49,6 +49,12 @@ pref("browser.newtabpage.enabled", false);
 pref("browser.startup.page", 3);
 // While Windows still loads the browser, Firefox draws a picture of its own toolbar. It would not match Sennit's.
 pref("browser.startup.preXulSkeletonUI", false);
+// Updates come only from the address in engine.json (patch 0022). This check wants a number that only Mozilla's builds set.
+pref("app.update.checkInstallTime", false);
+// A crash is recorded on this PC and sent nowhere (patch 0023).
+pref("browser.tabs.crashReporting.sendReport", false);
+pref("browser.crashReports.unsubmittedCheck.enabled", false);
+pref("browser.crashReports.onDemand", false); // Mozilla asks for reports of certain crashes.
 // No news page after an update.
 pref("startup.homepage_override_url", "");
 

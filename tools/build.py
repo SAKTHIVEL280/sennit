@@ -95,14 +95,27 @@ def patch():
 def place():
     """Copy our own parts into the source. Unchanged files keep their time, so they are not compiled again."""
     ours, target = root / 'sennit', source / 'browser/components/sennit'
-    wanted = {f.relative_to(ours): f for f in ours.rglob('*') if f.is_file() and f.relative_to(ours).parts[0] != 'branding'}
+    wanted = {f.relative_to(ours): f for f in ours.rglob('*') if f.is_file() and f.relative_to(ours).parts[0] not in ('branding', 'updates')}
     wanted[Path('content/tokens.css')] = root / 'design/tokens.css'
     for old in [f for f in target.rglob('*') if f.is_file() and f.relative_to(target) not in wanted]:
         old.unlink()
+    for name, file in update_keys().items():
+        wanted[Path('../../../toolkit/mozapps/update/updater') / name] = file
     for name, file in wanted.items():
         if not (target / name).is_file() or (target / name).read_bytes() != file.read_bytes():
             (target / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(file, target / name)
+
+
+def update_keys():
+    """The two keys an update must be signed with, the first or the spare one. Without the ones for releases in sennit/updates
+    a pair for tests is made here, so that Mozilla's never count."""
+    folder = root / 'sennit/updates'
+    if not (folder / 'first.der').is_file():
+        folder = engine / 'update-keys'
+        if not (folder / 'first.der').is_file():
+            subprocess.run([sys.executable, root / 'tools/updates.py', 'keys', folder], check=True)
+    return {'dep1.der': folder / 'first.der', 'dep2.der': folder / 'spare.der'}
 
 
 def check_styles():
@@ -140,6 +153,7 @@ def build():
                     # One build ID for every part. Otherwise mach makes a new one when it packages.
                     f'--env=MOZ_BUILD_DATE={datetime.now(timezone.utc):%Y%m%d%H%M%S}',
                     f'--env=SENNIT_PROFILE=/engine/{profile.name}',
+                    *([f'--env=SENNIT_UPDATE_ADDRESS={pin["updates"]}'] if pin.get('updates') else []),
                     '--env=MOZBUILD_STATE_PATH=/engine/mozbuild', '--env=MOZCONFIG=/sennit/tools/mozconfig',
                     image, 'sh', '-ec', 'python3 /sennit/tools/brand.py && ./mach --no-interactive build && ./mach --no-interactive package'], check=True)
     installer, = output.glob('*.installer.exe')

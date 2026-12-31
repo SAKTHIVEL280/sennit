@@ -33,17 +33,17 @@ PAGES
 $user = [IO.File]::ReadAllText("$share\extensions\user.js")
 function Set-Honest([string]$Profile) { [IO.File]::WriteAllText("$Profile\user.js", $user) }
 Copy-Item "$share\extensions\*.xpi" $env:TEMP -Force
-foreach ($file in [IO.File]::ReadAllLines("$share\extensions\names.txt")) { foreach ($browser in 'sennit', 'firefox') {
-    $exe = if ($browser -eq 'sennit') { 'C:\Program Files\Sennit\sennit.exe' } else { 'C:\Program Files\Mozilla Firefox\firefox.exe' }
+foreach ($file in [IO.File]::ReadAllLines("$share\extensions\names.txt")) { foreach ($which in 'sennit', 'firefox') {
+    $exe = if ($which -eq 'sennit') { 'C:\Program Files\Sennit\sennit.exe' } else { 'C:\Program Files\Mozilla Firefox\firefox.exe' }
     $folder = "$env:TEMP\extension-test-$(Get-Random)"
     foreach ($step in 'install', 'after') { try {
         $script:socket = $null; Start-Browser $exe $folder | Out-Null
         Send-Command 'Marionette:SetContext' @{ value = 'chrome' } | Out-Null; Send-Command 'WebDriver:SetTimeouts' @{ script = 180000 } | Out-Null
-        $script = [IO.File]::ReadAllText("$share\extensions\$file-$browser-$step.js").Replace('TEMP', $env:TEMP.Replace('\', '\\'))
+        $script = [IO.File]::ReadAllText("$share\extensions\$file-$which-$step.js").Replace('TEMP', $env:TEMP.Replace('\', '\\'))
         $answer = Send-Command 'WebDriver:ExecuteAsyncScript' @{ args = @(); script = $script }
-        "RESULT $file $browser $step $($answer.value)"
+        "RESULT $file $which $step $($answer.value)"
         if ($step -eq 'install') { Stop-Browser }
-    } catch { "RESULT $file $browser $step {`"ERROR`":$(ConvertTo-Json "$_")}" } }
+    } catch { "RESULT $file $which $step {`"ERROR`":$(ConvertTo-Json "$_")}" } }
     Get-Process sennit, firefox -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 1; Remove-Item $folder -Recurse -Force -ErrorAction SilentlyContinue
 } }
 '''
