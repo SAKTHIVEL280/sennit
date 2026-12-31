@@ -171,8 +171,11 @@ var gSennit = {
     const prefs = Services.prefs;
     prefs.setBoolPref("sidebar.verticalTabs", now.side);
     if (now.side) {
-      // Firefox asks one setting for all windows. Here each window answers for itself, because one can have its own side.
-      Object.defineProperty(SidebarController, "_positionStart", { configurable: true, get: () => this.now.edge == "left" });
+      // Firefox asks one setting for all windows, in two places. Here each window answers for itself, because one can have its own side.
+      const get = () => this.now.edge == "left";
+      Object.defineProperty(SidebarController, "_positionStart", { configurable: true, get });
+      Object.defineProperty(gBrowser.tabContainer, "_sidebarPositionStart", { configurable: true, get });
+      this.Layout.isOwn || prefs.setBoolPref("sidebar.position_start", now.edge == "left");
       edge != now.edge && SidebarController.sidebarMain && SidebarController.setPosition();
       this.whenColumnReady(() => {
         SidebarController._state.launcherExpanded = !this.now.rail;
