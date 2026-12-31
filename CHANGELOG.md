@@ -6,6 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- Layouts can be saved with a name and used again with one click in **Sennit Settings → Look**. One can be exported to a file for someone else. A file from someone shows what it would change first, and each part can be left out. It can never turn on compact mode, and nothing in it is run. Tested with Firefox for Linux, not in Windows yet. (CUS-06)
 - A picture of your own can lie behind the window, for each Space: **Sennit Settings → Look → Picture behind the window**. The color of the Space lies over it, and Sennit shows less of the picture where words would be hard to read. It never leaves the computer. Tested with Firefox for Linux, not in Windows yet. (CUS-03)
 - Letters: everything Sennit draws can be set in one of seven other typefaces of Windows. Tested with Firefox for Linux, not in Windows yet. (CUS-03)
 - The buttons of the bar can be arranged in a list in **Sennit Settings → Address**: move them, put them behind the », take them out or add others, with the mouse, the keyboard or a finger. The address and the Extensions button always stay. Tested in Windows. (CUS-01)

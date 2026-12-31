@@ -43,6 +43,7 @@ const cleanTheme = saved => {
 export const SpaceRules = {
   COLORS,
   canKeep,
+  cleanTheme,
 
   /**
    * Turns whatever the file held into something the window can always draw.

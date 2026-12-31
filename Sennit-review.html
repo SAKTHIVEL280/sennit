@@ -1031,7 +1031,7 @@ python3 checks/review.py
 <td>CUS-06</td>
 <td>Saved, shared and imported layouts</td>
 <td>Import previews changes and never runs code</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 <tr>
 <td>CUS-07</td>
@@ -2809,13 +2809,54 @@ python3 checks/review.py
 <p><strong>Parity means capability.</strong> All five support create, find, reorder, multiselect, close, undo, duplicate, mute, pin, group, move to Space, open in another container, split, detach and reopen. Every hidden command has a visible route from the selected tab or all-tabs list. Offer menu actions for “Move before”, “Move after” and “Move to window” alongside dragging.</p>
 <h2>Make customization discoverable</h2>
 <ol>
-<li><strong>Change this.</strong> Through a context menu or a keyboard-accessible Edit Layout command, select a toolbar, tab, panel or card. Show only relevant choices and an Advanced link. Use ordinary words like “show names” and “move to the right”.
-<strong>Built so far (CUS-01).</strong> The section <strong>Address</strong> of Sennit Settings lists the buttons of the bar in their order, those behind the », and the ones not in use. Each line has buttons for earlier, later, behind the » and taking out, so the mouse, the keyboard and a finger can all do it. A line can be dragged too. Undo takes back every step. The address, Back, Forward and Extensions can be moved and never taken out, and the line says why. The signs of the connection and of permissions are parts of the address, so no button can cover or replace them. <strong>Drag them in the window</strong> opens Firefox’s own screen for the same buttons.</li>
-<li><strong>Find a missing control.</strong> Searching settings for “where are downloads?” finds the command, explains its current location and offers to reveal or pin it. Use local aliases. Include controls hidden by compact mode.
-<strong>Built so far.</strong> The search field of both settings pages also knows 29 controls of the window, each with the words people use for it. A row says where the control is, also when compact mode hides it or it waits behind the ». <strong>Show</strong> gives it the keyboard focus, which brings a hidden bar. A gray button cannot take the focus and gets the same ring for three seconds. <strong>Add</strong> puts back a button that was taken out, and Undo takes it out again. The words are English only so far. The search and <strong>Show</strong> were seen in Windows on 26 December 2026, <strong>Add</strong> in Firefox for Linux only.</li>
-<li><strong>Borrow one thing.</strong> Someone likes a shared layout’s tab strip but wants to keep their colors, shortcuts and Home. Import only the strip. Preview the exact fields being replaced, flag unavailable buttons and offer undo. Start with local files.</li>
-<li><strong>Compare with my setup.</strong> Toggle between saved and proposed arrangements with the same sample tabs. Show a plain-language change list with scope. Apply, cancel or save a copy. A timeout must never erase an edit for someone reading slowly.</li>
-<li><strong>Get back home.</strong> Keep a stable menu entry for layout reset. Offer undo last change, reset one area, temporarily open with defaults, and restore a saved revision. Distinguish settings inherited from the profile from deliberate overrides of one window. A Space has no layout of its own (owner decision, 26 December 2026).</li>
+<li>
+<p><strong>Change this.</strong> Through a context menu or a keyboard-accessible Edit Layout command, select a toolbar, tab, panel or card. Show only relevant choices and an Advanced link. Use ordinary words like “show names” and “move to the right”.
+<strong>Built so far (CUS-01).</strong> The section <strong>Address</strong> of Sennit Settings lists the buttons of the bar in their order, those behind the », and the ones not in use. Each line has buttons for earlier, later, behind the » and taking out, so the mouse, the keyboard and a finger can all do it. A line can be dragged too. Undo takes back every step. The address, Back, Forward and Extensions can be moved and never taken out, and the line says why. The signs of the connection and of permissions are parts of the address, so no button can cover or replace them. <strong>Drag them in the window</strong> opens Firefox’s own screen for the same buttons.</p>
+</li>
+<li>
+<p><strong>Find a missing control.</strong> Searching settings for “where are downloads?” finds the command, explains its current location and offers to reveal or pin it. Use local aliases. Include controls hidden by compact mode.
+<strong>Built so far.</strong> The search field of both settings pages also knows 29 controls of the window, each with the words people use for it. A row says where the control is, also when compact mode hides it or it waits behind the ». <strong>Show</strong> gives it the keyboard focus, which brings a hidden bar. A gray button cannot take the focus and gets the same ring for three seconds. <strong>Add</strong> puts back a button that was taken out, and Undo takes it out again. The words are English only so far. The search and <strong>Show</strong> were seen in Windows on 26 December 2026, <strong>Add</strong> in Firefox for Linux only.
+<strong>Saved and shared layouts, built so far (CUS-06).</strong> The section <strong>Look</strong> of Sennit Settings keeps up to 40 layouts with a name. One click uses one, and Undo takes it back. <strong>Export</strong> writes one to a file, <strong>Open a layout file</strong> reads one.</p>
+<div><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What is in it?</td>
+<td>Where tabs and address stand, width, Essentials, close button, what compact mode hides, corners, spacing, letters, the buttons of the bar and the colors of the Space</td>
+</tr>
+<tr>
+<td>What is never in the file?</td>
+<td>Names of Spaces, addresses, pictures, extensions, shortcuts, Home, less movement and compact mode itself</td>
+</tr>
+<tr>
+<td>What happens with a file from someone?</td>
+<td>A preview shows the window now and with the layout as two small drawings, and every change in words. Each part has a tick, so one thing can be borrowed. Nothing changes before <strong>Use it</strong>, and Undo takes all of it back. <strong>Only save it</strong> keeps it for later.</td>
+</tr>
+<tr>
+<td>What if it holds something else?</td>
+<td>Only choices Sennit knows are used. The rest is named as left out, also buttons this browser does not have. A file larger than 64 KB, a damaged one and one of a newer Sennit open nothing and say why. Nothing in a file is run, opened or fetched.</td>
+</tr>
+<tr>
+<td>What stays as it is?</td>
+<td>The person’s picture behind the window, extension buttons, and compact mode, which no file can turn on</td>
+</tr>
+</tbody>
+</table></div>
+</li>
+<li>
+<p><strong>Borrow one thing.</strong> Someone likes a shared layout’s tab strip but wants to keep their colors, shortcuts and Home. Import only the strip. Preview the exact fields being replaced, flag unavailable buttons and offer undo. Start with local files.</p>
+</li>
+<li>
+<p><strong>Compare with my setup.</strong> Built as two drawings and a list, not as a switch in the real window. Toggle between saved and proposed arrangements with the same sample tabs. Show a plain-language change list with scope. Apply, cancel or save a copy. A timeout must never erase an edit for someone reading slowly.</p>
+</li>
+<li>
+<p><strong>Get back home.</strong> Keep a stable menu entry for layout reset. Offer undo last change, reset one area, temporarily open with defaults, and restore a saved revision. Distinguish settings inherited from the profile from deliberate overrides of one window. A Space has no layout of its own (owner decision, 26 December 2026).</p>
+</li>
 </ol>
 <p>These are design hypotheses. Measure whether a person can recover a missing control without assistance and whether borrowing one change causes fewer unintended edits than applying a whole theme.</p>
 <h2>Control inventory</h2>
@@ -3340,7 +3381,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <li><strong>Essentials</strong> are gray, take the color of their site’s icon, or have no fill. One or two can show their names, three or more have no room for them. The color of a site is drawn weaker if its name would be hard to read. A site with an icon in black, white and gray keeps the gray tile.</li>
 <li><strong>The close button</strong> is on the open tab and on the one under the pointer, or always on every tab. Tabs too narrow for it show it on the open one only.</li>
 </ul>
-<p>The buttons of the bar are arranged in the section Address, see <a href="#layouts">Edit Layout</a>. Shared layouts come later in M8.</p>
+<p>The buttons of the bar are arranged in the section Address, see <a href="#layouts">Edit Layout</a>. <a href="#layouts">Layouts can be saved and shared</a>.</p>
 <h3>The side panel</h3>
 <p>One panel beside the page shows bookmarks, the reading list, history, downloads or notes (CUS-05). It keeps nothing itself. Each list is the same one that the rest of Sennit shows.</p>
 <div><table>

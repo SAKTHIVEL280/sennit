@@ -42,7 +42,7 @@ Remove:  never. Sennit has one settings page.
  
    <link rel="localization" href="branding/brand.ftl"/>
    <link rel="localization" href="browser/browser.ftl"/>
-@@ -80,6 +84,11 @@
+@@ -80,6 +84,12 @@
    <script src="chrome://browser/content/utilityOverlay.js"/>
    <script src="chrome://global/content/preferencesBindings.js"/>
    <script src="chrome://browser/content/preferences/preferences.js"/>
@@ -50,6 +50,7 @@ Remove:  never. Sennit has one settings page.
 +  <script src="chrome://browser/content/sennit/customize.js"/>
 +  <script src="chrome://browser/content/sennit/keys.js"/>
 +  <script src="chrome://browser/content/sennit/edit-buttons.js"/>
++  <script src="chrome://browser/content/sennit/layouts.js"/>
 +  <script src="chrome://browser/content/sennit/settings.js"/>
    <script src="chrome://browser/content/preferences/extensionControlled.js"/>
    <script src="chrome://browser/content/preferences/findInPage.js"/>

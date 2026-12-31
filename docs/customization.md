@@ -30,7 +30,7 @@ Below 1000 pixels the settings stand under the picture. Undo is beside the headi
 - **Essentials** are gray, take the color of their site’s icon, or have no fill. One or two can show their names, three or more have no room for them. The color of a site is drawn weaker if its name would be hard to read. A site with an icon in black, white and gray keeps the gray tile.
 - **The close button** is on the open tab and on the one under the pointer, or always on every tab. Tabs too narrow for it show it on the open one only.
 
-The buttons of the bar are arranged in the section Address, see [Edit Layout](layouts.md). Shared layouts come later in M8.
+The buttons of the bar are arranged in the section Address, see [Edit Layout](layouts.md). [Layouts can be saved and shared](layouts.md).
 
 ### The side panel
 

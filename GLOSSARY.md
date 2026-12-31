@@ -131,6 +131,10 @@ _Avoid_: Event, appointment, meeting
 The position, visibility and spacing of browser controls.
 _Avoid_: Theme
 
+**Saved layout**:
+A layout a person gave a name. It also holds the letters, the buttons of the bar and the colors of the Space it was saved in, and it can be written to a file.
+_Avoid_: Preset, profile, template
+
 **Theme**:
 Colors, letters and the picture behind the window.
 _Avoid_: Layout, skin

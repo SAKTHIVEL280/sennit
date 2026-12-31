@@ -100,6 +100,7 @@
       "Look",
       () => [
         ...choices.look(win()),
+        ...choices.layouts(win()),
         h("div", { class: "group" }, row("adjustments", "Set up Sennit again", "The questions of the first start, with your answers", go("Open", s => s.setUp(), { "data-key": "setup" }))),
       ],
       true,
@@ -146,6 +147,7 @@
     wall: "wallpaper, background picture, photo, image",
     font: "typeface, lettering, text style",
     corners: "rounded, round corners",
+    "layout-save": "preset, share, export layout, theme file",
     spacing: "density, size",
     motion: "animation, transition, smooth, effects",
     ready: "speed, fast, faster, preload, performance",

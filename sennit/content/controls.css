@@ -125,6 +125,55 @@
     margin-block-start: 6px;
   }
 
+  /* A saved layout: where tabs and address stand */
+  .sennit-drawing {
+    flex: none;
+    box-sizing: border-box;
+    width: 56px;
+    height: 40px;
+    display: grid;
+    gap: 3px;
+    padding: 5px;
+    border-radius: var(--sennit-radius-control);
+    background: var(--sennit-color-sink);
+    grid-template: "tabs tabs" 5px "bar bar" 5px "page page" 1fr / 1fr 1fr;
+
+    > i {
+      border-radius: 2px;
+      background: color-mix(in srgb, var(--sennit-color-text) 24%, transparent);
+      grid-area: page;
+
+      &:nth-child(1) {
+        background: var(--sennit-color-action);
+        grid-area: tabs;
+      }
+
+      &:nth-child(2) {
+        grid-area: bar;
+      }
+    }
+
+    &[data-picture="edge-bottom"] {
+      grid-template: "bar" 5px "page" 1fr "tabs" 5px / 1fr;
+    }
+
+    &[data-picture="edge-left"] {
+      grid-template: "tabs bar" 5px "tabs page" 1fr / 3fr 7fr;
+    }
+
+    &[data-picture="edge-right"] {
+      grid-template: "bar tabs" 5px "page tabs" 1fr / 7fr 3fr;
+    }
+
+    &[data-picture="address-column-left"] {
+      grid-template: "bar page" 5px "tabs page" 1fr / 3fr 7fr;
+    }
+
+    &[data-picture="address-column-right"] {
+      grid-template: "page bar" 5px "page tabs" 1fr / 7fr 3fr;
+    }
+  }
+
   /* A choice between things that look different: a small picture of each, with its name below. What it changes has the
      color of the Space in every picture. */
   .pictures {

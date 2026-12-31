@@ -36,6 +36,7 @@ browser.jar:
     content/browser/sennit/day.js       (content/day.js)
     content/browser/sennit/focus.js     (content/focus.js)
     content/browser/sennit/edit-buttons.js (content/edit-buttons.js)
+    content/browser/sennit/layouts.js   (content/layouts.js)
     content/browser/sennit/focus.svg    (content/focus.svg)
     content/browser/sennit/panel.svg    (content/panel.svg)
     content/browser/sennit/profiles.js  (content/profiles.js)

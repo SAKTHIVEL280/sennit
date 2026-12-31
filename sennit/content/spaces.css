@@ -2578,6 +2578,40 @@
   display: none;
 }
 
+/* What a layout from a file would change (layouts.js) */
+#sennit-sheet .sennit-compare {
+  display: flex;
+  gap: var(--sennit-space-6);
+
+  figure {
+    margin: 0;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+  }
+
+  figcaption {
+    color: var(--sennit-color-text-muted);
+    font-size: var(--sennit-text-small);
+    line-height: var(--sennit-line-small);
+  }
+}
+
+/* The colors in words would say nothing. */
+.sennit-paints {
+  display: inline-flex;
+  gap: 3px;
+  margin-inline-end: 6px;
+  vertical-align: -1px;
+
+  > i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--mark);
+  }
+}
+
 /* A list on a sheet: containers, bookmarks, what Sennit keeps. The rows lie on one lifted card. */
 .sennit-list {
   display: grid;

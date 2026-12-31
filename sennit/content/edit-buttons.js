@@ -27,18 +27,30 @@
     (isGap(id) ? "Gap" : CustomizableUI.getWidget(id)?.label || CustomizableUI.getWidget(id)?.forWindow(win).node?.getAttribute("label") || id);
   const shown = area => CustomizableUI.getWidgetIdsInArea(area).filter(id => !HIDDEN.has(id));
 
+  /** Puts the buttons of each area in this order and takes out the rest, except those that `stays` names. */
+  const put = (wanted, stays = () => false) => {
+    const all = wanted.flatMap(([, ids]) => ids);
+    for (const [area] of wanted) {
+      CustomizableUI.getWidgetIdsInArea(area).filter(id => !all.includes(id) && CustomizableUI.isWidgetRemovable(id) && !stays(id)).forEach(id => CustomizableUI.removeWidgetFromArea(id));
+    }
+    for (const [area, ids] of wanted) {
+      ids.forEach((id, at) => CustomizableUI.addWidgetToArea(isGap(id) && !CustomizableUI.getWidgetIdsInArea(area).includes(id) ? GAP : id, area, at));
+    }
+  };
   /** @returns {Function} the way back to the places of now */
   const places = () => {
     const before = [BAR, MORE].map(area => [area, CustomizableUI.getWidgetIdsInArea(area)]);
-    return () => {
-      const all = before.flatMap(([, ids]) => ids);
-      for (const [area] of before) {
-        CustomizableUI.getWidgetIdsInArea(area).filter(id => !all.includes(id) && CustomizableUI.isWidgetRemovable(id)).forEach(id => CustomizableUI.removeWidgetFromArea(id));
-      }
-      for (const [area, ids] of before) {
-        ids.forEach((id, at) => CustomizableUI.addWidgetToArea(isGap(id) && !CustomizableUI.getWidgetIdsInArea(area).includes(id) ? GAP : id, area, at));
-      }
-    };
+    return () => put(before);
+  };
+  /** For a saved layout: the same, with the way back. */
+  choices.bar = {
+    HIDDEN,
+    nameOf,
+    arrange(wanted, stays) {
+      const back = places();
+      put(wanted, id => HIDDEN.has(id) || stays(id));
+      return back;
+    },
   };
   const change = how => {
     act(places());

@@ -23,6 +23,7 @@ EXTRA_JS_MODULES.sennit += [
     "modules/HomeTimer.sys.mjs",
     "modules/Icons.sys.mjs",
     "modules/Layout.sys.mjs",
+    "modules/Layouts.sys.mjs",
     "modules/Library.sys.mjs",
     "modules/LibraryFile.sys.mjs",
     "modules/LibraryRules.sys.mjs",
