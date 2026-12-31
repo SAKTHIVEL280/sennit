@@ -22,6 +22,7 @@ Found by walking through the window with the keyboard alone:
 
 - With everything in the tab column, Tab reaches Reload, Home, the address, Pick up here and the extensions again. It went from the menu straight to the tabs. (DLY-07)
 - Tab reaches the search of all tabs beside New Tab, which shows the same ring as every other button. (DLY-07)
+- Tab goes on after the last button of a panel, a form or a board. It stayed there, and in Your day it began there, so Earlier, Later, Day and Week were reached only backwards. The cause is in Firefox and is mended in Sennit’s copy. Not yet seen in Windows. (DLY-07)
 
 ## 0.1.0-alpha.2, 31 December 2026
 

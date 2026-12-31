@@ -1,0 +1,19 @@
+Purpose: Tab goes on from the last button of the window to the first one. A button that is a flex or grid box keeps its
+         bare words in a box without a name, and Firefox took that box for the button itself, found it could not have
+         the focus, and stopped. Tab then stayed on the last button of every panel and form.
+Feature: DLY-07
+Remove:  when nsFocusManager::GetNextTabbableContent looks at the button's own frame only. Test: tests/browser/keyboard-panels.js in
+         the Windows build
+
+--- a/dom/base/nsFocusManager.cpp
++++ b/dom/base/nsFocusManager.cpp
+@@ -4790,7 +4790,8 @@
+           }
+         }
+       } else if (aOriginalStartContent &&
+-                 currentContent == aOriginalStartContent) {
++                 currentContent == aOriginalStartContent &&
++                 frame == currentContent->GetPrimaryFrame()) {
+         // not focusable, so return if we have wrapped around to the original
+         // content. This is necessary in case the original starting content was
+         // not focusable.
