@@ -4,6 +4,14 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ## Unreleased
 
+### Added
+
+- Split view: up to four pages side by side, one above the other or as a grid. Drag a tab onto a page or onto another tab, use the menu of a tab, or press **Open beside this page** in Peek. The lines between the pages can be pulled, and the tools of a page come when the pointer reaches its top. Tested in Firefox for Linux. (FOC-04, SPC-13)
+
+### Changed
+
+- Letting a tab go on another tab opens both beside each other. It made a group before. Groups are made in the menu of the selected tabs, and a tab can still be dragged into one. (FOC-04)
+
 ## 0.1.0-alpha.3, 31 December 2026
 
 Tag `v0.1.0-alpha.3`. Every change of a view is soft now, the first launch opens in the middle of the screen, and the keyboard reaches everything again.

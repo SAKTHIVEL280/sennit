@@ -121,7 +121,7 @@
         { class: "sennit-ribbon", title: "Bookmarks (Ctrl+Shift+B)", "aria-label": "Bookmarks", "aria-expanded": "false", onclick: () => this.toggleShelf() },
         icon("bookmark", 18)
       );
-      const dragged = event => event.dataTransfer.mozGetDataAt(TAB, 0);
+      const dragged = event => event.dataTransfer.mozItemCount && event.dataTransfer.mozGetDataAt(TAB, 0);
       one.addEventListener("dragover", event => {
         if (dragged(event)) {
           event.preventDefault();

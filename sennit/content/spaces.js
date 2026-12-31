@@ -661,7 +661,10 @@
         return "Add to Essentials";
       }
       const mark = dropElement?.tabs?.at(dropBefore ? 0 : -1) ?? dropElement;
-      if (!gBrowser.isTab(mark) || mark == tab || this.isEmptyPage(tab) || shouldCreateGroupOnDrop || shouldDropIntoCollapsedTabGroup) {
+      if (shouldCreateGroupOnDrop && dropElement) {
+        return gSennit.split.willJoin(tab, dropElement);
+      }
+      if (!gBrowser.isTab(mark) || mark == tab || this.isEmptyPage(tab) || shouldDropIntoCollapsedTabGroup) {
         return "";
       }
       const act = this.landing(tab, other => other._tPos < mark._tPos || (other == mark && !dropBefore));
@@ -834,6 +837,9 @@
       let index = gBrowser.pinnedTabCount;
       for (const id of ids) {
         const tab = byId.get(id);
+        if (tab?.splitview) {
+          continue; // It stands beside another page, below the pins, and comes back to its place.
+        }
         const to = tab?.pinned ? pinned++ : index++;
         if (tab && tab._tPos != to) {
           gBrowser.moveTabTo(tab, { tabIndex: to });
@@ -848,14 +854,19 @@
         return;
       }
       const order = this.tabs.map(tab => read(tab, ANCHOR));
-      const sort = anchors => anchors.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+      const beside = new Set(this.tabs.filter(tab => tab.splitview).map(tab => read(tab, ANCHOR))); // These keep their place.
+      const sort = anchors => {
+        const others = anchors.filter(a => !beside.has(a.id)).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+        anchors.splice(0, anchors.length, ...anchors.map(a => (beside.has(a.id) ? a : others.shift())));
+        return anchors;
+      };
       const lists = data => [...Object.values(data.essentials), ...data.spaces.map(s => s.pins)];
       const before = JSON.stringify(lists(Spaces.data));
       if (before != JSON.stringify(lists(structuredClone(Spaces.data)).map(sort))) {
         Spaces.change(data => lists(data).forEach(sort));
       }
       // An ordinary tab stays below the pins. Firefox is still moving it now.
-      const pins = this.tabs.filter(tab => this.describe(tab).pin);
+      const pins = this.tabs.filter(tab => this.describe(tab).pin && !tab.splitview);
       if (pins.at(-1)?._tPos >= gBrowser.pinnedTabCount + pins.length) {
         setTimeout(() => this.sort());
       }

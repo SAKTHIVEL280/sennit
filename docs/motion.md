@@ -73,6 +73,9 @@ Every animation in the beta appears here. Add a row before adding an animation.
 | Docked sidebar or panel opens | Panel slides in. The page resizes once. | transform | moderate, out |
 | Tab position or address place changes | Old strip fades out, layout changes once, new strip fades in | opacity | fast each way, fade |
 | Space changes by a click | Its tabs slide in from the side of the chosen Space. Essentials stay and the page changes immediately. | transform, opacity | moderate, in-out |
+| Pages of a split view change places, or one joins or leaves | Each page has its new size at once and slides to its place. One that joins fades in. | transform, opacity | moderate, out. Joining: base, out |
+| Tools on a page in split view, and the grip of the line between two pages | They fade in as the pointer comes near | opacity | fast, fade |
+| Where a dragged tab will open as a page | A colored area is there at once and glides from one half to the other | transform | base, out |
 | Home appears, also with a Space that has no tabs | Cards fade in together | opacity | base, fade |
 | Home card moved or resized | Other cards slide to their new places | transform | base, in-out |
 | Focus begins or ends | Panels fade, layout changes once | opacity | slow, fade |

@@ -106,6 +106,10 @@
   background-image: url("chrome://global/skin/icons/open-in-new.svg") !important;
 }
 
+.sennit-peek-beside {
+  background-image: url("chrome://browser/skin/split-view-right-16.svg") !important;
+}
+
 .sennit-peek-close {
   background-image: url("chrome://global/skin/icons/close.svg") !important;
 }

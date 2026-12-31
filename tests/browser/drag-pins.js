@@ -26,7 +26,7 @@ gBrowser.moveTabToEnd(cedar); await wait(500); is("pins and tabs", [pins(), labe
 const says = (tab, other, dropBefore, more = {}, over = box) => S.willDo(now()[tab], { dropElement: now()[other], dropBefore, ...more }, over);
 is("a tab: above the pins, between them, under them, at the end", [says("Cedar", "Beech", true), says("Cedar", "Ash", true), says("Cedar", "Ash", false), says("Cedar", "Start", false)], ["Pin to Personal", "Pin to Personal", "", ""]);
 is("a pin: among the pins, right under them, below a tab", [says("Beech", "Ash", false), says("Beech", "Start", true), says("Beech", "Start", false)], ["", "", "Unpin"]);
-is("over the Essentials, and when a group is made", [says("Cedar", "Beech", true, {}, gBrowser.tabContainer.pinnedTabsContainer), says("Cedar", "Beech", true, { shouldCreateGroupOnDrop: true })], ["Add to Essentials", ""]);
+is("over the Essentials, and when it rests on another tab", [says("Cedar", "Beech", true, {}, gBrowser.tabContainer.pinnedTabsContainer), says("Cedar", "Beech", true, { shouldCreateGroupOnDrop: true })], ["Add to Essentials", "Open side by side"]);
 const drag = new DataTransfer(), words = document.getElementById("sennit-drag"); drag.mozSetDataAt("application/x-moz-tabbrowser-tab", now().Cedar, 0);
 is("nothing shows before", words.hidden, true);
 now().Cedar._dragData = { dropElement: now().Beech, dropBefore: true, movingTabs: [now().Cedar], movingTabsSet: new Set([now().Cedar]), fromTabList: true };

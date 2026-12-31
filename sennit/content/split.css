@@ -1,0 +1,352 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* Split view: up to four pages beside each other (split.js). The area over the pages has the same grid and holds the
+   lines between them. */
+
+:root[sennit] {
+  #tabbrowser-tabpanels[sennit-split],
+  #sennit-split {
+    display: grid;
+    grid-template: var(--split-rows) / var(--split-columns);
+    gap: var(--sennit-space-2);
+  }
+
+  #sennit-split {
+    position: absolute;
+    inset: var(--page-top) var(--page-end) var(--page-bottom) var(--page-start);
+    z-index: 1;
+    pointer-events: none;
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  &:is([inFullscreen], [inDOMFullscreen]) #sennit-split {
+    inset: 0;
+  }
+
+  &[inFullscreen]:not([inDOMFullscreen]) #sennit-split {
+    inset-block-start: var(--sennit-notice, 0px);
+  }
+
+  &[inDOMFullscreen] #sennit-split {
+    display: none;
+  }
+
+  /* Each page has its own corners. The line around the one in front lies in the gap. */
+  #tabbrowser-tabpanels[sennit-split] {
+    border-radius: 0;
+    overflow: visible;
+
+    /* A page that is not shown keeps the size it will have alone. */
+    > :not(.split-view-panel-active) {
+      grid-area: 1 / 1 / -1 / -1;
+    }
+
+    > .split-view-splitter {
+      display: none;
+    }
+
+    > .split-view-panel-active {
+      min-width: 0;
+      max-width: none;
+      width: auto;
+      margin: 0;
+      order: 0;
+      grid-area: auto;
+
+      > .browserContainer {
+        border: 0;
+        border-radius: var(--sennit-radius-card);
+        outline-width: 0; /* Firefox's frame, which is no focus ring */
+      }
+
+      &.deck-selected {
+        overflow: visible;
+
+        > .browserContainer {
+          outline: 2px solid var(--sennit-color-action);
+          outline-offset: 1px;
+        }
+      }
+
+      /* A page never grows with what stands on it. */
+      .browserStack {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      /* Firefox names the page at its lower edge. In Sennit the address and the tab say it. */
+      split-view-footer {
+        display: none !important;
+      }
+    }
+
+    &[data-way="grid"][data-pages="3"] > [column="0"] {
+      grid-row: 1 / -1;
+    }
+
+    &[data-way="grid"][data-pages="3"] > [column="2"] {
+      grid-column: 2;
+    }
+
+    /* Under Peek the pages are one dark ground. */
+    &[sennit-peek] {
+      border-radius: var(--sennit-radius-card);
+      overflow: clip;
+
+      > [sennit-under] {
+        z-index: 0;
+
+        > .browserContainer {
+          outline-width: 0;
+        }
+
+        .sennit-split-tools {
+          display: none;
+        }
+      }
+    }
+
+    &[sennit-split-one] {
+      display: grid;
+      grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+
+      > .split-view-panel-active {
+        grid-area: 1 / 1;
+
+        &:not(.deck-selected) {
+          -moz-subtree-hidden-only-visually: 1;
+        }
+
+        > .browserContainer {
+          outline-width: 0;
+        }
+      }
+
+      .sennit-split-tools {
+        display: none;
+      }
+    }
+  }
+
+  &[inDOMFullscreen] #tabbrowser-tabpanels[sennit-split] {
+    display: flex;
+
+    > .split-view-panel-active.deck-selected > .browserContainer {
+      border-radius: 0;
+      outline-width: 0;
+    }
+  }
+
+  /* What Firefox's button in the address does stands on the page and in the menu of the tab. */
+  #split-view-button {
+    display: none;
+  }
+
+  .tabbrowser-tab:not([pinned]) {
+    #tabbrowser-tabs tab-split-view-wrapper:has(> .tabbrowser-tab:nth-of-type(3)) > & {
+      min-width: 0;
+
+      .tab-label-container,
+      .tab-close-button {
+        display: none;
+      }
+
+      .tab-content {
+        justify-content: center;
+        padding-inline: 0;
+      }
+
+      .tab-icon-stack {
+        margin-inline: 0;
+      }
+    }
+  }
+
+  #tabbrowser-tabs tab-split-view-wrapper:has(> .tabbrowser-tab:nth-of-type(3)) {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  /* The icon rail has no room beside each other. */
+  #tabbrowser-tabs[orient="vertical"]:not([expanded]) tab-split-view-wrapper:has(> .tabbrowser-tab:nth-of-type(3)) {
+    grid-auto-flow: row;
+  }
+}
+
+.sennit-split-line {
+  position: relative;
+  touch-action: none;
+  pointer-events: auto;
+  border-radius: var(--sennit-space-1);
+
+  &[data-side="columns"] {
+    grid-area: 1 / var(--at) / -1 / auto;
+    justify-self: start;
+    width: var(--sennit-space-2);
+    margin-inline-start: calc(-1 * var(--sennit-space-2));
+    cursor: ew-resize;
+  }
+
+  &[data-side="rows"] {
+    grid-area: var(--at) / 1 / auto / -1;
+    align-self: start;
+    height: var(--sennit-space-2);
+    margin-block-start: calc(-1 * var(--sennit-space-2));
+    cursor: ns-resize;
+  }
+
+  #sennit-split[data-way="grid"][data-pages="3"] > &[data-side="rows"] {
+    grid-column: 2;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 4px;
+    height: 48px;
+    border-radius: 2px;
+    background: var(--sennit-color-control-border);
+    opacity: 0;
+    transition: opacity var(--sennit-duration-fast) var(--sennit-ease-fade);
+  }
+
+  &[data-side="rows"]::after {
+    width: 48px;
+    height: 4px;
+  }
+
+  &:is(:hover, :focus-visible, [held])::after {
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
+    outline-offset: 0;
+  }
+}
+
+/* What a page can do. It comes when the pointer reaches the top of the page, or with the keyboard. */
+.sennit-split-tools {
+  position: relative;
+  z-index: 2;
+  align-self: start;
+  justify-self: center;
+  display: flex;
+  gap: 2px;
+  margin-block-start: var(--sennit-space-2);
+  padding: var(--sennit-space-1);
+  border-radius: 12px;
+  background: var(--sennit-color-surface);
+  color: var(--sennit-color-text);
+  box-shadow: var(--sennit-shadow-raised);
+  opacity: 0;
+  transition: opacity var(--sennit-duration-fast) var(--sennit-ease-fade);
+
+  &:not([near], :focus-within, :hover) {
+    pointer-events: none;
+  }
+
+  &:is([near], :focus-within, :hover) {
+    opacity: 1;
+  }
+
+  > button {
+    appearance: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--sennit-radius-control);
+    background: none;
+    color: inherit;
+
+    &:hover {
+      background: var(--sennit-color-hover);
+    }
+
+    &:focus-visible {
+      outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
+      outline-offset: -2px;
+    }
+
+    &:first-child {
+      cursor: grab;
+      touch-action: none;
+    }
+  }
+
+  @media (forced-colors) {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* The question of a page that is not in front */
+.sennit-split-asks {
+  position: relative;
+  z-index: 2;
+  align-self: end;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: var(--sennit-space-2);
+  max-width: calc(100% - var(--sennit-space-6));
+  height: 36px;
+  margin-block-end: var(--sennit-space-3);
+  padding: 0 var(--sennit-space-4) 0 var(--sennit-space-3);
+  appearance: none;
+  border: 0;
+  border-radius: var(--sennit-radius-control);
+  background: var(--sennit-color-surface);
+  color: var(--sennit-color-text);
+  font: var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
+  box-shadow: var(--sennit-shadow-raised);
+
+  > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &:hover {
+    background: var(--sennit-color-hover);
+  }
+
+  &:focus-visible {
+    outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors) {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* Where a page will stand when the tab is let go */
+.sennit-land {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 8;
+  box-sizing: border-box;
+  border: 2px solid var(--sennit-color-action);
+  border-radius: var(--sennit-radius-card);
+  background: color-mix(in srgb, var(--sennit-color-action) 24%, transparent);
+  pointer-events: none;
+  transition: transform var(--sennit-duration-base) var(--sennit-ease-out);
+
+  &[hidden] {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

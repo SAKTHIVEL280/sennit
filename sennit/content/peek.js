@@ -152,10 +152,12 @@
       under.toggleAttribute("sennit-peeked", true);
       under.setAttribute("visuallyselected", "true");
       under.setAttribute("aria-selected", "true");
-      const below = gBrowser.getPanel(under.linkedBrowser);
-      below.toggleAttribute("sennit-under", true);
-      below.inert = true;
-      gBrowser.activateBrowserForPrintPreview(under.linkedBrowser); // Firefox's way to draw a page that is not selected
+      for (const { linkedBrowser } of under.splitview?.tabs ?? [under]) {
+        const below = gBrowser.getPanel(linkedBrowser);
+        below.toggleAttribute("sennit-under", true);
+        below.inert = true;
+        gBrowser.activateBrowserForPrintPreview(linkedBrowser); // Firefox's way to draw a page that is not selected
+      }
       panels.setAttribute("sennit-peek", Services.prefs.getStringPref("sennit.peek.place", "middle"));
       const panel = gBrowser.getPanel(tab.linkedBrowser);
       panel.toggleAttribute("sennit-over", true);
@@ -183,12 +185,13 @@
       }
       for (const under of gBrowser.tabs.filter(t => t.hasAttribute("sennit-peeked"))) {
         under.removeAttribute("sennit-peeked");
-        const browser = under.linkedBrowser;
-        gBrowser._printPreviewBrowsers.delete(browser);
+        for (const { linkedBrowser } of under.splitview?.tabs ?? [under]) {
+          gBrowser._printPreviewBrowsers.delete(linkedBrowser);
+          linkedBrowser.docShellIsActive = gBrowser.shouldActivateDocShell(linkedBrowser);
+        }
         if (!under.selected) {
           under.removeAttribute("visuallyselected");
           under.setAttribute("aria-selected", "false");
-          browser.docShellIsActive = gBrowser.shouldActivateDocShell(browser);
         }
       }
     },
@@ -206,6 +209,7 @@
         this.address,
         this.login,
         button("Open as a tab", "tab", () => this.toTab()),
+        button("Open beside this page", "beside", () => this.toBeside()),
         button("Close (Esc)", "close", e => this.close(e))
       );
     },
@@ -216,6 +220,7 @@
       if (!tab?.selected) {
         return;
       }
+      this.bar.querySelector(".sennit-peek-beside").hidden = !!gSennit.split.refuses([tab], this.under(tab));
       const uri = gBrowser.currentURI;
       const state = gBrowser.securityUI?.state ?? 0;
       const isSafe = !!(state & Ci.nsIWebProgressListener.STATE_IS_SECURE) || gSennit.isLocal(gBrowser.selectedBrowser);
@@ -295,8 +300,21 @@
       this.pageOver.delete(under);
       mark(tab, false);
       this.uncover();
+      if (under.splitview) {
+        under.splitview.hasActiveTab = false; // The tab in front stays the same, so Firefox does not notice.
+        gBrowser.tabpanels.suspendSplitViewPanels(under.splitview.tabs);
+        gSennit.split.draw();
+      }
       gSennit.spaces.release(tab, under);
       tab.linkedBrowser.focus();
+    },
+
+    toBeside() {
+      const tab = this.shown;
+      const under = this.under(tab);
+      this.toTab();
+      gSennit.split.join([tab], under, { at: under.splitview ? gSennit.split.pages(under.splitview).indexOf(under) + 1 : 1 });
+      gBrowser.selectedTab = tab;
     },
 
     /** Escape closes Peek, but the page comes first: it may want the key for a menu of its own. */

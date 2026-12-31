@@ -176,12 +176,35 @@ Private windows and Focus show no profile. Firefox’s own entries for profiles 
 
 **Proposed.** A group is a named, colored run of neighboring tabs in one Space and window.
 
-- Create one from selected tabs, by menu, keyboard or dragging. Tabs from different containers may share a group, and each keeps its own label.
+- Create one from selected tabs, by menu or keyboard. Dragging a tab into a group adds it. Letting it go on a single tab opens a split view instead, see the next chapter, by owner decision of 31 December 2026. Tabs from different containers may share a group, and each keeps its own label.
 - Collapsing hides the tabs without closing them or putting them to sleep. If the active tab is inside, the next visible tab becomes active. If there is none, the group stays open.
 - The arrow before the name has the color of the group on every edge, and half a tab’s height is free before and after the group.
 - Ungrouping keeps every tab. Closing a group closes its tabs with the normal page warnings, and one undo brings back the group in order.
 - Moving a group to another Space moves all of its tabs and never changes a container.
 - Essentials and pins cannot join a group.
+
+### Split view
+
+**Owner decisions, 26 and 31 December 2026.** Up to four pages stand beside each other, like in Zen Browser. Their tools stand on the page and come when the pointer reaches its top. Letting a tab go on another tab opens both beside each other.
+
+| Way in | Result |
+| --- | --- |
+| Drag a tab onto a page | It stands on the side the area shows: left, right, above or below |
+| Drag a tab onto another tab and rest there | Both open side by side. With a split view under it, the page joins that. |
+| Menu of a tab, **Open Beside the Page in Front**, or **Open in Split View** for selected tabs | The same without dragging |
+| **Open beside this page** in Peek | The page in Peek stands beside the one under it |
+
+- **Arrangement.** Side by side, one above the other, or as a grid from three pages on. A line between two pages can be pulled, moved with the arrow keys, and made even again by a double click. A page keeps at least 240 by 160 pixels.
+- **One page is in front.** It has a line around it in the color of the Space. The address, the lock, find in page and every command belong to it.
+- **A question never stands over a wrong address.** When another page asks for the camera, the location or anything else, a small button at the bottom of that page says so. The question opens once its page is in front.
+- **Tools on the page.** Move, change the arrangement, show alone and close. The keyboard reaches them with Tab, and the menu of the tab has them too. **Show This Page Alone** can be undone.
+- **In the list** the tabs of a split view lie in one row. From three on they are icons.
+- **Too narrow for all.** Only the page in front shows, and its neighbors come with their tabs. With more room all are back.
+- **A pin** can stand beside a page. It is then shown below the pins and goes back to its place afterwards. **An Essential** stands alone, and so does an empty tab.
+- **Closing** one page gives its room to the others. The last one left is an ordinary tab. A split view belongs to one Space, never sleeps, and comes back after a restart with its arrangement and sizes.
+- **Focus** offers “These 2 pages”. On “This page” the neighbors are away until it ends.
+
+Firefox keeps the pages together (`tabsplitview.js`) and knows two in one row. Sennit draws the places, the lines and the tools (`sennit/content/split.js`). `patches/0021` keeps a tab still while another one is dragged onto it.
 
 ### Sleeping tabs
 

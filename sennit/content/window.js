@@ -67,6 +67,7 @@ var gSennit = {
     this.home.init();
     this.spaces.init();
     this.peek.init();
+    this.split.init();
     this.bookmarks.init();
     this.pickUp.init();
     this.note.init();

@@ -379,7 +379,7 @@ python3 checks/review.py
 <tr>
 <td>SPC-13 Peek</td>
 <td>Everything except opening it beside the page</td>
-<td>M7, with split view</td>
+<td>M7, with split view. Built on 31 December 2026.</td>
 </tr>
 </tbody>
 </table></div>
@@ -982,7 +982,7 @@ python3 checks/review.py
 <td>FOC-04</td>
 <td>Split view</td>
 <td>The address and permission prompts always belong to the active pane</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 </tbody>
 </table></div>
@@ -1441,11 +1441,15 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>Split view looks like the one of Zen Browser</td>
-<td>Decided by the owner on 26 December 2026. Drawn on 31 December, see the next row.</td>
+<td>Decided by the owner on 26 December 2026. Built on 31 December, see the next two rows.</td>
 </tr>
 <tr>
-<td>Where the tools of a page in split view stand: on the page when the pointer reaches its top, as in Zen, beside a name above each page, or in a small map in the tab column. And how many pages: two, as Firefox can today, or up to four, as Zen can. See the clickable page.</td>
-<td>Proposed: the tools on the page, and up to four pages. Two come first, because Firefox’s own split view knows only two and more of them need a change in Firefox’s code (<code>toolkit/content/widgets/tabbox.js</code>).</td>
+<td>The tools of a page in split view stand on the page and come when the pointer reaches its top, and up to four pages stand beside each other. See design 1 of the clickable page.</td>
+<td>Recommended, and agreed to by the owner on 31 December 2026 with “ok do all those things”. Built the same day (FOC-04).</td>
+</tr>
+<tr>
+<td>Letting a tab go on another tab opens a split view</td>
+<td>Decided by the owner on 31 December 2026. In Firefox it makes a group. A group is made in the menu.</td>
 </tr>
 <tr>
 <td>The window buttons end exactly in the corner of the window in every layout</td>
@@ -1655,7 +1659,7 @@ python3 checks/review.py
 <td>10</td>
 <td>How does split view look?</td>
 <td>Like Zen Browser</td>
-<td>Drawn on 31 December (FOC-04), after Zen’s manual: three designs on a clickable page. It is built once the owner has chosen.</td>
+<td>Drawn on 31 December (FOC-04), after Zen’s manual: three designs on a clickable page. The owner agreed to the recommended first one and asked that dropping a tab on a tab opens it too. Built the same day.</td>
 </tr>
 <tr>
 <td>11</td>
@@ -1936,6 +1940,24 @@ python3 checks/review.py
 <td>Its tabs slide in from the side of the chosen Space. Essentials stay and the page changes immediately.</td>
 <td>transform, opacity</td>
 <td>moderate, in-out</td>
+</tr>
+<tr>
+<td>Pages of a split view change places, or one joins or leaves</td>
+<td>Each page has its new size at once and slides to its place. One that joins fades in.</td>
+<td>transform, opacity</td>
+<td>moderate, out. Joining: base, out</td>
+</tr>
+<tr>
+<td>Tools on a page in split view, and the grip of the line between two pages</td>
+<td>They fade in as the pointer comes near</td>
+<td>opacity</td>
+<td>fast, fade</td>
+</tr>
+<tr>
+<td>Where a dragged tab will open as a page</td>
+<td>A colored area is there at once and glides from one half to the other</td>
+<td>transform</td>
+<td>base, out</td>
 </tr>
 <tr>
 <td>Home appears, also with a Space that has no tabs</td>
@@ -3160,13 +3182,53 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <h3>Tab groups</h3>
 <p><strong>Proposed.</strong> A group is a named, colored run of neighboring tabs in one Space and window.</p>
 <ul>
-<li>Create one from selected tabs, by menu, keyboard or dragging. Tabs from different containers may share a group, and each keeps its own label.</li>
+<li>Create one from selected tabs, by menu or keyboard. Dragging a tab into a group adds it. Letting it go on a single tab opens a split view instead, see the next chapter, by owner decision of 31 December 2026. Tabs from different containers may share a group, and each keeps its own label.</li>
 <li>Collapsing hides the tabs without closing them or putting them to sleep. If the active tab is inside, the next visible tab becomes active. If there is none, the group stays open.</li>
 <li>The arrow before the name has the color of the group on every edge, and half a tab’s height is free before and after the group.</li>
 <li>Ungrouping keeps every tab. Closing a group closes its tabs with the normal page warnings, and one undo brings back the group in order.</li>
 <li>Moving a group to another Space moves all of its tabs and never changes a container.</li>
 <li>Essentials and pins cannot join a group.</li>
 </ul>
+<h3>Split view</h3>
+<p><strong>Owner decisions, 26 and 31 December 2026.</strong> Up to four pages stand beside each other, like in Zen Browser. Their tools stand on the page and come when the pointer reaches its top. Letting a tab go on another tab opens both beside each other.</p>
+<div><table>
+<thead>
+<tr>
+<th>Way in</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Drag a tab onto a page</td>
+<td>It stands on the side the area shows: left, right, above or below</td>
+</tr>
+<tr>
+<td>Drag a tab onto another tab and rest there</td>
+<td>Both open side by side. With a split view under it, the page joins that.</td>
+</tr>
+<tr>
+<td>Menu of a tab, <strong>Open Beside the Page in Front</strong>, or <strong>Open in Split View</strong> for selected tabs</td>
+<td>The same without dragging</td>
+</tr>
+<tr>
+<td><strong>Open beside this page</strong> in Peek</td>
+<td>The page in Peek stands beside the one under it</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Arrangement.</strong> Side by side, one above the other, or as a grid from three pages on. A line between two pages can be pulled, moved with the arrow keys, and made even again by a double click. A page keeps at least 240 by 160 pixels.</li>
+<li><strong>One page is in front.</strong> It has a line around it in the color of the Space. The address, the lock, find in page and every command belong to it.</li>
+<li><strong>A question never stands over a wrong address.</strong> When another page asks for the camera, the location or anything else, a small button at the bottom of that page says so. The question opens once its page is in front.</li>
+<li><strong>Tools on the page.</strong> Move, change the arrangement, show alone and close. The keyboard reaches them with Tab, and the menu of the tab has them too. <strong>Show This Page Alone</strong> can be undone.</li>
+<li><strong>In the list</strong> the tabs of a split view lie in one row. From three on they are icons.</li>
+<li><strong>Too narrow for all.</strong> Only the page in front shows, and its neighbors come with their tabs. With more room all are back.</li>
+<li><strong>A pin</strong> can stand beside a page. It is then shown below the pins and goes back to its place afterwards. <strong>An Essential</strong> stands alone, and so does an empty tab.</li>
+<li><strong>Closing</strong> one page gives its room to the others. The last one left is an ordinary tab. A split view belongs to one Space, never sleeps, and comes back after a restart with its arrangement and sizes.</li>
+<li><strong>Focus</strong> offers “These 2 pages”. On “This page” the neighbors are away until it ends.</li>
+</ul>
+<p>Firefox keeps the pages together (<code>tabsplitview.js</code>) and knows two in one row. Sennit draws the places, the lines and the tools (<code>sennit/content/split.js</code>). <code>patches/0021</code> keeps a tab still while another one is dragged onto it.</p>
 <h3>Sleeping tabs</h3>
 <p><strong>Proposed.</strong> A sleeping tab keeps its place, title and icon and frees its memory. Opening it loads the page again.</p>
 <ul>

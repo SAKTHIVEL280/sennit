@@ -1,0 +1,64 @@
+Purpose: In Sennit a tab that is let go on another one opens both beside each other. Firefox moved the other tab out of
+         the way as soon as both covered each other by four fifths, and also when the dragged one only touched the next,
+         so aiming at its middle missed it. It now stays until the pointer has gone past it. Without Essentials the area for the first one opened while the pointer was
+         still on the first tab and pushed that away. It now opens above it.
+Feature: FOC-04
+Remove:  when Firefox can open a split view by dropping a tab on another one. Test: tests/browser/split.js
+
+--- a/browser/components/tabbrowser/content/drag-and-drop.js
++++ b/browser/components/tabbrowser/content/drag-and-drop.js
+@@ -2016,6 +2016,7 @@
+       dragData.translateX = translateX;
+       dragData.translateY = translateY;
+       let translate = screen - dragData[screenAxis];
++      let wanted = translate; // Sennit: where the pointer is, also past the last tab
+ 
+       // Constrain the range over which the moving tabs can move between the edge of the tabstrip and periphery.
+       // Add 1 to periphery so we don't overlap it.
+@@ -2192,6 +2193,10 @@
+        */
+       let getOverlappedElement = () => {
+         let point = (screenForward ? endScreen : startScreen) + translate;
++        if (!isPinned) {
++          // Sennit: the tab that is covered most, not the next one that is touched.
++          point += tabSize * (screenForward ? -0.3 : 0.3);
++        }
+         let low = 0;
+         let high = tabs.length - 1;
+         while (low <= high) {
+@@ -2304,6 +2309,16 @@
+             ) / 100
+           : 0.5;
+         moveOverThreshold = Math.min(1, Math.max(0, moveOverThreshold));
++        // Sennit: letting go on a tab opens both beside each other, so it stays under the pointer until that has gone
++        // past it. The last one makes room when the pointer goes on.
++        let canJoin =
++          !isPinned &&
++          !dropElement.pinned &&
++          !dropElement.group &&
++          (isTab(dropElement) || isSplitViewWrapper(dropElement));
++        if (canJoin && Math.abs(wanted - translate) < tabSize * 0.3) {
++          moveOverThreshold = 1;
++        }
+         let shouldMoveOver = overlapPercent > moveOverThreshold;
+         if (logicalForward && shouldMoveOver) {
+           newDropElementIndex++;
+@@ -2376,7 +2391,8 @@
+         !isPinned &&
+         (!numPinned || newDropElementIndex >= numPinned)
+       ) {
+-        let dragOverGroupingThreshold = 1 - moveOverThreshold;
++        let dragOverGroupingThreshold =
++          moveOverThreshold == 1 ? 0.6 : 1 - moveOverThreshold;
+         let groupingDelay = Services.prefs.getIntPref(
+           "browser.tabs.dragDrop.createGroup.delayMS"
+         );
+@@ -2503,7 +2519,7 @@
+       // Approximation of half pinned tabs width and height in horizontal or grid mode (40) is a sufficient
+       // buffer to display the pinned drop indicator slightly before dragging over it. Exact value is
+       // not necessary.
+-      let buffer = 20;
++      let buffer = 0; // Sennit: the first tab is a place to drop on itself.
+       let inPinnedRange = this._rtlMode
+         ? lastMovingTabPosition >= pinnedTabsStartEdge
+         : firstMovingTabPosition <= pinnedTabsEndEdge;

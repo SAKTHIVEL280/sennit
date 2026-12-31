@@ -43,7 +43,7 @@ Late that evening the curved line took the place of the dots. In Windows, with b
 | HOM-09 Quick tools | Calculator, pinned sites and saved tasks | M5, with the reading list |
 | HOM-11 Card styles | The cards that exist in M4, and Pick up here | M5 for the reading list, M6 for the timer and Today |
 | HOM-15 The look of Home | Plain, picture, pattern, lettering and spacing | M8, with the colors and blends of CUS-09 |
-| SPC-13 Peek | Everything except opening it beside the page | M7, with split view |
+| SPC-13 Peek | Everything except opening it beside the page | M7, with split view. Built on 31 December 2026. |
 
 ## Ready to build
 
@@ -183,7 +183,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | FOC-01 | [Focus mode](product.md) | Starts by hand, from a timer or from a task | In test |
 | FOC-02 | Gentle distraction warnings | People can always continue and calls are never interrupted | In test |
 | FOC-03 | Leaving Focus | Layout returns and tabs opened during the session remain | In test |
-| FOC-04 | Split view | The address and permission prompts always belong to the active pane | Not started |
+| FOC-04 | Split view | The address and permission prompts always belong to the active pane | In progress |
 
 ### M8 Customization
 
@@ -297,8 +297,9 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Suggestions of the search engine while typing, and the search of addons.mozilla.org on the page for extensions, stay | Decided by the owner on 26 December 2026 |
 | No line at the end of a tab group when the tabs are on top | Decided by the owner on 26 December 2026 |
 | A timer can have lengths with a name, and its time left shows in the tab column while it runs | Left to the agent by the owner on 26 December 2026. Built on 30 December (TIM-01). |
-| Split view looks like the one of Zen Browser | Decided by the owner on 26 December 2026. Drawn on 31 December, see the next row. |
-| Where the tools of a page in split view stand: on the page when the pointer reaches its top, as in Zen, beside a name above each page, or in a small map in the tab column. And how many pages: two, as Firefox can today, or up to four, as Zen can. See the [clickable page](../design/split-view.html). | Proposed: the tools on the page, and up to four pages. Two come first, because Firefox’s own split view knows only two and more of them need a change in Firefox’s code (`toolkit/content/widgets/tabbox.js`). |
+| Split view looks like the one of Zen Browser | Decided by the owner on 26 December 2026. Built on 31 December, see the next two rows. |
+| The tools of a page in split view stand on the page and come when the pointer reaches its top, and up to four pages stand beside each other. See design 1 of the [clickable page](../design/split-view.html). | Recommended, and agreed to by the owner on 31 December 2026 with “ok do all those things”. Built the same day (FOC-04). |
+| Letting a tab go on another tab opens a split view | Decided by the owner on 31 December 2026. In Firefox it makes a group. A group is made in the menu. |
 | The window buttons end exactly in the corner of the window in every layout | Decided by the owner on 25 December 2026 |
 | In one column they wait in the corner of the frame behind a curved line, and the page reaches the top | Decided by the owner on 26 December 2026. The first sign, three dots, did not suit. The owner approved the curved line that follows the round corner of the page the same day, a bit shorter and thicker than drawn, with a clean animation. The corner is there from the start, a note tells of it the first time, **Always visible** brings the strip back, and with the spacing for touch the buttons are always visible. See [top-strip.html](../design/top-strip.html), number 2, and the [layout chapter](layouts.md). |
 | With the floating address bar a new tab begins with its address and comes into being with Enter, as in Zen | Decided by the owner on 25 December 2026 |

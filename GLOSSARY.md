@@ -83,6 +83,10 @@ _Avoid_: Reading queue, read later list
 A named run of neighboring tabs in one Space and window.
 _Avoid_: Folder, Space
 
+**Split view**:
+Two to four pages of one Space seen beside each other, with one of them in front.
+_Avoid_: Split screen, pane (in the interface)
+
 **Sleeping tab**:
 A tab that is still open but has freed its memory.
 _Avoid_: Unloaded, discarded, suspended

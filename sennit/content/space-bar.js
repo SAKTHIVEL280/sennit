@@ -120,7 +120,7 @@
         }
       }).observe(first);
       const dragged = event => {
-        const tab = this.on && event.dataTransfer.mozGetDataAt("application/x-moz-tabbrowser-tab", 0);
+        const tab = this.on && event.dataTransfer.mozItemCount && event.dataTransfer.mozGetDataAt("application/x-moz-tabbrowser-tab", 0);
         return gBrowser.isTab(tab) && tab.ownerDocument == document && !this.isEmptyPage(tab) ? tab : null;
       };
       const say = (event, what) => {
@@ -134,6 +134,7 @@
           words.style.translate = `${Math.max(0, x)}px ${Math.min(event.clientY + gap, innerHeight - height)}px`;
         }
       };
+      this.sayAt = say; // Split view says it over a page.
       const places = [this.name, this.button, this.railButton]; // One of them shows in every layout, and takes the first pin.
       const hide = () => {
         [words, line, ...areas].forEach(one => (one.hidden = true));
@@ -338,7 +339,7 @@
       // Only this window's own ordinary tabs. A tab of another window is first moved here by Firefox's own dragging.
       const drop = tab => tab?.ownerDocument == document && !tab.pinned && !this.describe(tab).pin;
       this.dock.addEventListener("dragover", e => {
-        const tab = e.dataTransfer.mozGetDataAt("application/x-moz-tabbrowser-tab", 0);
+        const tab = e.dataTransfer.mozItemCount && e.dataTransfer.mozGetDataAt("application/x-moz-tabbrowser-tab", 0);
         const over = e.target.closest?.(".sennit-space");
         if (drop(tab) && over) {
           e.preventDefault();

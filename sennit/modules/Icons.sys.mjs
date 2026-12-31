@@ -523,6 +523,11 @@ export const ICON_GROUPS = {
 
 /** Drawings for Sennit's own cards and buttons. Nobody chooses them for a Space. */
 const OWN = {
+ "layout-columns": ["<path d=\"M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12\"/><path d=\"M12 4l0 16\"/>"],
+ "layout-rows": ["<path d=\"M4 6a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2l0 -12\"/><path d=\"M4 12h16\"/>"],
+ "maximize": ["<path d=\"M4 9v-3a2 2 0 0 1 2 -2h3\"/><path d=\"M15 4h3a2 2 0 0 1 2 2v3\"/><path d=\"M20 15v3a2 2 0 0 1 -2 2h-3\"/><path d=\"M9 20h-3a2 2 0 0 1 -2 -2v-3\"/>"],
+ "grip": ["<path d=\"M6 9h.01\" stroke-width=\"2.5\"/><path d=\"M12 9h.01\" stroke-width=\"2.5\"/><path d=\"M18 9h.01\" stroke-width=\"2.5\"/><path d=\"M6 15h.01\" stroke-width=\"2.5\"/><path d=\"M12 15h.01\" stroke-width=\"2.5\"/><path d=\"M18 15h.01\" stroke-width=\"2.5\"/>"],
+ "x": ["<path d=\"M18 6l-12 12\"/><path d=\"M6 6l12 12\"/>"],
  "adjustments": ["<path d=\"M4 10a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\"/><path d=\"M6 4v4\"/><path d=\"M6 12v8\"/><path d=\"M10 16a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\"/><path d=\"M12 4v10\"/><path d=\"M12 18v2\"/><path d=\"M16 7a2 2 0 1 0 4 0a2 2 0 0 0 -4 0\"/><path d=\"M18 4v1\"/><path d=\"M18 9v11\"/>"],
  "calendar-time": ["<path d=\"M11.795 21h-6.795a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v4\"/><path d=\"M14 18a4 4 0 1 0 8 0a4 4 0 1 0 -8 0\"/><path d=\"M15 3v4\"/><path d=\"M7 3v4\"/><path d=\"M3 11h16\"/><path d=\"M18 16.496v1.504l1 1\"/>"],
  "alert-triangle": ["<path d=\"M12 9v4\"/><path d=\"M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0\"/><path d=\"M12 16h.01\"/>"],

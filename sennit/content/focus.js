@@ -83,6 +83,7 @@
       away ??= gBrowser.tabs.filter(tab => what != "space" && !own.includes(tab));
       gBrowser.tabs.forEach(tab => tab.toggleAttribute("sennit-away", away.includes(tab)));
       away.forEach(tab => SessionStore.setCustomTabValue(tab, SESSION, "away")); // For going on after a restart.
+      gSennit.split.fit();
     },
 
     /** The tabs that were marked so when the window closed. */
@@ -145,6 +146,7 @@
       SessionStore.deleteCustomWindowValue(window, SESSION);
       this.forget();
       gBrowser.tabs.forEach(tab => tab.removeAttribute("sennit-away"));
+      gSennit.split.fit();
       gSennit.root.removeAttribute("sennit-others");
       gSennit.root.style.removeProperty("--sennit-done");
       this.part?.remove();
@@ -405,7 +407,7 @@
     choices() {
       const { front } = spaces;
       const page = !gSennit.home.isOver && !spaces.isEmptyPage(front);
-      return [page && ["page", "This page"], page && front.splitview && ["pair", "Two pages"], ["space", "Whole Space"]].filter(Boolean);
+      return [page && ["page", "This page"], page && front.splitview && ["pair", `These ${front.splitview.tabs.length} pages`], ["space", "Whole Space"]].filter(Boolean);
     },
 
     close() {
