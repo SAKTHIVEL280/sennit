@@ -1,0 +1,22 @@
+// DSN-03, LAY-02: the button beside the Space hides the tabs and brings them back in one movement. Nothing jumps, and nothing vanishes for a moment.
+Services.prefs.setIntPref("ui.prefersReducedMotion", 0); await until("Spaces are ready", () => S.row); gBrowser.selectedTab = await open("Ash");
+const el = id => document.getElementById(id), box = e => { const r = e.getBoundingClientRect(); return [r.left, r.top].map(Math.round); }, parts = () => ({ side: el("sidebar-container"), bar: el("nav-bar"), page: el("tabbrowser-tabbox") });
+const places = () => Object.fromEntries(Object.entries(parts()).map(([n, e]) => [n, box(e)])), solid = () => Object.values(parts()).every(e => getComputedStyle(e).opacity == "1");
+const mouse = (type, x, y) => window.synthesizeMouseEvent(type, x, y, { button: 0, clickCount: 1, inputSource: MouseEvent.MOZ_SOURCE_MOUSE }, { isDOMEventSynthesized: false });
+const press = () => { const r = el("sennit-compact").getBoundingClientRect(); for (const type of ["mousedown", "mouseup"]) mouse(type, r.x + r.width / 2, r.y + r.height / 2); };
+const near = (a, b) => Object.keys(a).filter(n => Math.abs(a[n][0] - b[n][0]) > 2 || Math.abs(a[n][1] - b[n][1]) > 2);
+for (const how of [{ edge: "left", hide: "tabs" }, { edge: "right", hide: "tabs" }, { edge: "left", hide: "both" }, { edge: "right", hide: "both" }, { edge: "left", address: "column", hide: "tabs" }]) {
+  const name = Object.values(how).join(" "); await layout(how, 1280, 800); await wait(500);
+  for (const act of ["hides", "comes back"]) {
+    if (act == "comes back") { gSennit.show("tabs", true); gSennit.show("bar", true); await wait(500); }
+    const b = el("sennit-compact").getBoundingClientRect(); is(`${name} ${act}: nothing lies over the button`, document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.id, "sennit-compact"); const old = places(); press(); const moving = document.getAnimations().filter(a => [...Object.values(parts()), el("urlbar")].includes(a.effect?.target)); for (const a of moving) { a.pause(); a.currentTime = 0; }
+    is(`${name} ${act}: everything begins where it was`, near(old, places()), []); is(`${name} ${act}: nothing is gone for a moment`, solid(), true);
+    if (name == "right tabs" && act == "comes back") { is("the tabs were there already, and the page only gets narrower", moving.length, 0); await wait(600); continue; } is(`${name} ${act}: it moves`, moving.length > 0, true); const inBar = () => { const [u, b] = [el("urlbar"), el("nav-bar")].map(box); return [u[0] - b[0], u[1] - b[1]]; }; const end = (moving.forEach(a => a.currentTime = 1e4), places()); moving.forEach(a => a.currentTime = 90); const field = inBar(); moving.forEach(a => a.currentTime = 0); is(`${name} ${act}: the address goes with its bar`, inBar().every((n, i) => Math.abs(n - field[i]) <= 2), true); is(`${name} ${act}: and is seen on the way`, getComputedStyle(el("urlbar")).opacity, "1"); is(`${name} ${act}: what has another place glides there`, near(old, end).filter(n => !moving.some(a => a.effect.target == parts()[n])), []); const times = moving.map(a => a.effect.getComputedTiming().duration); is(`${name} ${act}: together`, new Set(times).size, 1);
+    for (const a of moving) a.currentTime = times[0] / 8; await wait(300); if (how.hide == "both" || act == "hides") await picture(`glide-${name.replaceAll(" ", "-")}-${act.replace(" ", "-")}`);
+    const top = document.elementFromPoint(how.edge == "right" ? innerWidth - 30 : 30, 400); if (act == "comes back") is(`${name} ${act}: the tabs lie above the page`, !!top?.closest("#sidebar-container"), true);
+    if (act == "hides") is(`${name} hides: the tabs go straight out`, box(el("sidebar-container"))[1], old.side[1]); for (const a of moving) a.finish(); await wait(600); is(`${name} ${act}: and ends`, document.documentElement.hasAttribute("sennit-gliding"), false); mouse("mousemove", 640, 500); await wait(700);
+  }
+}
+// After a key nothing moves
+await layout({ edge: "left", hide: "tabs" }, 1280, 800); await wait(1200); window.dispatchEvent(new KeyboardEvent("keydown", { key: "a" })); gSennit.Layout.set({ compact: true }); is("after a key the page is there at once", document.getAnimations().filter(a => a.effect?.target == el("tabbrowser-tabbox")).length, 0);
+Services.prefs.setIntPref("ui.prefersReducedMotion", 1); await layout({ edge: "left" }, 1280, 800); await wait(300); press(); is("with less movement nothing glides", document.getAnimations().filter(a => a.effect?.target == el("tabbrowser-tabbox")).length, 0);

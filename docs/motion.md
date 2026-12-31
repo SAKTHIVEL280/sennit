@@ -72,6 +72,7 @@ Every animation in the beta appears here. Add a row before adding an animation.
 | Peek closes | It fades | opacity | fast, out |
 | Tooltip | The first one fades in after a short wait. The next ones appear at once. | opacity | fast, fade |
 | Docked sidebar or panel opens | Panel slides in. The page resizes once. | transform | moderate, out |
+| Tabs or top bar are hidden for good, or come back for good, by a click | Page, tabs, bar and address have their new places at once and glide there together. The page has its new size once. | transform | hiding: base, out. Coming back: moderate, out |
 | Tab position or address place changes | Old strip fades out, layout changes once, new strip fades in | opacity | fast each way, fade |
 | Space changes by a click | Its tabs slide in from the side of the chosen Space. Essentials stay and the page changes immediately. | transform, opacity | moderate, in-out |
 | Pages of a split view change places, or one joins or leaves | Each page has its new size at once and slides to its place. One that joins fades in. | transform, opacity | moderate, out. Joining: base, out |

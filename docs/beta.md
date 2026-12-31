@@ -189,10 +189,10 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
-| CUS-01 | [Edit Layout for toolbars and controls](layouts.md) | Protected security controls cannot be removed or covered | In progress |
+| CUS-01 | [Edit Layout for toolbars and controls](layouts.md) | Protected security controls cannot be removed or covered | In test |
 | CUS-02 | [Find a missing control](layouts.md) | Searching settings reveals where any control lives | In test |
 | CUS-03 | Themes, fonts, colors and wallpaper | Contrast stays readable and contrast themes win | Not started |
-| CUS-04 | [Shortcuts, mouse actions and gestures](customization.md) | Conflicts are shown and each action can be reset | In progress |
+| CUS-04 | [Shortcuts, mouse actions and gestures](customization.md) | Conflicts are shown and each action can be reset | In test |
 | CUS-05 | [Side panels](customization.md) | Bookmarks, history, downloads, notes and reading list work on either side | In test |
 | CUS-06 | Saved, shared and imported layouts | Import previews changes and never runs code | Not started |
 | CUS-07 | [First launch](product.md) in its own window, before the browser starts | All ten questions work by mouse and keyboard, Back keeps every answer, skipping keeps the answers already given, and setup never returns by itself | In progress |

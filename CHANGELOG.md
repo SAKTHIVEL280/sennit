@@ -6,14 +6,16 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
-- The buttons of the bar can be arranged in a list in **Sennit Settings → Address**: move them, put them behind the », take them out or add others, with the mouse, the keyboard or a finger. The address and the Extensions button always stay. Tested with Firefox for Linux, not in Windows yet. (CUS-01)
-- Every shortcut can be changed in **Sennit Settings → Keys**. If the keys are taken, the line says by what and asks first. Each one can be reset, and Sennit’s own commands, such as Next Space or Focus, can have a key too. Tested with Firefox for Linux, not in Windows yet. (CUS-04)
+- The buttons of the bar can be arranged in a list in **Sennit Settings → Address**: move them, put them behind the », take them out or add others, with the mouse, the keyboard or a finger. The address and the Extensions button always stay. Tested in Windows. (CUS-01)
+- Every shortcut can be changed in **Sennit Settings → Keys**. If the keys are taken, the line says by what and asks first. Each one can be reset, and Sennit’s own commands, such as Next Space or Focus, can have a key too. Tested in Windows. (CUS-04)
 - Gestures: hold the right button on a page and move left, right, up or down for Back, Forward, New tab and Close the tab, or for what you choose. They are off until you turn them on. The wheel over the tabs and a double click on a tab can be set there too. (CUS-04)
 - Side panel: bookmarks, the reading list, history, downloads and notes stand beside the page, on the left or on the right. Open it with **Side panel** in the main menu, with Ctrl+B or with Ctrl+H, pull its edge to make it wider, and find it again after a restart. Tested in Windows. (CUS-05)
 - Split view: up to four pages side by side, one above the other or as a grid. Drag a tab onto a page or onto another tab, use the menu of a tab, or press **Open beside this page** in Peek. The lines between the pages can be pulled, and the tools of a page come when the pointer reaches its top. Tested in Windows. (FOC-04, SPC-13)
 
 ### Fixed
 
+- The button beside the name of the Space hides the tabs in one smooth movement. The tabs vanished for a moment and came back while they slid away, and the page jumped to its new place. Now page, tabs, bar and address glide together, both ways. (DSN-03, LAY-02)
+- In compact mode with the tabs on the left, the address lay over that button when the tabs and the bar were both in view. (LAY-02)
 - The side panel’s button had no picture. (CUS-05)
 - In a Windows contrast theme an open button in the toolbar, such as the main menu, was a black square without its icon. (DSN-01)
 - The main menu and the tooltips named the old key after a shortcut was changed, until a new window was opened. (CUS-04)

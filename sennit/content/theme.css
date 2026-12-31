@@ -1572,6 +1572,25 @@ tab-split-view-wrapper[hidden] {
   }
 }
 
+/* The page glides beside the tabs and the bar, and under them (window.js, glide). */
+:root[sennit][sennit-gliding] {
+  --bar-move: none !important;
+
+  body > #browser > #sidebar-container {
+    position: relative;
+    z-index: 5;
+  }
+
+  body > #navigator-toolbox {
+    position: relative;
+    z-index: 6;
+  }
+
+  #urlbar {
+    opacity: 1 !important; /* It leaves together with its bar. */
+  }
+}
+
 :root[sennit][sennit-hide-tabs]:is([sennit-edge="left"], [sennit-edge="right"]) {
   body > #browser > #sidebar-container {
     position: absolute;
@@ -1894,6 +1913,15 @@ tab-split-view-wrapper[hidden] {
 
   &[sennit-show-bar] body > #navigator-toolbox {
     box-shadow: var(--sennit-shadow-raised);
+  }
+
+  /* With the tabs in view too, the bar ends beside them. Its address lies above everything and would cover their top. */
+  &[sennit-hide-tabs][sennit-show-tabs][sennit-show-bar][sennit-edge="left"] body > #navigator-toolbox {
+    inset-inline-start: var(--sennit-side);
+  }
+
+  &[sennit-hide-tabs][sennit-show-tabs][sennit-show-bar][sennit-edge="right"] body > #navigator-toolbox {
+    inset-inline-end: var(--sennit-side);
   }
 }
 

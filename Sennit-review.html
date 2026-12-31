@@ -1001,7 +1001,7 @@ python3 checks/review.py
 <td>CUS-01</td>
 <td><a href="#layouts">Edit Layout for toolbars and controls</a></td>
 <td>Protected security controls cannot be removed or covered</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>CUS-02</td>
@@ -1019,7 +1019,7 @@ python3 checks/review.py
 <td>CUS-04</td>
 <td><a href="#customization">Shortcuts, mouse actions and gestures</a></td>
 <td>Conflicts are shown and each action can be reset</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>CUS-05</td>
@@ -1942,6 +1942,12 @@ python3 checks/review.py
 <td>Panel slides in. The page resizes once.</td>
 <td>transform</td>
 <td>moderate, out</td>
+</tr>
+<tr>
+<td>Tabs or top bar are hidden for good, or come back for good, by a click</td>
+<td>Page, tabs, bar and address have their new places at once and glide there together. The page has its new size once.</td>
+<td>transform</td>
+<td>hiding: base, out. Coming back: moderate, out</td>
 </tr>
 <tr>
 <td>Tab position or address place changes</td>

@@ -131,6 +131,8 @@ var gSennit = {
     }
     this.applied = key;
     const { hideTabs, hideBar, edge, column } = this.now ?? {};
+    const stays = edge == now.edge && column == now.column;
+    const glide = changed && stays && (hideTabs != now.hideTabs || hideBar != now.hideBar) && this.glide(now.hideTabs || now.hideBar ? "base" : "moderate");
     this.now = now;
     this.address.close();
     this.spaces?.leavePops?.(); // They stand beside buttons that go to another place now.
@@ -174,9 +176,11 @@ var gSennit = {
     }
     if (changed) {
       this.layEssentials();
-      if (edge != now.edge || column != now.column || hideTabs != now.hideTabs || hideBar != now.hideBar) {
+      if (glide) {
+        glide();
+      } else if (!stays || hideTabs != now.hideTabs || hideBar != now.hideBar) {
         this.fade(document.getElementById("navigator-toolbox"));
-        this.fade(now.side && document.getElementById("sidebar-container"));
+        this.fade(now.side && !now.hideTabs && document.getElementById("sidebar-container")); // One that goes away does not come first.
       }
     }
     if (changed && !now.focus && !hideTabs && !hideBar && BrowserWindowTracker.getTopWindow() == window) {
@@ -470,6 +474,48 @@ var gSennit = {
 
   fade(element) {
     return this.animate(element, [{ opacity: 0 }, { opacity: 1 }], "fast", "fade");
+  },
+
+  /**
+   * The tabs or the bar make room for the page after a click, or take it back. Everything has its new place at once and
+   * glides there from the old one, together.
+   *
+   * @returns {Function|null} starts it, once the new places are set
+   */
+  glide(duration) {
+    if (!this.byMouse || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return null;
+    }
+    const parts = ["sidebar-container", "TabsToolbar", "nav-bar", "tabbrowser-tabbox"].map(id => document.getElementById(id)).filter(part => part.checkVisibility());
+    const place = part => part.getBoundingClientRect();
+    const from = parts.map(place);
+    this.gliding?.forEach(one => one.cancel()); // A second click in the middle of the way
+    this.root.toggleAttribute("sennit-gliding", true); // Their own transitions wait.
+    return () => {
+      const to = parts.map(place);
+      const ends = parts.map(part => getComputedStyle(part).transform.replace("none", ""));
+      const moves = parts.map((part, i) => {
+        const [x, y] = [from[i].left - to[i].left, from[i].top - to[i].top];
+        const isLeaving = !i && this.now.hideTabs; // The tabs go straight out, although their place out of sight begins lower.
+        const end = `${isLeaving ? `translate(0, ${y}px) ` : ""}${ends[i]}`;
+        return (x || y) && this.animate(part, [{ transform: `translate(${x}px, ${y}px) ${ends[i]}` }, { transform: end || "none" }], duration, "out");
+      });
+      // Firefox draws the address in a layer of its own, so it does not move with its bar and has to go the same way.
+      const bar = document.getElementById("nav-bar");
+      const at = parts.indexOf(bar);
+      const field = document.getElementById("urlbar");
+      if (moves[at] && field.matches(":popover-open")) {
+        const [x, y] = [from[at].left - to[at].left, from[at].top - to[at].top];
+        const { m41, m42 } = new DOMMatrix(ends[at]).multiply(new DOMMatrix(getComputedStyle(bar.closest("#navigator-toolbox")).transform));
+        moves.push(this.animate(field, [{ transform: `translate(${m41 + x}px, ${m42 + y}px)` }, { transform: `translate(${m41}px, ${m42}px)` }], duration, "out"));
+      }
+      const now = (this.gliding = moves.filter(Boolean));
+      Promise.allSettled(now.map(one => one.finished)).then(() => {
+        if (this.gliding == now) {
+          this.root.removeAttribute("sennit-gliding");
+        }
+      });
+    };
   },
 
   /** What opens at a click grows from that place. After a key it only fades. */
