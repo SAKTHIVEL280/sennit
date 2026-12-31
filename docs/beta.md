@@ -49,6 +49,8 @@ ENG-02 is In test with a question for the owner: texts that say something true a
 
 **`v0.1.0-alpha.7`, 1 January 2027.** A double click counted as two in several lists (see the changelog). Firefox for Linux passed 187 of 187 on commit `c4ed105`. In the installed Windows build 20261231212656 of that commit, the 34 tests of the changed parts and of the features around them passed. The other tests were not repeated there after `v0.1.0-alpha.6`.
 
+**All tests on `v0.1.0-alpha.8`, 1 January 2027.** The rest of Sennit's own scripts and patches was read for faults, and the changelog lists what that found. On commit `b391fa0` Firefox for Linux passed 189 of 189, and 100 new random orders passed. The installed Windows build 20261231221657 of that commit passed 186 of 186. The installer of the release, build 20261231232522, was made again from the same commit after the tag, so that About names the version. Six of the tests were repeated on it and passed.
+
 **Checks that reach into a later milestone.** Accept the feature on what exists, then run the remaining part when its other half arrives.
 
 | Feature | Accepted first on | Finished in |
