@@ -49,7 +49,7 @@
       const before = data.spaces.map(space => [space.id, space.theme]);
       for (const space of data.spaces) {
         if (ids.includes(space.id)) {
-          space.theme = { ...theme };
+          space.theme = Object.fromEntries(Object.entries(theme).filter(([, value]) => value !== undefined));
         }
       }
       return now => {
@@ -178,6 +178,13 @@
     const [, legend, values] = Layout.MENU.find(entry => entry[0] == name);
     return pictures(name, legend, pairs(values).map(([value, text]) => [value, text, null, inside[value] ?? inside]), Layout.get()[name], value => setLayout({ [name]: value }));
   };
+  /** Only letters that this computer has */
+  const lettering = () => {
+    const has = new Set(Cc["@mozilla.org/gfx/fontenumerator;1"].createInstance(Ci.nsIFontEnumerator).EnumerateAllFonts());
+    const now = Layout.get().font;
+    const options = pairs(Layout.FONTS).filter(([id, [name]]) => !id || has.has(name) || id == now);
+    return options.length > 1 && pictures("font", "Letters", options.map(([id, [name]]) => [id, name, null, ["Ag"], `font-family: ${Layout.familyOf(id) || '"Hanken Grotesk", sans-serif'}`]), now, font => setLayout({ font }), "For everything Sennit draws. Websites keep their own.");
+  };
   const group = (...rows) => h("div", { class: "group" }, ...rows);
   const atSide = () => ["left", "right"].includes(Layout.get().edge);
 
@@ -223,7 +230,7 @@
           button("reset-theme", "Reset colors", () => act(setTheme([space.id], theme.look ? { look: theme.look } : {})))
         ),
         h("h3", {}, "The whole window"),
-        group(drawnOne("corners", [""]), drawnOne("spacing", { comfortable: ["", "", ""], dense: ["", "", "", ""], touch: ["", ""] }), one("motion", "Full moves even when Windows shows no animations. Less leaves only short fades, also on websites that offer it.")),
+        group(drawnOne("corners", [""]), drawnOne("spacing", { comfortable: ["", "", ""], dense: ["", "", "", ""], touch: ["", ""] }), lettering(), one("motion", "Full moves even when Windows shows no animations. Less leaves only short fades, also on websites that offer it.")),
       ];
     },
 

@@ -20,6 +20,7 @@
   const { Containers } = ChromeUtils.importESModule("resource:///modules/sennit/Containers.sys.mjs");
 
   const { h, icon, tile } = gSennit;
+  const { HomePictures } = ChromeUtils.importESModule("resource:///modules/sennit/HomePictures.sys.mjs");
   const { redraw, spaceLook } = gSennit.controls;
   const byId = id => document.getElementById(id);
   const grounds = {}; // What colors are mixed into, by light and dark
@@ -534,13 +535,34 @@
       const ground = grounds[dark];
       const colors = theme.colors?.length ? theme.colors : [gSennit.token(`mark-${color}`)];
       const ink = theme.pattern ? (theme.ink ?? 9) / 100 : 0;
-      const mixed = palette(ground.base, colors.map(rgb), (theme.strength ?? 16) / 100, ink, ground);
+      const wall = theme.picture ? { low: rgb(theme.low), high: rgb(theme.high), show: (theme.show ?? 30) / 100 } : null;
+      const mixed = palette(ground.base, colors.map(rgb), (theme.strength ?? 16) / 100, ink, ground, wall);
       const layers = [ink && [pattern(theme.pattern, mixed.text, ink), "auto"], mixed.ends.length > 1 && [blend(mixed.ends, theme), "100vw 100vh"]].filter(Boolean);
+      const image = list => list.map(([one]) => one).join() || "none";
+      const size = list => list.map(([, one]) => one).join() || "auto";
+      const plain = { image: image(layers), size: size(layers) }; // For pages, which may not read files
       const values = {
         ...Object.fromEntries(Object.entries(mixed.tokens).map(([name, value]) => [`--sennit-color-${name}`, value])),
-        "--sennit-ground-image": layers.map(([image]) => image).join() || "none",
-        "--sennit-ground-size": layers.map(([, size]) => size).join() || "auto",
+        "--sennit-ground-image": plain.image,
+        "--sennit-ground-size": plain.size,
       };
+      if (mixed.show) {
+        // The picture fills the window from its middle, under a veil of the ground. The size is in full, because a part that
+        // moves counts from itself, and each part names the edge it stands at (spaces.css).
+        const { wide } = theme;
+        const [w, h] = [`max(100vw, ${100 * wide}vh)`, `max(100vh, ${100 / wide}vw)`];
+        const over = [ink && layers[0], [blend(mixed.ends.length > 1 ? mixed.ends : [mixed.ends[0], mixed.ends[0]], theme, 1 - mixed.show), "100vw 100vh"]].filter(Boolean);
+        const all = [...over, [`url("${PathUtils.toFileURI(HomePictures.path(theme.picture))}")`, `${w} ${h}`]];
+        const place = (x, y) => [...over.map(() => `${x} 0px ${y} 0px`), `${x} calc((100vw - ${w}) / 2) ${y} calc((100vh - ${h}) / 2)`].join();
+        Object.assign(values, {
+          "--sennit-ground-image": image(all),
+          "--sennit-ground-size": size(all),
+          "--sennit-ground-place": place("left", "top"),
+          "--sennit-ground-place-right": place("right", "top"),
+          "--sennit-ground-place-bottom": place("left", "bottom"),
+        });
+      }
+      this.painted?.forEach(name => name in values || root.style.removeProperty(name));
       Object.entries(values).forEach(([name, value]) => root.style.setProperty(name, value));
       this.painted = Object.keys(values);
       gSennit.weaker = mixed.weaker;
@@ -550,7 +572,7 @@
       gSennit.layEssentials();
       const seen = Spaces.all.every(s => mixed.all.every(f => ratio(rgb(gSennit.token(`mark-${s.color}`)), f) >= 3));
       root.toggleAttribute("sennit-plain-marks", !seen);
-      this.pageColors = [mixed.tokens, dark, { image: values["--sennit-ground-image"], size: values["--sennit-ground-size"] }];
+      this.pageColors = [mixed.tokens, dark, plain];
       if (window == Services.focus.activeWindow || !Services.focus.activeWindow) {
         Pages.paint(...this.pageColors);
       }

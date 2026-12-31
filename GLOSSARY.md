@@ -132,7 +132,7 @@ The position, visibility and spacing of browser controls.
 _Avoid_: Theme
 
 **Theme**:
-Colors, type and wallpaper.
+Colors, letters and the picture behind the window.
 _Avoid_: Layout, skin
 
 **Blend**:
@@ -140,7 +140,7 @@ Two or three colors a person mixes into each other for a Space or for Home.
 _Avoid_: Gradient (in the interface)
 
 **Space theme**:
-The colors, strength, pattern and light or dark choice of one Space. It colors the tab strip, and Home if the person wants.
+The colors, strength, pattern, picture and light or dark choice of one Space. It colors the tab strip, and Home if the person wants.
 _Avoid_: Space skin, workspace color
 
 **Compact mode**:

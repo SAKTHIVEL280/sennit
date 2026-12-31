@@ -6,6 +6,18 @@
 
 const PREF = "sennit.layout";
 
+/** The letters of everything Sennit draws. Each comes with Windows, and design/tokens.css corrects how high it stands. */
+const FONTS = {
+  "": ["Sennit"],
+  verdana: ["Verdana"],
+  calibri: ["Calibri"],
+  trebuchet: ["Trebuchet MS"],
+  comic: ["Comic Sans MS"],
+  bahnschrift: ["Bahnschrift"],
+  georgia: ["Georgia", "serif"],
+  cascadia: ["Cascadia Mono", "monospace"],
+};
+
 /** Every choice, with its possible values. The first value is what a new profile gets. */
 const CHOICES = {
   edge: ["top", "bottom", "left", "right"],
@@ -20,6 +32,7 @@ const CHOICES = {
   names: [false, true],
   close: ["pointer", "always"],
   motion: ["windows", "full", "less"],
+  font: Object.keys(FONTS),
 };
 
 /** Width of the tab column in pixels. The limits are the owner's, see docs/layouts.md. */
@@ -30,6 +43,7 @@ let undoStack = [];
 
 export const Layout = {
   CHOICES,
+  FONTS,
   WIDTH,
 
   DEFAULTS: Object.freeze({
@@ -63,6 +77,12 @@ export const Layout = {
       layout.width = this.clampWidth(saved.width);
     }
     return layout;
+  },
+
+  /** The families of a choice as CSS, or an empty text for Sennit's own. */
+  familyOf(font) {
+    const [name, kind = "sans-serif"] = FONTS[font];
+    return font && `"Sennit ${name}", "${name}", ${kind}`;
   },
 
   clampWidth(width) {
@@ -144,6 +164,7 @@ export const Layout = {
       width: layout.width,
       spacing: layout.spacing,
       corners: layout.corners,
+      font: layout.font,
       essentials: layout.essentials,
       names: layout.names,
       close: layout.close,

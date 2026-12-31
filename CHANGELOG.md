@@ -6,6 +6,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- A picture of your own can lie behind the window, for each Space: **Sennit Settings → Look → Picture behind the window**. The color of the Space lies over it, and Sennit shows less of the picture where words would be hard to read. It never leaves the computer. Tested with Firefox for Linux, not in Windows yet. (CUS-03)
+- Letters: everything Sennit draws can be set in one of seven other typefaces of Windows. Tested with Firefox for Linux, not in Windows yet. (CUS-03)
 - The buttons of the bar can be arranged in a list in **Sennit Settings → Address**: move them, put them behind the », take them out or add others, with the mouse, the keyboard or a finger. The address and the Extensions button always stay. Tested in Windows. (CUS-01)
 - Every shortcut can be changed in **Sennit Settings → Keys**. If the keys are taken, the line says by what and asks first. Each one can be reset, and Sennit’s own commands, such as Next Space or Focus, can have a key too. Tested in Windows. (CUS-04)
 - Gestures: hold the right button on a page and move left, right, up or down for Back, Forward, New tab and Close the tab, or for what you choose. They are off until you turn them on. The wheel over the tabs and a double click on a tab can be set there too. (CUS-04)
@@ -14,7 +16,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
-- The button beside the name of the Space hides the tabs in one smooth movement. The tabs vanished for a moment and came back while they slid away, and the page jumped to its new place. Now page, tabs, bar and address glide together, both ways. (DSN-03, LAY-02)
+- **Choose a picture** did not answer the pointer or a press as other buttons do. (DSN-01)
+- The button beside the name of the Space hides the tabs in one smooth movement. The tabs vanished for a moment and came back while they slid away, and the page jumped to its new place. Now page, tabs, bar and address glide together, both ways, and the row of Spaces below stays still. Tested in Windows. (DSN-03, LAY-02)
 - In compact mode with the tabs on the left, the address lay over that button when the tabs and the bar were both in view. (LAY-02)
 - The side panel’s button had no picture. (CUS-05)
 - In a Windows contrast theme an open button in the toolbar, such as the main menu, was a black square without its icon. (DSN-01)

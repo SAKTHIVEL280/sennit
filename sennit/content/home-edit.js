@@ -8,11 +8,11 @@
 "use strict";
 
 {
-  const { HomePictures } = ChromeUtils.importESModule("resource:///modules/sennit/HomePictures.sys.mjs");
   const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs");
+  const { Layout } = ChromeUtils.importESModule("resource:///modules/sennit/Layout.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { h, icon, spaces } = gSennit;
-  const { button, choice, colorControls, drops, homeDesign, pairs, patterns, pictures, redraw, slider, swatches, tick } = gSennit.controls;
+  const { button, choice, colorControls, drops, homeDesign, pairs, patterns, pictureButton, pictures, redraw, slider, swatches, tick } = gSennit.controls;
   const { CARDS, FRAMES, WIDE } = HomeRules;
 
   const framed = pairs(FRAMES).map(([id, name]) => [id, name, null, [""]]);
@@ -592,6 +592,7 @@
       const one = (key, legend, options) => choice(key, legend, options, look[key], value => set({ [key]: value }));
       const drawn = (key, legend, options) => pictures(key, legend, options, look[key], value => set({ [key]: value }));
       const frames = new Set(cards.map(c => c.frame));
+      const { font } = Layout.get();
       const all = Object.keys(CARDS).filter(kind => gSennit.cards[kind]);
       const reset = () =>
         this.alter(saved => {
@@ -606,7 +607,13 @@
         ...(look.mode == "picture" ? this.pictureControls(set) : []),
         ...(look.mode == "own" ? [patterns(look.pattern, pattern => set({ pattern }))] : []),
         ...(look.mode == "own" && look.pattern ? [one("ink", "Pattern shows", [[5, "Faint"], [9, "Clear"], [16, "Strong"]])] : []),
-        drawn("face", "Lettering of large text", [["", "Hanken"], ["ui", "Segoe UI"], ["serif", "Serif"], ["mono", "Typewriter"]].map(([id, name]) => [id, name, null, ["Ag"]])),
+        pictures(
+          "face",
+          "Lettering of large text",
+          [["", font ? Layout.FONTS[font][0] : "Hanken"], !font && ["ui", "Segoe UI"], ["serif", "Serif"], ["mono", "Typewriter"]].filter(Boolean).map(([id, name]) => [id, name, null, ["Ag"]]),
+          font && look.face == "ui" ? "" : look.face, // Then both are the letters chosen for the window.
+          face => set({ face })
+        ),
         one("scale", "Size of large text", [[1, "Normal"], [1.25, "Large"], [1.5, "Extra large"]]),
         ...(look.design == "joined" ? [] : [drawn("gap", "Space between cards", [["little", "Little"], ["", "Normal"], ["much", "Much"]].map(([id, name]) => [id, name, null, ["", "", "", ""]]))]),
         drawn("width", "Width", [["", "Whole page", null, [""]], ["narrow", "Centered column", null, [""]]]),
@@ -635,50 +642,8 @@
     },
 
     pictureControls(set) {
-      // Firefox would name the window “File Upload”.
-      const ask = async event => {
-        event.preventDefault();
-        const { target } = event;
-        const path = await gSennit.library.pickFile("Choose a picture", "Pictures", "*.png; *.jpg; *.jpeg; *.webp; *.avif; *.gif");
-        path && choosePicture({ target: { files: [await File.createFromFileName(path)] } });
-        target.focus();
-      };
-      const choosePicture = async event => {
-        const [file] = event.target.files;
-        const name = file && (await this.savePicture(file));
-        if (name) {
-          set({ picture: name });
-        } else if (file) {
-          gSennit.say("This file is not a picture Sennit can show");
-        }
-      };
-      return [
-        h(
-          "div",
-          {},
-          h(
-            "label",
-            { class: "sennit-button file" },
-            "Choose a picture",
-            h("input", { type: "file", accept: "image/png,image/jpeg,image/webp,image/avif,image/gif", "data-key": "picture", onchange: choosePicture, onclick: ask })
-          ),
-          h("p", { class: "small muted" }, "It stays on this computer. Cards get a solid background, so they stay readable.")
-        ),
-      ];
-    },
-
-    /** Copies a picture into Sennit's own folder. Returns its new name, or an empty text for a file that is no picture. */
-    async savePicture(file) {
-      const [, type] = /^image\/(png|jpeg|webp|avif|gif)$/.exec(file.type) ?? [];
-      try {
-        (await createImageBitmap(file)).close();
-      } catch {
-        return "";
-      }
-      if (!type) {
-        return "";
-      }
-      return HomePictures.save(new Uint8Array(await file.arrayBuffer()), type);
+      const act = ({ picture }) => set({ picture });
+      return [h("div", {}, pictureButton("picture", "Choose a picture", act), h("p", { class: "small muted" }, "It stays on this computer. Cards get a solid background, so they stay readable."))];
     },
   });
 }

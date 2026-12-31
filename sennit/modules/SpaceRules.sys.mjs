@@ -23,11 +23,19 @@ const nothing = () => {};
 const anchorsOf = (data, { space, container }) =>
   space ? data.spaces.find(s => s.id == space)?.pins : (data.essentials[container] ??= []);
 
+/** A picture without its darkest and lightest values is not drawn, because nobody knows whether words on it can be read. */
+const cleanWall = (saved, picture) => {
+  const isCode = value => typeof value == "string" && /^#[0-9a-f]{6}$/.test(value);
+  const { low, high, wide, show } = saved ?? {};
+  const isKnown = picture && isCode(low) && isCode(high) && wide >= 0.05 && wide <= 20;
+  return isKnown ? { picture, low, high, wide, show: [15, 30, 60].includes(show) ? show : 30 } : {};
+};
+
 /** Only what the person chose. An empty theme is the soft color of the icon. */
 const cleanTheme = saved => {
-  const { colors, strength, shape, angle, pattern, ink } = HomeRules.cleanLook(saved);
+  const { colors, strength, shape, angle, pattern, ink, picture } = HomeRules.cleanLook(saved);
   const look = ["light", "dark"].includes(saved?.look) ? saved.look : "";
-  const clean = { colors, strength, shape, angle, pattern, ink, look };
+  const clean = { colors, strength, shape, angle, pattern, ink, look, ...cleanWall(saved, picture) };
   const given = name => isObject(saved) && (name == "colors" ? Array.isArray(saved.colors) && saved.colors.join() == colors.join() : saved[name] === clean[name]);
   return Object.fromEntries(Object.entries(clean).filter(([name]) => given(name)));
 };

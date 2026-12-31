@@ -14,6 +14,8 @@ const PARTS = ["browser/content/sidebar/", "global/content/print.html", "global/
 let started = false;
 let painted = null;
 let wanted = "";
+let colors = "";
+let font = "";
 let timer = 0;
 
 const service = Cc["@mozilla.org/content/style-sheet-service;1"].getService(Ci.nsIStyleSheetService);
@@ -47,11 +49,21 @@ export const Pages = {
     if (ground) {
       values.push(`--sennit-ground-image: ${ground.image} !important;`, `--sennit-ground-size: ${ground.size} !important;`);
     }
-    const text = values.length ? `@media (prefers-color-scheme: ${dark ? "dark" : "light"}) and (not (forced-colors)) { :root { ${values.join(" ")} } }` : "";
-    if (text == wanted) {
+    colors = values.length ? `@media (prefers-color-scheme: ${dark ? "dark" : "light"}) and (not (forced-colors)) { :root { ${values.join(" ")} } }` : "";
+    this.renew();
+  },
+
+  /** @param {string} family CSS for the letters a person chose, or an empty text for Sennit's own */
+  setFont(family) {
+    font = family && `:root { --sennit-font-ui: ${family} !important; --sennit-font-display: ${family} !important; }`;
+    this.renew();
+  },
+
+  renew() {
+    if (font + colors == wanted) {
       return;
     }
-    wanted = text;
+    wanted = font + colors;
     clearTimeout(timer);
     timer = setTimeout(() => {
       const before = painted;

@@ -102,6 +102,29 @@
     }
   }
 
+  .file {
+    position: relative;
+
+    > input {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+    }
+
+    &:focus-within {
+      outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
+      outline-offset: 2px;
+    }
+
+    + p {
+      margin-block-start: 6px;
+    }
+  }
+
+  fieldset > .sennit-row + p {
+    margin-block-start: 6px;
+  }
+
   /* A choice between things that look different: a small picture of each, with its name below. What it changes has the
      color of the Space in every picture. */
   .pictures {
@@ -362,7 +385,7 @@
       display: none;
     }
 
-    [data-picture^="face-"] {
+    :is([data-picture^="face-"], [data-picture^="font-"]) {
       place-items: center;
       padding: 0;
       color: var(--sennit-color-text);
@@ -1113,7 +1136,7 @@
     outline-offset: -2px;
   }
 
-  .sennit-settings .sennit-button:hover:enabled {
+  .sennit-settings .sennit-button:hover:is(:enabled, .file) {
     background: ButtonFace; /* Firefox's settings page has its own pair here, and only one half of it would hold. */
     color: ButtonText;
   }

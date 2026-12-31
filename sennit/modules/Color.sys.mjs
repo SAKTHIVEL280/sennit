@@ -8,7 +8,7 @@ const DARK = [25, 33, 31];
 const WHITE = [255, 255, 255];
 
 export const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
-export const css = color => `rgb(${color.map(Math.round).join(" ")})`;
+export const css = (color, part = 1) => `rgb(${color.map(Math.round).join(" ")}${part < 1 ? ` / ${part.toFixed(2)}` : ""})`;
 export const mix = (a, b, part) => a.map((v, i) => v + (b[i] - v) * part);
 
 const light = color => {
@@ -22,24 +22,35 @@ export const ratio = (a, b) => {
   return (high + 0.05) / (low + 0.05);
 };
 
+const SOFT = 0.16; // The strength a color starts with
+
 /**
  * Text has to stay readable at every point of a blend, with a pattern and a pointed-at row on top.
  * If it would not, the strength goes down until it is.
+ *
+ * A picture lies under a veil of the ground. Its `low` and `high` hold the least and the most of each color in it, so
+ * what is true for both is true for every point of it. A strong color gives way first, and then the picture shows less.
  */
-export function tint(base, colors, strength, ink = 0) {
-  for (let s = strength; ; s = Math.max(0, s - 0.02)) {
+export function tint(base, colors, strength, ink = 0, wall = null) {
+  for (let s = strength, show = wall?.show ?? 0; ; ) {
     const ends = colors.map(c => mix(base, c, s));
-    const all = ends
+    const plain = ends
       .slice(1)
       .flatMap((c, i) => Array.from({ length: 12 }, (_, n) => mix(ends[i], c, n / 12)))
       .concat([ends.at(-1)]);
+    const all = show ? plain.flatMap(f => [f, mix(f, wall.low, show), mix(f, wall.high, show)]) : plain;
     const worst = (color, behind) => Math.min(...behind.map(f => ratio(color, f)));
     const text = worst(DARK, all) >= worst(WHITE, all) ? DARK : WHITE;
     const over = all.map(f => mix(f, text, 0.09 + ink));
-    if (worst(text, over) < 5 && s) {
+    if (worst(text, over) < 5 && (s || show)) {
+      if (show && s <= SOFT) {
+        show = show > 0.02 ? show - 0.02 : 0;
+      } else {
+        s = Math.max(0, s - 0.02);
+      }
       continue;
     }
-    const frame = all[Math.floor(all.length / 2)];
+    const frame = plain[Math.floor(plain.length / 2)];
     const fade = least => {
       let part = 0.45;
       while (part > 0 && worst(mix(text, frame, part), over) < least) {
@@ -49,6 +60,7 @@ export function tint(base, colors, strength, ink = 0) {
     };
     return {
       strength: s,
+      show,
       ends,
       all,
       frame,
@@ -128,10 +140,11 @@ function trace(ground, color, most, text) {
  * @param {number} strength 0 to 1
  * @param {number} ink how much a pattern shows, 0 to 1
  * @param {object} signs Sennit's colors for danger and warning
+ * @param {?object} wall what is known of a picture behind the window, and how much of it should show, 0 to 1
  * @returns {object} with the values of the color tokens in `tokens`
  */
-export function palette(base, colors, strength, ink, signs) {
-  const mixed = tint(base, colors, strength, ink);
+export function palette(base, colors, strength, ink, signs, wall) {
+  const mixed = tint(base, colors, strength, ink, wall);
   const { frame, text, all } = mixed;
   const surface = raise(frame, text);
   const hover = mix(surface, text, 0.09);
@@ -165,5 +178,5 @@ export function palette(base, colors, strength, ink, signs) {
   const tone = part => `rgb(${text.join(" ")} / ${part})`; // Tones of the text, for what is set into the ground
   const home = { sink: tone(0.07), "sink-hover": tone(0.13), "veil-home": veil(frame, text, 1.08) }; // Tab column and top bar are the same (owner decision).
   const card = text == DARK && light(surface) < light(frame) ? WHITE : surface; // Home is a little darker than an almost white ground.
-  return { ...mixed, tokens: { ...Object.fromEntries(Object.entries(tokens).map(([name, color]) => [name, css(color)])), ...home, "surface-home": css(card) }, surface, weaker: mixed.strength < strength - 0.005 };
+  return { ...mixed, tokens: { ...Object.fromEntries(Object.entries(tokens).map(([name, color]) => [name, css(color)])), ...home, "surface-home": css(card) }, surface, weaker: mixed.strength < strength - 0.005 || mixed.show < (wall?.show ?? 0) - 0.005 };
 }

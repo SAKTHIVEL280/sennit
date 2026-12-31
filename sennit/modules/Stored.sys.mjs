@@ -17,7 +17,7 @@ const FILES = [
   [/^library-fresh\.sqlite/, "A copy that is being made"],
   [/^library-.*damaged-\d+\.sqlite$/, "A damaged library that was replaced", true],
   [/^home-[\w-]+\.\w+\.part$/, "A picture that is being saved"],
-  [/^home-[\w-]+\.\w+$/, "A picture behind Home"],
+  [/^home-[\w-]+\.\w+$/, "A picture behind Home or the window"],
   [/^spaces\.json$/, "Your Spaces, pins and Essentials"],
   [/^spaces\.json\.backup$/, "The Spaces as they were one save before"],
   [/^spaces\.json(-\d+)?\.corrupt$/, "A damaged file of Spaces that was replaced", true],

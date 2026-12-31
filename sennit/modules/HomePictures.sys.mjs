@@ -3,11 +3,12 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /**
- * The pictures behind Home, copied to <profile>/sennit/home-<id>.<type>. The look of a Home names its file.
+ * The pictures behind Home and behind the window, copied to <profile>/sennit/home-<id>.<type>. The look of a Home and the
+ * theme of a Space name their file.
  *
  *   const name = await HomePictures.save(bytes, "png");
  *   HomePictures.path(name);
- *   HomePictures.dropOld();    // deletes those that no Home shows
+ *   HomePictures.dropOld();    // deletes those that nothing shows
  *
  * While Sennit runs, an Undo in any window can bring a picture back, also with a deleted Space. Undo ends with
  * Sennit, so old pictures are deleted once, after the start.
@@ -23,7 +24,7 @@ async function drop() {
   if (paths.some(path => /\.(corrupt|kept)/.test(PathUtils.filename(path)))) {
     return; // A damaged file of Spaces was set aside, and its Homes may still be wanted.
   }
-  const used = [Spaces.data.home, ...Spaces.all.map(space => space.home)].map(home => home?.look.picture);
+  const used = [...[Spaces.data.home, ...Spaces.all.map(space => space.home)].map(home => home?.look.picture), ...Spaces.all.map(space => space.theme.picture)];
   for (const path of paths) {
     const name = PathUtils.filename(path);
     if (/^home-[\w-]+\.\w+(\.part)?$/.test(name) && !used.includes(name)) {

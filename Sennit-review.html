@@ -1013,7 +1013,7 @@ python3 checks/review.py
 <td>CUS-03</td>
 <td>Themes, fonts, colors and wallpaper</td>
 <td>Contrast stays readable and contrast themes win</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 <tr>
 <td>CUS-04</td>
@@ -3317,11 +3317,11 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <tbody>
 <tr>
 <td>Space</td>
-<td>Name, icon, logins, up to three theme colors with direction and strength, pattern, light or dark</td>
+<td>Name, icon, logins, up to three theme colors with direction and strength, pattern, a picture behind the window, light or dark</td>
 </tr>
 <tr>
 <td>Window</td>
-<td>Tab position, address in the tab column, <a href="#layouts">floating address bar</a>, compact mode and what it hides, spacing, corners, less movement, width of the tab column, Essentials look and names, close button, Home and Pick up here buttons</td>
+<td>Letters, tab position, address in the tab column, <a href="#layouts">floating address bar</a>, compact mode and what it hides, spacing, corners, less movement, width of the tab column, Essentials look and names, close button, Home and Pick up here buttons</td>
 </tr>
 <tr>
 <td>Home</td>
@@ -3432,12 +3432,15 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <li><strong>Strength.</strong> 0 to 100%, starting at a soft 16% for one color and 60% for a blend.</li>
 <li><strong>Always readable.</strong> If a color would make text hard to read, Sennit draws it weaker and says so. Text keeps a contrast of at least 4.5 to 1 and outlines at least 3 to 1, whatever is chosen. On a blend this holds at every point, with the pattern and a pointed-at row on top.</li>
 <li><strong>Pattern.</strong> None, braid, lines, dots, grid, waves, checks or crosses, in three strengths.</li>
+<li><strong>Picture.</strong> A PNG, JPEG, WebP, AVIF or GIF lies behind tabs, bars and Home, in the middle of the window and as large as the window. Sennit copies it into the profile, and one larger than 3840 pixels is kept smaller. The color of the Space lies over it as a veil. How much shows can be faint, clear or strong. Sennit knows the darkest and the lightest values in the picture and lets less of it through when a word on it could be hard to read. First a strong color gives way, then the picture. Settings, Extensions and the other pages of the browser show the color alone, because their safety rules allow no files.</li>
 <li><strong>Light or dark</strong> can follow Windows or be fixed for one Space. Its pages follow it where a website offers both.</li>
 <li><strong>Use in every Space</strong> copies the theme to all of them. <strong>Reset theme</strong> returns to the soft color of the Space’s icon. Both can be undone.</li>
 <li>A Windows contrast theme always wins, and then no Space color is drawn.</li>
 <li>Color is never the only sign of a Space. Its icon and name stay visible.</li>
 <li>Setup asks for the color, and for light or dark, of the first Space.</li>
 </ul>
+<h3>Letters</h3>
+<p>Everything Sennit draws can be set in Verdana, Calibri, Trebuchet MS, Comic Sans MS, Bahnschrift, Georgia or Cascadia Mono instead of its own letters. All of them come with Windows, and one that is missing is not offered. Every one has corrected measures in <code>design/tokens.css</code>, so capitals stay on the line of the icons beside them. Websites keep their own letters, which <strong>Engine Settings</strong> can change. The size of text follows Windows.</p>
 <h2>Choosing where tabs live</h2>
 <p><a href="https://www.reddit.com/r/browsers/comments/1frhank">Vertical-tab users</a> describe the value of readable labels on wide displays. <a href="https://www.reddit.com/r/browsers/comments/1yoik6v/what_is_the_single_most_important_thing_a_browser/">Other users</a> want to keep their page width and dislike controls that disappear. <a href="https://support.mozilla.org/en-US/kb/use-sidebar-access-tools-and-vertical-tabs">Firefox supports switching orientations</a>. <a href="https://docs.zen-browser.app/user-manual/compact-mode">Zen’s compact mode</a> offers another approach to freeing space. These are reasons to prototype several layouts. They do not establish which one should be the default.</p>
 <div><table>
@@ -3767,7 +3770,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 </tr>
 <tr>
 <td>Lettering of large text</td>
-<td>Hanken Grotesk, Segoe UI, a serif or a typewriter face</td>
+<td>Hanken Grotesk, Segoe UI, a serif or a typewriter face. When other <a href="#customization">letters</a> are chosen for the window, they take the place of the first two.</td>
 </tr>
 <tr>
 <td>Size of large text</td>

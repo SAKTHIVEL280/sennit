@@ -1141,25 +1141,6 @@
     }
   }
 
-  .file {
-    position: relative;
-
-    > input {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-    }
-
-    &:focus-within {
-      outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
-      outline-offset: 2px;
-    }
-
-    + p {
-      margin-block-start: 6px;
-    }
-  }
-
   ul {
     display: grid;
     gap: var(--sennit-space-2);

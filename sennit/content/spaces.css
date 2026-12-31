@@ -24,6 +24,7 @@
   background-color: var(--sennit-color-frame);
   background-image: var(--sennit-ground-image, none);
   background-size: var(--sennit-ground-size, auto);
+  background-position: var(--sennit-ground-place, left top);
   background-attachment: fixed;
   color: var(--sennit-color-text);
 }
@@ -43,11 +44,22 @@
 
 /* While a hidden bar slides, its ground moves with it. It starts from the edge the bar comes from. */
 :root[sennit-edge="right"] #sidebar-container {
-  background-position: right top;
+  background-position: var(--sennit-ground-place-right, right top);
 }
 
 :root[sennit-edge="bottom"] #TabsToolbar {
-  background-position: left bottom;
+  background-position: var(--sennit-ground-place-bottom, left bottom);
+}
+
+/* While tabs and bar make room for the page, the ground lies still behind them (window.js, glide). */
+:root[sennit][sennit-gliding] {
+  body {
+    background: var(--sennit-ground-image, none) var(--sennit-ground-place, left top) / var(--sennit-ground-size, auto) var(--sennit-color-frame);
+  }
+
+  .sennit-glides {
+    background: none;
+  }
 }
 
 #sidebar-container,
@@ -2406,6 +2418,7 @@
 
 .sennit-button {
   appearance: none;
+  box-sizing: border-box; /* A label counts its border on top otherwise. */
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2430,12 +2443,13 @@
     opacity: 0.4;
   }
 
-  &:hover:enabled {
+  /* The one for a file is a label around its field, and a label is never enabled. */
+  &:hover:is(:enabled, .file) {
     background: var(--sennit-color-sink-hover);
   }
 
   /* It gives a little under the finger. At once, so there is nothing to animate. */
-  &:active:enabled {
+  &:active:is(:enabled, .file) {
     scale: 0.97;
 
     @media (prefers-reduced-motion: reduce) {

@@ -16,8 +16,8 @@ Use the [layout specification](layouts.md) for the required combinations. Compac
 
 | Part | What can be changed |
 | --- | --- |
-| Space | Name, icon, logins, up to three theme colors with direction and strength, pattern, light or dark |
-| Window | Tab position, address in the tab column, [floating address bar](layouts.md), compact mode and what it hides, spacing, corners, less movement, width of the tab column, Essentials look and names, close button, Home and Pick up here buttons |
+| Space | Name, icon, logins, up to three theme colors with direction and strength, pattern, a picture behind the window, light or dark |
+| Window | Letters, tab position, address in the tab column, [floating address bar](layouts.md), compact mode and what it hides, spacing, corners, less movement, width of the tab column, Essentials look and names, close button, Home and Pick up here buttons |
 | Home | [Background, pattern, lettering, spacing and width](home.md), and every card with its style, size and color |
 | Links | Whether links open in [Peek](product.md), and where Peek appears |
 
@@ -74,11 +74,16 @@ The section **Keys** in Sennit Settings lists every command with its key (CUS-04
 - **Strength.** 0 to 100%, starting at a soft 16% for one color and 60% for a blend.
 - **Always readable.** If a color would make text hard to read, Sennit draws it weaker and says so. Text keeps a contrast of at least 4.5 to 1 and outlines at least 3 to 1, whatever is chosen. On a blend this holds at every point, with the pattern and a pointed-at row on top.
 - **Pattern.** None, braid, lines, dots, grid, waves, checks or crosses, in three strengths.
+- **Picture.** A PNG, JPEG, WebP, AVIF or GIF lies behind tabs, bars and Home, in the middle of the window and as large as the window. Sennit copies it into the profile, and one larger than 3840 pixels is kept smaller. The color of the Space lies over it as a veil. How much shows can be faint, clear or strong. Sennit knows the darkest and the lightest values in the picture and lets less of it through when a word on it could be hard to read. First a strong color gives way, then the picture. Settings, Extensions and the other pages of the browser show the color alone, because their safety rules allow no files.
 - **Light or dark** can follow Windows or be fixed for one Space. Its pages follow it where a website offers both.
 - **Use in every Space** copies the theme to all of them. **Reset theme** returns to the soft color of the Space’s icon. Both can be undone.
 - A Windows contrast theme always wins, and then no Space color is drawn.
 - Color is never the only sign of a Space. Its icon and name stay visible.
 - Setup asks for the color, and for light or dark, of the first Space.
+
+### Letters
+
+Everything Sennit draws can be set in Verdana, Calibri, Trebuchet MS, Comic Sans MS, Bahnschrift, Georgia or Cascadia Mono instead of its own letters. All of them come with Windows, and one that is missing is not offered. Every one has corrected measures in `design/tokens.css`, so capitals stay on the line of the icons beside them. Websites keep their own letters, which **Engine Settings** can change. The size of text follows Windows.
 
 ## Choosing where tabs live
 

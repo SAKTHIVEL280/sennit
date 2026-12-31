@@ -69,7 +69,7 @@ export const placeOf = color => {
 /** The field itself as a CSS image, fading to the ground of the window. */
 export const field = base => {
   const [r, g, b] = base.map(Math.round);
-  return `linear-gradient(to top, rgb(${r} ${g} ${b}), rgb(${r} ${g} ${b} / 0)), linear-gradient(to right, ${FIELD.map(css).join()})`;
+  return `linear-gradient(to top, rgb(${r} ${g} ${b}), rgb(${r} ${g} ${b} / 0)), linear-gradient(to right, ${FIELD.map(color => css(color)).join()})`;
 };
 
 export const PATTERNS = {
@@ -95,11 +95,11 @@ const DRAWN = {
 };
 
 /** The colors one after the other, as a CSS image. One color needs none. */
-export const blend = (colors, { shape = "line", angle = 160 } = {}) => {
+export const blend = (colors, { shape = "line", angle = 160 } = {}, part = 1) => {
   if (colors.length < 2) {
     return "";
   }
-  const list = colors.map(css).join();
+  const list = colors.map(color => css(color, part)).join();
   return shape == "round" ? `radial-gradient(circle at 0 0,${list})` : `linear-gradient(${angle}deg,${list})`;
 };
 

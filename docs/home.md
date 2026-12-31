@@ -71,7 +71,7 @@ The interface says “card” for a widget.
 | Design | Tiles, Open or Joined |
 | Background | Like the window, its own [colors or blend](customization.md), or a picture from this computer. Like the window means its pattern too. With its own background Home is a rounded card, as a page is. |
 | Pattern | None or one of seven, in three strengths |
-| Lettering of large text | Hanken Grotesk, Segoe UI, a serif or a typewriter face |
+| Lettering of large text | Hanken Grotesk, Segoe UI, a serif or a typewriter face. When other [letters](customization.md) are chosen for the window, they take the place of the first two. |
 | Size of large text | Normal, large, extra large |
 | Space between cards | Little, normal, much |
 | Width | Whole page or a centered column |

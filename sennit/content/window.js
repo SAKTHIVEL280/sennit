@@ -35,7 +35,8 @@ var gSennit = {
     Sleep.start();
     window.addEventListener("SSWindowRestored", () => Sleep.wakeRecent(window));
     ChromeUtils.importESModule("resource:///modules/sennit/Accounts.sys.mjs").Accounts.start();
-    ChromeUtils.importESModule("resource:///modules/sennit/Pages.sys.mjs").Pages.start();
+    ({ Pages: this.Pages } = ChromeUtils.importESModule("resource:///modules/sennit/Pages.sys.mjs"));
+    this.Pages.start();
     if (window.toolbar.visible === false || this.root.hasAttribute("taskbartab")) {
       return; // A small window that a website opened keeps Firefox's plain toolbar.
     }
@@ -155,6 +156,12 @@ var gSennit = {
     set("sennit-essentials", now.essentials == "plain" ? "" : now.essentials);
     set("sennit-names", now.names);
     set("sennit-close", now.close == "always" ? "always" : "");
+
+    const family = this.Layout.familyOf(now.font);
+    for (const name of ["ui", "display"]) {
+      family ? this.root.style.setProperty(`--sennit-font-${name}`, family) : this.root.style.removeProperty(`--sennit-font-${name}`);
+    }
+    this.Pages.setFont(family);
 
     document.getElementById("nav-bar").append(this.windowButtons); // In one column the empty bar of the tabs has its own.
 
@@ -498,8 +505,15 @@ var gSennit = {
         const [x, y] = [from[i].left - to[i].left, from[i].top - to[i].top];
         const isLeaving = !i && this.now.hideTabs; // The tabs go straight out, although their place out of sight begins lower.
         const end = `${isLeaving ? `translate(0, ${y}px) ` : ""}${ends[i]}`;
+        part.classList.toggle("sennit-glides", !!(x || y));
         return (x || y) && this.animate(part, [{ transform: `translate(${x}px, ${y}px) ${ends[i]}` }, { transform: end || "none" }], duration, "out");
       });
+      // The tabs can begin lower than before and still end at the bottom. So the row of Spaces there stays at its height.
+      const lower = parts[0].id == "sidebar-container" && from[0].top - to[0].top;
+      const row = this.spaces?.row;
+      if (lower && row?.checkVisibility()) {
+        moves.push(this.animate(row, [{ transform: `translateY(${-lower}px)` }, { transform: `translateY(${this.now.hideTabs ? -lower : 0}px)` }], duration, "out"));
+      }
       // Firefox draws the address in a layer of its own, so it does not move with its bar and has to go the same way.
       const bar = document.getElementById("nav-bar");
       const at = parts.indexOf(bar);
@@ -513,6 +527,7 @@ var gSennit = {
       Promise.allSettled(now.map(one => one.finished)).then(() => {
         if (this.gliding == now) {
           this.root.removeAttribute("sennit-gliding");
+          parts.forEach(part => part.classList.remove("sennit-glides"));
         }
       });
     };

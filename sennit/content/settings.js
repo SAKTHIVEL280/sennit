@@ -13,6 +13,7 @@
   const { blend, PAINTS } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
   const { rgb } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs");
   const { CARDS } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs").HomeRules;
+  const { HomePictures } = ChromeUtils.importESModule("resource:///modules/sennit/HomePictures.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { Layout } = ChromeUtils.importESModule("resource:///modules/sennit/Layout.sys.mjs");
   const { FindControl } = ChromeUtils.importESModule("resource:///modules/sennit/FindControl.sys.mjs");
@@ -141,7 +142,9 @@
     edge: "sidebar, side bar, vertical tabs, horizontal tabs, position",
     compact: "hide tabs, hide sidebar, auto-hide, full screen",
     light: "dark mode, night mode, theme",
-    pattern: "wallpaper, background picture",
+    pattern: "wallpaper, background",
+    wall: "wallpaper, background picture, photo, image",
+    font: "typeface, lettering, text style",
     corners: "rounded, round corners",
     spacing: "density, size",
     motion: "animation, transition, smooth, effects",
@@ -174,6 +177,14 @@
    * The person's own window, small: its tabs, its Home and its Spaces, on the color of the Space. The parts stand where
    * they stand in the window, and a click on one opens its settings (owner decision, 25 December 2026).
    */
+  const wall = {}; // The page may not read files, so the picture behind the window comes to it as a blob.
+  const showWall = async (part, name) => {
+    if (wall.name != name) {
+      URL.revokeObjectURL(wall.url);
+      Object.assign(wall, { name, url: URL.createObjectURL(await File.createFromFileName(HomePictures.path(name))) });
+    }
+    part.style.setProperty("--ground", part.style.getPropertyValue("--ground").replace(/url\("file:[^"]*"\)/, `url("${wall.url}")`));
+  };
   const picture = () => {
     const { edge, address } = Layout.get();
     const { root, spaces } = win().gSennit;
@@ -188,7 +199,7 @@
     const { home: saved } = win().gSennit;
     const cards = (spaces.now.home ?? saved.saved).cards.slice(0, 3).map(card => CARDS[card.kind]?.name);
     const colors = spaces.now.theme.colors?.length ? spaces.now.theme.colors : [PAINTS[spaces.now.color]];
-    return h(
+    const small = h(
       "div",
       { class: "stage", style: `background: ${blend(colors.map(rgb), spaces.now.theme) || colors[0]}` },
       h(
@@ -198,7 +209,7 @@
           "data-edge": edge,
           "data-address": side ? address : "bar",
           "data-design": spaces.now.home?.look.design ?? win().gSennit.home.saved.look.design,
-          style: `--ground: ${ground("image") || "none"}; --ground-size: ${ground("size").replace("100vw 100vh", "100% 100%")}`,
+          style: `--ground: ${ground("image") || "none"}; --ground-size: ${ground("size").replace("100vw 100vh", "100% 100%").replace(/max\(.*$/, "cover")}`,
         },
         part("tabs", "Tabs", ...rows.map(name => h("i", { dir: "auto" }, name))),
         part("address", "Address", h("i", {}, "Search or enter address")),
@@ -207,6 +218,9 @@
       ),
       chips()
     );
+    const { picture: name } = spaces.now.theme;
+    name && showWall(small.firstElementChild, name).catch(console.error);
+    return small;
   };
   const chips = () =>
     h(

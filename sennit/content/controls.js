@@ -11,6 +11,7 @@ var gSennit = window.gSennit ?? {};
 
 {
   const { ICONS } = ChromeUtils.importESModule("resource:///modules/sennit/Icons.sys.mjs");
+  const { HomePictures } = ChromeUtils.importESModule("resource:///modules/sennit/HomePictures.sys.mjs");
   const { PAINTS, BLENDS, PATTERNS, blend, pattern } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
   const { DESIGNS } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs").HomeRules;
   const { rgb, ratio } = ChromeUtils.importESModule("resource:///modules/sennit/Color.sys.mjs");
@@ -307,6 +308,80 @@ var gSennit = window.gSennit ?? {};
   const patterns = (now, act) =>
     pictures("pattern", "Pattern", pairs(PATTERNS).map(([id, name]) => [id, name, null, [""], id && `--pattern: ${pattern(id, [0, 0, 0], 1)}`]), now, act);
 
+  const PICTURES = ["png", "jpeg", "webp", "avif", "gif"];
+  const LARGEST = 3840; // As wide as a 4K screen. More would only fill the memory.
+
+  /**
+   * Copies a picture into Sennit's own folder.
+   *
+   * @param {File} file
+   * @returns {?object} its new name in `picture`, the least and the most of each color in it, which decide how much of it
+   *   can show behind words, and how much wider than high it is. Null for a file that is no picture.
+   */
+  const keepPicture = async file => {
+    const [, type] = /^image\/(\w+)$/.exec(file.type) ?? [];
+    const all = PICTURES.includes(type) && (await createImageBitmap(file).catch(() => null));
+    if (!all) {
+      return null;
+    }
+    const { width, height } = all;
+    const part = Math.min(1, LARGEST / Math.max(width, height));
+    const canvas = new OffscreenCanvas(Math.max(1, Math.round(width * part)), Math.max(1, Math.round(height * part)));
+    const draw = canvas.getContext("2d", { willReadFrequently: true });
+    draw.drawImage(all, 0, 0, canvas.width, canvas.height);
+    all.close();
+    const { data } = draw.getImageData(0, 0, canvas.width, canvas.height);
+    const [low, high] = [[255, 255, 255], [0, 0, 0]];
+    for (let i = 0; i < data.length; i++) {
+      const color = i % 4;
+      if (color < 3) {
+        data[i] < low[color] && (low[color] = data[i]);
+        data[i] > high[color] && (high[color] = data[i]);
+      }
+    }
+    const kept = part < 1 ? await canvas.convertToBlob({ type: "image/webp", quality: 0.92 }) : file;
+    const code = color => `#${color.map(v => v.toString(16).padStart(2, "0")).join("")}`;
+    const picture = await HomePictures.save(new Uint8Array(await kept.arrayBuffer()), part < 1 ? "webp" : type);
+    return { picture, low: code(low), high: code(high), wide: width / height };
+  };
+
+  /** Opens the file window of Windows. Firefox would name its own “File Upload”. */
+  const pictureButton = (key, name, act) => {
+    const { gSennit: ours } = window.gBrowser ? window : window.browsingContext.topChromeWindow;
+    const keep = async file => {
+      const kept = file && (await keepPicture(file));
+      if (kept) {
+        act(kept);
+      } else if (file) {
+        ours.say("This file is not a picture Sennit can show");
+      }
+    };
+    const ask = async event => {
+      event.preventDefault();
+      const { target } = event;
+      const path = await ours.library.pickFile("Choose a picture", "Pictures", "*.png; *.jpg; *.jpeg; *.webp; *.avif; *.gif");
+      path && (await keep(await File.createFromFileName(path)));
+      target.focus();
+    };
+    const input = h("input", { type: "file", accept: PICTURES.map(type => `image/${type}`).join(), "data-key": key, onchange: event => keep(event.target.files[0]), onclick: ask });
+    return h("label", { class: "sennit-button file" }, name, input);
+  };
+
+  /** A picture behind the window */
+  const wall = (look, set) =>
+    h(
+      "fieldset",
+      {},
+      h("legend", {}, "Picture behind the window"),
+      h(
+        "div",
+        { class: "sennit-row" },
+        pictureButton("wall", look.picture ? "Choose another" : "Choose a picture", kept => set({ show: 30, ...(look.show && { show: look.show }), ...kept })),
+        look.picture && button("wall-out", "Take it out", () => set(Object.fromEntries(["picture", "low", "high", "wide", "show"].map(name => [name, undefined]))))
+      ),
+      h("p", { class: "small muted" }, "It stays on this computer, and the color of the Space lies over it.")
+    );
+
   /**
    * The look of a Space: light or dark, colors and pattern. Customize changes a Space with it, and New Space starts one.
    *
@@ -331,6 +406,8 @@ var gSennit = window.gSennit ?? {};
       weaker && h("p", { class: "small muted" }, "Drawn weaker than chosen, so that text stays easy to read."),
       patterns(look.pattern, name => set({ pattern: name })),
       look.pattern && choice("ink", "Pattern shows", [[5, "Faint"], [9, "Clear"], [16, "Strong"]], look.ink, ink => set({ ink })),
+      wall(theme, set),
+      theme.picture && choice("show", "Picture shows", [[15, "Faint"], [30, "Clear"], [60, "Strong"]], theme.show, show => set({ show })),
     ].filter(Boolean);
   };
 
@@ -373,6 +450,6 @@ var gSennit = window.gSennit ?? {};
     tilePicture,
     row,
     button: (text, onclick, more = {}) => h("button", { type: "button", class: "sennit-button", onclick, ...more }, text),
-    controls: { blends, button, choice, colorControls, drops, homeDesign, pairs, patterns, pictures, redraw, slider, spaceLook, swatches, tick },
+    controls: { blends, button, choice, colorControls, drops, homeDesign, keepPicture, pairs, patterns, pictureButton, pictures, redraw, slider, spaceLook, swatches, tick },
   });
 }
