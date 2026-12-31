@@ -76,7 +76,7 @@
       this.task = null;
       this.dropped = {}; // Cards that were taken away keep their style while the questions are open.
       this.heading = h("h1", { tabindex: -1, onkeydown: event => event.key == "Enter" && this.next() });
-      this.body = h("div", { class: "question" });
+      this.body = h("div", { class: "question" }, this.heading);
       this.footer = h("footer");
       this.about = h("p", { class: "muted" });
       this.picture = h("div", { class: "live" }, h("i"));
@@ -110,8 +110,7 @@
       this.watcher.observe(gURLBar);
       this.rise = event => event.newState == "open" && requestAnimationFrame(() => this.stayAbove());
       gURLBar.addEventListener("beforetoggle", this.rise);
-      this.draw();
-      this.heading.focus({ focusVisible: false }); // Tab goes on to the answers.
+      this.go(this.step);
     },
 
     /** What opens last lies on top, and Firefox opens the address field late at a start and again when it changes places. */
@@ -129,6 +128,15 @@
     /** The keyboard belongs to the questions. A shortcut would change the browser behind them. */
     pressed(event) {
       const { key, ctrlKey, altKey, metaKey } = event;
+      if (key == "Tab" && !ctrlKey && !altKey) {
+        // The browser behind is out of reach, so without this the keyboard would stand still at either end.
+        const stops = [...this.element.querySelectorAll("button")];
+        const [here, there] = event.shiftKey ? [stops[0], stops.at(-1)] : [stops.at(-1), stops[0]];
+        if (document.activeElement == here) {
+          event.preventDefault();
+          there.focus();
+        }
+      }
       const isEditing = ctrlKey && !altKey && /^[acvxyz]$|^(Arrow|Home|End|Backspace|Delete)/i.test(key);
       if (key == "Escape" && !this.first) {
         this.end();
@@ -165,22 +173,28 @@
 
     draw() {
       const [title, why, about, ...parts] = QUESTIONS[this.step].call(this);
-      const isLast = this.step == QUESTIONS.length - 1;
       this.heading.textContent = title;
-      redraw(this.body, () => this.body.replaceChildren(this.heading, why && h("p", {}, why), ...parts.filter(Boolean)));
+      // The question itself and the buttons below stay in place, or the keyboard is lost when a list comes late.
+      redraw(this.body, () => {
+        while (this.heading.nextSibling) {
+          this.heading.nextSibling.remove();
+        }
+        this.body.append(...[why && h("p", {}, why), ...parts].filter(Boolean));
+      });
       this.about.textContent = about;
+      this.followFor();
+    },
+
+    go(step) {
+      const isLast = step == QUESTIONS.length - 1;
+      this.step = step;
+      this.draw();
       this.footer.replaceChildren(
         h("button", { class: "sennit-button main" }, isLast ? "Start Sennit" : "Continue"),
         ...(this.step ? [button("back", "Back", () => this.go(this.step - 1))] : []),
         h("span", { class: "muted" }, `${this.step + 1} of ${QUESTIONS.length}`),
         ...(isLast ? [] : [button("skip", this.step ? "Skip the rest" : "Skip setup", () => this.end(), { class: "sennit-button quiet" })])
       );
-      this.followFor();
-    },
-
-    go(step) {
-      this.step = step;
-      this.draw();
       this.body.scrollTop = 0;
       this.heading.focus({ focusVisible: false }); // Tab goes on to the answers.
     },

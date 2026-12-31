@@ -10,6 +10,7 @@ computer: on Linux there is no other network, in Windows a proxy that is not the
 does with its own server stays untested. The result is written to engine/extensions-linux.json or -windows.json."""
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -30,16 +31,16 @@ ALONE = {'network.proxy.type': 1, 'network.proxy.http': '127.0.0.1', 'network.pr
          'extensions.update.enabled': False, 'devtools.toolbox.host': 'bottom'}
 JOB = r'''. \\host.lan\Data\sennit\browser.ps1
 PAGES
-$user = [IO.File]::ReadAllText("$share\extensions\user.js")
+$user = [IO.File]::ReadAllText("$share\RUN\user.js")
 function Set-Honest([string]$Profile) { [IO.File]::WriteAllText("$Profile\user.js", $user) }
-Copy-Item "$share\extensions\*.xpi" $env:TEMP -Force
-foreach ($file in [IO.File]::ReadAllLines("$share\extensions\names.txt")) { foreach ($which in 'sennit', 'firefox') {
+Copy-Item "$share\RUN\*.xpi" $env:TEMP -Force
+foreach ($file in [IO.File]::ReadAllLines("$share\RUN\names.txt")) { foreach ($which in 'sennit', 'firefox') {
     $exe = if ($which -eq 'sennit') { 'C:\Program Files\Sennit\sennit.exe' } else { 'C:\Program Files\Mozilla Firefox\firefox.exe' }
     $folder = "$env:TEMP\extension-test-$(Get-Random)"
     foreach ($step in 'install', 'after') { try {
         $script:socket = $null; Start-Browser $exe $folder | Out-Null
         Send-Command 'Marionette:SetContext' @{ value = 'chrome' } | Out-Null; Send-Command 'WebDriver:SetTimeouts' @{ script = 180000 } | Out-Null
-        $script = [IO.File]::ReadAllText("$share\extensions\$file-$which-$step.js").Replace('TEMP', $env:TEMP.Replace('\', '\\'))
+        $script = [IO.File]::ReadAllText("$share\RUN\$file-$which-$step.js").Replace('TEMP', $env:TEMP.Replace('\', '\\'))
         $answer = Send-Command 'WebDriver:ExecuteAsyncScript' @{ args = @(); script = $script }
         "RESULT $file $which $step $($answer.value)"
         if ($step -eq 'install') { Stop-Browser }
@@ -80,8 +81,10 @@ def on_linux(chosen, pictures):
 
 
 def in_windows(chosen, pictures):
-    folder = SHARED / 'extensions'
-    folder.mkdir(exist_ok=True)
+    sys.path.insert(0, str(here.parent / 'windows'))
+    import browser_tests
+    (SHARED / 'extensions').mkdir(exist_ok=True)
+    folder = browser_tests.fresh()
     for one in chosen:
         (folder / one['file']).write_bytes((FOLDER / one['file']).read_bytes())
         for browser in 'sennit', 'firefox':
@@ -90,12 +93,11 @@ def in_windows(chosen, pictures):
                     one, path=f'TEMP\\{one["file"]}', step=step, browser=browser, pictures=r'\\host.lan\Data\sennit\extensions' if pictures else None), encoding='utf8')
     (folder / 'names.txt').write_text('\n'.join(one['file'] for one in chosen), encoding='utf8')
     (folder / 'user.js').write_text(run.lines(run.SETTINGS | ALONE | {'marionette.port': 2828}), encoding='utf8')
-    sys.path.insert(0, str(here.parent / 'windows'))
-    import browser_tests
     pages = browser_tests.JOB.split('$failed = 0', 1)[0].split('\n', 1)[1].split('$user =', 1)[0].replace('PORT', str(run.PAGES))
     job = folder / 'job-extensions.ps1'
-    job.write_text(JOB.replace('PAGES', pages), encoding='utf8')
+    job.write_text(JOB.replace('PAGES', pages).replace('RUN', folder.name), encoding='utf8')
     out = subprocess.run([sys.executable, here.parent / 'windows/vm.py', job, str(60 + 240 * len(chosen))], capture_output=True, text=True)
+    shutil.rmtree(folder)
     named = {one['file']: one for one in chosen}
     for line in out.stdout.splitlines():
         if line.startswith('RESULT '):

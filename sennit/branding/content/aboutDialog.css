@@ -3,9 +3,19 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #rightBox {
+  background-position-x: -3px; /* The drawing has air before its first letter. */
   background-size: auto 44px;
   margin-inline: 30px;
   padding-top: 64px;
+}
+
+/* The words say what the picture of an update says, and without its column every line begins at one edge. */
+#updateIcon {
+  display: none !important;
+}
+
+#updateBox {
+  grid-template-columns: 0 1fr;
 }
 
 #bottomBox {

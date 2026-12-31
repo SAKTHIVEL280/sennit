@@ -4,6 +4,11 @@
 
 /* Home. It lies on the ground of the window (spaces.css), so the two are one piece. */
 
+/* Nobody sees the blank page beneath Home, so no key and no screen reader goes there either. `inert` does nothing in XUL. */
+#tabbrowser-tabpanels[sennit-beneath] {
+  visibility: hidden;
+}
+
 #sennit-home {
   position: absolute;
   inset: 0;

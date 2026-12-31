@@ -4,6 +4,7 @@ Starts from Firefox's unofficial branding folder, adds the text files in sennit/
 picture from design/logo/. It stops when a file would still be Mozilla's.
 """
 from pathlib import Path
+import os
 import re
 import shutil
 import struct
@@ -120,6 +121,8 @@ def main():
                 render(picture(name.partition('@')[0], width, height), width, height, f'BMP3:{file}' if kind == '.bmp' else f'PNG32:{file}' if name == 'default32' else file, *options)  # The crash window has this one, in the form of Mozilla's picture there.
         for file in [f for f in ours.rglob('*') if f.is_file()]:
             shutil.copy(file, fresh / file.relative_to(ours))
+        with (fresh / 'pref/firefox-branding.js').open('a', encoding='utf8') as prefs:
+            prefs.write(f'\npref("sennit.version", "{os.environ["SENNIT_VERSION"]}"); // tools/build.py, version()\n')
         installer_program(fresh / 'setup.sfx', fresh / 'firefox.ico')
         left = [str(f.relative_to(fresh)) for f in fresh.rglob('*') if f.is_file() and (base / f.relative_to(fresh)).is_file()
                 and f.read_bytes() == (base / f.relative_to(fresh)).read_bytes() and f.suffix not in ('.build', '.mn', '.css')]

@@ -1,5 +1,5 @@
 # Starts a built browser and drives it through Marionette, Firefox's own test interface.
-# vm.py puts this file beside the runner. Test scripts load it with:  . \\host.lan\Data\sennit\browser.ps1
+# vm.py puts this file into a test script in place of the line:  . \\host.lan\Data\sennit\browser.ps1
 $ErrorActionPreference = 'Stop'
 $share = '\\host.lan\Data\sennit'
 # A test that stopped early leaves its browser open, and the next test would talk to that one.

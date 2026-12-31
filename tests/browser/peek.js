@@ -30,7 +30,9 @@ is("the address in its bar is that of the page", bar().querySelector(".sennit-pe
 is("and so is the one on top", gBrowser.currentURI.spec, url("Asks"));
 is("it does not count as an open tab", S.openCount(S.now), 1);
 is("its tab looks selected", [home.getAttribute("aria-selected"), home.hasAttribute("visuallyselected")], ["true", true]);
-is("the page under it is out of reach", [!!gBrowser.getPanel(home.linkedBrowser).inert, home.linkedBrowser.docShellIsActive], [true, true]);
+is("the page under it is still drawn", home.linkedBrowser.docShellIsActive, true);
+const reached = async () => { const tip = Cc["@mozilla.org/text-input-processor;1"].createInstance(Ci.nsITextInputProcessor), seen = new Set(); tip.beginInputTransactionForTests(window); gURLBar.focus(); for (let i = 0; i < 40; i++) { const e = new KeyboardEvent("", { key: "Tab", code: "Tab", keyCode: 9 }); tip.keydown(e); tip.keyup(e); await wait(40); seen.add(document.activeElement); } return seen.has(home.linkedBrowser); };
+is("the page under it is out of reach of the keyboard and of a screen reader", [await reached(), gBrowser.getPanel(home.linkedBrowser).getAttribute("aria-hidden")], [false, "true"]); gBrowser.selectedBrowser.focus(); await wait(200);
 const shade = getComputedStyle(document.getElementById("tabbrowser-tabpanels"), "::before");
 is("and dark, all of it", [parseFloat(shade.width), parseFloat(shade.height)].map(Math.round), [document.getElementById("tabbrowser-tabpanels").clientWidth, document.getElementById("tabbrowser-tabpanels").clientHeight]);
 await picture("peek");
@@ -45,7 +47,7 @@ const press = key => {
 };
 press("Escape"); await wait(600);
 is("Escape closes it", now(), [null, ["Reading"]]);
-is("and the page is as before", [gBrowser.selectedTab == home, gBrowser.getPanel(home.linkedBrowser).inert, home.linkedBrowser.docShellIsActive], [true, false, true]);
+is("and the page is as before", [gBrowser.selectedTab == home, gBrowser.getPanel(home.linkedBrowser).hasAttribute("aria-hidden"), home.linkedBrowser.docShellIsActive, await reached()], [true, false, true, true]);
 message().click(); await until("Undo brings it back", () => P.shown?.label == "Asks"); await wait(500);
 is("over the same page", now(), ["Asks", ["Reading"]]);
 

@@ -155,7 +155,8 @@
       for (const { linkedBrowser } of under.splitview?.tabs ?? [under]) {
         const below = gBrowser.getPanel(linkedBrowser);
         below.toggleAttribute("sennit-under", true);
-        below.inert = true;
+        below.setAttribute("aria-hidden", "true"); // `inert` does nothing in XUL.
+        linkedBrowser.setAttribute("tabindex", "-1");
         gBrowser.activateBrowserForPrintPreview(linkedBrowser); // Firefox's way to draw a page that is not selected
       }
       panels.setAttribute("sennit-peek", Services.prefs.getStringPref("sennit.peek.place", "middle"));
@@ -181,7 +182,8 @@
       panel?.removeAttribute("aria-label");
       for (const below of panels.querySelectorAll("[sennit-under]")) {
         below.removeAttribute("sennit-under");
-        below.inert = false;
+        below.removeAttribute("aria-hidden");
+        below.querySelector("browser")?.removeAttribute("tabindex");
       }
       for (const under of gBrowser.tabs.filter(t => t.hasAttribute("sennit-peeked"))) {
         under.removeAttribute("sennit-peeked");

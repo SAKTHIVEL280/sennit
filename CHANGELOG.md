@@ -6,8 +6,10 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- A test opens 26 public websites in Sennit and in Firefox and compares them. None refused Sennit. The [list and its limits](docs/field-tests.md) are published. (DLY-04)
+- About says which Sennit this is, with its commit, so that a report about a fault can name it. Below stands the Firefox it is built on. Its lines begin at one edge. (DLY-10, ENG-07)
 - [Installing Sennit](docs/installing.md) tells testers in advance about the warning of Windows, what installing changes and how to remove it. (DLY-09)
-- Sennit can update itself, and is asleep about it: until there is a place for updates it asks for nothing and shows nothing. An update must carry the signature of Sennit’s own key. Not tested in Windows yet. (DLY-10)
+- Sennit can update itself, and is asleep about it: until there is a place for updates it asks for nothing and shows nothing. An update must carry the signature of Sennit’s own key. Tested in Windows: one that was changed on the way and one signed by somebody else are refused, a good one keeps everything, and the older version can be put back. (DLY-10)
 - **Sennit Settings → Your data → Crashes** lists what was recorded when something stopped, shows what is in each report and deletes it. A report stays on the computer, nothing sends it. After a crash of the whole browser a window says so and starts Sennit again. Tested in Windows. (DLY-11)
 - A test compares six well-known extensions in Sennit and in Firefox step by step. No difference, also in Windows. The [list](docs/privacy.md) says what was seen and what is untested. (DLY-03)
 - **From another browser**, in **Sennit Settings → Your data**: before anything is copied it says what will come and what stays behind, with names and reasons, and afterwards what did come. Bookmarks that are here already are not doubled. Passwords can also come from a file. It takes the place of Firefox’s import window. Tested in Windows with an invented profile. (DLY-01)
@@ -26,6 +28,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 - Shortcuts and the reading list on Home open a page with the container it was saved with, as the list of bookmarks does. Until now they took that of the Space, which could mean another account. A reminder about a page remembers the container too. (SPC-02, HOM-12, TIM-02)
 - When that container was deleted, Sennit asks where the page should open. It took that of the Space without a word. (HOM-07, SPC-02)
+- With Home in front, Tab and F6 went into the blank page beneath it, where a screen reader has nothing to read. F6 goes to Home now and says so. The page under Peek is out of reach as well. (DLY-07)
+- In the first launch, Tab stopped at the last button, and the keyboard was lost when the list of browsers or search engines came late. (CUS-07)
 - **Load again** brings back a page that crashed within seconds after it was opened. It came back empty, or as the page before. The page that says so has Sennit’s colors and plain words. (DLY-11, DSN-01)
 - Pages that could not be loaded say what happened in plain words, without “Hmm” and “Oops”. (ENG-02)
 - Removing Sennit takes the shortcut for private windows and its shared folder in ProgramData along, also after an earlier Sennit. (DLY-09)

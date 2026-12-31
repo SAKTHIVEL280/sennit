@@ -9,8 +9,10 @@ The VM must be open and runner.ps1 running in it. The tests are the same files a
 its window buttons, fonts, menus and compiled code. The screen of the VM limits the size of a window, so a test for a wider
 one can fail here for that reason alone. name.other.js needs a second profile and runs on Linux only."""
 import json
+import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -56,19 +58,19 @@ public static class Pages {
 [Pages]::Start(PORT)
 Add-Type -AssemblyName System.Windows.Forms; $area = [Windows.Forms.Screen]::PrimaryScreen.Bounds
 [Windows.Forms.Cursor]::Position = [Drawing.Point]::new($area.Width - 1, $area.Height - 60) # A pointer that rests on a tab opens its preview.
-$user = [IO.File]::ReadAllText("$share\tests\user.js")
+$user = [IO.File]::ReadAllText("$share\RUN\user.js")
 function Set-Honest([string]$Profile) { [IO.File]::WriteAllText("$Profile\user.js", $user) }
 $failed = 0; Set-Content "$share\tests\results.txt" '' -Encoding utf8
-foreach ($name in [IO.File]::ReadAllLines("$share\tests\names.txt")) {
+foreach ($name in [IO.File]::ReadAllLines("$share\RUN\names.txt")) {
     [Pages]::Clear(); $folder = "$env:TEMP\browser-test-$(Get-Random)"; $wrong = @()
     foreach ($kind in '', '.after') {
-        $file = "$share\tests\$name$kind.js"; if (-not [IO.File]::Exists($file)) { continue }
+        $file = "$share\RUN\$name$kind.js"; if (-not [IO.File]::Exists($file)) { continue }
         try {
             $script:socket = $null; Start-Browser 'C:\Program Files\Sennit\sennit.exe' $folder | Out-Null
             Send-Command 'Marionette:SetContext' @{ value = 'chrome' } | Out-Null; Send-Command 'WebDriver:SetTimeouts' @{ script = 120000 } | Out-Null
             $answer = Send-Command 'WebDriver:ExecuteAsyncScript' @{ args = @(); script = [IO.File]::ReadAllText($file) }
             $wrong += @($answer.value | Where-Object { $_ } | ForEach-Object { "$name$kind.js: $_" })
-            if (-not $kind -and [IO.File]::Exists("$share\tests\$name.after.js")) { Stop-Browser }
+            if (-not $kind -and [IO.File]::Exists("$share\RUN\$name.after.js")) { Stop-Browser }
         } catch { $wrong += "$name$kind.js: $_" }
     }
     Get-Process sennit -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep -Milliseconds 700
@@ -84,6 +86,13 @@ exit [int]($failed -gt 0)
 LINUX_ONLY = {'import', 'library-kill', 'profiles'}
 
 
+def fresh():
+    """A folder with a new name for the files of one run. Windows may keep an older copy of a file it has read, see runner.ps1."""
+    folder = SHARED / f'run-{time.time_ns()}'
+    folder.mkdir()
+    return folder
+
+
 def main():
     here = ROOT / 'tests/browser'
     every = sorted(f.stem for f in here.glob('*.js') if f.name != 'kit.js' and not f.name.endswith(('.after.js', '.other.js')))
@@ -91,19 +100,20 @@ def main():
     names = [name for name in sys.argv[1:] if name != '--pictures'] or [name for name in every if name not in LINUX_ONLY]
     if unknown := set(names) - set(every):
         sys.exit(f'No such test: {", ".join(sorted(unknown))}')
-    folder = SHARED / 'tests'
-    (folder / 'pictures').mkdir(parents=True, exist_ok=True)
+    (SHARED / 'tests/pictures').mkdir(parents=True, exist_ok=True)
+    folder = fresh()
     for name in names:
         for kind in ('', '.after'):
-            # An older copy of a step that is gone would still run, so each is written, and an empty one is not.
             step = here / f'{name}{kind}.js'
             if step.exists():
                 (folder / step.name).write_text(run.wrapped(step.read_text(encoding='utf8'), r'\\host.lan\Data\sennit\tests\pictures' if pictures else None), encoding='utf8')
     (folder / 'names.txt').write_text('\n'.join(names), encoding='utf8')
     (folder / 'user.js').write_text(run.lines(SETTINGS), encoding='utf8')
     job = folder / 'job-browser-tests.ps1'
-    job.write_text(JOB.replace('PORT', str(run.PAGES)), encoding='utf8')
-    sys.exit(subprocess.run([sys.executable, ROOT / 'tests/windows/vm.py', job, str(60 + 45 * len(names))]).returncode)
+    job.write_text(JOB.replace('PORT', str(run.PAGES)).replace('RUN', folder.name), encoding='utf8')
+    code = subprocess.run([sys.executable, ROOT / 'tests/windows/vm.py', job, str(60 + 45 * len(names))]).returncode
+    shutil.rmtree(folder)
+    sys.exit(code)
 
 
 if __name__ == '__main__':

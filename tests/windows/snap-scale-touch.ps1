@@ -17,6 +17,7 @@ public class Hand {
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   [DllImport("user32.dll")] public static extern void keybd_event(byte key, byte scan, uint flags, UIntPtr extra);
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
   [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c);
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int w, int t, bool draw);
@@ -48,6 +49,8 @@ $failed = 0
 function Is($what, $got, $want) { if ("$got" -ceq "$want") { "ok   $what" } else { $script:failed++; "FAIL $what`: got $got, wanted $want" } }
 function Near($what, $got, $want, $by) { if ([Math]::Abs($got - $want) -le $by) { "ok   $what" } else { $script:failed++; "FAIL $what`: got $got, wanted $want" } }
 function Win([byte[]]$keys) { [Hand]::keybd_event(0x5B, 0, 0, [UIntPtr]::Zero); foreach ($k in $keys) { [Hand]::keybd_event($k, 0, 1, [UIntPtr]::Zero); [Hand]::keybd_event($k, 0, 3, [UIntPtr]::Zero); Start-Sleep -Milliseconds 150 }; [Hand]::keybd_event(0x5B, 0, 2, [UIntPtr]::Zero); Start-Sleep -Milliseconds 1200 }
+# Windows gives the front only to a program that has just had a key.
+function Front { [Hand]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [Hand]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero); [Hand]::SetForegroundWindow($window) | Out-Null; Start-Sleep -Milliseconds 500 }
 function Esc { [Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep -Milliseconds 700 }
 function Get-Box { $box = New-Object Hand+Box; [Hand]::DwmGetWindowAttribute($window, 9, [ref]$box, 16) | Out-Null; $box }
 # What must be true at every size: the address, the window buttons and New Tab are inside the window, and nothing lies beside it.
@@ -57,22 +60,23 @@ seen("address", gURLBar.closest("#nav-bar") ? document.getElementById("urlbar-co
 '@
 $folder = "$env:TEMP\hand-$(Get-Random)"
 (New-Object -ComObject Shell.Application).MinimizeAll(); Start-Sleep 1
-$server = Start-Server { $l = [Net.HttpListener]::new(); $l.Prefixes.Add('http://127.0.0.1:8144/'); $l.Start(); while ($true) { $c = $l.GetContext(); $n = $c.Request.Url.AbsolutePath.Trim('/'); $b = [Text.Encoding]::UTF8.GetBytes("<!doctype html><title>$n</title><body style='font:20px sans-serif;height:6000px'><h1>$n</h1><p>Beans, seeds and paths."); $c.Response.ContentType = 'text/html'; $c.Response.OutputStream.Write($b, 0, $b.Length); $c.Response.Close() } }
+$server = Start-Server { $l = [Net.HttpListener]::new(); $l.Prefixes.Add('http://127.0.0.1:8144/'); $l.Start(); while ($true) { $c = $l.GetContext(); $n = $c.Request.Url.AbsolutePath.Trim('/'); $b = [Text.Encoding]::UTF8.GetBytes("<!doctype html><title>$n</title><body style='font:20px sans-serif;height:6000px' onscroll='document.title=""scrolled""'><h1>$n</h1><p>Beans, seeds and paths."); $c.Response.ContentType = 'text/html'; $c.Response.OutputStream.Write($b, 0, $b.Length); $c.Response.Close() } }
 try {
     Start-Browser $Exe $folder | Out-Null; Start-Sleep 4
     Invoke-Script -Chrome 'for (const n of ["Beans", "Seeds", "Paths"]) { const t = gBrowser.addTrustedTab("http://127.0.0.1:8144/" + n); await new Promise(r => setTimeout(r, 900)); gBrowser.selectedTab = t; } return "";' | Out-Null
     $window = (Get-Process sennit | Where-Object MainWindowTitle | Select-Object -First 1).MainWindowHandle
-    [Hand]::ShowWindow($window, 9) | Out-Null; [Hand]::MoveWindow($window, 80, 60, 1200, 700, $true) | Out-Null; [Hand]::SetForegroundWindow($window) | Out-Null; Start-Sleep 2
+    [Hand]::ShowWindow($window, 9) | Out-Null; [Hand]::MoveWindow($window, 80, 60, 1200, 700, $true) | Out-Null; Front; Start-Sleep 2
     $area = [Windows.Forms.Screen]::PrimaryScreen.WorkingArea; $kept = Invoke-Script -Chrome 'return Services.prefs.getStringPref("sennit.layout", "");'
-    $start = Get-Box
+    Is 'the window is in front' ([Hand]::GetForegroundWindow() -eq $window) 'True'
     "--- the work area is $($area.Width) x $($area.Height)"
 
     # Snap. Esc closes the choice of windows for the other half.
     Win 0x25; Esc; $box = Get-Box; Near 'left half' ($box.Right - $box.Left) ($area.Width / 2) 4; Near 'left half, at the edge' $box.Left 0 2; Is 'left half, all there' (Invoke-Script -Chrome $whole) ''; Save-Screen 'snap-left'
     Win 0x26; Esc; $box = Get-Box; Near 'a quarter' ($box.Bottom - $box.Top) ($area.Height / 2) 4; Is 'a quarter, all there' (Invoke-Script -Chrome $whole) ''; Save-Screen 'snap-quarter'
-    Win 0x28; Win 0x27; Win 0x27; Esc; $box = Get-Box; Near 'right half' $box.Right $area.Width 4; Is 'right half, all there' (Invoke-Script -Chrome $whole) ''
+    Win 0x28; foreach ($n in 1..3) { Win 0x27; Esc; $box = Get-Box; if ([Math]::Abs($box.Right - $area.Width) -le 4) { break } } # From the left half it takes one or two.
+    Near 'right half' $box.Right $area.Width 4; Is 'right half, all there' (Invoke-Script -Chrome $whole) ''
     Win 0x5A; Start-Sleep 1; Save-Screen 'snap-choice'; Esc
-    [Hand]::SetForegroundWindow($window) | Out-Null; [Hand]::ShowWindow($window, 3) | Out-Null; Start-Sleep 1; [Hand]::ShowWindow($window, 9) | Out-Null; [Hand]::MoveWindow($window, 80, 60, 1200, 700, $true) | Out-Null; Start-Sleep 1
+    Front; [Hand]::ShowWindow($window, 3) | Out-Null; Start-Sleep 1; [Hand]::ShowWindow($window, 9) | Out-Null; [Hand]::MoveWindow($window, 80, 60, 1200, 700, $true) | Out-Null; Start-Sleep 1
     Is 'Snap changes no setting' (Invoke-Script -Chrome 'return Services.prefs.getStringPref("sennit.layout", "");') $kept
 
     # Display scale, in steps from the one Windows recommends. 100, 125, 150 and 175 percent here.
@@ -88,27 +92,36 @@ try {
     Is 'the scale changes no setting' (Invoke-Script -Chrome 'return Services.prefs.getStringPref("sennit.layout", "");') $kept
 
     # Finger and pen. Places come from the window itself, in pixels of the screen.
-    [Hand]::ShowWindow($window, 3) | Out-Null; [Hand]::SetForegroundWindow($window) | Out-Null; [Hand]::SetCursorPos(900, 500) | Out-Null; Start-Sleep 2
+    [Hand]::ShowWindow($window, 3) | Out-Null; Front; [Hand]::SetCursorPos(900, 500) | Out-Null; Start-Sleep 2
     function Find($what) { @((Invoke-Script -Chrome "const e = $what, b = e.getBoundingClientRect(), d = devicePixelRatio; return [(mozInnerScreenX + b.left + b.width / 2) * d, (mozInnerScreenY + b.top + b.height / 2) * d].map(Math.round).join();") -split ',' | ForEach-Object { [int]$_ }) }
-    $tab = { param($name) Find "gBrowser.tabs.find(t => t.label == '$name')" }
+    $tab = { param($name) Find "gBrowser.tabs.find(t => t.linkedBrowser.currentURI.spec.endsWith('$name'))" }
     foreach ($pen in $false, $true) {
         $who = @('finger', 'pen')[[int]$pen]
-        Invoke-Script -Chrome 'Services.prefs.setStringPref("sennit.layout", JSON.stringify({ edge: "left", spacing: "touch" })); gBrowser.selectedTab = gBrowser.tabs.find(t => t.label == "Paths"); await new Promise(r => setTimeout(r, 1200)); return "";' | Out-Null
+        Invoke-Script -Chrome 'Services.prefs.setStringPref("sennit.layout", JSON.stringify({ edge: "left", spacing: "touch" })); gBrowser.selectedTab = gBrowser.tabs.find(t => t.linkedBrowser.currentURI.spec.endsWith("Paths")); await new Promise(r => setTimeout(r, 1200)); return "";' | Out-Null
         $x, $y = & $tab 'Beans'; [Hand]::Stroke($pen, $x, $y, $x, $y, 45); Start-Sleep 1
-        Is "$who, a tap opens the tab" (Invoke-Script -Chrome 'return gBrowser.selectedTab.label;') 'Beans'
+        Is "$who, a tap opens the tab" (Invoke-Script -Chrome 'return gBrowser.currentURI.spec.slice(-5);') 'Beans'
         $x, $y = & $tab 'Seeds'; [Hand]::Stroke($pen, $x, $y, $x, $y, 1500); Start-Sleep 1
         Is "$who, holding opens the menu of the tab" (Invoke-Script -Chrome 'const m = document.getElementById("tabContextMenu"), s = m.state; return s;') 'open'
         Save-Screen "$who-menu"; Invoke-Script -Chrome 'document.getElementById("tabContextMenu").hidePopup(); return "";' | Out-Null; Start-Sleep 1
         $x, $y = Find 'gBrowser.selectedBrowser'; [Hand]::Stroke($pen, $x, ($y + 200), $x, ($y - 200), 0); Start-Sleep 2
-        if (-not $pen) { Is "$who, a stroke scrolls the page" ([double](Invoke-Script 'return `${scrollY}`;') -gt 100) 'True' }
+        if (-not $pen) { Is "$who, a stroke scrolls the page" (Invoke-Script -Chrome 'return gBrowser.selectedTab.label;') 'scrolled' }
         $x, $y = Find 'gURLBar'; [Hand]::Stroke($pen, $x, $y, $x, $y, 45); Start-Sleep 1
         Is "$who, a tap goes into the address" (Invoke-Script -Chrome 'return `${gURLBar.focused}`;') 'true'; Esc; Esc
         Invoke-Script -Chrome 'Services.prefs.setStringPref("sennit.layout", JSON.stringify({ edge: "left", compact: true })); gBrowser.selectedBrowser.focus(); await new Promise(r => setTimeout(r, 1500)); return "";' | Out-Null
         Is "$who, the tabs are away" (Invoke-Script -Chrome 'return `${gSennit.isShown("tabs")}`;') 'false'
-        [Hand]::Stroke($pen, 8, 500, 160, 506, 0); Start-Sleep 1
+        # A window that reaches the edge of the screen shares it with Windows, which opens its widgets for a finger there. So the window stands free first.
+        [Hand]::ShowWindow($window, 9) | Out-Null; [Hand]::MoveWindow($window, 300, 60, 1200, 700, $true) | Out-Null; Front; Start-Sleep 1; $box = Get-Box
+        [Hand]::Stroke($pen, ($box.Left + 8), 400, ($box.Left + 160), 406, 0); Start-Sleep 1
         Is "$who, pulling from the edge brings the tabs" (Invoke-Script -Chrome 'return `${gSennit.isShown("tabs")}`;') 'true'; Save-Screen "$who-edge"
         [Hand]::Stroke($pen, 900, 600, 900, 600, 45); Start-Sleep 2
         Is "$who, a tap on the page puts them away" (Invoke-Script -Chrome 'return `${gSennit.isShown("tabs")}`;') 'false'
+        [Hand]::ShowWindow($window, 3) | Out-Null; Start-Sleep 1
+    }
+    # The same with the window over the whole screen: from where Windows takes a finger for its Widgets. From inside out, as they stay open.
+    foreach ($at in 60, 48, 40, 32, 26, 22, 18, 10) {
+        [Hand]::Stroke($false, 900, 600, 900, 600, 45); Start-Sleep 2; [Hand]::Stroke($false, $at, 500, ($at + 160), 506, 0); Start-Sleep 2
+        "--- a finger from pixel $at of the screen: tabs $(Invoke-Script -Chrome 'return `${gSennit.isShown("tabs")}`;'), Sennit in front $([Hand]::GetForegroundWindow() -eq $window)"
+        if ([Hand]::GetForegroundWindow() -ne $window) { Save-Screen 'finger-screen'; Esc; Front; break }
     }
     [Hand]::Hover(0, 500); Start-Sleep -Milliseconds 200
     Is 'pen, resting above the edge brings the tabs' (Invoke-Script -Chrome 'return `${gSennit.isShown("tabs")}`;') 'true'; [Hand]::PenAway(0, 500)

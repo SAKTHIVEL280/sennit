@@ -52,7 +52,7 @@ try {
     Invoke-Script 'window.openAboutDialog(); await new Promise(r => setTimeout(r, 3000)); const about = Services.wm.getMostRecentWindow("Browser:About"); return "";' -Chrome | Out-Null
     Save-Screen 'updates-about-asleep'
     Check 'About says nothing of updates' (Invoke-Script 'const about = Services.wm.getMostRecentWindow("Browser:About"), d = about.document, seen = id => { const b = d.getElementById(id).getBoundingClientRect(); return b.width * b.height > 0; }; const r = ["updateDeck", "updateIcon", "currentChannelText", "aboutDialogHelpLink", "submit-feedback"].filter(seen).join(); about.close(); return r;' -Chrome) ''
-    Invoke-Script "$made Spaces.change(() => (Spaces.all[0].name = 'Garden')); await library.store.add('note', { text: 'Water the beans' }); await PlacesUtils.bookmarks.insert({ parentGuid: 'unfiled________', url: 'https://garden.example/seeds', title: 'Seeds' }); return '';" -Chrome | Out-Null
+    Invoke-Script "$made Spaces.change(() => (Spaces.all[0].name = 'Garden')); await library.store.add('note', { text: 'Water the beans' }); await PlacesUtils.bookmarks.insert({ parentGuid: 'unfiled_____', url: 'https://garden.example/seeds', title: 'Seeds' }); return '';" -Chrome | Out-Null
     $before = Invoke-Script $look -Chrome
     "--- made: $before"
     Stop-Browser

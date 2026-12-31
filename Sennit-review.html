@@ -1096,7 +1096,7 @@ python3 checks/review.py
 <td>DLY-04</td>
 <td>Website compatibility, including a protected video attempt</td>
 <td>The site matrix passes or its limits are published</td>
-<td>Not started</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>DLY-05</td>
@@ -4823,6 +4823,87 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <li>Keep anonymized findings with build, device, scenario, observed difficulty, impact, proposed fix, owner and retest result. No real URLs, private titles or recordings without explicit consent.</li>
 </ol>
 <p><strong>Proposed stop conditions.</strong> Any data loss, identity leak, inaccessible essential workflow, failed security update or unrecoverable layout stops expansion. If two people independently miss the same core action, revise and retest its placement. Report raw counts alongside times. This is a usability decision rule, not a population estimate. No participant tests or Windows runs have taken place.</p>
+<h2>Websites (DLY-04)</h2>
+<p><code>python3 tests/sites/run.py</code> opens 26 public websites in Sennit and in Firefox on the test PC, in a fresh profile, without an account and without typing. It asks each page for one thing that only works when the page does, such as a playing video or a field to sign in. A difference between the two browsers would be Sennit’s fault, because both have the same engine.</p>
+<p>On 31 December 2026, with build 20261231095001 of <code>4104ce1</code> and Firefox 153.9.0esr:</p>
+<div><table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Websites</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Education</td>
+<td>Wikipedia, Khan Academy, Coursera</td>
+<td>The same</td>
+</tr>
+<tr>
+<td>Search</td>
+<td>DuckDuckGo</td>
+<td>Results in Sennit in the first run. It answered Firefox once, and both later, with an error of its own.</td>
+</tr>
+<tr>
+<td>Maps</td>
+<td>OpenStreetMap, Google Maps</td>
+<td>The same</td>
+</tr>
+<tr>
+<td>Video</td>
+<td>YouTube, Vimeo</td>
+<td>Play in Sennit. In Firefox they did not start within 45 seconds on this PC. The cause was not looked for.</td>
+</tr>
+<tr>
+<td>News</td>
+<td>BBC News</td>
+<td>The same</td>
+</tr>
+<tr>
+<td>Shopping</td>
+<td>IKEA, Amazon</td>
+<td>The same</td>
+</tr>
+<tr>
+<td>Shopping</td>
+<td>eBay</td>
+<td>“Something went wrong on our end” in both, twice. <strong>Untested.</strong></td>
+</tr>
+<tr>
+<td>Calls</td>
+<td>Jitsi Meet, Google Meet, Microsoft Teams, Zoom</td>
+<td>The first page is the same. <strong>No call was made.</strong></td>
+</tr>
+<tr>
+<td>Messages</td>
+<td>WhatsApp, Discord</td>
+<td>The page to sign in is the same</td>
+</tr>
+<tr>
+<td>Social</td>
+<td>Reddit, Bluesky</td>
+<td>The same</td>
+</tr>
+<tr>
+<td>Work</td>
+<td>Outlook, Google and Figma</td>
+<td>The page to sign in is the same</td>
+</tr>
+<tr>
+<td>Development</td>
+<td>GitHub, VS Code in the browser</td>
+<td>The same</td>
+</tr>
+<tr>
+<td>Protected video</td>
+<td>A public test page for Widevine</td>
+<td>Sennit gets Google’s part for it and can make keys, like Firefox. The video itself was not played.</td>
+</tr>
+</tbody>
+</table></div>
+<p>No website called Sennit an unsupported browser or asked for a check against robots.</p>
+<p><strong>Limits.</strong> Nothing behind a sign-in was tried, so calls, shops and paid video need a person with an account. Netflix, Prime Video and others decide themselves which browsers they serve, and in what quality.</p>
 </article><article id="research"><small>Chapter 17</small><h1>What people need from a browser</h1>
 <p><a href="#README">Overview</a> · Background for the <a href="#perspectives">broader Windows research</a></p>
 <p>See <a href="#layouts">layout research</a> for conflicting preferences about width and hover, and <a href="#field-tests">field tests</a> for how to evaluate them on Windows.</p>

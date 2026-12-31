@@ -8,7 +8,7 @@
 | `0.1.0-beta.N` | Beta for invited testers, after M10 |
 | `0.1.N` | Fixes after the beta |
 
-Each build records its Sennit version, Git commit and Firefox ESR version. A tag never moves and a published version is never rebuilt.
+Each build records its Sennit version, Git commit and Firefox ESR version, and About shows them, such as “Version 0.1.0 alpha 3 + 17 changes (f9b3c9b)” and “Built on Firefox 153.9.0esr” (`version()` in `tools/build.py`). A tag never moves and a published version is never rebuilt.
 
 **Two kinds of signing.** Windows code signing stops the installer warning and is used only if it is free. Update signing proves that an update came from us. It uses our own key, is required for every build that can update itself, and has no fee. Neither key ever enters this repository.
 

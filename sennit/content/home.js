@@ -50,7 +50,7 @@
     init() {
       // Firefox shows the title of an HTML element only inside a XUL element that names this tooltip.
       this.element = document.createXULElement("vbox");
-      for (const [name, value] of Object.entries({ id: "sennit-home", role: "region", "aria-label": "Home", tooltip: "aHTMLTooltip" })) {
+      for (const [name, value] of Object.entries({ id: "sennit-home", role: "region", "aria-label": "Home", tabindex: -1, tooltip: "aHTMLTooltip" })) {
         this.element.setAttribute(name, value);
       }
       this.element.hidden = true;
@@ -60,6 +60,12 @@
       BrowserCommands.home = event => event?.button != 2 && this.command(event);
       window.addEventListener("keydown", event => this.key(event), true);
       gBrowser.tabContainer.addEventListener("TabClose", event => this.closed(event));
+      // Firefox gives the keyboard to the page of the tab that came. Under Home that one cannot take it.
+      gBrowser.addEventListener("TabSwitchDone", () => {
+        if (!this.element.hidden && [null, document.body, document.documentElement].includes(document.activeElement)) {
+          this.element.focus({ focusVisible: false });
+        }
+      });
       const widgets = { onWidgetAdded: id => id == "home-button" && this.drawButton() };
       CustomizableUI.addListener(widgets);
       window.addEventListener("unload", () => CustomizableUI.removeListener(widgets), { once: true });
@@ -229,6 +235,13 @@
         this.dragging.stop();
         return;
       }
+      // Firefox's F6 goes from page to page. Here the page is the blank one beneath, so Home takes its place.
+      if (event.key == "F6" && !event.ctrlKey && !event.altKey && !this.element.hidden && !spaces.sheet && !this.element.contains(document.activeElement)) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.element.focus({ focusVisible: false });
+        return;
+      }
       const popup = () => this.element.querySelector(":popover-open") || [...document.querySelectorAll("panel, menupopup")].some(p => p.state == "open");
       if (event.key != "Escape" || spaces.sheet || popup()) {
         return;
@@ -268,6 +281,7 @@
         this.below = null;
       }
       this.element.hidden = surface == "tabs";
+      gBrowser.tabpanels.toggleAttribute("sennit-beneath", !this.element.hidden);
       if (!this.private) {
         this.page.hidden = !surface.endsWith("-local");
         if (this.editing && (this.element.hidden || this.page.hidden || spaces.now.id != this.editing)) {

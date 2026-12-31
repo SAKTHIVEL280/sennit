@@ -71,3 +71,29 @@ Observe people using their existing browsers first. Recruit across default-brows
 4. Keep anonymized findings with build, device, scenario, observed difficulty, impact, proposed fix, owner and retest result. No real URLs, private titles or recordings without explicit consent.
 
 **Proposed stop conditions.** Any data loss, identity leak, inaccessible essential workflow, failed security update or unrecoverable layout stops expansion. If two people independently miss the same core action, revise and retest its placement. Report raw counts alongside times. This is a usability decision rule, not a population estimate. No participant tests or Windows runs have taken place.
+
+## Websites (DLY-04)
+
+`python3 tests/sites/run.py` opens 26 public websites in Sennit and in Firefox on the test PC, in a fresh profile, without an account and without typing. It asks each page for one thing that only works when the page does, such as a playing video or a field to sign in. A difference between the two browsers would be Sennit’s fault, because both have the same engine.
+
+On 31 December 2026, with build 20261231095001 of `4104ce1` and Firefox 153.9.0esr:
+
+| Kind | Websites | Result |
+| --- | --- | --- |
+| Education | Wikipedia, Khan Academy, Coursera | The same |
+| Search | DuckDuckGo | Results in Sennit in the first run. It answered Firefox once, and both later, with an error of its own. |
+| Maps | OpenStreetMap, Google Maps | The same |
+| Video | YouTube, Vimeo | Play in Sennit. In Firefox they did not start within 45 seconds on this PC. The cause was not looked for. |
+| News | BBC News | The same |
+| Shopping | IKEA, Amazon | The same |
+| Shopping | eBay | “Something went wrong on our end” in both, twice. **Untested.** |
+| Calls | Jitsi Meet, Google Meet, Microsoft Teams, Zoom | The first page is the same. **No call was made.** |
+| Messages | WhatsApp, Discord | The page to sign in is the same |
+| Social | Reddit, Bluesky | The same |
+| Work | Outlook, Google and Figma | The page to sign in is the same |
+| Development | GitHub, VS Code in the browser | The same |
+| Protected video | A public test page for Widevine | Sennit gets Google’s part for it and can make keys, like Firefox. The video itself was not played. |
+
+No website called Sennit an unsupported browser or asked for a check against robots.
+
+**Limits.** Nothing behind a sign-in was tried, so calls, shops and paid video need a person with an account. Netflix, Prime Video and others decide themselves which browsers they serve, and in what quality.

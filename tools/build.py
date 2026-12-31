@@ -118,6 +118,13 @@ def update_keys():
     return {'dep1.der': folder / 'first.der', 'dep2.der': folder / 'spare.der'}
 
 
+def version():
+    """What About says: the last version, the changes since then and the commit, as in "0.1.0 alpha 3 + 17 changes (f9b3c9b)"."""
+    name, later, commit = subprocess.check_output(['git', 'describe', '--tags', '--long', '--match', 'v*'], cwd=root, text=True).strip().rsplit('-', 2)
+    since = '' if later == '0' else ' + 1 change' if later == '1' else f' + {later} changes'
+    return f"{re.sub(r'-(alpha|beta)[.]', r' \1 ', name[1:])}{since} ({commit[1:]})"
+
+
 def check_styles():
     """A CSS variable that Firefox renamed does nothing and says nothing, so its own colors come back unseen."""
     def read(folder, *kinds):
@@ -152,6 +159,7 @@ def build():
                     '--env=HOME=/engine/home', '--env=CARGO_HOME=/engine/home/.cargo',
                     # One build ID for every part. Otherwise mach makes a new one when it packages.
                     f'--env=MOZ_BUILD_DATE={datetime.now(timezone.utc):%Y%m%d%H%M%S}',
+                    f'--env=SENNIT_VERSION={version()}',
                     f'--env=SENNIT_PROFILE=/engine/{profile.name}',
                     *([f'--env=SENNIT_UPDATE_ADDRESS={pin["updates"]}'] if pin.get('updates') else []),
                     '--env=MOZBUILD_STATE_PATH=/engine/mozbuild', '--env=MOZCONFIG=/sennit/tools/mozconfig',

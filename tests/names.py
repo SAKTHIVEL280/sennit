@@ -10,7 +10,6 @@ import re
 import subprocess
 import sys
 import tempfile
-import zipfile
 
 NAME = re.compile('Firefox|Mozilla|Nightly')
 WIDE = re.compile(rb'(?:[\x20-\x7e\xa9\xae]\x00){4,}')
@@ -21,11 +20,15 @@ def windows_text(data):
 
 
 def interface_text(file):
-    with zipfile.ZipFile(file) as jar:
-        for name in jar.namelist():
+    # Firefox puts the table of contents first, for speed, and Python's zipfile refuses that. 7z warns and unpacks it.
+    with tempfile.TemporaryDirectory() as folder:
+        subprocess.run(['7z', 'x', '-y', f'-o{folder}', file], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        inside = {str(f.relative_to(folder)): f for f in sorted(Path(folder).rglob('*')) if f.is_file()}
+        assert len(inside) > 100, f'{file} could not be unpacked'
+        for name, place in inside.items():
             if re.search(r'\.(ftl|properties|dtd)$', name) and not re.search(r'/locales/(?!en-US)|/locale/(?!en-US)', name):
                 entry = ''
-                for line in jar.read(name).decode('utf8', 'replace').split('\n'):
+                for line in place.read_text(encoding='utf8', errors='replace').split('\n'):
                     entry = line.split('=')[0].strip() if re.match(r'[-\w]+ *=', line) else entry
                     text = line.partition('=')[2] or line
                     if not line.startswith('#') and NAME.search(re.sub(r'https?://\S+|<a [^>]*>', '', text)):

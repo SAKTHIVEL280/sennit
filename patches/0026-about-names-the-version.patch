@@ -1,0 +1,31 @@
+Purpose: About says which Sennit this is, with its commit, so that a report about a fault can name it. Firefox's version
+         stands below as what it is. tools/build.py writes the pref.
+Feature: DLY-10
+Remove:  when Firefox lets a build name its own version there. Test: tests/browser/about.js
+
+--- a/browser/base/content/aboutDialog.js
++++ b/browser/base/content/aboutDialog.js
+@@ -125,9 +125,9 @@
+     }
+   }
+ 
+-  if (AppConstants.IS_ESR) {
+-    document.getElementById("release").hidden = false;
+-  }
++  let release = document.getElementById("release");
++  release.textContent = `Version ${Services.prefs.getStringPref("sennit.version", "")}`;
++  release.hidden = false;
+ 
+   document
+     .getElementById("aboutDialogEscapeKey")
+--- a/browser/locales/en-US/browser/aboutDialog.ftl
++++ b/browser/locales/en-US/browser/aboutDialog.ftl
+@@ -90,7 +90,7 @@
+ # Variables:
+ #   $version (String): version of Firefox, e.g. 66.0.1
+ #   $bits (Number): bits of the architecture (32 or 64)
+-aboutDialog-version = { $version } ({ $bits }-bit)
++aboutDialog-version = Built on Firefox { $version } ({ $bits }-bit)
+ 
+ # Example of resulting string: 66.0a1 (2019-01-16) (64-bit)
+ # Variables:
