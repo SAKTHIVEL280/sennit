@@ -56,6 +56,16 @@ Every interface animation runs at 60 FPS or better and follows a smooth named cu
 - **What stays is listed** for Chrome, Edge, Brave, Opera, Vivaldi and Chromium. Of any other browser only the kinds are known before.
 - Not tried yet: a real Chrome, Edge or Brave profile on Windows.
 
+## Signing in
+
+**Tested so far (DLY-02).** Sennit uses Firefox’s passwords and passkeys and changes nothing about how they work. `tests/browser/sign-in.js` types and clicks as a person does, on an invented site, in Firefox for Linux:
+
+- Two accounts sign in to one site in two containers. Each stays signed in after loading again, and signing out in one leaves the other.
+- A password is saved only after a yes. Saved passwords belong to the profile, so both are offered in every container. The sign-in itself belongs to the container.
+- A passkey is made and used in each container. Without the person’s confirmation nobody is signed in. The passkeys are kept by a device that Firefox plays for tests.
+
+**Unproven:** Windows Hello itself, and a security key. Both need a real computer that has them, so this check belongs to the owner. Windows shows those dialogs, not Sennit.
+
 ## Priorities that depend on the audience
 
 - **Phone and desktop continuity.** Ask which objects need to travel. Sending a link, syncing tabs and recovering credentials are separate commitments. If phone access blocks adoption, move it ahead of a public launch.

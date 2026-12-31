@@ -119,7 +119,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
 | SPC-01 | [Spaces](product.md) | Returning to a Space restores its tabs and Home | In test |
-| LAY-06 | Profile and single-window layouts | The worked example in [field tests](field-tests.md) passes | In progress |
+| LAY-06 | Profile and single-window layouts | The worked example in [field tests](field-tests.md) passes | In test |
 | SPC-02 | Containers people create, name, color and delete | A link opens in the container the rules predict and its label is visible | In test |
 | SPC-03 | Destination and account rules | No case in the routing tests opens another account silently | In test |
 | SPC-04 | [Essentials that work as in Zen](product.md) | Every rule in the Essentials section passes, including full rows and separate sets per container | In test |
@@ -194,7 +194,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | CUS-03 | Themes, fonts, colors and wallpaper | Contrast stays readable and contrast themes win | In test |
 | CUS-04 | [Shortcuts, mouse actions and gestures](customization.md) | Conflicts are shown and each action can be reset | In test |
 | CUS-05 | [Side panels](customization.md) | Bookmarks, history, downloads, notes and reading list work on either side | In test |
-| CUS-06 | Saved, shared and imported layouts | Import previews changes and never runs code | In progress |
+| CUS-06 | Saved, shared and imported layouts | Import previews changes and never runs code | In test |
 | CUS-07 | [First launch](product.md) in its own window, before the browser starts | All ten questions work by mouse and keyboard, Back keeps every answer, skipping keeps the answers already given, and setup never returns by itself | In progress |
 | CUS-09 | [A theme for each Space](customization.md) | No color, blend, strength or pattern makes text fail its contrast at any point, and contrast themes win | In test |
 | CUS-10 | [Customize panel](customization.md) | Every change shows at once, works by keyboard and can be undone | In test |
@@ -205,7 +205,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
 | DLY-01 | [Import from another browser](requirements.md) | The source browser is untouched and skipped items are listed | In progress |
-| DLY-02 | Passwords, passkeys and Windows Hello | Test accounts sign in and out in each container | Not started |
+| DLY-02 | Passwords, passkeys and Windows Hello | Test accounts sign in and out in each container | In progress |
 | DLY-03 | Extension compatibility report | The extensions named in the privacy chapter have recorded results | Not started |
 | DLY-04 | Website compatibility, including a protected video attempt | The site matrix passes or its limits are published | Not started |
 | DLY-05 | Search engines, reader, translation, PDF, zoom and downloads | Firefox’s versions work in every Sennit layout | In progress |

@@ -666,7 +666,7 @@ python3 checks/review.py
 <td>LAY-06</td>
 <td>Profile and single-window layouts</td>
 <td>The worked example in <a href="#field-tests">field tests</a> passes</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>SPC-02</td>
@@ -1031,7 +1031,7 @@ python3 checks/review.py
 <td>CUS-06</td>
 <td>Saved, shared and imported layouts</td>
 <td>Import previews changes and never runs code</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>CUS-07</td>
@@ -1080,7 +1080,7 @@ python3 checks/review.py
 <td>DLY-02</td>
 <td>Passwords, passkeys and Windows Hello</td>
 <td>Test accounts sign in and out in each container</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 <tr>
 <td>DLY-03</td>
@@ -4999,6 +4999,14 @@ Open all 3      Edit      Mark done      Delete
 <li><strong>What stays is listed</strong> for Chrome, Edge, Brave, Opera, Vivaldi and Chromium. Of any other browser only the kinds are known before.</li>
 <li>Not tried yet: a real Chrome, Edge or Brave profile on Windows.</li>
 </ul>
+<h2>Signing in</h2>
+<p><strong>Tested so far (DLY-02).</strong> Sennit uses Firefox’s passwords and passkeys and changes nothing about how they work. <code>tests/browser/sign-in.js</code> types and clicks as a person does, on an invented site, in Firefox for Linux:</p>
+<ul>
+<li>Two accounts sign in to one site in two containers. Each stays signed in after loading again, and signing out in one leaves the other.</li>
+<li>A password is saved only after a yes. Saved passwords belong to the profile, so both are offered in every container. The sign-in itself belongs to the container.</li>
+<li>A passkey is made and used in each container. Without the person’s confirmation nobody is signed in. The passkeys are kept by a device that Firefox plays for tests.</li>
+</ul>
+<p><strong>Unproven:</strong> Windows Hello itself, and a security key. Both need a real computer that has them, so this check belongs to the owner. Windows shows those dialogs, not Sennit.</p>
 <h2>Priorities that depend on the audience</h2>
 <ul>
 <li><strong>Phone and desktop continuity.</strong> Ask which objects need to travel. Sending a link, syncing tabs and recovering credentials are separate commitments. If phone access blocks adoption, move it ahead of a public launch.</li>
