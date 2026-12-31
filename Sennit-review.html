@@ -1074,7 +1074,7 @@ python3 checks/review.py
 <td>DLY-01</td>
 <td><a href="#requirements">Import from another browser</a></td>
 <td>The source browser is untouched and skipped items are listed</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 <tr>
 <td>DLY-02</td>
@@ -4958,6 +4958,47 @@ Open all 3      Edit      Mark done      Delete
 </tr>
 </tbody>
 </table></div>
+<h2>Bringing things from another browser</h2>
+<p><strong>Built so far (DLY-01).</strong> <strong>Sennit Settings → Your data → Another browser</strong> opens one screen for all of it. Every command of Firefox for an import leads there too.</p>
+<div><table>
+<thead>
+<tr>
+<th>What</th>
+<th>Comes along</th>
+<th>Stays there, and is listed with its reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bookmarks</td>
+<td>All web addresses, in their folders. One that is here already is not doubled. <strong>Take back</strong> removes them again.</td>
+<td>Pages of that browser, files and scripts</td>
+</tr>
+<tr>
+<td>History</td>
+<td>Pages of the last 180 days, 2,000 at most, as Firefox’s code reads them</td>
+<td>Older pages</td>
+</tr>
+<tr>
+<td>Passwords</td>
+<td>Those Firefox’s code can read. They are not ticked at first.</td>
+<td>Passwords that browser locks for other programs (Chrome does so since version 127), passwords of an account there, passwords of apps, and those that could not be read</td>
+</tr>
+<tr>
+<td>Everything else</td>
+<td>Nothing</td>
+<td>Extensions by name, payment cards by number, open tabs, sign-ins, forms and settings</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Before copying</strong> the screen counts what is new and lists what stays. <strong>Afterwards</strong> it says what came. A password counts as copied only when it is found in Sennit.</li>
+<li><strong>The other browser is only read.</strong> Its databases are opened read-only and without a lock. <code>tests/browser/other-browsers.js</code> compares every file of an invented profile before and after.</li>
+<li><strong>While that browser runs</strong>, its newest entries can be missing, so the screen asks to close it first.</li>
+<li><strong>Passwords from a file</strong> reads the CSV file of a browser or a password manager, and says to delete that file afterwards.</li>
+<li><strong>What stays is listed</strong> for Chrome, Edge, Brave, Opera, Vivaldi and Chromium. Of any other browser only the kinds are known before.</li>
+<li>Not tried yet: a real Chrome, Edge or Brave profile on Windows.</li>
+</ul>
 <h2>Priorities that depend on the audience</h2>
 <ul>
 <li><strong>Phone and desktop continuity.</strong> Ask which objects need to travel. Sending a link, syncing tabs and recovering credentials are separate commitments. If phone access blocks adoption, move it ahead of a public launch.</li>

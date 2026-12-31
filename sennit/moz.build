@@ -28,6 +28,7 @@ EXTRA_JS_MODULES.sennit += [
     "modules/LibraryFile.sys.mjs",
     "modules/LibraryRules.sys.mjs",
     "modules/Pages.sys.mjs",
+    "modules/OtherBrowsers.sys.mjs",
     "modules/Paint.sys.mjs",
     "modules/PickUp.sys.mjs",
     "modules/Profiles.sys.mjs",

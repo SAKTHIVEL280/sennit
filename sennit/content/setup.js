@@ -11,7 +11,7 @@
 {
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs");
-  const { MigrationUtils } = ChromeUtils.importESModule("resource:///modules/MigrationUtils.sys.mjs");
+  const { OtherBrowsers } = ChromeUtils.importESModule("resource:///modules/sennit/OtherBrowsers.sys.mjs");
   const { SearchService } = ChromeUtils.importESModule("moz-src:///toolkit/components/search/SearchService.sys.mjs");
   const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
   gSennit.Layout.setOwn(false); // The answers are for every window.
@@ -269,43 +269,6 @@
       moving ? (moving.onfinish = () => flying.remove()) : flying.remove();
     },
 
-    /** The browsers on this computer that Firefox can copy from, one for each of their profiles. */
-    async browsers() {
-      const names = new Localization(["branding/brand.ftl", "browser/migrationWizard.ftl"]);
-      const { BOOKMARKS, HISTORY, PASSWORDS } = MigrationUtils.resourceTypes;
-      const bits = { bookmarks: BOOKMARKS, history: HISTORY, passwords: PASSWORDS };
-      const found = await Promise.all(
-        MigrationUtils.availableMigratorKeys.map(async key => {
-          const migrator = await MigrationUtils.getMigrator(key);
-          if (!migrator?.enabled || migrator.startupOnlyMigrator) {
-            return [];
-          }
-          const name = await names.formatValue(migrator.constructor.displayNameL10nID);
-          const profiles = (await migrator.getSourceProfiles()) ?? [null];
-          return profiles.map(profile => ({
-            name: profiles.length > 1 ? `${name}, ${profile.name}` : name,
-            offers: async () => {
-              const has = await migrator.getMigrateData(profile);
-              return Object.keys(bits).filter(kind => has & bits[kind]);
-            },
-            /** @returns {string[]} the kinds that did not work */
-            copy: kinds =>
-              new Promise((done, fail) => {
-                const open = new Set(kinds);
-                const failed = [];
-                const heard = (type, isGood) => {
-                  const kind = kinds.find(one => bits[one] == type);
-                  isGood || failed.push(kind);
-                  open.delete(kind) && !open.size && done(failed);
-                };
-                migrator.migrate(kinds.reduce((sum, kind) => sum | bits[kind], 0), false, profile, heard).catch(fail);
-              }),
-          }));
-        })
-      );
-      return found.flat();
-    },
-
     async bring(from, wanted) {
       const name = from.name;
       try {
@@ -315,9 +278,11 @@
           return;
         }
         gSennit.say(`Copying ${listed(kinds)} from ${name}`);
-        const failed = await from.copy(kinds);
-        const good = kinds.filter(kind => !failed.includes(kind));
-        gSennit.say([good.length && `Copied ${listed(good)} from ${name}`, failed.length && `Could not copy ${listed(failed)}`].filter(Boolean).join(". "));
+        const report = await (await from.look()).copy(kinds);
+        const good = kinds.filter(kind => !report.failed.includes(kind));
+        gSennit.say([good.length && `Copied ${listed(good)} from ${name}`, report.failed.length && `Could not copy ${listed(report.failed)}`].filter(Boolean).join(". "), null, [
+          ["What came?", () => gSennit.otherBrowsers.report(name, report)],
+        ]);
       } catch (error) {
         console.error(error);
         gSennit.say(`Could not copy from ${name}`, null, [["Try again", () => this.bring(from, wanted)]]);
@@ -418,7 +383,7 @@
       if (!setup.found) {
         setup.found = [];
         const draw = () => setup.element && setup.step == step && setup.draw();
-        setup.browsers().then(async all => {
+        OtherBrowsers.list().then(async all => {
           for (const one of all) {
             one.has = await one.offers();
           }

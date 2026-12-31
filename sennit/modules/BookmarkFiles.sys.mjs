@@ -167,10 +167,10 @@ function parse(text) {
   return data.roots;
 }
 
-/** Checks every node and counts what is left out. */
+/** Checks every node and lists what is left out. */
 function clean(tree) {
   let count = 0;
-  let refused = 0;
+  const left = [];
   const words = list => (Array.isArray(list) ? list.filter(t => typeof t == "string" && t.trim()).map(t => t.trim().slice(0, 100)) : []);
   const walk = (nodes, depth) => {
     if (depth > DEEPEST || !Array.isArray(nodes)) {
@@ -197,13 +197,13 @@ function clean(tree) {
         const added = Number.isSafeInteger(node.added) && node.added > 0 ? Math.min(node.added, Date.now()) : Date.now();
         return { title, url, reason, unread, added, tags: words(node.tags), collections: words(node.collections) };
       } catch {
-        refused++;
+        left.push({ title, url: typeof node?.url == "string" ? node.url.slice(0, 200) : "" });
         return [];
       }
     });
   };
   const nodes = Object.fromEntries(Object.keys(roots()).map(name => [name, walk(tree[name] ?? [], 0)]));
-  return { nodes, refused };
+  return { nodes, left };
 }
 
 export const BookmarkFiles = {
@@ -212,14 +212,17 @@ export const BookmarkFiles = {
     return format == "html" ? toHtml(tree) : JSON.stringify({ format: "sennit-bookmarks", version: 1, roots: tree });
   },
 
-  async read(text) {
-    const { nodes, refused } = clean(parse(text));
+  read: async text => BookmarkFiles.plan(parse(text)),
+
+  /** The same for bookmarks that are no file (OtherBrowsers.sys.mjs). */
+  async plan(tree) {
+    const { nodes, left } = clean(tree);
     const there = new Map((await Bookmarks.list()).map(b => [b.url, b]));
     let fresh = 0;
     let known = 0;
     const count = list => list.filter(n => !n.separator).forEach(n => (n.children ? count(n.children) : there.has(n.url) ? known++ : fresh++));
     Object.values(nodes).forEach(count);
-    return { fresh, there: known, refused, apply: () => apply(nodes) };
+    return { fresh, there: known, refused: left.length, left, apply: () => apply(nodes) };
   },
 };
 

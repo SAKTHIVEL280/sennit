@@ -1,15 +1,14 @@
-// CUS-10: every way to bring data from another browser opens the same window, over the section it belongs to.
+// CUS-10: every way to bring data from another browser opens the same screen, over the section it belongs to.
 const { MigrationUtils } = ChromeUtils.importESModule("resource:///modules/MigrationUtils.sys.mjs");
 await layout({}, 1280, 800);
 is("the test sees no browser of this computer", Services.dirsvc.get("Home", Ci.nsIFile).path.endsWith("-home"), true);
-const page = () => gBrowser.contentDocument, dialog = () => page()?.getElementById("migrationWizardDialog");
+const page = () => gBrowser.contentDocument, sheet = () => document.getElementById("sennit-sheet");
 const look = async from => {
   await until(`${from}: Settings opens`, () => gBrowser.currentURI.spec.startsWith("about:preferences") && page()?.querySelector(".sennit-pane"));
-  await until(`${from}: the import opens`, () => dialog()?.open); await wait(600);
-  const r = dialog().getBoundingClientRect(), own = gBrowser.contentWindow;
+  await until(`${from}: the import opens`, () => sheet()?.querySelector("h1").textContent == "From another browser"); await wait(600);
   is(`${from}: over Your data`, [...page().querySelectorAll(".sennit-pane")].filter(p => !p.hidden).map(p => p.querySelector("h1").textContent), ["Your data"]);
-  is(`${from}: whole and in the middle`, [r.width > 300 && r.height > 150, Math.abs(r.left + r.right - own.innerWidth) <= 20], [true, true]); await picture(`import-${from}`);
-  dialog().close(); await wait(200);
+  is(`${from}: Firefox's window stays closed`, !!page().getElementById("migrationWizardDialog")?.open, false); await picture(`import-${from}`);
+  S.closeForm(); await wait(300);
 };
 MigrationUtils.showMigrationWizard(window, { entrypoint: MigrationUtils.MIGRATION_ENTRYPOINTS.BOOKMARKS_TOOLBAR }); await look("bar");
 [...page().querySelectorAll("button, moz-button")].find(b => b.textContent == "Import").click(); await look("settings");

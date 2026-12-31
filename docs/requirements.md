@@ -38,6 +38,24 @@ Every interface animation runs at 60 FPS or better and follows a smooth named cu
 | Windows integration | Default-app registration, link opening, taskbar behavior, notifications and clean uninstall. | Test on a fresh standard account. Keep existing defaults until explicitly changed. |
 | Maintenance | Assign ownership for engine patches, signed updates, crash handling and recovery from a failed release. | Rehearse an update failure and verify that a supported build can reopen the profile. |
 
+## Bringing things from another browser
+
+**Built so far (DLY-01).** **Sennit Settings → Your data → Another browser** opens one screen for all of it. Every command of Firefox for an import leads there too.
+
+| What | Comes along | Stays there, and is listed with its reason |
+| --- | --- | --- |
+| Bookmarks | All web addresses, in their folders. One that is here already is not doubled. **Take back** removes them again. | Pages of that browser, files and scripts |
+| History | Pages of the last 180 days, 2,000 at most, as Firefox’s code reads them | Older pages |
+| Passwords | Those Firefox’s code can read. They are not ticked at first. | Passwords that browser locks for other programs (Chrome does so since version 127), passwords of an account there, passwords of apps, and those that could not be read |
+| Everything else | Nothing | Extensions by name, payment cards by number, open tabs, sign-ins, forms and settings |
+
+- **Before copying** the screen counts what is new and lists what stays. **Afterwards** it says what came. A password counts as copied only when it is found in Sennit.
+- **The other browser is only read.** Its databases are opened read-only and without a lock. `tests/browser/other-browsers.js` compares every file of an invented profile before and after.
+- **While that browser runs**, its newest entries can be missing, so the screen asks to close it first.
+- **Passwords from a file** reads the CSV file of a browser or a password manager, and says to delete that file afterwards.
+- **What stays is listed** for Chrome, Edge, Brave, Opera, Vivaldi and Chromium. Of any other browser only the kinds are known before.
+- Not tried yet: a real Chrome, Edge or Brave profile on Windows.
+
 ## Priorities that depend on the audience
 
 - **Phone and desktop continuity.** Ask which objects need to travel. Sending a link, syncing tabs and recovering credentials are separate commitments. If phone access blocks adoption, move it ahead of a public launch.

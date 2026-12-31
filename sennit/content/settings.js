@@ -132,7 +132,7 @@
           { class: "group" },
           row("bookmark", "Bookmarks", "Find, change and sort them", go("Open", s => s.bookmarks.open())),
           row("notes", "Everything you write down", "Look at it, take it with you or delete it", go("Open", s => s.data.open(), { "data-key": "written" })),
-          row("world", "Another browser", "Bring its bookmarks, passwords and history", button("Import", () => window.gMainPane.showMigrationWizardDialog(), { "data-key": "import" }))
+          row("world", "Another browser", "Bring its bookmarks, passwords and history", go("Import", s => s.otherBrowsers.open(), { "data-key": "import" }))
         ),
         h("p", { class: "small muted" }, "All of it stays on this computer."),
       ],
@@ -328,10 +328,10 @@
       return gotoPref(cleared ? shown : category, reason ?? (category ? "Click" : "Initial"));
     };
   };
-  // Firefox's commands for an import come here, see LegacyPaneMappings.mjs. Its own section did this before.
+  // Firefox's commands for an import come here, see LegacyPaneMappings.mjs. Sennit has its own screen for it.
   document.addEventListener("paneshown", ({ detail }) => {
     if (detail.category == paneOf("data") && detail.subcategory?.startsWith("migrate")) {
-      window.gMainPane.showMigrationWizardDialog({ closeTabWhenDone: detail.subcategory == "migrate-autoclose" });
+      win().gSennit.otherBrowsers.open();
     }
   });
 

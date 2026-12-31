@@ -65,6 +65,7 @@ Modified Firefox files remain under the [Mozilla Public License](https://www.moz
 | Downloads | Firefox’s | The button in the toolbar, the side panel and `about:downloads` | Its library window |
 | Reading list | The unread mark of a bookmark, in the Library | The side panel, and “Reading list” in the shelf and in the list of bookmarks | None. Firefox for Windows has no list like it. |
 | Side panel | Two settings of its own, the side and the width, and the open list in the session | One panel for five lists | Its sidebars for bookmarks and history. Extensions keep theirs. |
+| Bringing things from another browser | None | **From another browser** (`other-browsers.js`, `OtherBrowsers.sys.mjs`), also after the first start | Its import window. Its code still finds the browsers and copies history and passwords |
 | Suggestions of tools | None | **Find tools for me** (`find-tools.js`, `Tools.sys.mjs`). It keeps no answers | Nothing. Firefox’s feature tips stay off |
 | Saved layouts | None | The list in the section Look (`layouts.js`, `Layouts.sys.mjs`), kept in the setting `sennit.layouts` | Nothing |
 | Letters of the interface | None. Firefox’s fonts are for websites and stay in Engine Settings | **Letters** in the section Look (`Layout.sys.mjs`, `FONTS`) | Nothing |

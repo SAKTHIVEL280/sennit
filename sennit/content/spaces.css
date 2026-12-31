@@ -2597,6 +2597,11 @@
   }
 }
 
+/* What stays in another browser: a few names in a line, all of them below each other */
+.sennit-list .names > span {
+  display: block;
+}
+
 /* Find tools for me (find-tools.js) */
 #sennit-sheet.sennit-find-tools {
   .answers {
