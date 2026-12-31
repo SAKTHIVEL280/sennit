@@ -4,6 +4,10 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ## Unreleased
 
+## 0.1.0-alpha.3, 31 December 2026
+
+Tag `v0.1.0-alpha.3`. Every change of a view is soft now, the first launch opens in the middle of the screen, and the keyboard reaches everything again.
+
 ### Added
 
 - A button beside the name of the Space hides the tabs, or whatever compact mode hides for you, and shows them again. It was in **View → Layout** and in the settings only. Tested in Windows. (LAY-02)
@@ -11,7 +15,6 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 ### Changed
 
 - The first launch opens in the middle of the screen, 1280 by 800 pixels at most, and stands there from its first frame on. It opened in the upper left corner, or filled a small screen. There the browser fills the screen after the last question. Any other window without a place of its own opens in the middle too. (CUS-07)
-
 - Whatever a click closes now fades away instead of vanishing: every small window, New Space, Customize, Bookmarks, the notes and the reminders. Edit Home slides out to its side. (DSN-03)
 - The tabs of a group fade in when it is opened by a click, and what stands below slides. Home fades in with a Space that has no tabs. (DSN-03)
 
