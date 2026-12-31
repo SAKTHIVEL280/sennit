@@ -123,6 +123,7 @@ try {
         "--- a finger from pixel $at of the screen: tabs $(Invoke-Script -Chrome 'return `${gSennit.isShown("tabs")}`;'), Sennit in front $([Hand]::GetForegroundWindow() -eq $window)"
         if ([Hand]::GetForegroundWindow() -ne $window) { Save-Screen 'finger-screen'; Esc; Front; break }
     }
+    [Hand]::Stroke($false, 900, 600, 900, 600, 45); Start-Sleep 2; [Hand]::Stroke($false, 30, 500, 190, 506, 0); Start-Sleep 2; Is 'finger, 30 pixels inside a full screen' (Invoke-Script -Chrome 'return `${gSennit.isShown("tabs")}`;') 'true'; [Hand]::Stroke($false, 900, 600, 900, 600, 45); Start-Sleep 2
     [Hand]::Hover(0, 500); Start-Sleep -Milliseconds 200
     Is 'pen, resting above the edge brings the tabs' (Invoke-Script -Chrome 'return `${gSennit.isShown("tabs")}`;') 'true'; [Hand]::PenAway(0, 500)
 } finally {

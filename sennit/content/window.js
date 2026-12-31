@@ -15,7 +15,8 @@ var gSennit = {
   CORNER_DELAY: 200,
   /** How far the corner reaches along both edges, and how deep: the frame around the page (theme.css, --page-edge). */
   CORNER: { reach: 48, depth: 8 },
-  FINGER: { edge: 20, pull: 8 }, // where it may start, and how far it goes before it means the bar
+  /** Where a finger may start, also over the whole screen, where Windows takes about the first 20, and how far it goes before it means the bar. */
+  FINGER: { edge: 20, screen: 40, pull: 8 },
   /** How long the address shows after the page changed while its bar is hidden. */
   ADDRESS_TIME: 1600,
 
@@ -909,7 +910,8 @@ var gSennit = {
         open(x, y);
         clearTimeout(this.timers.open); // Resting at the edge is for a pointer.
         ["tabs", "bar"].filter(bar => this.isShown(bar) && !this.pointerIn(bar)).forEach(bar => this.leave(bar));
-        pull = { side: this.edgeAt(x, y, this.FINGER.edge), x, y };
+        const isWindow = window.windowState == window.STATE_NORMAL;
+        pull = { side: this.edgeAt(x, y, isWindow ? this.FINGER.edge : this.FINGER.screen), x, y };
       }
     }, true);
     window.addEventListener("pointermove", ({ clientX, clientY }) => {

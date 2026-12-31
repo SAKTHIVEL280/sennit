@@ -36,7 +36,7 @@ In the evening of 31 December these ran in the installed Windows build too, and 
 - The first launch with the keyboard alone, the controls in every state, contrast buttons, less movement, a slow animation that the frame check catches, search engines, reader, PDF and zoom, a translated page, picking up several tabs and pages whose container was deleted (CUS-07, DSN-01, DSN-02, DSN-04, DSN-05, DLY-05, PUH-04, HOM-07).
 - The capture of the first launch is in [M0 results](engineering/m0-results.md) (DLY-06). Alerts passed there on 25 December (ENG-06).
 - An update that was changed or signed by a stranger is refused, a good one is installed, and the older version goes back over it without a loss (DLY-10). Removing leaves nothing of Sennit but the person’s own data (DLY-09).
-- A finger and a pen pull hidden tabs in from the edge of a window (LAY-09). At the left edge of the whole screen Windows takes the finger for its Widgets, and a maximized Sennit never hears of it. A pen works there.
+- A finger and a pen pull hidden tabs in from the edge of a window (LAY-09). At the left edge of the whole screen Windows takes a finger for its Widgets from about the first 20 pixels, so a maximized Sennit listens for 40. A pen works from the first.
 - NVDA said a name at every stop of the tabs, the address, Home, the side panel and Settings. Nobody has listened to Narrator, so DLY-07 stays In progress.
 - Snap worked: halves, quarters and the choice under Win+Z. This test PC cannot change its display scale, so LAY-08 stays In progress.
 

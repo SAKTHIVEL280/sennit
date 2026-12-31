@@ -34,7 +34,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 - **Load again** brings back a page that crashed within seconds after it was opened. It came back empty, or as the page before. The page that says so has Sennit’s colors and plain words. (DLY-11, DSN-01)
 - Pages that could not be loaded say what happened in plain words, without “Hmm” and “Oops”. (ENG-02)
 - Removing Sennit takes the shortcut for private windows and its shared folder in ProgramData along, also after an earlier Sennit. (DLY-09)
-- A finger or a pen can pull hidden tabs and a hidden top bar in from their edge. Until now only a mouse could bring them back. (LAY-09, LAY-08)
+- A finger or a pen can pull hidden tabs and a hidden top bar in from their edge. Until now only a mouse could bring them back. In a window that fills the screen a finger may start further in, because Windows keeps the outermost strip for its Widgets. (LAY-09, LAY-08)
 - With the keyboard, the ring around a drawn choice in the settings was a narrow line at its left edge. It goes around the whole drawing now. (CUS-02)
 - Undo of a layout change takes back only what that change did. What was changed in another window since then stays. (LAY-07)
 - **Choose a picture** did not answer the pointer or a press as other buttons do. (DSN-01)
