@@ -30,7 +30,24 @@ Below 1000 pixels the settings stand under the picture. Undo is beside the headi
 - **Essentials** are gray, take the color of their site’s icon, or have no fill. One or two can show their names, three or more have no room for them. The color of a site is drawn weaker if its name would be hard to read. A site with an icon in black, white and gray keeps the gray tile.
 - **The close button** is on the open tab and on the one under the pointer, or always on every tab. Tabs too narrow for it show it on the open one only.
 
-The fuller toolbar editor, shortcuts, side panels and shared layouts come later in M8.
+The fuller toolbar editor, shortcuts and shared layouts come later in M8.
+
+### The side panel
+
+One panel beside the page shows bookmarks, the reading list, history, downloads or notes (CUS-05). It keeps nothing itself. Each list is the same one that the rest of Sennit shows.
+
+| Question | Answer |
+| --- | --- |
+| How does it open? | **Side panel** in the main menu, **View → Sidebar**, Ctrl+B for bookmarks and Ctrl+H for history. The same key closes it. Its button waits in **Customize Toolbar**. |
+| Which side? | Away from the tabs at first. A button in the panel moves it to the other side, for every window. |
+| How wide? | 304 pixels at first, and 256 to 480 by pulling its edge or with the arrow keys. A double click brings the first width back. |
+| What does the page do? | It makes room once. A page that would get narrower than 400 pixels keeps its size, and the panel lies over it. |
+| When is it away? | In full screen, during Focus and in private windows. After a restart it is back with the same list. |
+| What do the lists offer? | A search field, a click opens the page in a new tab, and a menu with what else can be done. A page can go on the reading list and leave it again, with Undo. |
+| Is a blocked download safe here? | The panel says that it may be dangerous and never opens it. A click leads to Firefox’s page for downloads, which asks first. |
+| And the sidebar of an extension? | It keeps Firefox’s place. Only one of both is open at a time. |
+
+History shows the last 90 days, and its search finds everything Firefox still has.
 
 ### A theme for each Space
 

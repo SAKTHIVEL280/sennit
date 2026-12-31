@@ -213,14 +213,17 @@ if (gSennit.library.store) {
   /** The place to write in one Notes card. It holds one draft of the Library and is never drawn again. */
   class Pad {
     #box;
+    #all;
     #draft = null;
     #fresh = false; // An empty page, or words that are not in the Library yet.
     #adding = false;
     #closed = false;
     #wanted = null; // The note that is on its way.
 
-    constructor(box) {
+    /** @param {Function} [all] shows the other notes, where the box is no card of Home */
+    constructor(box, all) {
       this.#box = box;
+      this.#all = all;
       this.field = h("textarea", { "data-key": "note", "aria-label": "Note", placeholder: "Write a note", dir: "auto", oninput: () => this.#type(), onblur: () => this.#leave(), onkeydown: event => this.#key(event) });
       this.status = h("span", { class: "small muted", role: "status" });
       this.parts = [
@@ -230,7 +233,7 @@ if (gSennit.library.store) {
           { class: "under" },
           this.status,
           tool("new", "pencil", "New note", () => this.begin()),
-          tool("all", "notes", "All notes", event => allNotes(this, event.currentTarget))
+          tool("all", "notes", "All notes", event => (this.#all ? this.#all() : allNotes(this, event.currentTarget)))
         ),
       ];
     }
@@ -269,13 +272,19 @@ if (gSennit.library.store) {
       this.field.focus();
     }
 
+    /** The note this place shows. A card without one of its own takes the pinned or the newest. */
+    get #own() {
+      const { card } = this.#box;
+      return this.#all ? card.record : gSennit.cards.notes.read(card).id;
+    }
+
     get #isUnused() {
       return this.#fresh && !this.#adding && !this.field.value;
     }
 
     /** Escape gives an unused page back first. The next one goes on as everywhere on Home. */
     #key(event) {
-      if (event.key == "Escape" && this.#isUnused && gSennit.cards.notes.read(this.#box.card).id) {
+      if (event.key == "Escape" && this.#isUnused && this.#own) {
         event.preventDefault();
         event.stopPropagation();
         this.#leave();
@@ -289,7 +298,7 @@ if (gSennit.library.store) {
         this.status.textContent = "";
       }
       if (!this.#closed) {
-        this.show(gSennit.cards.notes.read(this.#box.card).id);
+        this.show(this.#own);
       }
     }
 
@@ -341,7 +350,7 @@ if (gSennit.library.store) {
     #follow() {
       const { id } = this.#draft.note;
       if (this.#box.card.record != id) {
-        choose(this.#box.card.id, id);
+        this.#all ? (this.#box.card.record = id) : choose(this.#box.card.id, id);
       }
     }
 
@@ -352,7 +361,10 @@ if (gSennit.library.store) {
       const { text, state } = this.#draft;
       if (state == "gone") {
         // Someone who is writing goes on with an empty page, and never in another note by surprise.
-        document.activeElement == this.field ? this.begin("This note was deleted.") : this.show(gSennit.cards.notes.read(this.#box.card).id);
+        if (this.#all) {
+          this.#box.card.record = "";
+        }
+        document.activeElement == this.field ? this.begin("This note was deleted.") : this.show(this.#own);
         return;
       }
       if (this.field.value != text) {
@@ -364,6 +376,8 @@ if (gSennit.library.store) {
       }
     }
   }
+
+  gSennit.notePad = (box, all) => new Pad(box, all);
 
   const allNotes = (pad, opener) =>
     home.popup("All notes", opener, menu => {

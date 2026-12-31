@@ -35,7 +35,7 @@
         return; // private.js closes the same doors
       }
       const { bookmarkPage, bookmarkLink, bookmarkTabs, showPlacesOrganizer } = PlacesCommandHook;
-      if (![bookmarkPage, bookmarkLink, bookmarkTabs, showPlacesOrganizer, SidebarController.show].every(Boolean)) {
+      if (![bookmarkPage, bookmarkLink, bookmarkTabs, showPlacesOrganizer].every(Boolean)) {
         throw new Error("Firefox opens its bookmarks in another way now"); // an update must not bring its windows back unseen
       }
       Object.assign(PlacesCommandHook, {
@@ -46,16 +46,12 @@
           if (item == "Downloads") {
             switchToTabHavingURI("about:downloads", true);
           } else if (item == "History") {
-            SidebarController.show("viewHistorySidebar");
+            gSennit.panel.open("history");
           } else {
             this.open();
           }
         },
       });
-      const { show } = SidebarController;
-      SidebarController.show = function (id, ...rest) {
-        return id == "viewBookmarksSidebar" ? gSennit.bookmarks.open() : show.call(this, id, ...rest);
-      };
       Bookmarks.replaceDialog();
     },
 
@@ -165,7 +161,7 @@
       const kinds = h(
         "div",
         { class: "kinds" },
-        ...[["all", "All"], ["unread", "Read later"], ...all.map(c => [c.id, c.title])].map(([id, name]) =>
+        ...[["all", "All"], ["unread", "Reading list"], ...all.map(c => [c.id, c.title])].map(([id, name]) =>
           h("button", { type: "button", dir: "auto", "aria-pressed": String(id == show), onclick: event => ((show = id), [...kinds.children].forEach(k => k.setAttribute("aria-pressed", String(k == event.target))), draw()) }, name)
         )
       );
@@ -304,7 +300,7 @@
       const pick = h(
         "select",
         { class: "sennit-field", "aria-label": "Show" },
-        ...[["all", "All bookmarks"], ["unread", "Read later"], ...names].map(([value, text]) => h("option", { value, selected: value == show }, text))
+        ...[["all", "All bookmarks"], ["unread", "Reading list"], ...names].map(([value, text]) => h("option", { value, selected: value == show }, text))
       );
       const results = h("div", { "aria-live": "polite" });
       const here = () => ({ search: find.value, show: pick.value });

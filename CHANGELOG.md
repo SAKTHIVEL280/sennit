@@ -6,10 +6,12 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
-- Split view: up to four pages side by side, one above the other or as a grid. Drag a tab onto a page or onto another tab, use the menu of a tab, or press **Open beside this page** in Peek. The lines between the pages can be pulled, and the tools of a page come when the pointer reaches its top. Tested in Firefox for Linux. (FOC-04, SPC-13)
+- Side panel: bookmarks, the reading list, history, downloads and notes stand beside the page, on the left or on the right. Open it with **Side panel** in the main menu, with Ctrl+B or with Ctrl+H, pull its edge to make it wider, and find it again after a restart. Tested with Firefox for Linux, not in Windows yet. (CUS-05)
+- Split view: up to four pages side by side, one above the other or as a grid. Drag a tab onto a page or onto another tab, use the menu of a tab, or press **Open beside this page** in Peek. The lines between the pages can be pulled, and the tools of a page come when the pointer reaches its top. Tested in Windows. (FOC-04, SPC-13)
 
 ### Changed
 
+- Ctrl+B opens the bookmarks in the side panel. It opened the whole list before, which is still there with Ctrl+Shift+O. Ctrl+H opens Sennit’s own list of history instead of Firefox’s. (CUS-05)
 - Letting a tab go on another tab opens both beside each other. It made a group before. Groups are made in the menu of the selected tabs, and a tab can still be dragged into one. (FOC-04)
 
 ## 0.1.0-alpha.3, 31 December 2026

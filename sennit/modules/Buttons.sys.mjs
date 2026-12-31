@@ -14,10 +14,11 @@ ChromeUtils.defineESModuleGetters(lazy, {
  * @param {string} what.id
  * @param {string} what.label
  * @param {string} what.tooltiptext
- * @param {string} what.after the button it stands behind when it is new in an older profile
+ * @param {string} [what.after] the button it stands behind when it is new in an older profile
+ * @param {string|null} [what.area] null for one that waits in Customize Toolbar
  * @param {Function} what.act gets the window it was pressed in
  */
-export const addButton = ({ id, label, tooltiptext, after, act }) => {
+export const addButton = ({ id, label, tooltiptext, after, area, act }) => {
   const { CustomizableUI } = lazy;
   if (CustomizableUI.getWidget(id)?.provider == CustomizableUI.PROVIDER_API) {
     return;
@@ -29,12 +30,12 @@ export const addButton = ({ id, label, tooltiptext, after, act }) => {
     localized: false,
     label,
     tooltiptext,
-    defaultArea: CustomizableUI.AREA_NAVBAR,
+    defaultArea: area === undefined ? CustomizableUI.AREA_NAVBAR : area,
     showInPrivateBrowsing: false,
     onCreated: node => node.setAttribute("aria-haspopup", "dialog"),
     onCommand: event => act(event.target.ownerDocument.defaultView),
   });
-  const beside = CustomizableUI.getPlacementOfWidget(after);
+  const beside = after && CustomizableUI.getPlacementOfWidget(after);
   if (!had && CustomizableUI.getPlacementOfWidget(id) && beside?.area == CustomizableUI.AREA_NAVBAR) {
     CustomizableUI.moveWidgetWithinArea(id, beside.position + 1); // Firefox puts a new one last.
   }

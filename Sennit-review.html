@@ -982,7 +982,7 @@ python3 checks/review.py
 <td>FOC-04</td>
 <td>Split view</td>
 <td>The address and permission prompts always belong to the active pane</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 </tbody>
 </table></div>
@@ -1025,7 +1025,7 @@ python3 checks/review.py
 <td>CUS-05</td>
 <td><a href="#customization">Side panels</a></td>
 <td>Bookmarks, history, downloads, notes and reading list work on either side</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 <tr>
 <td>CUS-06</td>
@@ -1446,6 +1446,10 @@ python3 checks/review.py
 <tr>
 <td>The tools of a page in split view stand on the page and come when the pointer reaches its top, and up to four pages stand beside each other. See design 1 of the clickable page.</td>
 <td>Recommended, and agreed to by the owner on 31 December 2026 with “ok do all those things”. Built the same day (FOC-04).</td>
+</tr>
+<tr>
+<td>The side panel is one panel for five lists, opens away from the tabs and closes with the key that opened it. Ctrl+B opens the bookmarks there, and the whole list stays at Ctrl+Shift+O.</td>
+<td>Recommended and built on 31 December 2026 (CUS-05), after the owner asked to finish the browser. The owner has not seen it yet.</td>
 </tr>
 <tr>
 <td>Letting a tab go on another tab opens a split view</td>
@@ -3319,7 +3323,52 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <li><strong>Essentials</strong> are gray, take the color of their site’s icon, or have no fill. One or two can show their names, three or more have no room for them. The color of a site is drawn weaker if its name would be hard to read. A site with an icon in black, white and gray keeps the gray tile.</li>
 <li><strong>The close button</strong> is on the open tab and on the one under the pointer, or always on every tab. Tabs too narrow for it show it on the open one only.</li>
 </ul>
-<p>The fuller toolbar editor, shortcuts, side panels and shared layouts come later in M8.</p>
+<p>The fuller toolbar editor, shortcuts and shared layouts come later in M8.</p>
+<h3>The side panel</h3>
+<p>One panel beside the page shows bookmarks, the reading list, history, downloads or notes (CUS-05). It keeps nothing itself. Each list is the same one that the rest of Sennit shows.</p>
+<div><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>How does it open?</td>
+<td><strong>Side panel</strong> in the main menu, <strong>View → Sidebar</strong>, Ctrl+B for bookmarks and Ctrl+H for history. The same key closes it. Its button waits in <strong>Customize Toolbar</strong>.</td>
+</tr>
+<tr>
+<td>Which side?</td>
+<td>Away from the tabs at first. A button in the panel moves it to the other side, for every window.</td>
+</tr>
+<tr>
+<td>How wide?</td>
+<td>304 pixels at first, and 256 to 480 by pulling its edge or with the arrow keys. A double click brings the first width back.</td>
+</tr>
+<tr>
+<td>What does the page do?</td>
+<td>It makes room once. A page that would get narrower than 400 pixels keeps its size, and the panel lies over it.</td>
+</tr>
+<tr>
+<td>When is it away?</td>
+<td>In full screen, during Focus and in private windows. After a restart it is back with the same list.</td>
+</tr>
+<tr>
+<td>What do the lists offer?</td>
+<td>A search field, a click opens the page in a new tab, and a menu with what else can be done. A page can go on the reading list and leave it again, with Undo.</td>
+</tr>
+<tr>
+<td>Is a blocked download safe here?</td>
+<td>The panel says that it may be dangerous and never opens it. A click leads to Firefox’s page for downloads, which asks first.</td>
+</tr>
+<tr>
+<td>And the sidebar of an extension?</td>
+<td>It keeps Firefox’s place. Only one of both is open at a time.</td>
+</tr>
+</tbody>
+</table></div>
+<p>History shows the last 90 days, and its search finds everything Firefox still has.</p>
 <h3>A theme for each Space</h3>
 <ul>
 <li><strong>One piece (owner decision, 25 December 2026).</strong> The color is mixed into white in light mode and into near-black in dark mode. Tab column, bars, Home and Sennit’s forms draw this one ground, and its blend and pattern run through all of them. Tab column and top bar look the same. A thin veil lets Home and the forms differ a little from them, with a contrast of about 1.08 (owner decision, later the same day). The veil goes away from the color of the text, so nothing gets harder to read (<code>Color.sys.mjs</code>, <code>veil</code>). Home stands in a rounded card as a web page does. The open tab, cards, fields and menus lie one step above it. Sennit’s own pages, such as Settings, Extensions and Downloads, carry the blend too. The pattern shows only on those whose safety rules allow it, which Settings does and Extensions does not. Only web pages stay out. Permission prompts and warnings follow the same colors. What protects them is that their words always keep their contrast, and that a theme can change nothing about them but the color.</li>

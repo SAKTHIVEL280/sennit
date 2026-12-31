@@ -87,6 +87,10 @@ _Avoid_: Folder, Space
 Two to four pages of one Space seen beside each other, with one of them in front.
 _Avoid_: Split screen, pane (in the interface)
 
+**Side panel**:
+The part beside the page that shows one list at a time: bookmarks, reading list, history, downloads or notes.
+_Avoid_: Sidebar (that is the one of an extension), drawer
+
 **Sleeping tab**:
 A tab that is still open but has freed its memory.
 _Avoid_: Unloaded, discarded, suspended

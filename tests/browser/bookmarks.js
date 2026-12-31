@@ -55,7 +55,6 @@ is("all tabs are saved, but none twice", [said(), (await B.list()).length], ["Sa
 // Firefox's own ways in
 for (const [name, act] of Object.entries({
   "Ctrl+Shift+O": () => command("Browser:ShowAllBookmarks"),
-  "Ctrl+B": () => SidebarController.toggle("viewBookmarksSidebar"),
   "a menu": () => PlacesCommandHook.showPlacesOrganizer("BookmarksToolbar"),
 })) {
   await act(); await wait(700);
@@ -120,5 +119,5 @@ await layout({ edge: "left" }, 700, 600); await picture("small");
 
 // Firefox's window for history also held its bookmarks. History alone opens beside the page.
 await layout({ edge: "left" }, 1280, 768); gSennit.spaces.closeForm(); PlacesCommandHook.showPlacesOrganizer("History"); await wait(1500);
-is("history opens in its panel", [SidebarController.isOpen, SidebarController.currentID, firefoxWindows()[0]], [true, "viewHistorySidebar", false]); await picture("history");
+is("history opens in the side panel", [document.querySelector("#sennit-panel h2").textContent, SidebarController.isOpen, firefoxWindows()[0]], ["History", false, false]); await picture("history");
 await layout({ edge: "top" }, 1280, 768); await wait(500); await picture("history-top");

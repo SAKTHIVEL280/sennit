@@ -5,7 +5,7 @@ Remove:  never. This is the one door from the browser window to our code.
 
 --- a/browser/base/content/browser.xhtml
 +++ b/browser/base/content/browser.xhtml
-@@ -53,6 +53,12 @@
+@@ -53,6 +53,13 @@
      rel="stylesheet"
      href="chrome://global/content/resistfingerprinting/letterboxing.css"
    />
@@ -14,11 +14,12 @@ Remove:  never. This is the one door from the browser window to our code.
 +  <link rel="stylesheet" href="chrome://browser/content/sennit/home.css" />
 +  <link rel="stylesheet" href="chrome://browser/content/sennit/peek.css" />
 +  <link rel="stylesheet" href="chrome://browser/content/sennit/split.css" />
++  <link rel="stylesheet" href="chrome://browser/content/sennit/panel.css" />
 +  <link rel="stylesheet" href="chrome://browser/content/sennit/controls.css" />
  
    <link rel="localization" href="branding/brand.ftl"/>
    <link rel="localization" href="browser/allTabsMenu.ftl"/>
-@@ -102,6 +108,30 @@
+@@ -102,6 +109,31 @@
  
    <script src="chrome://browser/content/global-scripts.js"></script>
    <script src="chrome://browser/content/browser-main.js"></script>
@@ -35,6 +36,7 @@ Remove:  never. This is the one door from the browser window to our code.
 +  <script src="chrome://browser/content/sennit/bookmarks.js"></script>
 +  <script src="chrome://browser/content/sennit/pick-up.js"></script>
 +  <script src="chrome://browser/content/sennit/note.js"></script>
++  <script src="chrome://browser/content/sennit/panel.js"></script>
 +  <script src="chrome://browser/content/sennit/remind.js"></script>
 +  <script src="chrome://browser/content/sennit/missed.js"></script>
 +  <script src="chrome://browser/content/sennit/day.js"></script>

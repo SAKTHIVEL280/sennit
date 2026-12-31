@@ -71,6 +71,7 @@ var gSennit = {
     this.bookmarks.init();
     this.pickUp.init();
     this.note.init();
+    this.panel.init();
     this.remind.init();
     this.missed.init();
     this.timerLine.init();
@@ -373,43 +374,59 @@ var gSennit = {
     })) {
       divider.setAttribute(name, value);
     }
-    // One drag, or one held key, is saved once, so it is also one step to undo.
-    const save = () => this.Layout.set({ width: this.width });
-    const onLeft = () => {
-      const column = document.getElementById("sidebar-container");
-      return column.getBoundingClientRect().left < window.innerWidth / 2;
-    };
+    this.watchPull(divider, {
+      get: () => this.width,
+      put: width => this.showWidth(width),
+      save: () => this.Layout.set({ width: this.width }),
+      start,
+      isLeft: () => document.getElementById("sidebar-container").getBoundingClientRect().left < window.innerWidth / 2,
+    });
+  },
+
+  /**
+   * Pulling a line changes the width beside it, and so do the arrow keys on it. A double click brings the first width back.
+   * One pull, or one held key, is saved once, so it is also one step to undo.
+   *
+   * @param {Element} line
+   * @param {object} what
+   * @param {Function} what.get the width now
+   * @param {Function} what.put shows another one
+   * @param {Function} what.save
+   * @param {number} what.start
+   * @param {Function} what.isLeft whether the part that gets wider lies left of the line
+   */
+  watchPull(line, { get, put, save, start, isLeft }) {
     let grab = null;
-    divider.addEventListener("pointerdown", event => {
+    line.addEventListener("pointerdown", event => {
       if (event.button == 0) {
-        grab = { x: event.clientX, width: this.width };
-        divider.setPointerCapture(event.pointerId);
+        grab = { x: event.clientX, width: get() };
+        line.setPointerCapture(event.pointerId);
       }
     });
-    divider.addEventListener("mousedown", event => event.preventDefault()); // The mouse leaves no focus on it.
-    divider.addEventListener("pointermove", event => {
+    line.addEventListener("mousedown", event => event.preventDefault()); // The mouse leaves no focus on it.
+    line.addEventListener("pointermove", event => {
       if (grab) {
         const moved = event.clientX - grab.x;
-        this.showWidth(grab.width + (onLeft() ? moved : -moved));
+        put(grab.width + (isLeft() ? moved : -moved));
       }
     });
-    divider.addEventListener("lostpointercapture", () => {
+    line.addEventListener("lostpointercapture", () => {
       grab = null;
       save();
     });
-    divider.addEventListener("dblclick", () => {
-      this.showWidth(start);
+    line.addEventListener("dblclick", () => {
+      put(start);
       save();
     });
-    divider.addEventListener("keydown", event => {
+    line.addEventListener("keydown", event => {
       const step = { ArrowLeft: -8, ArrowRight: 8 }[event.key];
       if (step) {
         event.preventDefault();
-        this.showWidth(this.width + (onLeft() ? step : -step));
+        put(get() + (isLeft() ? step : -step));
       }
     });
-    divider.addEventListener("keyup", save);
-    divider.addEventListener("blur", save);
+    line.addEventListener("keyup", save);
+    line.addEventListener("blur", save);
   },
 
   whenColumnReady(callback) {

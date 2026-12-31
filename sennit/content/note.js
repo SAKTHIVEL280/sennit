@@ -325,7 +325,7 @@
         job.arrange();
         job.resize(job.width);
         const { width } = document.getElementById("tabbrowser-tabbox").getBoundingClientRect();
-        root.setAttribute("sennit-note", width - this.width < BESIDE ? "below" : "beside");
+        root.setAttribute("sennit-note", width - gSennit.panel.room - this.width < BESIDE ? "below" : "beside");
         job.tell();
       }
     },

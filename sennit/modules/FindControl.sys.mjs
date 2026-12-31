@@ -17,6 +17,7 @@ const BUTTONS = {
   "home-button": ["Home", "start page"],
   "sennit-pick-up": ["Pick up here", "next step save later resume reminder"],
   "downloads-button": ["Downloads", "files saved"],
+  "sennit-side-panel": ["Side panel", "sidebar bookmarks history notes reading list downloads"],
   "unified-extensions-button": ["Extensions", "add-ons addons plugins puzzle ad blocker"],
   "history-panelmenu": ["History", "visited recent closed pages"],
   "logins-button": ["Passwords", "logins accounts"],

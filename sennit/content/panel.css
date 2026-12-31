@@ -1,0 +1,294 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* The side panel (panel.js). It is a card beside the page, as the note is, and the page keeps clear of it. */
+
+#sennit-panel {
+  position: absolute;
+  inset: var(--page-top) var(--trail) var(--page-low) auto;
+  z-index: 8; /* Under a message, which can lie over it in a narrow window */
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sennit-space-3);
+  width: var(--panel);
+  max-width: calc(100% - var(--lead) - var(--trail));
+  padding: var(--sennit-space-2) var(--sennit-space-3) var(--sennit-space-3);
+  border-radius: var(--sennit-radius-card);
+  background: var(--sennit-color-surface);
+  color: var(--sennit-color-text);
+  font: var(--sennit-weight-regular) var(--sennit-text-body) / var(--sennit-line-body) var(--sennit-font-ui);
+
+  :root[sennit-panel="left"] & {
+    inset-inline: var(--lead) auto;
+  }
+
+  :root[sennit-panel-over] & {
+    box-shadow: var(--sennit-shadow-raised);
+  }
+
+  :root:is([inFullscreen], [inDOMFullscreen], [sennit-focus]) & {
+    display: none;
+  }
+
+  .kinds {
+    flex: none;
+    display: flex;
+    gap: 2px;
+    margin-inline: calc(-1 * var(--sennit-space-2)); /* The drawings stand above the words. */
+
+    > .gap {
+      flex: 1;
+    }
+  }
+
+  :is(.sennit-icon-button, .tool) {
+    appearance: none;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--sennit-radius-control);
+    background: none;
+    color: inherit;
+    transition: background-color var(--sennit-duration-fast) var(--sennit-ease-fade);
+
+    &:hover {
+      background: var(--sennit-color-hover);
+    }
+
+    &[aria-pressed="true"] {
+      background: var(--sennit-color-action-soft);
+      color: var(--sennit-color-action);
+    }
+
+    &:focus-visible {
+      outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
+      outline-offset: -2px;
+    }
+  }
+
+  h2 {
+    flex: none;
+    margin: 0;
+    font: var(--sennit-weight-statement) var(--sennit-text-title) / var(--sennit-line-title) var(--sennit-font-display);
+  }
+
+  .body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sennit-space-3);
+
+    > :not(.rows, textarea) {
+      flex: none;
+    }
+  }
+
+  .rows {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    margin-inline: calc(-1 * var(--sennit-space-2));
+  }
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  h3 {
+    margin: var(--sennit-space-4) var(--sennit-space-2) var(--sennit-space-1);
+    font: inherit;
+    font-weight: var(--sennit-weight-strong);
+
+    &:first-child {
+      margin-block-start: 0;
+    }
+  }
+
+  li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--sennit-space-2);
+    min-height: 48px;
+    padding-inline: var(--sennit-space-2);
+    border-radius: var(--sennit-radius-control);
+    transition: background-color var(--sennit-duration-fast) var(--sennit-ease-fade);
+
+    &:is(:hover, :focus-within) {
+      background: var(--sennit-color-hover);
+    }
+
+    > :is(img, .sennit-icon) {
+      flex: none;
+    }
+
+    > img {
+      -moz-context-properties: fill; /* The globe of a site without an icon */
+      fill: currentColor;
+    }
+
+    /* What a line can do comes with the pointer or the keyboard and lies over the end of the words, so none of them moves. */
+    > .tools {
+      position: absolute;
+      inset-inline-end: 0;
+      display: flex;
+      padding-inline: var(--sennit-space-1) var(--sennit-space-2);
+      border-radius: var(--sennit-radius-control);
+      background: var(--sennit-color-hover);
+      opacity: 0;
+      transition: opacity var(--sennit-duration-fast) var(--sennit-ease-fade);
+    }
+
+    &:is(:hover, :focus-within) > .tools {
+      opacity: 1;
+    }
+  }
+
+  .text {
+    appearance: none;
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    align-content: center;
+    align-self: stretch;
+    padding: 0;
+    border: 0;
+    border-radius: var(--sennit-radius-control);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+
+    /* The whole line can be pressed. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+    }
+
+    &:focus-visible {
+      outline-color: transparent; /* The ring goes around the whole line. */
+
+      &::before {
+        outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
+        outline-offset: -2px;
+      }
+    }
+  }
+
+  .cut {
+    text-align: match-parent; /* An Arabic name stands where the others do. */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .note {
+    color: var(--sennit-color-text-muted);
+  }
+
+  .rows > .note {
+    margin: 0;
+    padding-inline: var(--sennit-space-2);
+    text-wrap: pretty;
+  }
+
+  /* How much of a file is there */
+  .part {
+    position: absolute;
+    inset: auto var(--sennit-space-2) 2px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--sennit-color-action);
+    transform-origin: left;
+  }
+
+  /* The editor of a note fills the panel. */
+  textarea {
+    flex: 1;
+    min-height: 0;
+    resize: none;
+    margin-inline: calc(-1 * var(--sennit-space-2)); /* Air for the ring, and the words stay on their line. */
+    padding: var(--sennit-space-2);
+    border: 0;
+    border-radius: var(--sennit-radius-control);
+    background: none;
+    color: inherit;
+    font: inherit;
+
+    &:focus-visible {
+      outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
+      outline-offset: -2px;
+    }
+  }
+
+  .under {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    margin-inline-end: calc(-1 * var(--sennit-space-2));
+
+    > span {
+      flex: 1;
+      color: var(--sennit-color-text-muted);
+    }
+  }
+
+  .line {
+    position: absolute;
+    inset-block: 0;
+    left: calc(-1 * var(--sennit-space-2));
+    width: var(--sennit-space-2);
+    border-radius: var(--sennit-space-1);
+    cursor: ew-resize;
+    touch-action: none;
+
+    :root[sennit-panel="left"] & {
+      left: auto;
+      right: calc(-1 * var(--sennit-space-2));
+    }
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 4px;
+      height: 48px;
+      border-radius: 2px;
+      background: var(--sennit-color-control-border);
+      opacity: 0;
+      transition: opacity var(--sennit-duration-fast) var(--sennit-ease-fade);
+    }
+
+    &:is(:hover, :focus-visible)::after {
+      opacity: 1;
+    }
+
+    &:focus-visible {
+      outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
+      outline-offset: 0;
+    }
+  }
+
+  @media (forced-colors) {
+    border: 1px solid CanvasText;
+
+    .kinds > [aria-pressed="true"] {
+      outline: 3px solid Highlight;
+      outline-offset: -3px;
+    }
+  }
+}
