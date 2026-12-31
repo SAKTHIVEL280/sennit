@@ -3214,7 +3214,7 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>Drag a tab onto an icon</td>
-<td>The label says “Move to Thesis”. The tab keeps its login. <strong>Move to another Space</strong> is in the tab’s menu. An Essential cannot be moved, because it belongs to a container.</td>
+<td>The label says “Move to Thesis”. The tab keeps its login. <strong>Move to another Space</strong> is in the tab’s menu. All chosen tabs go together, and so do pages that stand side by side. An Essential cannot be moved, because it belongs to a container.</td>
 </tr>
 <tr>
 <td>Delete a Space</td>
@@ -3265,7 +3265,7 @@ python3 checks/review.py
 </table></div>
 <ul>
 <li>Peek has its own bar with the real address, the lock, the container, <strong>Open as a tab</strong>, <strong>Open beside this page</strong> and <strong>Close</strong>. People never have to guess which site they are typing into.</li>
-<li>Escape or a click outside closes it and Undo brings it back. If the page has unsaved text, the normal page warning comes first.</li>
+<li>Escape or a click outside closes it and Undo brings it back, as a tab when the page under it is gone. If the page has unsaved text, the normal page warning comes first.</li>
 <li>There is one Peek for each tab. It hides when the person changes tab and is there on return. It does not count as an open tab, and closing its tab closes it.</li>
 <li>It uses the login of the page underneath. Site rules for containers are checked before it opens.</li>
 <li>While Peek is open the page underneath cannot be clicked, reached by keyboard or read by a screen reader. It keeps playing sound.</li>
@@ -3386,7 +3386,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <li><strong>In the list</strong> the tabs of a split view lie in one row. From three on they are icons.</li>
 <li><strong>Too narrow for all.</strong> Only the page in front shows, and its neighbors come with their tabs. With more room all are back.</li>
 <li><strong>A pin</strong> can stand beside a page. It is then shown below the pins and goes back to its place afterwards. <strong>An Essential</strong> stands alone, and so does an empty tab.</li>
-<li><strong>Closing</strong> one page gives its room to the others. The last one left is an ordinary tab. A split view belongs to one Space, never sleeps, and comes back after a restart with its arrangement and sizes.</li>
+<li><strong>Closing</strong> one page gives its room to the others. The last one left is an ordinary tab. A split view belongs to one Space, moves to another one as a whole, never sleeps, and comes back after a restart with its arrangement and sizes.</li>
 <li><strong>Focus</strong> offers “These 2 pages”. On “This page” the neighbors are away until it ends.</li>
 </ul>
 <p>Firefox keeps the pages together (<code>tabsplitview.js</code>) and knows two in one row. Sennit draws the places, the lines and the tools (<code>sennit/content/split.js</code>). <code>patches/0021</code> keeps a tab still while another one is dragged onto it.</p>

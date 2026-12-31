@@ -114,7 +114,7 @@ Private windows and Focus show no profile. Firefox’s own entries for profiles 
 | Only one Space | It keeps its icon, so there is a place to right-click and a **+** beside it. |
 | Right-click an icon | Theme, edit name, icon and logins, move earlier or later, delete. The Space’s name above the tabs opens the same menu. |
 | Changing the logins | Tabs already open keep the logins they have. Only new tabs use the new container. |
-| Drag a tab onto an icon | The label says “Move to Thesis”. The tab keeps its login. **Move to another Space** is in the tab’s menu. An Essential cannot be moved, because it belongs to a container. |
+| Drag a tab onto an icon | The label says “Move to Thesis”. The tab keeps its login. **Move to another Space** is in the tab’s menu. All chosen tabs go together, and so do pages that stand side by side. An Essential cannot be moved, because it belongs to a container. |
 | Delete a Space | Its tabs close after the normal page warnings and one Undo brings everything back. Bookmarks, containers and Essentials stay. The last Space cannot be deleted. |
 
 ### Peek: a link without a new tab
@@ -134,7 +134,7 @@ Private windows and Focus show no profile. Firefox’s own entries for profiles 
 | Click a link inside Peek | Stays in the same Peek |
 
 - Peek has its own bar with the real address, the lock, the container, **Open as a tab**, **Open beside this page** and **Close**. People never have to guess which site they are typing into.
-- Escape or a click outside closes it and Undo brings it back. If the page has unsaved text, the normal page warning comes first.
+- Escape or a click outside closes it and Undo brings it back, as a tab when the page under it is gone. If the page has unsaved text, the normal page warning comes first.
 - There is one Peek for each tab. It hides when the person changes tab and is there on return. It does not count as an open tab, and closing its tab closes it.
 - It uses the login of the page underneath. Site rules for containers are checked before it opens.
 - While Peek is open the page underneath cannot be clicked, reached by keyboard or read by a screen reader. It keeps playing sound.
@@ -202,7 +202,7 @@ Private windows and Focus show no profile. Firefox’s own entries for profiles 
 - **In the list** the tabs of a split view lie in one row. From three on they are icons.
 - **Too narrow for all.** Only the page in front shows, and its neighbors come with their tabs. With more room all are back.
 - **A pin** can stand beside a page. It is then shown below the pins and goes back to its place afterwards. **An Essential** stands alone, and so does an empty tab.
-- **Closing** one page gives its room to the others. The last one left is an ordinary tab. A split view belongs to one Space, never sleeps, and comes back after a restart with its arrangement and sizes.
+- **Closing** one page gives its room to the others. The last one left is an ordinary tab. A split view belongs to one Space, moves to another one as a whole, never sleeps, and comes back after a restart with its arrangement and sizes.
 - **Focus** offers “These 2 pages”. On “This page” the neighbors are away until it ends.
 
 Firefox keeps the pages together (`tabsplitview.js`) and knows two in one row. Sennit draws the places, the lines and the tools (`sennit/content/split.js`). `patches/0021` keeps a tab still while another one is dragged onto it.

@@ -281,6 +281,10 @@
         this.next = under.closing || !under.isConnected ? null : under;
         const back = gBrowser.addTrustedTab("about:blank", { createLazyBrowser: true, skipAnimation: true, userContextId });
         SessionStore.setTabState(back, state);
+        if (!this.under(back)) {
+          this.restored(back);
+          gBrowser.selectedTab = back;
+        }
       });
     },
 

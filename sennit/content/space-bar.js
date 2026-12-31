@@ -288,7 +288,7 @@
           if (tab) {
             event.preventDefault();
             event.stopPropagation();
-            this.pin(tab, 0);
+            this.pinChosen(tab, 0);
           }
         });
       }
@@ -654,7 +654,7 @@
       const loose = byId("context_unpinTab");
       const pin = item("", () => {
         const tab = TabContextMenu.contextTab;
-        this.describe(tab).pin ? this.unpin(tab) : this.pin(tab);
+        this.describe(tab).pin ? this.chosen(tab).filter(one => this.describe(one).pin).forEach(one => this.unpin(one)) : this.pinChosen(tab);
       });
       pin.id = "sennit-pin-tab";
       const send = document.createXULElement("menu");

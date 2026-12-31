@@ -14,15 +14,20 @@ Tag `v0.1.0-alpha.6`. The hidden tabs and the hidden top bar no longer lie over 
 - When a hidden bar came or left, the address stood still at its place while its bar moved. It now moves with the bar, in every layout. (DSN-03)
 - Pins in a tab group froze the window. They got there when a group was dragged above them, or when pins and tabs were chosen together for a new group. Pins now stay out of groups and keep their order. (SPC-05)
 - When the other half of a split view closed while Peek was open, no tab could be opened any more in that window. (SPC-13)
+- A page that stood in a split view and in a tab group left the window empty when it was pinned. (SPC-06)
+- One page of a split view, sent to another Space, stayed visible beside the page it left. The split view now goes as a whole, because it belongs to one Space. (SPC-06)
+- **Move to another Space** and **Pin** took only one tab when several were chosen. Now all of them go, and one Undo brings them back. (SPC-05)
+- Undo for a closed Peek brought back a page that nobody could see when its tab had been closed meanwhile. It now opens as a tab. (SPC-13)
 - The key for a split view, pressed while Peek was open, left the window without a page. It now puts the page in Peek beside the one under it, like the button in Peek. (SPC-13)
 - Asked twice to delete the same Space, for example with two quick clicks while its pages still answered, Sennit deleted it once but its Undo no longer worked. (SPC-01)
 - Sennit Settings and Customize were partly empty in a private window. They now show what belongs to the whole browser, and say that Spaces, Home and your data are in a normal window. (SPC-10)
+- **Your day**, left open past midnight, still called the day before “Today”. (TIM-04)
 - Sennit Settings, moved into a window of its own, went on following the Space of the old window. (CUS-01)
 - A change made while the Library’s safety copy was being written was missing in that copy until the next one. And deleting two things for good at the same moment could report a failure although both were gone. (HOM-07)
 
 ### Added
 
-- A test uses the window in a random order, 130 steps at a time, and looks after each step whether each tab has its Space, the right tabs are visible and a page or Home is there. It found five of the faults above.
+- A test uses the window in a random order, 130 steps at a time, and looks after each step whether each tab has its Space, the right tabs are visible and a page or Home is there. It found eight of the faults above.
 
 ## 0.1.0-alpha.5, 31 December 2026
 

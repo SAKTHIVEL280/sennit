@@ -680,48 +680,76 @@
       const anchor = { id: Spaces.newId(), url, title: tab.label };
       const space = read(tab, SPACE);
       write(tab, ANCHOR, anchor.id);
+      if (tab.group && tab.splitview) {
+        gSennit.split.leave(tab);
+      }
       const rejoin = this.leaveGroup(tab);
       const undo = Spaces.change(data => SpaceRules.addAnchor(data, { space }, anchor, index));
-      gSennit.say(`Pinned to ${Spaces.get(space).name}`, () => {
+      this.sayTogether(`Pinned to ${Spaces.get(space).name}`, () => {
         undo();
         rejoin();
       });
+    },
+
+    /** All chosen tabs, in their order. */
+    pinChosen(tab, index = Infinity) {
+      const tabs = this.chosen(tab).filter(one => !one.pinned && !read(one, ANCHOR));
+      const fit = tabs.filter(one => SpaceRules.canKeep(this.addressOf(one)));
+      (fit.length ? fit : tabs.slice(0, 1)).forEach((one, n) => this.pin(one, index + n));
     },
 
     unpin(tab) {
       const anchor = read(tab, ANCHOR);
       const space = read(tab, SPACE);
       const undo = Spaces.change(data => SpaceRules.removeAnchor(data, { space }, anchor));
-      gSennit.say("Unpinned", () => {
+      this.sayTogether("Unpinned", () => {
         this.putBack(tab, anchor, space);
         undo();
       });
     },
 
-    /** A tab leaves its group when it goes to another Space alone. */
+    /** What the menu of a tab, or dragging it, is about: every chosen tab, if it is one of them. */
+    chosen: tab => (tab.multiselected && tab.ownerDocument == document ? gBrowser.selectedTabs : [tab]),
+
+    /** Tabs leave their group when they go to another Space. Pages that stand side by side go together. */
     moveTo(tab, space) {
-      if (tab.ownerDocument != document || read(tab, ANCHOR)) {
+      const all = this.chosen(tab).flatMap(one => one.splitview?.tabs ?? [one]);
+      const tabs = [...new Set(all)].filter(one => one.ownerDocument == document && !one.pinned && !read(one, ANCHOR) && !this.isEmptyPage(one));
+      if (!tabs.length) {
         return;
       }
-      this.moveTabs([tab], space, this.leaveGroup(tab));
+      for (const one of all) {
+        if (one.splitview && !tabs.includes(one)) {
+          gSennit.split.leave(one); // A pin stays in its Space.
+        }
+      }
+      const back = [...new Set(tabs.map(one => one.splitview ?? one))].map(part => this.leaveGroup(part));
+      gBrowser.clearMultiSelectedTabs();
+      this.moveTabs(tabs, space, () => back.toReversed().forEach(rejoin => rejoin()));
     },
 
-    /** Takes a tab out of its group. @returns {Function} puts it back in its place, also when the group is gone */
-    leaveGroup(tab) {
-      const { group } = tab;
+    /**
+     * @param {Element} part a tab, or a split view as a whole
+     * @returns {Function} puts it back in its place, also when the group is gone
+     */
+    leaveGroup(part) {
+      const { group } = part;
       if (!group) {
         return () => {};
       }
+      const tabs = part.tabs ?? [part];
       const { id, name: label, color } = TabGroupState.collect(group);
-      const next = group.tabs[group.tabs.indexOf(tab) + 1];
-      gBrowser.ungroupTab(tab);
+      const next = group.tabs[group.tabs.indexOf(tabs.at(-1)) + 1];
+      part.tabs ? gBrowser.ungroupSplitView(part) : gBrowser.ungroupTab(part);
       return () => {
-        if (!group.isConnected) {
-          gBrowser.addTabGroup([tab], { id, label, color, insertBefore: tab });
-        } else if (next?.group == group) {
-          gBrowser.moveTabBefore(tab, next);
-        } else {
-          gBrowser.moveTabToExistingGroup(tab, group);
+        const there = part.isConnected ? [part] : tabs.filter(tab => tab.isConnected); // The split view may be gone.
+        const now = gBrowser.tabGroups.find(one => one.id == id);
+        if (!now) {
+          there.length && gBrowser.addTabGroup(there, { id, label, color, insertBefore: there[0] });
+          return;
+        }
+        for (const one of there) {
+          next?.group == now ? gBrowser.moveTabBefore(one, next) : gBrowser.moveTabToExistingGroup(one.tabs?.[0] ?? one, now);
         }
       };
     },
@@ -738,7 +766,7 @@
         this.switchTo(this.now, tabs.includes(tab) || this.isEmptyPage(tab) ? null : tab);
       };
       put(space.id);
-      gSennit.say(`Moved to ${space.name}`, () => {
+      gSennit.say(tabs.length > 1 ? `Moved ${tabs.length} tabs to ${space.name}` : `Moved to ${space.name}`, () => {
         before();
         put(from);
       });
@@ -797,6 +825,7 @@
           have.add(id);
           this.keepIcon(tab);
           if (tab.group) {
+            tab.splitview && gSennit.split.leave(tab);
             this.sorting = true; // Nobody dragged it. Saving this as a new order would come back here without end.
             gBrowser.ungroupTab(tab);
             this.sorting = false;

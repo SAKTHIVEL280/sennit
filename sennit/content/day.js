@@ -63,7 +63,7 @@
       const stops = [library.store.listen(({ kind }) => (!kind || kind == "block") && read()), Reminders.listen(read)];
       const tick = setInterval(() => {
         if (sheet.isConnected) {
-          this.drawNow();
+          this.tick();
         } else {
           clearInterval(tick);
           stops.forEach(stop => stop());
@@ -97,9 +97,19 @@
       this.draw();
     },
 
+    /** The line of the present moves. After midnight everything does. */
+    tick() {
+      if (this.shownOn == today() || this.dragging) {
+        this.drawNow();
+      } else {
+        this.draw();
+      }
+    },
+
     // The board
 
     draw() {
+      this.shownOn = today();
       const focused = document.activeElement?.dataset?.key;
       const { days, week } = this;
       const show = (value, text) =>
