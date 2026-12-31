@@ -45,6 +45,8 @@ ENG-02 is In test with a question for the owner: texts that say something true a
 
 **All tests on `v0.1.0-alpha.4`, 31 December 2026.** Firefox for Linux passed 174 of 174. The installed Windows build passed 169 of 171. The other two were faults of the tests, one about where a menu of Windows may stand and one about how memory is counted. Both passed there after the tests were corrected, on the same build. Three tests run in Linux only.
 
+**All tests on `v0.1.0-alpha.6`, 1 January 2027.** Firefox for Linux passed 186 of 186. The installed Windows build 20261231195118 of commit `dd14020` passed 183 of 183. The three left out there need a second profile, a sudden end of the program, or old data. One test was corrected on the way: it took a day for another one that was today in the virtual machine. Besides, 345 windows were used in a random order in Firefox for Linux, 130 to 200 steps each. That found ten faults in Sennit, all fixed, and the last 100 orders found none. Windows still draws how a window is maximized, restored, minimized and closed as for any other program (`window-motion.ps1`). The virtual machine has no kind of sleep at all (`powercfg /a`), so TIM-01 waits for a real PC.
+
 **Checks that reach into a later milestone.** Accept the feature on what exists, then run the remaining part when its other half arrives.
 
 | Feature | Accepted first on | Finished in |
