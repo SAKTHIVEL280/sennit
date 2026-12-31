@@ -25,6 +25,7 @@
     clicked: null, // the last link that was clicked
     next: null, // the next tab that opens is for Peek, over this tab
     shown: null,
+    awake: new Set(), // the pages under it that are drawn without being selected
 
     async init() {
       panels = document.getElementById("tabbrowser-tabpanels");
@@ -32,6 +33,8 @@
       on("TabOpen", e => this.opened(e.target));
       on("TabSelect", e => this.selected(e.target));
       on("TabClose", e => this.closed(e.target));
+      on("TabClose", e => this.rest(e.target.linkedBrowser));
+      on("TabBrowserDiscarded", () => this.awake.forEach(browser => browser.isConnected || this.rest(browser)));
       on("SSTabRestoring", e => this.restored(e.target));
       gBrowser.addProgressListener({
         QueryInterface: ChromeUtils.generateQI(["nsIWebProgressListener", "nsISupportsWeakReference"]),
@@ -158,6 +161,7 @@
         below.setAttribute("aria-hidden", "true"); // `inert` does nothing in XUL.
         linkedBrowser.setAttribute("tabindex", "-1");
         gBrowser.activateBrowserForPrintPreview(linkedBrowser); // Firefox's way to draw a page that is not selected
+        this.awake.add(linkedBrowser);
       }
       panels.setAttribute("sennit-peek", Services.prefs.getStringPref("sennit.peek.place", "middle"));
       const panel = gBrowser.getPanel(tab.linkedBrowser);
@@ -166,6 +170,11 @@
       this.bar ??= this.build();
       gBrowser.getBrowserContainer(tab.linkedBrowser).prepend(this.bar);
       this.draw();
+    },
+
+    /** Every one leaves Firefox's list, also when it closes or falls asleep: with a page there that is gone, no tab opens any more. */
+    rest(browser) {
+      this.awake.delete(browser) && gBrowser._printPreviewBrowsers.delete(browser);
     },
 
     uncover() {
@@ -185,12 +194,12 @@
         below.removeAttribute("aria-hidden");
         below.querySelector("browser")?.removeAttribute("tabindex");
       }
+      for (const browser of [...this.awake]) {
+        this.rest(browser);
+        browser.docShellIsActive = gBrowser.shouldActivateDocShell(browser);
+      }
       for (const under of gBrowser.tabs.filter(t => t.hasAttribute("sennit-peeked"))) {
         under.removeAttribute("sennit-peeked");
-        for (const { linkedBrowser } of under.splitview?.tabs ?? [under]) {
-          gBrowser._printPreviewBrowsers.delete(linkedBrowser);
-          linkedBrowser.docShellIsActive = gBrowser.shouldActivateDocShell(linkedBrowser);
-        }
         if (!under.selected) {
           under.removeAttribute("visuallyselected");
           under.setAttribute("aria-selected", "false");
