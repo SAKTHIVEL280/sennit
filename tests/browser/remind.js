@@ -53,3 +53,6 @@ is("and then has it", (await Bookmarks.find(bookmark.url)).remind?.at, R.ready(n
 gSennit.remind.page(page); await wait(200);
 form().dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); await wait(100); is("Escape closes it", !!form(), false);
 for (const [name, change, w, h] of [["column", { edge: "left", address: "column" }, 1280, 800], ["right", { edge: "right", address: "bar" }, 1280, 800], ["bottom", { edge: "bottom", address: "bar" }, 760, 480]]) { await layout(change, w, h); gSennit.remind.page(page); await wait(250); fits(name); await click(by(form(), "Another time")); fits(`${name}, another time`); await picture(`remind-${name}`); gSennit.remind.close(); }
+// Windows reports a new size up to two seconds late, also when it is the old one. That closes nothing, a real one does.
+gSennit.remind.open({ title: "Water the beans", named: true, save: () => null }); await wait(300); const small = () => !!document.getElementById("sennit-remind")?.checkVisibility(); window.dispatchEvent(new Event("resize")); await wait(100); is("stays when the size is the same", small(), true);
+window.resizeBy(-60, 0); await until("it closes when the window gets another size", () => !small());

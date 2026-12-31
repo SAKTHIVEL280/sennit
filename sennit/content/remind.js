@@ -45,7 +45,7 @@
       item.addEventListener("command", () => this.page(gBrowser.selectedTab));
       gSennit.pickUp.entry.after(item);
       this.item = item; // The menu is not in the document until it opens.
-      window.addEventListener("resize", () => this.close());
+      window.addEventListener("resize", () => this.size != `${innerWidth}x${innerHeight}` && this.close()); // Windows also tells the old size again, up to two seconds late.
       ChromeUtils.idleDispatch(() => !window.closed && Reminders.start().catch(console.error));
     },
 
@@ -95,6 +95,7 @@
       this.close();
       spaces.leavePops(this);
       this.form = form;
+      this.size = `${innerWidth}x${innerHeight}`;
       document.body.append(form);
       form.showPopover();
       this.place(form.from);

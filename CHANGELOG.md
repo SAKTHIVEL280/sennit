@@ -17,6 +17,7 @@ Found by running every browser test in the installed Windows build:
 - The address has the text size of the words around it, and its hint is no longer cut in a narrow column.
 - The menus that Alt brings no longer cover the top of the column.
 - The site panel begins on one line in Windows too.
+- “Remind me” no longer closes by itself right after the window changed. Windows reports the size of the window up to two seconds late. (TIM-02)
 
 Found by walking through the window with the keyboard alone:
 
