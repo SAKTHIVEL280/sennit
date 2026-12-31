@@ -138,7 +138,7 @@ Private windows and Focus show no profile. Firefox’s own entries for profiles 
 - There is one Peek for each tab. It hides when the person changes tab and is there on return. It does not count as an open tab, and closing its tab closes it.
 - It uses the login of the page underneath. Site rules for containers are checked before it opens.
 - While Peek is open the page underneath cannot be clicked, reached by keyboard or read by a screen reader. It keeps playing sound.
-- **Open as a tab** places it beside its page without loading it again.
+- **Open as a tab** places it beside its page without loading it again. The key for a split view does the same as **Open beside this page**.
 - Settings can turn Peek off for ordinary clicks. Shift+click still works. Peek can sit in the middle or at the side.
 
 **Cases that need care.**
@@ -152,6 +152,7 @@ Private windows and Focus show no profile. Firefox’s own entries for profiles 
 | Full-screen video inside Peek | Allowed. Leaving full screen returns to Peek. |
 | Restart or crash | The tab returns. Its Peek is offered in recently closed. |
 | Private window | Peek is private too and leaves nothing in history |
+| The tab under Peek, or the other half of its split view, closes | Peek closes with its own tab. With the other half it stays, and the window goes on. |
 | **Pick up here** while Peek is open | Saves the page in Peek |
 | Window narrower than 720 pixels | Peek covers the page, with the same bar |
 
@@ -192,7 +193,7 @@ Private windows and Focus show no profile. Firefox’s own entries for profiles 
 | Drag a tab onto a page | It stands on the side the area shows: left, right, above or below |
 | Drag a tab onto another tab and rest there | Both open side by side. With a split view under it, the page joins that. |
 | Menu of a tab, **Open Beside the Page in Front**, or **Open in Split View** for selected tabs | The same without dragging |
-| **Open beside this page** in Peek | The page in Peek stands beside the one under it |
+| **Open beside this page** in Peek, or the key for a split view while Peek is open | The page in Peek stands beside the one under it |
 
 - **Arrangement.** Side by side, one above the other, or as a grid from three pages on. A line between two pages can be pulled, moved with the arrow keys, and made even again by a double click. A page keeps at least 240 by 160 pixels.
 - **One page is in front.** It has a line around it in the color of the Space. The address, the lock, find in page and every command belong to it.

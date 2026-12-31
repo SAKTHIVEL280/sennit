@@ -19,3 +19,4 @@ Sennit-review.zip
 # Python environment and Node.js packages
 .venv/
 node_modules/
+tests/browser/monkey-*.js

@@ -64,6 +64,8 @@ Do this for every feature before calling it finished, and look at each picture. 
 
 A test is `name.js`, with `name.after.js` for what must be true after a restart and `name.other.js` for what must be true in the first profile it made. The helpers in `kit.js` are there without importing them. Add `--pictures folder` to look at the result.
 
+`python3 tests/browser/monkeys.py 40` uses the window in 40 random orders of 130 steps, eight at a time, and checks it after each step. It takes about seven minutes. A number names its order, so `monkeys.py 19` repeats the one that failed.
+
 Add `--scale 1.5` to draw everything as large as Windows does at 150%. On 26 December 2026 all 92 tests passed at 200%. At 150% two and at 125% three failed only because a test expected whole pixels, and those pass since they were corrected. A fourth, `tint`, failed once at 125% with eight groups of tests running at the same time and passed twice alone. The cause is unproven. Moving a window between two displays still needs Windows.
 
 It proves how our scripts and styles behave in Firefox. Windows itself, compiled code, the installer and frame rate still need the build.

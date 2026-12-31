@@ -12,6 +12,14 @@ Tag `v0.1.0-alpha.6`. The hidden tabs and the hidden top bar no longer lie over 
 
 - With tabs at the side and the top bar both hidden, the top bar came when the pointer was at the top of the tabs, and slid away across them. It now stays beside the tabs in every frame, and the top of the tabs no longer brings it. Reported by the owner. (LAY-09)
 - When a hidden bar came or left, the address stood still at its place while its bar moved. It now moves with the bar, in every layout. (DSN-03)
+- When the other half of a split view closed while Peek was open, no tab could be opened any more in that window. (SPC-13)
+- The key for a split view, pressed while Peek was open, left the window without a page. It now puts the page in Peek beside the one under it, like the button in Peek. (SPC-13)
+- Sennit Settings and Customize were partly empty in a private window. They now show what belongs to the whole browser, and say that Spaces, Home and your data are in a normal window. (SPC-10)
+- A change made while the Library’s safety copy was being written was missing in that copy until the next one. And deleting two things for good at the same moment could report a failure although both were gone. (HOM-07)
+
+### Added
+
+- A test uses the window in a random order, 130 steps at a time, and looks after each step whether each tab has its Space, the right tabs are visible and a page or Home is there. It found three of the faults above.
 
 ## 0.1.0-alpha.5, 31 December 2026
 

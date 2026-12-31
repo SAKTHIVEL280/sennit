@@ -3269,7 +3269,7 @@ python3 checks/review.py
 <li>There is one Peek for each tab. It hides when the person changes tab and is there on return. It does not count as an open tab, and closing its tab closes it.</li>
 <li>It uses the login of the page underneath. Site rules for containers are checked before it opens.</li>
 <li>While Peek is open the page underneath cannot be clicked, reached by keyboard or read by a screen reader. It keeps playing sound.</li>
-<li><strong>Open as a tab</strong> places it beside its page without loading it again.</li>
+<li><strong>Open as a tab</strong> places it beside its page without loading it again. The key for a split view does the same as <strong>Open beside this page</strong>.</li>
 <li>Settings can turn Peek off for ordinary clicks. Shift+click still works. Peek can sit in the middle or at the side.</li>
 </ul>
 <p><strong>Cases that need care.</strong></p>
@@ -3308,6 +3308,10 @@ python3 checks/review.py
 <tr>
 <td>Private window</td>
 <td>Peek is private too and leaves nothing in history</td>
+</tr>
+<tr>
+<td>The tab under Peek, or the other half of its split view, closes</td>
+<td>Peek closes with its own tab. With the other half it stays, and the window goes on.</td>
 </tr>
 <tr>
 <td><strong>Pick up here</strong> while Peek is open</td>
@@ -3369,7 +3373,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <td>The same without dragging</td>
 </tr>
 <tr>
-<td><strong>Open beside this page</strong> in Peek</td>
+<td><strong>Open beside this page</strong> in Peek, or the key for a split view while Peek is open</td>
 <td>The page in Peek stands beside the one under it</td>
 </tr>
 </tbody>
@@ -3469,7 +3473,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 </tr>
 </tbody>
 </table></div>
-<p><strong>Two settings pages (owner decision, 25 December 2026).</strong> <strong>Settings</strong> in the main menu opens <strong>Sennit Settings</strong>. It shows the browser as a small picture with its tabs, address, Home and Spaces where they stand in the window and in its real colors. A click on a part opens its settings beside the picture. The picture stands on the Space’s color at its full strength. Buttons below it name every section: Look, Tabs, Address, Home, Links, Keys, Spaces and Your data. A link leads to <strong>Engine Settings</strong> with Firefox’s sections for search, privacy, passwords, downloads, languages and permissions in Sennit’s colors, and from there a link leads back. Nothing stands in both: Firefox’s own choices for things that Sennit already offers are taken out, see One of each. Both are one document inside, so the search field finds the settings of both. A search that is cleared leads back to the section it began in (<code>settings.js</code>).</p>
+<p><strong>Two settings pages (owner decision, 25 December 2026).</strong> <strong>Settings</strong> in the main menu opens <strong>Sennit Settings</strong>. It shows the browser as a small picture with its tabs, address, Home and Spaces where they stand in the window and in its real colors. A click on a part opens its settings beside the picture. The picture stands on the Space’s color at its full strength. Buttons below it name every section: Look, Tabs, Address, Home, Links, Keys, Spaces and Your data. A link leads to <strong>Engine Settings</strong> with Firefox’s sections for search, privacy, passwords, downloads, languages and permissions in Sennit’s colors, and from there a link leads back. Nothing stands in both: Firefox’s own choices for things that Sennit already offers are taken out, see One of each. Both are one document inside, so the search field finds the settings of both. A search that is cleared leads back to the section it began in (<code>settings.js</code>). A private window has no Space, so there it shows no picture, and its sections for Spaces, Home and your data say that they are in a normal window (SPC-10).</p>
 <p>Below 1000 pixels the settings stand under the picture. Undo is beside the heading.</p>
 <p><strong>Built so far.</strong> Everything in the table. The name, icon and logins of a Space open in the form for that Space. Firefox’s own screen for dragging buttons stays, without its choices for things Sennit has itself.</p>
 <ul>
