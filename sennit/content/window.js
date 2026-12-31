@@ -734,10 +734,30 @@ var gSennit = {
 
   show(side, on) {
     clearTimeout(this.timers[side]);
+    const was = this.isShown(side);
     this.root.toggleAttribute(
       `sennit-show-${side}`,
       on && this.isHidden(side)
     );
+    was != this.isShown(side) && this.slideAddress();
+  },
+
+  /** Firefox draws the address in a layer of its own, so it does not move with a bar that slides (theme.css, --bar-move). It goes the same way at the same time. */
+  slideAddress() {
+    this.addressMove?.cancel();
+    const parts = ["nav-bar", "navigator-toolbox"].map(id => document.getElementById(id));
+    const slide = parts.flatMap(part => part.getAnimations()).find(one => one.transitionProperty == "transform");
+    if (!slide || gURLBar.focused || this.address.isOpen || gURLBar.getAnimations().length) {
+      return; // With only the tabs on top hidden, the address has its own transition.
+    }
+    const { duration } = slide.effect.getTiming();
+    const at = time => {
+      slide.currentTime = time;
+      return getComputedStyle(slide.effect.target).transform;
+    };
+    const to = at(duration * 0.9999);
+    const from = at(0);
+    this.addressMove = gURLBar.animate([{ transform: from, opacity: 1 }, { transform: to, opacity: 1 }], { duration, easing: this.token("ease-out") });
   },
 
   /** A bar stays while someone uses it: focus, an open menu, a prompt or a dragged tab. */
@@ -828,7 +848,9 @@ var gSennit = {
     if (this.now.hideTabs && near[this.tabsEdge]) {
       return "tabs";
     }
-    if (this.now.hideBar && near.top) {
+    // The top end of a column that is out belongs to the column.
+    const onTabs = this.now.side && this.isShown("tabs") && this.pointerIn("tabs");
+    if (this.now.hideBar && near.top && !onTabs) {
       return "bar";
     }
     return "";

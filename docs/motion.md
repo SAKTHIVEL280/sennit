@@ -66,7 +66,7 @@ Every animation in the beta appears here. Add a row before adding an animation.
 | Section of the settings | The same. A search changes nothing but the results. | opacity, transform | base, out |
 | Floating address bar opens or closes with the mouse | The window darkens and the bar fades in. It never moves. | opacity | base then fast, out |
 | Compact rail expands | Overlay slides from the window edge. The page stays still. | transform | moderate, out |
-| Hidden tabs or top bar come back | The bar slides in over the page from its edge, and out again | transform | moderate then base, out |
+| Hidden tabs or top bar come back | The bar slides in over the page from its edge, and out again. The address moves with it, and neither lies over the other | transform | moderate then base, out |
 | Window buttons in the corner | The buttons fade in while the curved line slips into the corner and fades. When they have faded, the line glides back. | opacity, transform | fast, fade for the buttons and the leaving line, base, out for its way. Back: base, fade and moderate, out, after a wait of fast |
 | Peek opens | It grows from the link that was pressed while the page behind darkens | opacity, transform | moderate, out |
 | Peek closes | It fades | opacity | fast, out |

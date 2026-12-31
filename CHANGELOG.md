@@ -4,6 +4,15 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ## Unreleased
 
+## 0.1.0-alpha.6, 31 December 2026
+
+Tag `v0.1.0-alpha.6`. The hidden tabs and the hidden top bar no longer lie over each other.
+
+### Fixed
+
+- With tabs at the side and the top bar both hidden, the top bar came when the pointer was at the top of the tabs, and slid away across them. It now stays beside the tabs in every frame, and the top of the tabs no longer brings it. Reported by the owner. (LAY-09)
+- When a hidden bar came or left, the address stood still at its place while its bar moved. It now moves with the bar, in every layout. (DSN-03)
+
 ## 0.1.0-alpha.5, 31 December 2026
 
 Tag `v0.1.0-alpha.5`. The tabs you used last are ready after a start on battery too, and dragging, movement and reopening are measured.

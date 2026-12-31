@@ -1557,11 +1557,12 @@ tab-split-view-wrapper[hidden] {
 
 /* Compact mode. A hidden bar lies over the page and slides in from its edge. The page never moves. */
 :root[sennit] {
-  --bar-move: transform var(--sennit-duration-base) var(--sennit-ease-out);
+  --bar-time: var(--sennit-duration-base);
+  --bar-move: transform var(--bar-time) var(--sennit-ease-out);
   --bar-height: calc(var(--urlbar-min-height) + 2 * var(--urlbar-padding-block) + var(--sennit-border-width)); /* of the bar with the address */
 
   &:is([sennit-show-tabs], [sennit-show-bar]) {
-    --bar-move: transform var(--sennit-duration-moderate) var(--sennit-ease-out);
+    --bar-time: var(--sennit-duration-moderate);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1915,12 +1916,17 @@ tab-split-view-wrapper[hidden] {
     box-shadow: var(--sennit-shadow-raised);
   }
 
-  /* With the tabs in view too, the bar ends beside them. Its address lies above everything and would cover their top. */
-  &[sennit-hide-tabs][sennit-show-tabs][sennit-show-bar][sennit-edge="left"] body > #navigator-toolbox {
+  /* While the tabs are in view the bar ends beside them, also when it leaves. Its address lies above everything and would cover
+     their top. It takes the whole width again when the tabs have left. */
+  &[sennit-hide-tabs]:is([sennit-edge="left"], [sennit-edge="right"]):not([sennit-show-tabs]) body > #navigator-toolbox {
+    transition: var(--bar-move), inset-inline var(--bar-time) step-end;
+  }
+
+  &[sennit-hide-tabs][sennit-show-tabs][sennit-edge="left"] body > #navigator-toolbox {
     inset-inline-start: var(--sennit-side);
   }
 
-  &[sennit-hide-tabs][sennit-show-tabs][sennit-show-bar][sennit-edge="right"] body > #navigator-toolbox {
+  &[sennit-hide-tabs][sennit-show-tabs][sennit-edge="right"] body > #navigator-toolbox {
     inset-inline-end: var(--sennit-side);
   }
 }

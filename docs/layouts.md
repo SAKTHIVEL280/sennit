@@ -129,7 +129,7 @@ With everything in one column, compact mode hides the column. Only when the wind
 
 **Bringing a bar back.** It slides over the page, which never moves or resizes.
 
-- **Order.** A tab column slides in below a top bar that stays. If both are hidden and both come, the top bar lies over the column, so nothing ever covers the address.
+- **Order.** A tab column slides in below a top bar that stays. If both are hidden and both are in view, the top bar ends beside the column, also while one of them moves. It takes the whole width again when the column has left. While the column is out, its own top end does not bring the top bar. The owner saw the bar lie over the column on 31 December 2026.
 - **Pointer.** Move to the window edge where the bar lives. It opens after 120 ms and closes 300 ms after the pointer leaves. Passing over the edge quickly opens nothing. Both delays can be changed.
 - **Keyboard.** A hidden bar appears as soon as the focus enters it, for example with F6 or Tab, and leaves with the focus. Ctrl+L brings the address the same way, or opens the floating address bar where that is on.
 - **Finger and pen.** Pull the bar in from that edge. The stroke starts within 20 pixels of it and goes inward for at least 8, so scrolling along the edge brings nothing. The bar stays until something else is touched, because a finger does not hover. At the left edge of the screen Windows takes a finger for its Widgets when it starts within about the first 20 pixels (18 did, 22 did not, measured on 31 December 2026). So when Sennit fills the screen, the stroke may start within 40.
