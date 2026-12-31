@@ -10,6 +10,8 @@ The installer installs Sennit. A [setup window](product.md) then asks ten short 
 
 [Apple’s onboarding guidance](https://developer.apple.com/design/human-interface-guidelines/onboarding) favors brief, optional, hands-on experiences. [GOV.UK’s question design](https://design-system.service.gov.uk/patterns/question-pages/) calls for a reason behind each question. A [Firefox user’s complaint](https://connect.mozilla.org/t5/ideas/setup-nagging-quot-finish-setup-quot-message/idc-p/100482) describes a persistent setup reminder for an import they did not want. These support a simple rule. Skipping is a finished state.
 
+**Built so far (CUS-08).** **Sennit Settings → Home → Find tools for me** asks three questions on one page, each with answers to press. It shows at most three tools and why, and **Show all tools** lists every one. **Add to Home** and **Add to the bar** only mark a place. A line at the end says exactly what would change, **Put them there** does it, and one Undo takes it back. **Try it** opens a tool at once. Answers live only as long as the page is open: they are not stored, sent or guessed. The list is `Tools.sys.mjs`, and `tests/tools.mjs` checks its order. Sample pages and changes for a single Space beyond its own Home are not built.
+
 | Prompt | What it changes | How to decline or revise |
 | --- | --- | --- |
 | “What do you do here?” | Optional role examples include development, study, design and everyday planning. Match a relevant example in the tool list. | Choose as many as fit, select something else or leave blank. No employer or other identifiers. |

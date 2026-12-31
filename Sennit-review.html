@@ -1055,7 +1055,7 @@ python3 checks/review.py
 <td>CUS-08</td>
 <td><a href="#personalization">Role and interest suggestions</a> from Settings</td>
 <td>Nothing changes until the person accepts a suggestion</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 </tbody>
 </table></div>
@@ -2307,6 +2307,7 @@ python3 checks/review.py
 <p>The installer installs Sennit. A <a href="#product">setup window</a> then asks ten short questions and starts the browser. Its last question lets a person write a first task and choose what Home shows. Setup never returns by itself.</p>
 <p><strong>Proposed.</strong> Role and interest suggestions are not part of setup, which is long enough. The prompts below open from <strong>Find tools for me</strong> in Settings, whenever the person wants them.</p>
 <p><a href="https://developer.apple.com/design/human-interface-guidelines/onboarding">Apple’s onboarding guidance</a> favors brief, optional, hands-on experiences. <a href="https://design-system.service.gov.uk/patterns/question-pages/">GOV.UK’s question design</a> calls for a reason behind each question. A <a href="https://connect.mozilla.org/t5/ideas/setup-nagging-quot-finish-setup-quot-message/idc-p/100482">Firefox user’s complaint</a> describes a persistent setup reminder for an import they did not want. These support a simple rule. Skipping is a finished state.</p>
+<p><strong>Built so far (CUS-08).</strong> <strong>Sennit Settings → Home → Find tools for me</strong> asks three questions on one page, each with answers to press. It shows at most three tools and why, and <strong>Show all tools</strong> lists every one. <strong>Add to Home</strong> and <strong>Add to the bar</strong> only mark a place. A line at the end says exactly what would change, <strong>Put them there</strong> does it, and one Undo takes it back. <strong>Try it</strong> opens a tool at once. Answers live only as long as the page is open: they are not stored, sent or guessed. The list is <code>Tools.sys.mjs</code>, and <code>tests/tools.mjs</code> checks its order. Sample pages and changes for a single Space beyond its own Home are not built.</p>
 <div><table>
 <thead>
 <tr>

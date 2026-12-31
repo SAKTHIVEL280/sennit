@@ -2597,6 +2597,33 @@
   }
 }
 
+/* Find tools for me (find-tools.js) */
+#sennit-sheet.sennit-find-tools {
+  .answers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--sennit-space-2);
+  }
+
+  [aria-pressed="true"] {
+    background: var(--sennit-color-action);
+    color: var(--sennit-color-on-action);
+  }
+
+  .note,
+  .will {
+    margin: 0;
+  }
+
+  .sennit-list li {
+    align-items: start;
+  }
+
+  .will {
+    min-height: var(--sennit-line-body); /* It says more or less, and the buttons stay. */
+  }
+}
+
 /* The colors in words would say nothing. */
 .sennit-paints {
   display: inline-flex;
@@ -2857,7 +2884,8 @@ textarea.sennit-field {
     #sennit-pick-up:is(:hover:active, [open]):not([disabled]),
     .sennit-space.over,
     .grid button[aria-pressed="true"],
-    #sennit-sheet.sennit-day .switch > button[aria-pressed="true"] {
+    #sennit-sheet.sennit-day .switch > button[aria-pressed="true"],
+    #sennit-sheet.sennit-find-tools [aria-pressed="true"] {
       background-color: Highlight;
       color: HighlightText;
       fill: HighlightText;

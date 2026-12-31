@@ -107,7 +107,7 @@
     ],
     tabs: ["layout-sidebar", "Tabs", () => choices.tabs(), true],
     address: ["layout-navbar", "Address", () => [...choices.address(), ...choices.buttons(win())], true],
-    home: ["home", "Home", () => choices.home(win()), true],
+    home: ["home", "Home", () => [...choices.home(win()), h("div", { class: "group" }, row("tools", "Find tools for me", "Say what you do, and see what fits", go("Open", s => s.tools.open(), { "data-key": "find-tools" })))], true],
     links: ["link", "Links", () => choices.links(), true],
     keys: ["keyboard", "Keys", () => choices.keys(win()), true, "Keys and mouse"],
     spaces: [
@@ -148,6 +148,7 @@
     wall: "wallpaper, background picture, photo, image",
     font: "typeface, lettering, text style",
     corners: "rounded, round corners",
+    "find-tools": "suggestions, recommended, features, tips",
     "layout-save": "preset, share, export layout, theme file",
     spacing: "density, size",
     motion: "animation, transition, smooth, effects",
