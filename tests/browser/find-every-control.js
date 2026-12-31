@@ -11,7 +11,9 @@ for (const [name, change] of Object.entries({ bar: { edge: "left", address: "bar
     const place = FindControl.where(window, c); await FindControl.show(window, c); await wait(name == "hidden" ? 450 : 120);
     if (c.id == "downloads-button") { await until("the downloads open", () => document.getElementById("downloadsPanel").state == "open"); await close(); continue; }
     const element = FindControl.element(window, c), now = marked(), r = now.getBoundingClientRect();
-    const seen = now.checkVisibility() && r.width > 0 && r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight;
+    // A menu in Windows is a window of its own and may stand out over Sennit's edge, but not over that of the screen.
+    const [x, y, right, low] = now.closest("panel") ? [screen.availLeft - mozInnerScreenX, screen.availTop - mozInnerScreenY, screen.availLeft + screen.availWidth - mozInnerScreenX, screen.availTop + screen.availHeight - mozInnerScreenY] : [0, 0, innerWidth, innerHeight];
+    const seen = now.checkVisibility() && r.width > 0 && r.left >= x && r.top >= y && r.right <= right && r.bottom <= low;
     if (!(element == now || element.contains(now)) || !seen) wrong.push([c.name, place, now.id || now.localName, seen]);
     if (name == "column" && c.name == "Back") await picture("control-gray");
     await close();

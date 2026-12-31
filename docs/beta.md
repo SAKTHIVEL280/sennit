@@ -43,6 +43,8 @@ In the evening of 31 December these ran in the installed Windows build too, and 
 
 ENG-02 is In test with a question for the owner: texts that say something true about Mozilla, such as whose list of certificate issuers is used, are still there. ENG-08 waits for the owner’s eye.
 
+**All tests on `v0.1.0-alpha.4`, 31 December 2026.** Firefox for Linux passed 174 of 174. The installed Windows build passed 169 of 171. The other two were faults of the tests, one about where a menu of Windows may stand and one about how memory is counted. Both passed there after the tests were corrected, on the same build. Three tests run in Linux only.
+
 **Checks that reach into a later milestone.** Accept the feature on what exists, then run the remaining part when its other half arrives.
 
 | Feature | Accepted first on | Finished in |

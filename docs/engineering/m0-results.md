@@ -119,15 +119,15 @@ These features belong to later milestones. Nothing here counts as their test.
 
 **Why Firefox paints first.** From its second start on, Firefox puts up a placeholder window 33 to 57 ms after the start, before the browser itself is loaded (`mozglue/misc/PreXULSkeletonUI.cpp`). It shows Firefox’s toolbar. Its very first start has no placeholder and painted after 436 ms, as Sennit does. Sennit leaves the placeholder out, because it would show the wrong colors and the tabs in the wrong place.
 
-**Beside Edge.** `Sennit-smoothness.cmd` in the same virtual machine on 31 December 2026, build of `0ed44ef`, both with an empty profile. It is one run, and the reference setups are still to come (DLY-08).
+**Beside Edge and Firefox.** The same measurement as in `Sennit-smoothness.cmd`, in the same virtual machine on 31 December 2026, on the build of `v0.1.0-alpha.4`, each with an empty profile. It is one run, and the reference setups are still to come (DLY-08).
 
-| | Sennit | Edge |
-| --- | --- | --- |
-| Start until the page has its title, middle of five | 618 ms | 305 ms |
-| Memory with ten small pages, 45 seconds after the start | 571 MB | 332 MB |
-| Work of the processor in one idle minute after that | 0.22 s | 0.08 s |
+| | Sennit | Firefox 153.9.0 | Edge |
+| --- | --- | --- | --- |
+| Start until the page has its title, middle of five | 600 ms | 524 ms | 293 ms |
+| Memory with ten small pages, 45 seconds after the start | 595 MB | 660 MB | 322 MB |
+| Work of the processor in one idle minute after that | 0.33 s | 1.06 s | 1.95 s |
 
-Edge is faster and lighter here. How much of that is Firefox and how much is Sennit was not measured in this run.
+Edge starts faster and needs less memory. Most of that distance is Firefox’s own. Of the start, 76 ms are Sennit’s. An earlier run on the same day gave Sennit 618 ms, 571 MB and 0.22 s, and Edge 305 ms, 332 MB and 0.08 s, so the idle work differs from run to run.
 
 ## Network
 

@@ -29,5 +29,5 @@ A leak is anything that ends up somewhere it should not be. Each kind below has 
 | To the network | `tests/windows/network.ps1`, last on 31 December. What it saw is in [M0 results](m0-results.md). |
 | Into logs, and after deletion | `markers.js` writes one word into every field, reads the logs and a private window, deletes everything, restarts and reads every file of the profile. The address of a deleted bookmark stays in Firefox’s `places.sqlite` until Firefox cleans it, once a day when nobody uses the computer. |
 | Into alerts and crash reports | An alert says only “Time for a reminder”. What a crash report holds is shown under **Your data → Crashes**. No test searches one for the word yet. |
-| Memory | `tests/released.py` uses and closes nine windows: Sennit held none. `released.js` closes 100 tabs and changes Space 100 times: no tab stayed, and less than 3 MB. Firefox’s own debug build was not made. |
+| Memory | `tests/released.py` uses and closes nine windows: Sennit held none. `released.js` closes 100 tabs and changes Space 100 times: no tab stayed, and less than 1 MB. In Windows 1,400 changes of Space took half a megabyte (31 December 2026). Firefox’s own debug build was not made. |
 | Into this repository | `checks/repo.py` |
