@@ -49,7 +49,7 @@ def flipped(data):
 def main(what):
     shared.mkdir(exist_ok=True)
     if what == 'keep':
-        installer, = (root / 'dist').glob('*installer.exe')
+        installer, = (root / 'dist').glob('sennit-*installer.exe')
         shutil.copy(installer, shared / 'old.exe')
         (shared / 'old.txt').write_text(build_id())
         return print('Kept', build_id())

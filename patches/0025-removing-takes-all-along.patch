@@ -1,0 +1,34 @@
+Purpose: Removing Sennit takes everything of the program along. The installer notes the shortcut for private windows also when an
+         earlier Sennit had made it, since the uninstaller removes only what is noted. The folder Sennit shares between
+         its copies in ProgramData goes with the last copy. Firefox leaves its own there.
+Feature: DLY-09
+Remove:  when Firefox's uninstaller does both. Test: tests/windows/clean-uninstall.ps1
+
+--- a/browser/installer/windows/nsis/shared.nsh
++++ b/browser/installer/windows/nsis/shared.nsh
+@@ -31,8 +31,8 @@
+     ShellLink::SetShortcutWorkingDirectory "$SMPROGRAMS\$(PRIVATE_BROWSING_SHORTCUT_TITLE).lnk" "$INSTDIR"
+     ShellLink::SetShortcutDescription "$SMPROGRAMS\$(PRIVATE_BROWSING_SHORTCUT_TITLE).lnk" "$(PRIVATE_BROWSING_SHORTCUT_TITLE)"
+     ApplicationID::Set "$SMPROGRAMS\$(PRIVATE_BROWSING_SHORTCUT_TITLE).lnk" "$AppUserModelID;PrivateBrowsingAUMID" "true"
+-    ${LogStartMenuShortcut} "$(PRIVATE_BROWSING_SHORTCUT_TITLE).lnk"
+-  ${EndIf}
++  ${EndIf}
++  ${LogStartMenuShortcut} "$(PRIVATE_BROWSING_SHORTCUT_TITLE).lnk" ; It notes a name once.
+ !macroend
+ !define AddPrivateBrowsingShortcut "!insertmacro AddPrivateBrowsingShortcut"
+ 
+--- a/browser/installer/windows/nsis/uninstaller.nsi
++++ b/browser/installer/windows/nsis/uninstaller.nsi
+@@ -462,6 +462,12 @@
+     Call un.GetCommonDirectory
+     Pop $0
+     Delete /REBOOTOK "$0\UpdateLock-$AppUserModelID"
++    ; Each copy of Sennit has its folder under updates. Without another one, the shared folder goes too.
++    RmDir /r /REBOOTOK "$0\updates\$AppUserModelID"
++    RmDir "$0\updates"
++    ${IfNot} ${FileExists} "$0\updates"
++      RmDir /r /REBOOTOK "$0"
++    ${EndIf}
+   ${EndIf}
+ 
+   ${If} "$AppUserModelIDPrivate" != ""

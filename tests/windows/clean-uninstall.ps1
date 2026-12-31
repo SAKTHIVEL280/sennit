@@ -34,6 +34,8 @@ function Get-Traces {
 function Remove-Sennit { if (Test-Path $remove) { $run = Start-Process $remove '/S' -PassThru -Wait; Start-Sleep 10; $run.ExitCode } else { 'not there' } }
 
 Copy-Item "$share\installer.exe" $setup -Force
+# As with a Sennit from before the end of December 2026, whose shortcuts are noted where this one does not look: they stay, and the new one has to take them along.
+Remove-Item "$env:ProgramFiles\Sennit\uninstall\shortcuts_log.ini" -Force -ErrorAction SilentlyContinue
 "removing the one that is there: $(Remove-Sennit)"
 $old = @(Get-Traces)
 "--- traces before the new one, most of older tests in C:\Sennit-test: $($old.Count)"

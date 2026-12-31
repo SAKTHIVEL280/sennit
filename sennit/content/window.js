@@ -15,6 +15,7 @@ var gSennit = {
   CORNER_DELAY: 200,
   /** How far the corner reaches along both edges, and how deep: the frame around the page (theme.css, --page-edge). */
   CORNER: { reach: 48, depth: 8 },
+  FINGER: { edge: 20, pull: 8 }, // where it may start, and how far it goes before it means the bar
   /** How long the address shows after the page changed while its bar is hidden. */
   ADDRESS_TIME: 1600,
 
@@ -789,7 +790,7 @@ var gSennit = {
     const way = side == "bar" && this.now.edge == "top" ? [document.getElementById("TabsToolbar")] : [];
     return [...this.parts(side), ...way].some(part => {
       const box = part?.getBoundingClientRect();
-      return part?.matches(":hover") || (box && x >= box.left && x < box.right && y >= box.top && y < box.bottom);
+      return (!this.finger && part?.matches(":hover")) || (box && x >= box.left && x < box.right && y >= box.top && y < box.bottom);
     });
   },
 
@@ -807,18 +808,21 @@ var gSennit = {
     return across >= 0 && y >= 0 && across < reach && y < reach && (across < deep || y < deep);
   },
 
-  /** @returns {string} the bar whose edge the pointer touches, or an empty text */
-  edgeAt(x, y) {
+  /**
+   * @param {number} [reach] how wide the edges are for a finger, which cannot rest on the last pixel
+   * @returns {string} the bar whose edge the pointer touches, or an empty text
+   */
+  edgeAt(x, y, reach = 0) {
     if (this.now.corner == "line" && this.inCorner(x, y)) {
       return "bar";
     }
     // Around a window that is not maximized Windows takes the pointer for changing its size, 8 px deep at the top.
     const loose = window.windowState == window.STATE_NORMAL;
     const near = {
-      top: y <= (loose ? 12 : 1),
-      bottom: y >= window.innerHeight - 2,
-      left: x <= (loose ? 5 : 1),
-      right: x >= window.innerWidth - 2,
+      top: y <= Math.max(reach, loose ? 12 : 1),
+      bottom: y >= window.innerHeight - Math.max(reach, 2),
+      left: x <= Math.max(reach, loose ? 5 : 1),
+      right: x >= window.innerWidth - Math.max(reach, 2),
     };
     if (this.now.hideTabs && near[this.tabsEdge]) {
       return "tabs";
@@ -857,7 +861,11 @@ var gSennit = {
         this.timers.open = setTimeout(come, this.OPEN_DELAY);
       }
     };
-    window.addEventListener("mousemove", e => open(e.clientX, e.clientY), true);
+    window.addEventListener("mousemove", e => {
+      this.finger &&= e.mozInputSource != MouseEvent.MOZ_SOURCE_MOUSE;
+      open(e.clientX, e.clientY);
+    }, true);
+    this.watchFinger(open);
     window.addEventListener("dragover", e => open(e.clientX, e.clientY), true);
     this.root.addEventListener("mouseleave", ({ clientX, clientY }) => {
       const inside = clientX >= 0 && clientY >= 0 && clientX < window.innerWidth && clientY < window.innerHeight; // on the edge that Windows takes
@@ -889,6 +897,37 @@ var gSennit = {
       },
       true
     );
+  },
+
+  /** A finger pulls a hidden bar in from its edge. It stays until something else is touched, because a finger does not hover. */
+  watchFinger(open) {
+    let pull = null;
+    window.addEventListener("pointerdown", ({ pointerType, clientX: x, clientY: y }) => {
+      pull = null;
+      this.finger = pointerType != "mouse";
+      if (this.finger) {
+        open(x, y);
+        clearTimeout(this.timers.open); // Resting at the edge is for a pointer.
+        ["tabs", "bar"].filter(bar => this.isShown(bar) && !this.pointerIn(bar)).forEach(bar => this.leave(bar));
+        pull = { side: this.edgeAt(x, y, this.FINGER.edge), x, y };
+      }
+    }, true);
+    window.addEventListener("pointermove", ({ clientX, clientY }) => {
+      if (!pull?.side || this.isShown(pull.side)) {
+        return;
+      }
+      const { side } = pull;
+      const [x, y] = [clientX - pull.x, clientY - pull.y];
+      const edge = side == "tabs" ? this.tabsEdge : "top";
+      const inward = { left: x, right: -x, top: y, bottom: -y }[edge];
+      const along = Math.abs(edge == "left" || edge == "right" ? y : x);
+      if (inward >= this.FINGER.pull && inward > along) {
+        pull = null;
+        this.show(side, true);
+      } else if (along >= this.FINGER.pull) {
+        pull = null; // It scrolls.
+      }
+    }, true);
   },
 
   /** The curved line that stands for the window buttons, and what tells Windows that these are away (theme.css). */

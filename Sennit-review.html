@@ -3,7 +3,7 @@
 <nav><b>Sennit for Windows</b><a style="margin-left:auto;margin-right:20px" href="#preview">Try layout</a><a href="#README">Index</a></nav><main><article id="README"><p></p>
 <h1>Sennit for Windows</h1>
 <p><strong>A browser that keeps projects and accounts apart and helps you return to unfinished work.</strong></p>
-<p>The first milestone, M0, is being built. There is nothing to install yet. Sennit is based on Gecko, the Firefox engine, and the first beta will contain <a href="#beta">every feature on this list</a>. A sennit is a cord braided from several strands.</p>
+<p>Sennit is being built and tested by its owner. There is no public release yet. Testers find what to expect in <a href="#installing">Installing Sennit</a>. Sennit is based on Gecko, the Firefox engine, and the first beta will contain <a href="#beta">every feature on this list</a>. A sennit is a cord braided from several strands.</p>
 <h2>Pick up here</h2>
 <p>Save a page with the next thing you want to do. Come back to the exact question, comparison or check you left unfinished. Close the last tab and Home appears with whatever you chose to keep there: a timer and two assignments, a single clock, or nothing at all.</p>
 <p>Every interface animation must run at <a href="#motion">60 FPS or better with smooth curves</a>, or a steady 30 on battery, and never flutter. Horizontal and vertical tabs have equal priority, and compact mode works with both.</p>
@@ -215,6 +215,10 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <tr>
 <td><a href="#customization">Customization</a></td>
 <td>Space themes, the Customize panel, toolbars, shortcuts and panels</td>
+</tr>
+<tr>
+<td><a href="#installing">Installing Sennit</a></td>
+<td>The warning of Windows, what installing changes and how to remove it</td>
 </tr>
 <tr>
 <td><a href="#motion">Motion</a></td>
@@ -1086,7 +1090,7 @@ python3 checks/review.py
 <td>DLY-03</td>
 <td>Extension compatibility report</td>
 <td>The extensions named in the privacy chapter have recorded results</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>DLY-04</td>
@@ -1134,7 +1138,7 @@ python3 checks/review.py
 <td>DLY-11</td>
 <td>Crash reports that ask every time</td>
 <td>Nothing is sent without consent and the contents are visible first</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 </tbody>
 </table></div>
@@ -2792,7 +2796,7 @@ python3 checks/review.py
 <li><strong>Order.</strong> A tab column slides in below a top bar that stays. If both are hidden and both come, the top bar lies over the column, so nothing ever covers the address.</li>
 <li><strong>Pointer.</strong> Move to the window edge where the bar lives. It opens after 120 ms and closes 300 ms after the pointer leaves. Passing over the edge quickly opens nothing. Both delays can be changed.</li>
 <li><strong>Keyboard.</strong> A hidden bar appears as soon as the focus enters it, for example with F6 or Tab, and leaves with the focus. Ctrl+L brings the address the same way, or opens the floating address bar where that is on.</li>
-<li><strong>Touch.</strong> Swipe in from that edge. Unproven until it is tried on a touch screen.</li>
+<li><strong>Finger and pen.</strong> Pull the bar in from that edge. The stroke starts within 20 pixels of it and goes inward for at least 8, so scrolling along the edge brings nothing. The bar stays until something else is touched, because a finger does not hover. On a real touch screen Windows may take a stroke that starts outside the screen for itself. That is unproven.</li>
 <li>A bar stays open while its menu is open, while someone types in it and while a tab is dragged.</li>
 <li>Turning compact mode on says which edge to use and offers Undo.</li>
 <li>With tabs on the left or right a button at the end of the row with the Space’s name turns compact mode on and off. The owner asked for it on 27 December 2026. Its name says what it does here, such as “Hide the tabs” or “Always show the tabs and the top bar”. In the icon rail it stands above the tabs. A window narrower than 720 pixels always has the rail, so the button is not there. With tabs on top or at the bottom, <strong>View → Layout</strong> and Sennit Settings have the switch.</li>
@@ -4465,7 +4469,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 </table></div>
 <p>For each of them: Sennit asks first and lists what the extension may do, the signature of Mozilla is checked, the button can stay in the bar, the same keys are set, it is there after a restart, and it can be removed without a trace in the window.</p>
 <ul>
-<li><strong>Result on 31 December 2026:</strong> no difference in Firefox for Linux. Not run in Windows yet.</li>
+<li><strong>Result on 31 December 2026:</strong> no difference, in Firefox for Linux and in Windows (build 20261231084757). At the end of the Windows run plain Firefox did not close in time, which is no step of the list.</li>
 <li><strong>Untested:</strong> everything that needs the maker’s server, such as signing in to Bitwarden or translating a page, because the browsers in this test reach only invented pages. The same goes for programs outside the browser, such as Bitwarden’s desktop app.</li>
 <li><strong>Chrome’s store</strong> is not for Sennit. Extensions come from Mozilla’s.</li>
 </ul>
@@ -4663,7 +4667,26 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <h2>Unresolved risks and release authority</h2>
 <p>Before distribution name the owners for engine updates, data migrations, accessibility, privacy review, installer signing and support. A solo maintainer may cover several roles. Record backup coverage and what happens if an update cannot ship. Do not launch with unresolved data loss, isolation failures, misleading security UI or an unmaintained engine.</p>
 <p>Define support lifetime, funding, diagnostics retention and a security reporting address before inviting public users. Verify third-party notices and branding requirements before distributing any build. Keep the encrypted sync service, third-party widget marketplace, autonomous agents and cross-platform ports outside the initial delivery commitment. Revisit each with observed demand, cost and a named maintainer.</p>
-</article><article id="field-tests"><small>Chapter 15</small><h1>Build one reliable path through the browser</h1>
+</article><article id="installing"><small>Chapter 15</small><h1>Installing Sennit</h1>
+<p>For testers. Sennit is an early version: keep another browser, and keep a copy of what matters to you.</p>
+<h2>Windows will warn you</h2>
+<p>Sennit has no paid signature, so Windows does not know who made it. When you open the downloaded installer, a blue window says <strong>Windows protected your PC</strong>, and that Microsoft Defender SmartScreen stopped an unrecognized app. The browser you download it with may warn too.</p>
+<ol>
+<li>Continue only if the file came from the place the owner named to you. The warning cannot tell a real Sennit from a changed one.</li>
+<li>Choose <strong>More info</strong>. The window then names the file and says <strong>Unknown publisher</strong>.</li>
+<li>Choose <strong>Run anyway</strong>. Windows then asks whether the app may make changes to this PC, because Sennit is installed for everyone who uses it.</li>
+</ol>
+<p>If you are unsure, choose <strong>Don’t run</strong> and ask. Nothing has been installed at that point.</p>
+<h2>What installing changes</h2>
+<ul>
+<li>Sennit stands in the Start menu and on the desktop. Your default browser and the programs that open your files stay as they are, until you change them yourself.</li>
+<li>Your other browsers and their data are not touched. Bookmarks and more come over only when you ask for it in <strong>Sennit Settings → Your data → From another browser</strong>.</li>
+<li>Nothing is sent to us. Sennit does not look for updates yet, so a newer version is installed over the old one. Your tabs, Spaces and settings stay.</li>
+</ul>
+<h2>Removing it</h2>
+<p>Open <strong>Settings → Apps → Installed apps</strong> in Windows, find Sennit and choose <strong>Uninstall</strong>. The program goes. What you made in it stays in <code>%APPDATA%\Sennit</code> and <code>%LOCALAPPDATA%\Sennit</code>, so installing it again brings everything back. Delete these two folders if you want nothing to stay.</p>
+<p>Seen in Windows 11 on 31 December 2026. The words can differ in other versions of Windows.</p>
+</article><article id="field-tests"><small>Chapter 16</small><h1>Build one reliable path through the browser</h1>
 <p><a href="#README">Review index</a> · Windows engineering plan and field checks</p>
 <h2>First engineering decision</h2>
 <p>The engine is Gecko. Start with a Windows Firefox-based build that proves full uBlock Origin and containers. Use a clean upstream version, document the exact tag and patch count, and repeat the build after an upstream update. Use <a href="#windows">Windows build guidance</a> and the <a href="#privacy">extension acceptance tests</a>. Neither a mockup nor an unpacked extension test establishes a shippable browser.</p>
@@ -4799,7 +4822,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <li>Keep anonymized findings with build, device, scenario, observed difficulty, impact, proposed fix, owner and retest result. No real URLs, private titles or recordings without explicit consent.</li>
 </ol>
 <p><strong>Proposed stop conditions.</strong> Any data loss, identity leak, inaccessible essential workflow, failed security update or unrecoverable layout stops expansion. If two people independently miss the same core action, revise and retest its placement. Report raw counts alongside times. This is a usability decision rule, not a population estimate. No participant tests or Windows runs have taken place.</p>
-</article><article id="research"><small>Chapter 16</small><h1>What people need from a browser</h1>
+</article><article id="research"><small>Chapter 17</small><h1>What people need from a browser</h1>
 <p><a href="#README">Overview</a> · Background for the <a href="#perspectives">broader Windows research</a></p>
 <p>See <a href="#layouts">layout research</a> for conflicting preferences about width and hover, and <a href="#field-tests">field tests</a> for how to evaluate them on Windows.</p>
 <p>For the new comparison of onboarding, specialist tools and task-centered browser studies see <a href="#identity">identity research</a>.</p>
@@ -4856,7 +4879,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <h2>Gaps to investigate</h2>
 <p>This review covers public English-language sources. No original interviews or Windows benchmarks have been conducted. Recruit beyond browser forums, including people with low bandwidth, shared computers, assistive technology, managed work accounts and multilingual workflows.</p>
 <p>Ask people to describe the last time they lost a page, abandoned a browser switch or recovered from an unexpected restart. Ask what they did next and what it cost them. Let them demonstrate with invented examples. Record whether the problem recurs, what already works and what would rule out Sennit. Avoid collecting personal URLs or screenshots.</p>
-</article><article id="design"><small>Chapter 17</small><h1>Three optional experiments</h1>
+</article><article id="design"><small>Chapter 18</small><h1>Three optional experiments</h1>
 <p><a href="#README">Overview</a> · Concepts to test</p>
 <p><strong>Beta scope.</strong> The first concept ships as part of Pick up here. The comparison table and recorded routines stay outside the <a href="#beta">first beta</a> unless the owner adds them.</p>
 <p>The <a href="#layouts">core layout editor</a> comes first. These experiments extend ordinary controls and remain optional.</p>
@@ -4896,7 +4919,7 @@ Open all 3      Edit      Mark done      Delete
 <p>Start with a short list of reversible interface actions. If users struggle to discover them, compare a searchable command list with an optional natural-language interface. Show every proposed change before applying it. Exclude account access, browsing data, permission changes, arbitrary scripts and actions on websites.</p>
 <h2>How to choose</h2>
 <p>After testing core customization, compare these ideas as additions to the browser. Show all three concepts in varied order during interviews. If participants consistently prefer another direction and can describe recent examples, raise it with the owner as a change to the <a href="#beta">beta scope</a>.</p>
-</article><article id="requirements"><small>Chapter 18</small><h1>Feature priorities</h1>
+</article><article id="requirements"><small>Chapter 19</small><h1>Feature priorities</h1>
 <p><a href="#README">Overview</a> · Checks for a daily browser</p>
 <p>The <a href="#beta">feature list</a> sets the scope. This checklist supplements the <a href="#product">product behavior</a>. The requirements below are proposed tests. They do not describe a working release.</p>
 <h2>Required layout behavior</h2>
@@ -5065,7 +5088,7 @@ Open all 3      Edit      Mark done      Delete
 <li><strong>Optional automation.</strong> Test whether saved routines reduce repeated setup. Collect no page content for model training. Require a separate review before introducing cloud processing.</li>
 </ul>
 <p>A single serious data-loss, isolation or accessibility failure can block release even when few participants encounter it. Use observed frequency, impact and maintenance cost to order the remaining work.</p>
-</article><article id="windows"><small>Chapter 19</small><h1>Windows development and testing</h1>
+</article><article id="windows"><small>Chapter 20</small><h1>Windows development and testing</h1>
 <p><a href="#README">Overview</a> · Proposed plan for a fresh start</p>
 <h2>Build on Linux, prove on Windows</h2>
 <p>Windows 11 x64 is the test environment, and only results from Windows count as evidence. Everything is downloaded and built on the owner’s Linux PC, by owner decision. Windows only installs and tests the finished app. GitHub’s free machines are too small for a browser build and run the repository checks only. See where each job runs. Keep dependencies pinned. Decide older Windows and ARM64 support separately.</p>

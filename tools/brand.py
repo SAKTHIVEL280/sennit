@@ -117,7 +117,7 @@ def main():
             elif kind in ('.png', '.bmp', '.jpg'):
                 width, height = map(int, subprocess.check_output(['identify', '-format', '%w %h', file]).split())
                 options = ('-background', 'white', '-flatten', '-type', 'truecolor') if kind != '.png' else ()
-                render(picture(name.partition('@')[0], width, height), width, height, f'BMP3:{file}' if kind == '.bmp' else file, *options)
+                render(picture(name.partition('@')[0], width, height), width, height, f'BMP3:{file}' if kind == '.bmp' else f'PNG32:{file}' if name == 'default32' else file, *options)  # The crash window has this one, in the form of Mozilla's picture there.
         for file in [f for f in ours.rglob('*') if f.is_file()]:
             shutil.copy(file, fresh / file.relative_to(ours))
         installer_program(fresh / 'setup.sfx', fresh / 'firefox.ico')

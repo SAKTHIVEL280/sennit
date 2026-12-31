@@ -209,6 +209,15 @@ Remove:  never. Tests: tests/windows/crash.ps1
  
 --- a/toolkit/crashreporter/client/app/src/ui/mod.rs
 +++ b/toolkit/crashreporter/client/app/src/ui/mod.rs
+@@ -26,7 +26,7 @@
+     #[repr(align(4))]
+     struct Aligned<Bytes: ?Sized>(Bytes);
+     static PNG_DATA_ALIGNMENT: &'static Aligned<[u8]> =
+-        &Aligned(*include_bytes!("crashreporter.png"));
++        &Aligned(*include_bytes!("../../../../../../browser/branding/sennit/default32.png"));
+     pub static PNG_DATA: &'static [u8] = &PNG_DATA_ALIGNMENT.0;
+ }
+ 
 @@ -82,7 +82,7 @@
      };
  

@@ -35,7 +35,7 @@ Also test a password manager, translator, screen aid, developer extension and si
 
 For each of them: Sennit asks first and lists what the extension may do, the signature of Mozilla is checked, the button can stay in the bar, the same keys are set, it is there after a restart, and it can be removed without a trace in the window.
 
-- **Result on 31 December 2026:** no difference in Firefox for Linux. Not run in Windows yet.
+- **Result on 31 December 2026:** no difference, in Firefox for Linux and in Windows (build 20261231084757). At the end of the Windows run plain Firefox did not close in time, which is no step of the list.
 - **Untested:** everything that needs the maker’s server, such as signing in to Bitwarden or translating a page, because the browsers in this test reach only invented pages. The same goes for programs outside the browser, such as Bitwarden’s desktop app.
 - **Chrome’s store** is not for Sennit. Extensions come from Mozilla’s.
 

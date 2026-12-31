@@ -902,6 +902,11 @@ moz-message-bar:not([type="warning"], [type="error"], [type="critical"], [type="
   display: none !important;
 }
 
+/* "We can help!" over the one thing there is to do */
+[data-l10n-id="crashed-offer-help"] {
+  display: none !important;
+}
+
 /* The colors come from the Space, so Firefox's themes would change nothing. */
 @-moz-document url-prefix("about:addons") {
   #category-theme {

@@ -132,7 +132,7 @@ With everything in one column, compact mode hides the column. Only when the wind
 - **Order.** A tab column slides in below a top bar that stays. If both are hidden and both come, the top bar lies over the column, so nothing ever covers the address.
 - **Pointer.** Move to the window edge where the bar lives. It opens after 120 ms and closes 300 ms after the pointer leaves. Passing over the edge quickly opens nothing. Both delays can be changed.
 - **Keyboard.** A hidden bar appears as soon as the focus enters it, for example with F6 or Tab, and leaves with the focus. Ctrl+L brings the address the same way, or opens the floating address bar where that is on.
-- **Touch.** Swipe in from that edge. Unproven until it is tried on a touch screen.
+- **Finger and pen.** Pull the bar in from that edge. The stroke starts within 20 pixels of it and goes inward for at least 8, so scrolling along the edge brings nothing. The bar stays until something else is touched, because a finger does not hover. On a real touch screen Windows may take a stroke that starts outside the screen for itself. That is unproven.
 - A bar stays open while its menu is open, while someone types in it and while a tab is dragged.
 - Turning compact mode on says which edge to use and offers Undo.
 - With tabs on the left or right a button at the end of the row with the Space’s name turns compact mode on and off. The owner asked for it on 27 December 2026. Its name says what it does here, such as “Hide the tabs” or “Always show the tabs and the top bar”. In the icon rail it stands above the tabs. A window narrower than 720 pixels always has the rail, so the button is not there. With tabs on top or at the bottom, **View → Layout** and Sennit Settings have the switch.

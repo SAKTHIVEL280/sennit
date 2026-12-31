@@ -1,0 +1,29 @@
+Purpose: A page that crashes within seconds comes back with Load again. Firefox notes the address of a tab only every 15
+         seconds, so such a tab came back empty, or with the page before.
+Feature: DLY-11
+Remove:  when Firefox restores a page that crashed right after it was opened. Test: tests/browser/crashed-page.js
+
+--- a/browser/components/sessionstore/SessionStore.sys.mjs
++++ b/browser/components/sessionstore/SessionStore.sys.mjs
+@@ -5456,6 +5456,9 @@
+       );
+     }
+ 
++    // The tab still has the address of the page that crashed (Sennit).
++    const { spec } = browser.currentURI;
++
+     // We put the browser at about:blank in case the user is
+     // restoring tabs on demand. This way, the user won't see
+     // a flash of the about:tabcrashed page after selecting
+@@ -5470,6 +5473,11 @@
+     });
+ 
+     let data = lazy.TabState.collect(aTab, TAB_CUSTOM_VALUES.get(aTab));
++    let entries = data.entries ?? [];
++    if (/^https?:/.test(spec) && entries[(data.index ?? entries.length) - 1]?.url != spec) {
++      entries = entries.slice(0, data.index ?? entries.length);
++      data = { ...data, entries: [...entries, { url: spec }], index: entries.length + 1 };
++    }
+     this.restoreTab(aTab, data, {
+       forceOnDemand: true,
+     });

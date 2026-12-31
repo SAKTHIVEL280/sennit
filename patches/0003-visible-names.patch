@@ -1,5 +1,5 @@
 Purpose: Replaces the name Firefox where the interface means this browser, and starts with no Mozilla
-         bookmarks. The About window says who makes Sennit. True statements about Mozilla stay, such as whose list of certificate issuers is used.
+         bookmarks. A page that failed or crashed says so in plain words. The About window says who makes Sennit. True statements about Mozilla stay, such as whose list of certificate issuers is used.
 Feature: ENG-02
 Remove:  when these texts use the brand name in Firefox itself.
 
@@ -210,6 +210,26 @@ Remove:  when these texts use the brand name in Firefox itself.
  
  cert-error-mitm-connection = { -brand-short-name } uses the Mozilla CA store to verify that a connection is secure, rather than certificates supplied by the user’s operating system. So, if an antivirus program or a network is intercepting a connection with a security certificate issued by a CA that is not in the Mozilla CA store, the connection is considered unsafe.
  
+@@ -118,16 +118,16 @@
+ deniedPortAccess-title = This address is restricted
+ # "Hmm" is a sound made when considering or puzzling over something.
+ # You don't have to include it in your translation if your language does not have a written word like this.
+-dnsNotFound-title = Hmm. We’re having trouble finding that site.
++dnsNotFound-title = This site was not found
+ internet-connection-offline-title = Looks like there’s a problem with your internet connection.
+ 
+ fileNotFound-title = File not found
+ fileAccessDenied-title = Access to the file was denied
+-generic-title = Oops.
++generic-title = Something went wrong
+ captivePortal-title = Log in to network
+ # "Hmm" is a sound made when considering or puzzling over something.
+ # You don't have to include it in your translation if your language does not have a written word like this.
+-malformedURI-title = Hmm. That address doesn’t look right.
++malformedURI-title = This address does not look right
+ netInterrupt-title = The connection was interrupted
+ notCached-title = Document Expired
+ netOffline-title = Offline mode
 --- a/browser/locales/en-US/browser/appExtensionFields.ftl
 +++ b/browser/locales/en-US/browser/appExtensionFields.ftl
 @@ -14,5 +14,5 @@
@@ -219,3 +239,27 @@ Remove:  when these texts use the brand name in Firefox itself.
 -extension-firefox-alpenglow-name=Firefox Alpenglow
 +extension-firefox-alpenglow-name=Alpenglow
  extension-firefox-alpenglow-description=Use a colorful appearance for buttons, menus, and windows.
+--- a/browser/locales/en-US/browser/aboutTabCrashed.ftl
++++ b/browser/locales/en-US/browser/aboutTabCrashed.ftl
+@@ -2,14 +2,14 @@
+ # License, v. 2.0. If a copy of the MPL was not distributed with this
+ # file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ 
+-crashed-title = Tab crash reporter
+-crashed-close-tab-button = Close Tab
+-crashed-restore-tab-button = Restore This Tab
+-crashed-restore-all-button = Restore All Crashed Tabs
+-crashed-header = Gah. Your tab just crashed.
++crashed-title = This page stopped working
++crashed-close-tab-button = Close tab
++crashed-restore-tab-button = Load again
++crashed-restore-all-button = Load all again
++crashed-header = This page stopped working
+ crashed-offer-help = We can help!
+-crashed-single-offer-help-message = Choose { crashed-restore-tab-button } to reload the page.
+-crashed-multiple-offer-help-message = Choose { crashed-restore-tab-button } or { crashed-restore-all-button } to reload the page/pages.
++crashed-single-offer-help-message = Load it again to go on. What you typed into it may be gone.
++crashed-multiple-offer-help-message = Other pages stopped with it. Load this one or all of them again. What you typed into them may be gone.
+ crashed-request-help = Will you help us?
+ crashed-request-help-message = Crash reports help us diagnose problems and make { -brand-short-name } better.
+ crashed-request-report-title = Report this tab

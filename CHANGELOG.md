@@ -6,9 +6,10 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- [Installing Sennit](docs/installing.md) tells testers in advance about the warning of Windows, what installing changes and how to remove it. (DLY-09)
 - Sennit can update itself, and is asleep about it: until there is a place for updates it asks for nothing and shows nothing. An update must carry the signature of Sennit’s own key. Not tested in Windows yet. (DLY-10)
-- **Sennit Settings → Your data → Crashes** lists what was recorded when something stopped, shows what is in each report and deletes it. A report stays on the computer, nothing sends it. After a crash of the whole browser a window says so and starts Sennit again. Not tested in Windows yet. (DLY-11)
-- A test compares six well-known extensions in Sennit and in Firefox step by step. No difference in Firefox for Linux. The [list](docs/privacy.md) says what was seen and what is untested. (DLY-03)
+- **Sennit Settings → Your data → Crashes** lists what was recorded when something stopped, shows what is in each report and deletes it. A report stays on the computer, nothing sends it. After a crash of the whole browser a window says so and starts Sennit again. Tested in Windows. (DLY-11)
+- A test compares six well-known extensions in Sennit and in Firefox step by step. No difference, also in Windows. The [list](docs/privacy.md) says what was seen and what is untested. (DLY-03)
 - **From another browser**, in **Sennit Settings → Your data**: before anything is copied it says what will come and what stays behind, with names and reasons, and afterwards what did come. Bookmarks that are here already are not doubled. Passwords can also come from a file. It takes the place of Firefox’s import window. Tested in Windows with an invented profile. (DLY-01)
 - **Sennit Settings → Home → Find tools for me**: say what you do or enjoy, and see up to three parts of Sennit that fit, each with its reason. Nothing changes before you say so, and your answers are not kept. Tested in Windows. (CUS-08)
 - One window can have its own layout: **Sennit Settings → Tabs → Only this window**, or **View → Layout → Only in this window**. What is changed there stays in that window and comes back with it. Everything else follows the other windows. Tabs on top or at the side, movement and letters are the same in all windows. Tested in Windows. (LAY-06)
@@ -23,6 +24,10 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- **Load again** brings back a page that crashed within seconds after it was opened. It came back empty, or as the page before. The page that says so has Sennit’s colors and plain words. (DLY-11, DSN-01)
+- Pages that could not be loaded say what happened in plain words, without “Hmm” and “Oops”. (ENG-02)
+- Removing Sennit takes the shortcut for private windows and its shared folder in ProgramData along, also after an earlier Sennit. (DLY-09)
+- A finger or a pen can pull hidden tabs and a hidden top bar in from their edge. Until now only a mouse could bring them back. (LAY-09, LAY-08)
 - With the keyboard, the ring around a drawn choice in the settings was a narrow line at its left edge. It goes around the whole drawing now. (CUS-02)
 - Undo of a layout change takes back only what that change did. What was changed in another window since then stays. (LAY-07)
 - **Choose a picture** did not answer the pointer or a press as other buttons do. (DSN-01)

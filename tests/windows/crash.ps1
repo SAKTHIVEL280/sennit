@@ -20,7 +20,7 @@ Check 'no window of the crash program' @(Get-Process crashreporter -ErrorAction 
 Invoke-Script 'await gSennit.crashReports.open(); await new Promise(r => setTimeout(r, 800)); return "";' -Chrome | Out-Null
 Save-Screen 'crash-list'
 Check 'Sennit lists it' (Invoke-Script 'return `${[...document.querySelectorAll("#sennit-sheet li .cut")].some(e => e.textContent == "A page")}`;' -Chrome) 'true'
-Invoke-Script 'gSennit.closeForm(); return "";' -Chrome | Out-Null
+Invoke-Script 'gSennit.spaces.closeForm(); return "";' -Chrome | Out-Null
 
 # The whole browser. The test interface ends with it.
 try { Invoke-Script 'setTimeout(() => openTrustedLinkIn("about:crashparent", "current"), 300); return "";' -Chrome | Out-Null } catch { }

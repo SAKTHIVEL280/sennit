@@ -4,7 +4,7 @@
 
 **A browser that keeps projects and accounts apart and helps you return to unfinished work.**
 
-The first milestone, M0, is being built. There is nothing to install yet. Sennit is based on Gecko, the Firefox engine, and the first beta will contain [every feature on this list](docs/beta.md). A sennit is a cord braided from several strands.
+Sennit is being built and tested by its owner. There is no public release yet. Testers find what to expect in [Installing Sennit](docs/installing.md). Sennit is based on Gecko, the Firefox engine, and the first beta will contain [every feature on this list](docs/beta.md). A sennit is a cord braided from several strands.
 
 ## Pick up here
 
@@ -23,6 +23,7 @@ Open [the interactive review](Sennit-review.html) in a browser, or go straight t
 | [Layouts](docs/layouts.md) | Tab positions, everything in one column, compact mode, competing preferences and recovery |
 | [Home and reminders](docs/home.md) | Clock, notes, tasks, timers, scheduling and Windows sleep behavior |
 | [Customization](docs/customization.md) | Space themes, the Customize panel, toolbars, shortcuts and panels |
+| [Installing Sennit](docs/installing.md) | The warning of Windows, what installing changes and how to remove it |
 | [Motion](docs/motion.md) | The 60 FPS requirement, curves, animation catalog and tests |
 | [Privacy and extensions](docs/privacy.md) | uBlock Origin, permissions and data controls |
 | [Suggestions](docs/personalization.md) | Optional tools for 13 situations, offered from Settings |
