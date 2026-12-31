@@ -1086,7 +1086,7 @@ python3 checks/review.py
 <td>DLY-03</td>
 <td>Extension compatibility report</td>
 <td>The extensions named in the privacy chapter have recorded results</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 <tr>
 <td>DLY-04</td>
@@ -4378,7 +4378,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <h2>What this research still misses</h2>
 <p>These sources lean toward English-speaking enthusiasts and vendors. Recruit Windows users who stayed with defaults, people who abandoned a switch, users of assistive technology, people with unreliable connections and those on shared or managed machines. Include non-English speakers and Windows users who rely heavily on phones. Ask participants to rank actual dealbreakers and demonstrate their last frustrating task with sample data. Record contrary evidence alongside enthusiastic requests.</p>
 </article><article id="privacy"><small>Chapter 13</small><h1>Privacy, extensions and engine choice</h1>
-<p><a href="#README">Review index</a> · Engine decided, extension tests still to run</p>
+<p><a href="#README">Review index</a> · Engine decided, extensions compared with Firefox</p>
 <p><strong>Decision, 24 December 2026.</strong> Sennit is built on Gecko, the Firefox engine. The comparison below records why. Full uBlock Origin must still be proven in the actual build during M0. First-launch setup offers it with one click and explains its permissions. Sennit never adds it silently.</p>
 <h2>Decide what “supports uBlock Origin” means</h2>
 <p>People who just want fewer ads and people who maintain their own filtering rules may choose very different products. An older <a href="https://acceptableadscommittee.org/wp-content/uploads/2020/11/acceptable-ads-committee-mobileads-study.pdf#page=14">mobile ad study</a> reports concerns about interruption and screen space. <a href="https://www.reddit.com/r/browsers/comments/1wyr032/is_ublock_origin_lite_999_as_good_as_the_original/">Browser users comparing extensions</a> also discuss filter updates and advanced controls. Neither source measures current Windows demand. Ask which operations users rely on and test those operations.</p>
@@ -4418,8 +4418,57 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 </tr>
 </tbody>
 </table></div>
-<p><strong>Decision test.</strong> On a clean Windows profile install an official supported package. Record engine, build, extension version, permissions, install path and update mechanism. Using controlled sample pages, verify standard filtering, cosmetic rules, element picker, custom list refresh, temporary site exceptions, logger, dynamic filtering if required, private-mode grants, restart and removal. Compare with stock Firefox and the same extension version. Mark each operation pass, partial, unsupported or untested. No compatibility tests have been run yet.</p>
-<p>Also test a password manager, translator, screen aid, developer extension and sidebar extension. Check extension popups, context menus, shortcuts, native integration and site-specific access. <a href="https://developer.chrome.com/docs/extensions/develop/concepts/permission-warnings?hl=en">Chrome’s permission guidance</a> and <a href="https://developer.chrome.com/docs/extensions/reference/api/sidePanel">side panel API</a> show why simply installing an extension is insufficient. New permissions need a visible explanation. Treat store access, branding, licensing and redistribution as separate release checks.</p>
+<p><strong>Decision test.</strong> On a clean Windows profile install an official supported package. Record engine, build, extension version, permissions, install path and update mechanism. Using controlled sample pages, verify standard filtering, cosmetic rules, element picker, custom list refresh, temporary site exceptions, logger, dynamic filtering if required, private-mode grants, restart and removal. Compare with stock Firefox and the same extension version. Mark each operation pass, partial, unsupported or untested. Full uBlock Origin passed 14 of 14 checks in Sennit and in stock Firefox on Windows, see M0 results.</p>
+<p>Also test a password manager, translator, screen aid, developer extension and sidebar extension. Check extension popups, context menus, shortcuts, native integration and site-specific access. <a href="https://developer.chrome.com/docs/extensions/develop/concepts/permission-warnings?hl=en">Chrome’s permission guidance</a> and <a href="https://developer.chrome.com/docs/extensions/reference/api/sidePanel">side panel API</a> show why simply installing an extension is insufficient. New permissions need a visible explanation. The results are below. Treat store access, branding, licensing and redistribution as separate release checks.</p>
+<h3>Results with other extensions</h3>
+<p><code>tests/extensions/run.py</code> does the same steps in Sennit and in plain Firefox of the same version and lists every difference (DLY-03). The packages come from Mozilla’s store and are checked against <code>tests/extensions/extensions.json</code>.</p>
+<div><table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Extension</th>
+<th>What was seen in both</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ad blocker, lighter version</td>
+<td>uBlock Origin Lite 2026.1228.1533</td>
+<td>Two addresses from its lists are stopped, and another one loads</td>
+</tr>
+<tr>
+<td>Password manager</td>
+<td>Bitwarden 2026.11.3</td>
+<td>Its window and its sidebar open with their content</td>
+</tr>
+<tr>
+<td>Translator</td>
+<td>TWP 10.2.1.0</td>
+<td>It offers languages, has a button in the address bar and an entry in the menu of a page</td>
+</tr>
+<tr>
+<td>Screen aid</td>
+<td>Dark Reader 4.9.138</td>
+<td>A page turns dark, its key turns that off and on, and it still works after a restart</td>
+</tr>
+<tr>
+<td>Developer tool</td>
+<td>React Developer Tools 8.0.1</td>
+<td>It is in the page, and the tools for developers open</td>
+</tr>
+<tr>
+<td>Sidebar</td>
+<td>Sidebery 5.7.0</td>
+<td>It lists the open tabs, and a click there opens one</td>
+</tr>
+</tbody>
+</table></div>
+<p>For each of them: Sennit asks first and lists what the extension may do, the signature of Mozilla is checked, the button can stay in the bar, the same keys are set, it is there after a restart, and it can be removed without a trace in the window.</p>
+<ul>
+<li><strong>Result on 31 December 2026:</strong> no difference in Firefox for Linux. Not run in Windows yet.</li>
+<li><strong>Untested:</strong> everything that needs the maker’s server, such as signing in to Bitwarden or translating a page, because the browsers in this test reach only invented pages. The same goes for programs outside the browser, such as Bitwarden’s desktop app.</li>
+<li><strong>Chrome’s store</strong> is not for Sennit. Extensions come from Mozilla’s.</li>
+</ul>
 <p><a href="#resilience">Personalization boundaries</a> apply to every tool. Setup uses explicit, temporary selections. No suggestion grants permissions.</p>
 <h2>Privacy choices that a user can verify</h2>
 <div><table>

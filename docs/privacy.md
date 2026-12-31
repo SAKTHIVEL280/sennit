@@ -1,6 +1,6 @@
 # Privacy, extensions and engine choice
 
-[Review index](../README.md) · Engine decided, extension tests still to run
+[Review index](../README.md) · Engine decided, extensions compared with Firefox
 
 **Decision, 24 December 2026.** Sennit is built on Gecko, the Firefox engine. The comparison below records why. Full uBlock Origin must still be proven in the actual build during M0. First-launch setup offers it with one click and explains its permissions. Sennit never adds it silently.
 
@@ -16,9 +16,28 @@ People who just want fewer ads and people who maintain their own filtering rules
 | WebView2 | [Microsoft’s extension API](https://learn.microsoft.com/en-us/microsoft-edge/webview2/reference/win32/icorewebview2profile7?view=webview2-1.0.4258.31) describes adding unpacked extensions from a local directory. [Profile support](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/multi-profile-support) documents separate browser data. | Suitable for an interaction prototype. This API alone establishes neither store integration nor full uBO compatibility. Validate the exact runtime. |
 | Built-in blocking | [Brave Shields](https://brave.com/privacy-features/) illustrates a browser-owned approach. | Separate engineering and maintenance project requiring list licensing, updates, breakage support and per-site controls. Never market it as uBO. |
 
-**Decision test.** On a clean Windows profile install an official supported package. Record engine, build, extension version, permissions, install path and update mechanism. Using controlled sample pages, verify standard filtering, cosmetic rules, element picker, custom list refresh, temporary site exceptions, logger, dynamic filtering if required, private-mode grants, restart and removal. Compare with stock Firefox and the same extension version. Mark each operation pass, partial, unsupported or untested. No compatibility tests have been run yet.
+**Decision test.** On a clean Windows profile install an official supported package. Record engine, build, extension version, permissions, install path and update mechanism. Using controlled sample pages, verify standard filtering, cosmetic rules, element picker, custom list refresh, temporary site exceptions, logger, dynamic filtering if required, private-mode grants, restart and removal. Compare with stock Firefox and the same extension version. Mark each operation pass, partial, unsupported or untested. Full uBlock Origin passed 14 of 14 checks in Sennit and in stock Firefox on Windows, see [M0 results](engineering/m0-results.md).
 
-Also test a password manager, translator, screen aid, developer extension and sidebar extension. Check extension popups, context menus, shortcuts, native integration and site-specific access. [Chrome’s permission guidance](https://developer.chrome.com/docs/extensions/develop/concepts/permission-warnings?hl=en) and [side panel API](https://developer.chrome.com/docs/extensions/reference/api/sidePanel) show why simply installing an extension is insufficient. New permissions need a visible explanation. Treat store access, branding, licensing and redistribution as separate release checks.
+Also test a password manager, translator, screen aid, developer extension and sidebar extension. Check extension popups, context menus, shortcuts, native integration and site-specific access. [Chrome’s permission guidance](https://developer.chrome.com/docs/extensions/develop/concepts/permission-warnings?hl=en) and [side panel API](https://developer.chrome.com/docs/extensions/reference/api/sidePanel) show why simply installing an extension is insufficient. New permissions need a visible explanation. The results are below. Treat store access, branding, licensing and redistribution as separate release checks.
+
+### Results with other extensions
+
+`tests/extensions/run.py` does the same steps in Sennit and in plain Firefox of the same version and lists every difference (DLY-03). The packages come from Mozilla’s store and are checked against `tests/extensions/extensions.json`.
+
+| Kind | Extension | What was seen in both |
+| --- | --- | --- |
+| Ad blocker, lighter version | uBlock Origin Lite 2026.1228.1533 | Two addresses from its lists are stopped, and another one loads |
+| Password manager | Bitwarden 2026.11.3 | Its window and its sidebar open with their content |
+| Translator | TWP 10.2.1.0 | It offers languages, has a button in the address bar and an entry in the menu of a page |
+| Screen aid | Dark Reader 4.9.138 | A page turns dark, its key turns that off and on, and it still works after a restart |
+| Developer tool | React Developer Tools 8.0.1 | It is in the page, and the tools for developers open |
+| Sidebar | Sidebery 5.7.0 | It lists the open tabs, and a click there opens one |
+
+For each of them: Sennit asks first and lists what the extension may do, the signature of Mozilla is checked, the button can stay in the bar, the same keys are set, it is there after a restart, and it can be removed without a trace in the window.
+
+- **Result on 31 December 2026:** no difference in Firefox for Linux. Not run in Windows yet.
+- **Untested:** everything that needs the maker’s server, such as signing in to Bitwarden or translating a page, because the browsers in this test reach only invented pages. The same goes for programs outside the browser, such as Bitwarden’s desktop app.
+- **Chrome’s store** is not for Sennit. Extensions come from Mozilla’s.
 
 [Personalization boundaries](resilience.md) apply to every tool. Setup uses explicit, temporary selections. No suggestion grants permissions.
 

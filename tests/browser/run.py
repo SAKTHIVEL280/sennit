@@ -292,6 +292,12 @@ def write_settings(profile, settings):
     (profile / 'user.js').write_text(lines(settings), encoding='utf8')
 
 
+def shipped():
+    """What Sennit sets for everybody. A real build has it inside."""
+    found = re.findall(r'^pref\("([^"]+)", (.+)\);', (root / 'sennit/branding/pref/firefox-branding.js').read_text(encoding='utf8'), re.M)
+    return {name: json.loads(value) for name, value in found}
+
+
 def main():
     options = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     options.add_argument('tests', nargs='*')
@@ -310,9 +316,7 @@ def main():
     pictures = str(asked.pictures.resolve()) if asked.pictures else None
     if pictures:
         asked.pictures.mkdir(parents=True, exist_ok=True)
-    shipped = re.findall(r'^pref\("([^"]+)", (.+)\);', (root / 'sennit/branding/pref/firefox-branding.js').read_text(
-        encoding='utf8'), re.M)
-    settings = {name: json.loads(value) for name, value in shipped} | SETTINGS
+    settings = shipped() | SETTINGS
     if asked.scale != 1:
         settings['layout.css.devPixelsPerPx'] = str(asked.scale)
     threading.Thread(target=ThreadingHTTPServer(('127.0.0.1', PAGES), Pages).serve_forever, daemon=True).start()

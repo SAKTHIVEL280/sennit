@@ -132,6 +132,13 @@ def unshipped(names, jar):
             yield f'sennit/content/{name}: not listed in sennit/jar.mn'
 
 
+def modules(names, build):
+    """Mozilla's build stops at a list out of order, and the browser tests read the folder instead of the list."""
+    listed = re.findall(r'"modules/([^"]+)"', build)
+    if listed != sorted(names, key=str.lower):
+        yield 'sennit/moz.build: list every file of sennit/modules once, in alphabetical order'
+
+
 def leaks(text, name):
     for kind, pattern in LEAKS.items():
         for found in re.finditer(pattern, text):
@@ -171,6 +178,7 @@ def self_test():
         screens('<style id="tokens">\n' + css.replace('#ffffff', '#fffffe') + '</style>', css),
         screens('<style id="tokens">\n' + css + '</style><img src="https://example.com/a.png">', css),
         unshipped(['a.svg'], 'content/browser/sennit/b.svg (content/b.svg)'),
+        modules(['a.mjs', 'b.mjs'], '"modules/b.mjs", "modules/a.mjs"'),
         # Joined here so this file does not trip its own check.
         leaks('-----BEGIN ' + 'PRIVATE KEY-----', 'x'),
         leaks('ghp_' + 'a' * 36, 'x'),
@@ -210,6 +218,7 @@ problems += screens((root / 'design/screens.html').read_text(encoding='utf8'),
 content = root / 'sennit/content'
 problems += unshipped([f.relative_to(content).as_posix() for f in content.rglob('*') if f.is_file()],
                       (root / 'sennit/jar.mn').read_text(encoding='utf8'))
+problems += modules([f.name for f in (root / 'sennit/modules').glob('*.mjs')], (root / 'sennit/moz.build').read_text(encoding='utf8'))
 scanned, found = staged_leaks() if (root / '.git').exists() else (0, [])
 problems += found
 if problems:

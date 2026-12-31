@@ -206,7 +206,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | --- | --- | --- | --- |
 | DLY-01 | [Import from another browser](requirements.md) | The source browser is untouched and skipped items are listed | In progress |
 | DLY-02 | Passwords, passkeys and Windows Hello | Test accounts sign in and out in each container | In progress |
-| DLY-03 | Extension compatibility report | The extensions named in the privacy chapter have recorded results | Not started |
+| DLY-03 | Extension compatibility report | The extensions named in the privacy chapter have recorded results | In progress |
 | DLY-04 | Website compatibility, including a protected video attempt | The site matrix passes or its limits are published | Not started |
 | DLY-05 | Search engines, reader, translation, PDF, zoom and downloads | Firefox’s versions work in every Sennit layout | In progress |
 | DLY-06 | [Privacy defaults and permissions](privacy.md) | A network capture of first launch shows only explained traffic | In progress |

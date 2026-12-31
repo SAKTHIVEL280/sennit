@@ -6,6 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- A test compares six well-known extensions in Sennit and in Firefox step by step. No difference in Firefox for Linux. The [list](docs/privacy.md) says what was seen and what is untested. (DLY-03)
 - **From another browser**, in **Sennit Settings → Your data**: before anything is copied it says what will come and what stays behind, with names and reasons, and afterwards what did come. Bookmarks that are here already are not doubled. Passwords can also come from a file. It takes the place of Firefox’s import window. Tested with an invented profile in Firefox for Linux, not in Windows yet. (DLY-01)
 - **Sennit Settings → Home → Find tools for me**: say what you do or enjoy, and see up to three parts of Sennit that fit, each with its reason. Nothing changes before you say so, and your answers are not kept. Tested with Firefox for Linux, not in Windows yet. (CUS-08)
 - One window can have its own layout: **Sennit Settings → Tabs → Only this window**, or **View → Layout → Only in this window**. What is changed there stays in that window and comes back with it. Everything else follows the other windows. Tabs on top or at the side, movement and letters are the same in all windows. Tested in Windows. (LAY-06)
