@@ -119,7 +119,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
 | SPC-01 | [Spaces](product.md) | Returning to a Space restores its tabs and Home | In test |
-| LAY-06 | Profile and single-window layouts | The worked example in [field tests](field-tests.md) passes | Not started |
+| LAY-06 | Profile and single-window layouts | The worked example in [field tests](field-tests.md) passes | In progress |
 | SPC-02 | Containers people create, name, color and delete | A link opens in the container the rules predict and its label is visible | In test |
 | SPC-03 | Destination and account rules | No case in the routing tests opens another account silently | In test |
 | SPC-04 | [Essentials that work as in Zen](product.md) | Every rule in the Essentials section passes, including full rows and separate sets per container | In test |
@@ -191,7 +191,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | --- | --- | --- | --- |
 | CUS-01 | [Edit Layout for toolbars and controls](layouts.md) | Protected security controls cannot be removed or covered | In test |
 | CUS-02 | [Find a missing control](layouts.md) | Searching settings reveals where any control lives | In test |
-| CUS-03 | Themes, fonts, colors and wallpaper | Contrast stays readable and contrast themes win | In progress |
+| CUS-03 | Themes, fonts, colors and wallpaper | Contrast stays readable and contrast themes win | In test |
 | CUS-04 | [Shortcuts, mouse actions and gestures](customization.md) | Conflicts are shown and each action can be reset | In test |
 | CUS-05 | [Side panels](customization.md) | Bookmarks, history, downloads, notes and reading list work on either side | In test |
 | CUS-06 | Saved, shared and imported layouts | Import previews changes and never runs code | In progress |

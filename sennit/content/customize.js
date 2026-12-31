@@ -8,7 +8,7 @@
 "use strict";
 
 {
-  const { Layout } = ChromeUtils.importESModule("resource:///modules/sennit/Layout.sys.mjs");
+  const Layout = ChromeUtils.importESModule("resource:///modules/sennit/Layout.sys.mjs").Layout.forWindow(() => win()); // The window this belongs to can have its own.
   const { CustomizableUI } = ChromeUtils.importESModule("moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { Shortcuts } = ChromeUtils.importESModule("resource:///modules/sennit/Shortcuts.sys.mjs");
@@ -38,9 +38,7 @@
   };
 
   const setLayout = change => {
-    const before = Layout.get();
-    Layout.set(change);
-    act(() => Layout.save(before));
+    act(Layout.set(change));
   };
 
   /** @returns {Function} the way back */
@@ -174,9 +172,11 @@
     return choice(name, legend, options.map(([value, text]) => [value, text, drawings[value]]), now, value => setLayout({ [name]: value }), note);
   };
   /** The same with a small picture of each, for what a person sees rather than reads. */
-  const drawnOne = (name, inside) => {
+  const drawnOne = (name, inside, isOff, note) => {
     const [, legend, values] = Layout.MENU.find(entry => entry[0] == name);
-    return pictures(name, legend, pairs(values).map(([value, text]) => [value, text, null, inside[value] ?? inside]), Layout.get()[name], value => setLayout({ [name]: value }));
+    const all = pictures(name, legend, pairs(values).map(([value, text]) => [value, text, null, inside[value] ?? inside]), Layout.get()[name], value => setLayout({ [name]: value }), note);
+    isOff && Object.keys(values).forEach((value, n) => (all.querySelectorAll("input")[n].disabled = isOff(value)));
+    return all;
   };
   /** Only letters that this computer has */
   const lettering = () => {
@@ -242,7 +242,8 @@
       const width = layout.width;
       return [
         group(
-          drawnOne("edge", ["", ""]),
+          tick("own-layout", "Only this window", Layout.isOwn, on => act(Layout.setOwn(on)), "What you change about the layout then stays in this window. The rest follows your other windows, and so do movement and letters."),
+          drawnOne("edge", ["", ""], Layout.isOwn && (value => ["left", "right"].includes(value) != side), Layout.isOwn && "On top or at the side is the same in all windows."),
           side && slider("width", "Width of the tab column", { min, max, step: 8, unit: " px" }, width, value => win().gSennit.showWidth(value), value => setLayout({ width: value }))
         ),
         group(

@@ -14,6 +14,7 @@
   const { MigrationUtils } = ChromeUtils.importESModule("resource:///modules/MigrationUtils.sys.mjs");
   const { SearchService } = ChromeUtils.importESModule("moz-src:///toolkit/components/search/SearchService.sys.mjs");
   const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
+  gSennit.Layout.setOwn(false); // The answers are for every window.
   const { Layout, SpaceRules, spaces, home, library, h, icon, tile, controls } = gSennit;
   const { blends, button, choice, redraw, swatches, tick } = controls;
 

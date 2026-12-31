@@ -8,6 +8,20 @@
 
 A writer has a small screen and wants more room for a draft. They open **View → Layout**, select **Compact** and see the effect immediately. They can still find all their tabs. At a desk they move the strip to the right, widen the titles and choose **Save for this window**. Back on the laptop, **Use profile layout** removes that override. Their open tabs, signed-in accounts, drafts and reading positions stay put.
 
+**Built so far (LAY-06).** **Only this window**, in the section **Tabs** of Sennit Settings and in **View → Layout**, gives a window its own layout.
+
+| Question | Answer |
+| --- | --- |
+| What happens at once? | Nothing. The window looks as before until something is changed in it. |
+| What stays in this window? | Every choice of the layout that is changed there: left or right, the place of the address, width, compact mode, corners, spacing, Essentials and the close button |
+| What still follows the other windows? | Everything that was not changed there |
+| What is the same in all windows? | Movement, letters, and whether tabs are in a strip or in a column. Firefox keeps that last one once for the whole browser (`updateTabStripOrientation` in `CustomizableUI.sys.mjs`), so such a window can change from left to right, but not from left to top. |
+| What if the other windows change from a column to a strip? | This one goes with them. Its own side waits and is back when they return. |
+| Does it survive a restart? | Yes, it is saved with the window. A new window starts like the others. |
+| How does it end? | Turn it off, and the window looks like the others again. Undo brings its own layout back. |
+
+The layout is the same in every Space of a window (owner decision, 26 December 2026).
+
 Five choices keep the menus short. The first one limits the second, the rest are independent.
 
 | Choice | Visible options | What stays unchanged |

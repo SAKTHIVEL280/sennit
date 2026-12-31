@@ -199,8 +199,10 @@
       appearance: none;
       position: absolute;
       inset: 0 0 auto;
+      width: 100%;
       height: 64px;
       margin: 0;
+      background: none;
       border-radius: var(--sennit-radius-card);
 
       &:focus-visible {
@@ -208,6 +210,10 @@
         outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
         outline-offset: 4px;
       }
+    }
+
+    label:has(:disabled) {
+      opacity: 0.4;
     }
 
     .drawing {
@@ -229,7 +235,7 @@
       }
     }
 
-    input:hover + .drawing {
+    input:enabled:hover + .drawing {
       background: var(--sennit-color-sink-hover);
     }
 

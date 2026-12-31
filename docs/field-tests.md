@@ -31,6 +31,8 @@ Resolve built-in defaults, profile, Space, temporary window preview and temporar
 
 On repeated startup failure bypass custom layouts and offer a known working revision. [Firefox Troubleshoot Mode](https://support.mozilla.org/en-US/kb/diagnose-firefox-issues-using-troubleshoot-mode) is a useful recovery precedent. Never use profile deletion as a layout repair.
 
+**The example in Sennit.** It runs with right in place of top, because Firefox has a strip or a column once for all windows (risk R-21). `tests/layout.mjs` and `tests/browser/own-layout.js` run it. Whether that is enough for LAY-06 is for the owner to decide.
+
 **Worked example.** The profile has left-side tabs. One window overrides them to top. A preview changes that window to right while the other window remains left. Another window changes only theme. Canceling the preview keeps the new theme and restores top for that window. Removing its override then reveals left. If something else changed its position at the same time, present both values before saving.
 
 ## Windows details that can break an attractive layout

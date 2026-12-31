@@ -38,8 +38,17 @@ const CHOICES = {
 /** Width of the tab column in pixels. The limits are the owner's, see docs/layouts.md. */
 const WIDTH = { min: 200, max: 360, start: 256 };
 
+const OWN = "sennit.layout"; // the value of a window in the session
+/** Firefox and Sennit have these once for all windows. Tabs on top or at the side is another one, `sidebar.verticalTabs`. */
+const ONCE = ["motion", "font"];
+const isSide = edge => edge == "left" || edge == "right";
+const lazy = {};
+ChromeUtils.defineESModuleGetters(lazy, { SessionStore: "resource:///modules/sessionstore/SessionStore.sys.mjs" });
+
 const listeners = new Set();
+const owns = new WeakMap(); // window: what differs in it
 let undoStack = [];
+const tell = () => [...listeners].forEach(callback => callback());
 
 export const Layout = {
   CHOICES,
@@ -89,27 +98,56 @@ export const Layout = {
     return Math.round(Math.min(WIDTH.max, Math.max(WIDTH.min, width)));
   },
 
-  /** The profile's layout. A damaged setting gives the default layout, and so does Troubleshoot Mode, for that run. */
-  get() {
+  /**
+   * The layout of the profile, or of a window that has its own. A damaged setting gives the default layout, and so does
+   * Troubleshoot Mode, for that run.
+   */
+  get(win) {
     if (Services.appinfo?.inSafeMode) {
       return this.clean();
     }
+    let all;
     try {
-      return this.clean(JSON.parse(Services.prefs.getStringPref(PREF, "{}")));
+      all = this.clean(JSON.parse(Services.prefs.getStringPref(PREF, "{}")));
     } catch (e) {
-      return this.clean();
+      all = this.clean();
     }
+    const own = { ...owns.get(win) };
+    if (own.edge && isSide(own.edge) != isSide(all.edge)) {
+      delete own.edge; // It waits until the others are back.
+    }
+    return this.clean({ ...all, ...own });
   },
 
-  /** Saves a change for every window and remembers how to undo it. */
-  set(change) {
-    const before = this.get();
+  /**
+   * Saves a change and remembers how to undo it. In a window with its own layout only that window changes, but for what
+   * Sennit has once: movement and letters. Such a window cannot go from a strip to a column or back.
+   *
+   * @returns {Function} the way back, for what this changed. What someone changed elsewhere since then stays.
+   */
+  set(change, win) {
+    const before = this.get(win);
     const after = this.clean({ ...before, ...change });
-    if (JSON.stringify(before) == JSON.stringify(after)) {
-      return;
+    const own = owns.get(win);
+    if (own && isSide(after.edge) != isSide(before.edge)) {
+      after.edge = before.edge;
     }
-    undoStack = [...undoStack.slice(-19), before];
-    this.save(after);
+    const changed = Object.keys(after).filter(name => after[name] !== before[name]);
+    if (!changed.length) {
+      return () => {};
+    }
+    const mine = changed.filter(name => own && !ONCE.includes(name));
+    const all = changed.filter(name => !mine.includes(name));
+    const put = (names, from, to) => ({ ...to, ...Object.fromEntries(names.map(name => [name, from[name]])) });
+    const old = this.get();
+    mine.length && this.putOwn(win, put(mine, after, own));
+    all.length && this.save(put(all, after, old));
+    const back = () => {
+      mine.length && owns.has(win) && this.putOwn(win, put(mine, own, owns.get(win)));
+      all.length && this.save(put(all, old, this.get()));
+    };
+    undoStack = [...undoStack.slice(-19), [back, win]];
+    return back;
   },
 
   get canUndo() {
@@ -117,18 +155,67 @@ export const Layout = {
   },
 
   undo() {
-    const before = undoStack.pop();
-    if (before) {
-      this.save(before);
-    }
+    undoStack.pop()?.[0]();
   },
 
-  reset() {
-    this.set(this.DEFAULTS);
+  /** @returns {Function} the way back */
+  reset(win) {
+    const layout = { ...this.DEFAULTS };
+    owns.has(win) && ONCE.forEach(name => delete layout[name]);
+    return this.set(layout, win);
   },
 
   save(layout) {
     Services.prefs.setStringPref(PREF, JSON.stringify(layout));
+  },
+
+  // A window with its own layout (LAY-06). What it does not change follows the profile. It is kept with the window.
+
+  /** @param {?object} own what differs, or nothing for a window like the others */
+  putOwn(win, own) {
+    own &&= JSON.parse(JSON.stringify(own)); // Without the names that have no value
+    if (win.closed || JSON.stringify(own) == JSON.stringify(owns.get(win))) {
+      return;
+    }
+    if (own) {
+      owns.set(win, own);
+      lazy.SessionStore.setCustomWindowValue(win, OWN, JSON.stringify(own));
+    } else {
+      owns.delete(win);
+      lazy.SessionStore.deleteCustomWindowValue(win, OWN);
+    }
+    tell();
+  },
+
+  /** The same for one browser window. `of` gives it, because the settings page can move to another one. */
+  forWindow(of) {
+    const layout = Object.create(this);
+    for (const name of ["get", "reset"]) {
+      layout[name] = () => this[name](of());
+    }
+    return Object.defineProperties(Object.assign(layout, {
+      set: change => this.set(change, of()),
+      /** @returns {Function} the way back */
+      setOwn: on => {
+        const [win, own] = [of(), owns.get(of())];
+        this.putOwn(win, on ? (own ?? {}) : undefined);
+        return () => this.putOwn(win, own);
+      },
+      /** After the session gave the window back what it had */
+      restore: () => {
+        let own;
+        try {
+          own = JSON.parse(lazy.SessionStore.getCustomWindowValue(of(), OWN));
+        } catch (e) {
+          return;
+        }
+        if (own && typeof own == "object") {
+          const good = this.clean(own);
+          this.putOwn(of(), Object.fromEntries(Object.entries(own).filter(([name, value]) => name in good && !ONCE.includes(name) && good[name] === value)));
+        }
+      },
+      forget: () => (undoStack = undoStack.filter(([, win]) => win != of())),
+    }), { isOwn: { get: () => owns.has(of()) } });
   },
 
   /**
@@ -194,7 +281,5 @@ Services.prefs.addObserver(PREF, () => {
       Services.prefs.clearUserPref(LESS_MOTION);
     }
   }
-  for (const callback of [...listeners]) {
-    callback();
-  }
+  tell();
 });

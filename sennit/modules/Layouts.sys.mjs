@@ -108,7 +108,7 @@ export const Layouts = {
 
   /** What the window looks like now. */
   take(win, name) {
-    const now = Layout.get();
+    const now = win.gSennit.Layout.get();
     const of = names => Object.fromEntries(names.map(one => [one, now[one]]));
     const { now: space } = win.gSennit.spaces;
     const colors = colorsNow(win);
@@ -247,7 +247,6 @@ export const Layouts = {
    */
   use(win, layout, parts = Object.keys(PARTS)) {
     const chosen = Object.fromEntries(parts.filter(part => layout[part]).map(part => [part, layout[part]]));
-    const before = Layout.get();
     const ways = [];
     if (chosen.bar) {
       ways.push(win.gSennit.choices.bar.arrange(Object.entries(chosen.bar).map(([area, ids]) => [AREAS[area], known(win, ids)]), isExtension));
@@ -261,8 +260,7 @@ export const Layouts = {
       ways.push(() => paint(theme));
     }
     const compact = parts.length == Object.keys(PARTS).length && "compact" in layout ? { compact: layout.compact } : {}; // Only in one of the person's own
-    Layout.save(Layout.clean({ ...before, ...chosen.tabs, ...chosen.address, ...chosen.look, ...compact }));
-    ways.push(() => Layout.save(before));
+    ways.push(win.gSennit.Layout.set({ ...chosen.tabs, ...chosen.address, ...chosen.look, ...compact }));
     return () => ways.forEach(back => back());
   },
 };

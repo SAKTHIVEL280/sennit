@@ -6,9 +6,10 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- One window can have its own layout: **Sennit Settings → Tabs → Only this window**, or **View → Layout → Only in this window**. What is changed there stays in that window and comes back with it. Everything else follows the other windows. Tabs on top or at the side, movement and letters are the same in all windows. Tested with Firefox for Linux, not in Windows yet. (LAY-06)
 - Layouts can be saved with a name and used again with one click in **Sennit Settings → Look**. One can be exported to a file for someone else. A file from someone shows what it would change first, and each part can be left out. It can never turn on compact mode, and nothing in it is run. Tested with Firefox for Linux, not in Windows yet. (CUS-06)
-- A picture of your own can lie behind the window, for each Space: **Sennit Settings → Look → Picture behind the window**. The color of the Space lies over it, and Sennit shows less of the picture where words would be hard to read. It never leaves the computer. Tested with Firefox for Linux, not in Windows yet. (CUS-03)
-- Letters: everything Sennit draws can be set in one of seven other typefaces of Windows. Tested with Firefox for Linux, not in Windows yet. (CUS-03)
+- A picture of your own can lie behind the window, for each Space: **Sennit Settings → Look → Picture behind the window**. The color of the Space lies over it, and Sennit shows less of the picture where words would be hard to read. It never leaves the computer. Tested in Windows. (CUS-03)
+- Letters: everything Sennit draws can be set in one of seven other typefaces of Windows. Tested in Windows. (CUS-03)
 - The buttons of the bar can be arranged in a list in **Sennit Settings → Address**: move them, put them behind the », take them out or add others, with the mouse, the keyboard or a finger. The address and the Extensions button always stay. Tested in Windows. (CUS-01)
 - Every shortcut can be changed in **Sennit Settings → Keys**. If the keys are taken, the line says by what and asks first. Each one can be reset, and Sennit’s own commands, such as Next Space or Focus, can have a key too. Tested in Windows. (CUS-04)
 - Gestures: hold the right button on a page and move left, right, up or down for Back, Forward, New tab and Close the tab, or for what you choose. They are off until you turn them on. The wheel over the tabs and a double click on a tab can be set there too. (CUS-04)
@@ -17,6 +18,8 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- With the keyboard, the ring around a drawn choice in the settings was a narrow line at its left edge. It goes around the whole drawing now. (CUS-02)
+- Undo of a layout change takes back only what that change did. What was changed in another window since then stays. (LAY-07)
 - **Choose a picture** did not answer the pointer or a press as other buttons do. (DSN-01)
 - The button beside the name of the Space hides the tabs in one smooth movement. The tabs vanished for a moment and came back while they slid away, and the page jumped to its new place. Now page, tabs, bar and address glide together, both ways, and the row of Spaces below stays still. Tested in Windows. (DSN-03, LAY-02)
 - In compact mode with the tabs on the left, the address lay over that button when the tabs and the bar were both in view. (LAY-02)

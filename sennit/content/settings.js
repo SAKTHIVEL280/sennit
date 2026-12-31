@@ -15,7 +15,7 @@
   const { CARDS } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs").HomeRules;
   const { HomePictures } = ChromeUtils.importESModule("resource:///modules/sennit/HomePictures.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
-  const { Layout } = ChromeUtils.importESModule("resource:///modules/sennit/Layout.sys.mjs");
+  const Layout = ChromeUtils.importESModule("resource:///modules/sennit/Layout.sys.mjs").Layout.forWindow(() => win());
   const { FindControl } = ChromeUtils.importESModule("resource:///modules/sennit/FindControl.sys.mjs");
   const win = () => window.browsingContext.topChromeWindow;
 
@@ -141,6 +141,7 @@
   /** Other words people search for, by the setting they mean. Firefox's search reads them and points at the line. */
   const WORDS = {
     edge: "sidebar, side bar, vertical tabs, horizontal tabs, position",
+    "own-layout": "one window, per window",
     compact: "hide tabs, hide sidebar, auto-hide, full screen",
     light: "dark mode, night mode, theme",
     pattern: "wallpaper, background",

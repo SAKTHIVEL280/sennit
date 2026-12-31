@@ -666,7 +666,7 @@ python3 checks/review.py
 <td>LAY-06</td>
 <td>Profile and single-window layouts</td>
 <td>The worked example in <a href="#field-tests">field tests</a> passes</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 <tr>
 <td>SPC-02</td>
@@ -1013,7 +1013,7 @@ python3 checks/review.py
 <td>CUS-03</td>
 <td>Themes, fonts, colors and wallpaper</td>
 <td>Contrast stays readable and contrast themes win</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>CUS-04</td>
@@ -2540,6 +2540,46 @@ python3 checks/review.py
 <p><strong>Required.</strong> Horizontal tabs, vertical tabs and compact mode all ship as core capabilities. Compact works with either orientation. Comfortable and touch spacing remain available. The owner decided on 24 December 2026 that both the tabs and the top bar can hide and come back on hover. They also decided on a layout with everything in one column, as in Zen, and that setup asks about all of it. Everything else below describes proposed behavior to test.</p>
 <h2>A ten-second change</h2>
 <p>A writer has a small screen and wants more room for a draft. They open <strong>View → Layout</strong>, select <strong>Compact</strong> and see the effect immediately. They can still find all their tabs. At a desk they move the strip to the right, widen the titles and choose <strong>Save for this window</strong>. Back on the laptop, <strong>Use profile layout</strong> removes that override. Their open tabs, signed-in accounts, drafts and reading positions stay put.</p>
+<p><strong>Built so far (LAY-06).</strong> <strong>Only this window</strong>, in the section <strong>Tabs</strong> of Sennit Settings and in <strong>View → Layout</strong>, gives a window its own layout.</p>
+<div><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Answer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What happens at once?</td>
+<td>Nothing. The window looks as before until something is changed in it.</td>
+</tr>
+<tr>
+<td>What stays in this window?</td>
+<td>Every choice of the layout that is changed there: left or right, the place of the address, width, compact mode, corners, spacing, Essentials and the close button</td>
+</tr>
+<tr>
+<td>What still follows the other windows?</td>
+<td>Everything that was not changed there</td>
+</tr>
+<tr>
+<td>What is the same in all windows?</td>
+<td>Movement, letters, and whether tabs are in a strip or in a column. Firefox keeps that last one once for the whole browser (<code>updateTabStripOrientation</code> in <code>CustomizableUI.sys.mjs</code>), so such a window can change from left to right, but not from left to top.</td>
+</tr>
+<tr>
+<td>What if the other windows change from a column to a strip?</td>
+<td>This one goes with them. Its own side waits and is back when they return.</td>
+</tr>
+<tr>
+<td>Does it survive a restart?</td>
+<td>Yes, it is saved with the window. A new window starts like the others.</td>
+</tr>
+<tr>
+<td>How does it end?</td>
+<td>Turn it off, and the window looks like the others again. Undo brings its own layout back.</td>
+</tr>
+</tbody>
+</table></div>
+<p>The layout is the same in every Space of a window (owner decision, 26 December 2026).</p>
 <p>Five choices keep the menus short. The first one limits the second, the rest are independent.</p>
 <div><table>
 <thead>
@@ -4626,6 +4666,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 </ol>
 <p><strong>Two failures in a row.</strong> Start with top tabs. Window A tries left, then B tries right. Both renders fail. Saving the previous on-screen value would restore A’s failed left layout when B fails. Instead both submissions become ineligible and top stays confirmed. If B succeeds first, a late success from A cannot supersede it. Run <code>python3 checks/concept.py</code> for a two-connection SQLite exercise with these cases, reset and restart. It tests the order of writes to one field. Multi-field validation and actual engine rendering remain integration tests.</p>
 <p>On repeated startup failure bypass custom layouts and offer a known working revision. <a href="https://support.mozilla.org/en-US/kb/diagnose-firefox-issues-using-troubleshoot-mode">Firefox Troubleshoot Mode</a> is a useful recovery precedent. Never use profile deletion as a layout repair.</p>
+<p><strong>The example in Sennit.</strong> It runs with right in place of top, because Firefox has a strip or a column once for all windows (risk R-21). <code>tests/layout.mjs</code> and <code>tests/browser/own-layout.js</code> run it. Whether that is enough for LAY-06 is for the owner to decide.</p>
 <p><strong>Worked example.</strong> The profile has left-side tabs. One window overrides them to top. A preview changes that window to right while the other window remains left. Another window changes only theme. Canceling the preview keeps the new theme and restores top for that window. Removing its override then reveals left. If something else changed its position at the same time, present both values before saving.</p>
 <h2>Windows details that can break an attractive layout</h2>
 <ul>

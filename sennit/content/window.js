@@ -27,6 +27,9 @@ var gSennit = {
     ({ Layout: this.Layout } = ChromeUtils.importESModule(
       "resource:///modules/sennit/Layout.sys.mjs"
     ));
+    this.Layout = this.Layout.forWindow(() => window);
+    window.addEventListener("SSWindowRestored", () => this.Layout.restore());
+    window.addEventListener("unload", () => this.Layout.forget(), { once: true });
     ({ SpaceRules: this.SpaceRules } = ChromeUtils.importESModule(
       "resource:///modules/sennit/SpaceRules.sys.mjs"
     ));
@@ -168,7 +171,9 @@ var gSennit = {
     const prefs = Services.prefs;
     prefs.setBoolPref("sidebar.verticalTabs", now.side);
     if (now.side) {
-      prefs.setBoolPref("sidebar.position_start", now.edge == "left");
+      // Firefox asks one setting for all windows. Here each window answers for itself, because one can have its own side.
+      Object.defineProperty(SidebarController, "_positionStart", { configurable: true, get: () => this.now.edge == "left" });
+      edge != now.edge && SidebarController.sidebarMain && SidebarController.setPosition();
       this.whenColumnReady(() => {
         SidebarController._state.launcherExpanded = !this.now.rail;
       });
@@ -1163,7 +1168,11 @@ var gSennit = {
       element.addEventListener("command", act);
       return element;
     };
-    popup.replaceChildren();
+    const { isOwn } = this.Layout;
+    popup.replaceChildren(
+      item("Only in this window", () => this.Layout.setOwn(!isOwn), { type: "checkbox", checked: isOwn }),
+      document.createXULElement("menuseparator")
+    );
     for (const [name, label, values] of this.Layout.MENU) {
       const menu = document.createXULElement("menu");
       menu.setAttribute("label", label);
@@ -1171,7 +1180,7 @@ var gSennit = {
       const inner = document.createXULElement("menupopup");
       for (const [value, text] of Object.entries(values)) {
         const impossible =
-          value == "titles" && side && layout.address == "column";
+          (value == "titles" && side && layout.address == "column") || (isOwn && name == "edge" && ["left", "right"].includes(value) != side);
         inner.append(
           item(text, () => this.Layout.set({ [name]: value }), {
             type: "radio",
@@ -1206,13 +1215,12 @@ var gSennit = {
   resetLayout() {
     const areas = CustomizableUI.areas.filter(area => CustomizableUI.getAreaType(area) == "toolbar");
     const before = CustomizableUI.inDefaultState ? [] : areas.map(area => [area, CustomizableUI.getWidgetIdsInArea(area)]);
-    const layout = this.Layout.get();
-    this.Layout.reset();
+    const undoLayout = this.Layout.reset();
     if (before.length) {
       CustomizableUI.reset();
     }
     return () => {
-      this.Layout.save(layout); // Not a change of its own, or the next Undo would bring the reset back.
+      undoLayout(); // Not a change of its own, or the next Undo would bring the reset back.
       for (const [area, buttons] of before) {
         const gone = CustomizableUI.getWidgetIdsInArea(area).filter(id => !buttons.includes(id));
         gone.filter(id => CustomizableUI.isWidgetRemovable(id)).forEach(id => CustomizableUI.removeWidgetFromArea(id));
