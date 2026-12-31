@@ -4,9 +4,9 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ## Unreleased
 
-## 0.1.0-alpha.6, 31 December 2026
+## 0.1.0-alpha.6, 1 January 2027
 
-Tag `v0.1.0-alpha.6`. The hidden tabs and the hidden top bar no longer lie over each other.
+Tag `v0.1.0-alpha.6`. Hidden tabs and the hidden top bar no longer lie over each other, and faults found by using the window in hundreds of random orders are gone.
 
 ### Fixed
 

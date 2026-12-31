@@ -69,7 +69,7 @@ const DO = {
   settings: () => openPreferences(one(["paneSennitLook", "paneSennitTabs", "paneGeneral"])),
   shelf: () => gSennit.bookmarks.toggleShelf(),
   homeEdit: () => gSennit.home.isOver && gSennit.home.edit(!gSennit.home.editing),
-  homeAdd: () => gSennit.home.editing && gSennit.home.add(one(["note", "tasks", "clock", "timer"])),
+  homeAdd: () => gSennit.home.editing && gSennit.home.add(one(Object.keys(gSennit.cards))),
   homeCard: () => { const id = gSennit.home.editing && one([...gSennit.home.boxes.keys()]); id && (chance(2) ? gSennit.home.duplicate(id) : gSennit.home.remove(id)); },
   otherWindow: async () => {
     const tab = one(plain().filter(t => !S.isEmptyPage(t) && !t.splitview && !t.group)); if (!tab || plain().length < 3) { return; }
