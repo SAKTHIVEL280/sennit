@@ -6,6 +6,7 @@
  * What can be done with keys and with a move of the mouse (docs/customization.md, "Keys, mouse and gestures").
  *
  *   Shortcuts.all                          every command: { name, group, ids, run }
+ *   Shortcuts.of(win)                      those that this system has
  *   Shortcuts.text(win, id)                its key, such as "Ctrl+T", or ""
  *   Shortcuts.read(event)                  the keys of a keydown: { text, problem, part } or with modifiers, key and keycode
  *   Shortcuts.holder(win, command, keys)   who has these keys now: { name, ids, fixed } or null
@@ -118,6 +119,7 @@ const FIREFOX = {
     ["viewBookmarksSidebarKb", "Bookmarks in the side panel"],
     ["manBookmarkKb", "All bookmarks"],
     ["key_gotoHistory", "History in the side panel"],
+    ["showAllHistoryKb", "History, second key"],
     ["key_openDownloads", "Downloads"],
     ["key_sanitize", "Clear history"],
   ],
@@ -130,6 +132,8 @@ const FIREFOX = {
     ["key_openAddons", "Extensions"],
     ["key_quitApplication", "Close Sennit"],
     ["key_viewInfo", "About this page"],
+    ["key_aboutProcesses", "Process manager"],
+    ["key_switchTextDirection", "Direction of writing"],
     ["key_viewSource", "Source of the page"],
     ["key_toggleToolboxF12", "Developer tools"],
   ],
@@ -160,7 +164,7 @@ const WRITING = new Set(["C", "X", "V", "A", "Z", "Y"].map(key => `accel ${key}`
 const WINDOWS = new Set(["alt VK_F4", "alt VK_TAB", "alt,shift VK_TAB", "alt VK_ESCAPE", "accel VK_ESCAPE", "accel,shift VK_ESCAPE", "alt VK_SPACE", "alt  "]);
 const TABS = new Set(["accel VK_TAB", "accel,shift VK_TAB", "accel VK_PAGE_UP", "accel VK_PAGE_DOWN"]);
 /** Keys of Firefox's that do nothing in Sennit. They give way without a word. */
-const UNUSED = new Set(["viewGenaiChatSidebarKb", "viewOpenTabsSidebarKb", "toggleSidebarKb", "key_addTabSplitView", "key_separateTabSplitView", "key_wrCaptureCmd", "key_wrToggleCaptureSequenceCmd", "showAllHistoryKb"]);
+const UNUSED = new Set(["viewGenaiChatSidebarKb", "viewOpenTabsSidebarKb", "toggleSidebarKb", "key_addTabSplitView", "key_separateTabSplitView", "key_wrCaptureCmd", "key_wrToggleCaptureSequenceCmd"]);
 
 const order = ["accel", "alt", "shift"];
 const partsOf = modifiers => (modifiers ?? "").split(/[\s,]+/).filter(Boolean).map(one => (one == "control" ? "accel" : one)).sort((a, b) => order.indexOf(a) - order.indexOf(b));
@@ -197,6 +201,9 @@ export const Shortcuts = {
     }
     document.getElementById("mainKeyset").after(set);
   },
+
+  /** The commands of this window. Some keys of Firefox's exist on one system only. */
+  of: win => all.filter(one => one.ids.every(id => win.document.getElementById(id))),
 
   listen(listener) {
     listeners.add(listener);

@@ -140,7 +140,7 @@
   choices.keys = win => {
     const on = Services.prefs.getBoolPref(GESTURES, false);
     const { gestures, moves } = Shortcuts;
-    const groups = Map.groupBy(Shortcuts.all, one => one.group);
+    const groups = Map.groupBy(Shortcuts.of(win), one => one.group);
     return [
       h("h3", {}, "Mouse"),
       h(
