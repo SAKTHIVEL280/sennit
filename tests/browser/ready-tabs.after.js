@@ -10,6 +10,8 @@ Services.prefs.setIntPref(READY, 3); is("nothing loads ahead during Focus", [awa
 is("its address counts as open", tab("Oldest").linkedBrowser.currentURI.host, "127.0.0.1"); gBrowser.selectedTab = tab("Oldest"); await until("it opens", () => !tab("Oldest").hasAttribute("busy") && gBrowser.selectedBrowser.contentTitle == "Oldest"); is("without a question", [F.asks.length, gBrowser.tabs.length], [0, count]);
 F.end(); await wait(500); gBrowser.selectedTab = tab("Front"); await wait(300); await seen();
 const slept = waits().length;
+// On battery two at most, those used last. Plugged in later, the rest of the share may still come.
+const { navigator } = window; Object.defineProperty(navigator, "getBattery", { value: async () => ({ charging: false }), configurable: true }); is("two on battery", [await Sleep.wakeRecent(window), waits().length], [2, slept - 2]); is("and no more", [await Sleep.wakeRecent(window), waits().length], [0, slept - 2]); delete navigator.getBattery;
 window.dispatchEvent(new CustomEvent("SSWindowRestored")); await until("they come", () => waits().length <= slept - 3); await wait(1500);
 is("the last three, in any Space", waits(), ["Older", "Mail"]); is("the front stays in front", gBrowser.selectedTab.label, "Front");
 const asked = await seen(); is("each page is asked for once", ["Latest", "Recent", "Elsewhere", "Older"].map(name => asked.split(name).length - 1), [1, 1, 1, 0]);

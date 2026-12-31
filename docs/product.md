@@ -220,8 +220,8 @@ Firefox keeps the pages together (`tabsplitview.js`) and knows two in one row. S
 
 **Ready after a start.** Firefox gives only the tab in front its page after a start, and every other tab loads when it is clicked. Sennit also loads the ones that were used last, one after the other, once the front page is there. A click then shows them at once.
 
-- Five tabs with 16 GB of memory, two with 8 GB, none with less. None when Sennit starts on battery or offline, and none during Focus. All windows share this number.
-- Measured in Windows on 30 December 2026 with five large sites: 11 to 30 ms from the click to the page, against 13 to 966 ms, for about 230 to 290 MB of memory a tab.
+- Five tabs with 16 GB of memory, two with 8 GB, none with less. At most two when Sennit starts on battery. None offline, and none during Focus. All windows share this number.
+- Measured in Windows on 30 December 2026 with five large sites: 11 to 30 ms from the click to the page, against 13 to 966 ms, for about 230 to 290 MB of memory a tab. Beside Zen and Firefox: [speed and memory](engineering/m0-results.md).
 - They are the last ones used in any Space of the window. An Essential or pin without an open page stays closed.
 - Each page is asked for once, just as after a click. Sound and video wait until the tab is in front.
 - **Sennit Settings → Tabs → Load recent tabs ahead** turns it off.

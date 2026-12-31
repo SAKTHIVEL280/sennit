@@ -4,6 +4,19 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ## Unreleased
 
+## 0.1.0-alpha.5, 31 December 2026
+
+Tag `v0.1.0-alpha.5`. The tabs you used last are ready after a start on battery too, and dragging, movement and reopening are measured.
+
+### Changed
+
+- On battery the two tabs used last load ahead after a start. Until now none did, so a laptop without its plug gained nothing. (DLY-08)
+
+### Added
+
+- A test closes and opens Sennit, Zen and Firefox by turns with the same five sites. With 16 GB of memory a click on a tab from before shows its page after 19 ms in Sennit, 313 ms in Zen and 373 ms in Firefox. The [table](docs/engineering/m0-results.md) also says what is not faster. (DLY-08)
+- The movements were measured on the main test laptop’s own 144 Hz display, with Firefox for Linux and Sennit’s scripts. The [results](docs/motion.md) name the one frame that was too long. (DSN-03)
+
 ## 0.1.0-alpha.4, 31 December 2026
 
 Tag `v0.1.0-alpha.4`. Every part of the beta is built: split view, the side panel, your own keys and gestures, saved layouts, moving in from another browser, and updates that wait for a place to come from.

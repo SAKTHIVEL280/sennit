@@ -133,6 +133,19 @@ The modest setup is a stand-in. Its processor is still faster than a budget lapt
 
 Run the frame-rate check on both setups. Repeat it with 1, 20 and 100 tabs, while a video plays and on the first run after launch.
 
-**Status, 31 December 2026.** Built: hover and press colors, both rows of setup, Home, the message, Customize, Edit Home and its cards, Peek, the floating address bar, and hidden tabs and top bar. No frame rate has been measured on Windows. The curves and durations are engineering proposals that meet the requirement on paper. The frame check (DSN-05) uses Firefox’s own record of the frames that reached the screen. It runs in Firefox for Linux without a screen, where its frame rates say nothing about Windows. On a real PC one file measures it: `python3 tests/smooth/make.py` writes `dist/Sennit-smoothness.cmd`. Install Sennit, plug the PC in, double-click the file and leave the PC alone for about fifteen minutes, then again on battery. It plays 19 kinds of movement and the scrolling of the icons ten times each, with 1, 20 and 100 tabs, then starts Sennit and Edge with ten pages, all in empty profiles, and writes the result to the desktop. In the test PC, whose screen shows only 32 pictures a second, 11 of 1769 frames missed that rhythm. That proves the file, not the frame rate. `python3 tests/browser/run.py --pictures <folder> frames` writes the numbers to `frames.txt`.
+**Measured on the main test laptop, 31 December 2026.** With `python3 tests/smooth/make.py --screen`, on its own 144 Hz display and Intel graphics, plugged in, other programs open. It ran Firefox 153.9.0 for Linux with Sennit’s scripts and styles, so it proves Sennit’s movements on this hardware and not yet the Windows build.
+
+| | 1 tab | 20 tabs | 100 tabs |
+| --- | --- | --- | --- |
+| Kinds of movement, ten runs each | 18 | 20 | 20 |
+| Usual time of a frame | 7 ms | 7 ms | 7 ms |
+| Longest frame | 25 ms, tabs hidden with the button | 18 ms, a group opens | 22 ms, Peek closes |
+
+- Every other movement stayed below 17 ms, which is 60 frames a second.
+- The late frame of Peek falls after its fade has ended and before the message begins, so nothing moves in it.
+- The 25 ms frame came once. In 84 more runs of hiding and showing it did not come back. By the letter of the rule above it is still a miss.
+- A dragged tab was drawn 143 times a second for two seconds at a time, through the list, into the Essentials and out again. The longest frame was 21 ms, once in ten runs. One move of the pointer takes Sennit and Firefox at most 3 ms.
+
+**Status, 31 December 2026.** Built: hover and press colors, both rows of setup, Home, the message, Customize, Edit Home and its cards, Peek, the floating address bar, and hidden tabs and top bar. No frame rate has been measured in Windows on real hardware. The curves and durations are engineering proposals that meet the requirement on paper. The frame check (DSN-05) uses Firefox’s own record of the frames that reached the screen. It runs in Firefox for Linux without a screen, where its frame rates say nothing about Windows. On a real PC one file measures it: `python3 tests/smooth/make.py` writes `dist/Sennit-smoothness.cmd`. Install Sennit, plug the PC in, double-click the file and leave the PC alone for about fifteen minutes, then again on battery. It plays 19 kinds of movement, a dragged tab and the scrolling of the icons ten times each, with 1, 20 and 100 tabs, then starts Sennit and Edge with ten pages, all in empty profiles, and writes the result to the desktop. In the test PC, whose screen shows only 32 pictures a second, 11 of 1769 frames missed that rhythm. That proves the file, not the frame rate. `python3 tests/browser/run.py --pictures <folder> frames` writes the numbers to `frames.txt`.
 
 Tabs, Spaces and the side of the tabs follow the catalog since 26 December 2026. Sennit turns Firefox’s own scripted motion off with `gReduceMotionOverride` and moves the tabs itself. Only while a tab is dragged does Firefox move the others, over 200 ms, and that has not been checked against the catalog.

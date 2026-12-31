@@ -24,6 +24,14 @@ const pairs = [
 const seen = new Map(), measure = async (name, run) => { const got = await frames(run); if (name) seen.getOrInsertComputed(name, () => []).push(got); await wait(250); };
 for (let i = 0; i < TIMES; i++) for (const [open, run, close, back, before] of pairs) { await measure(open, run); if (before) { before(); await wait(500); } await measure(close, back); if (open == "Another Space") gBrowser.selectedTab = tabs[0]; }
 await settings({ compact: true, hide: "tabs" }); for (let i = 0; i < TIMES; i++) { await measure("Hidden tabs slide in", () => gSennit.show("tabs", true)); await measure("Hidden tabs slide out", () => gSennit.show("tabs", false)); } await settings();
+// SPC-05: a tab follows the pointer down the column and back, through Firefox's own code for dragging. Nothing is dropped.
+if (tabs.length > 14) for (let i = 0; i < TIMES; i++) {
+  const strip = gBrowser.tabContainer, dataTransfer = new DataTransfer(), middle = e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, way = [tabs[0], tabs[14], tabs[3]].map(middle);
+  const send = (type, on, [x, y]) => on.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, composed: true, dataTransfer, clientX: x, clientY: y, screenX: x + window.mozInnerScreenX, screenY: y + window.mozInnerScreenY }));
+  gBrowser.selectedTab = tabs[0]; await wait(300); let at = way[0], went = 0; window.dispatchEvent(new MouseEvent("mousedown", { screenX: at[0], screenY: at[1] })); send("dragstart", tabs[0], at); const record = window.windowUtils.startFrameTimeRecording(), began = performance.now();
+  for (let part; (part = (performance.now() - began) / 800) < 2; ) { const [from, to] = way.slice(Math.floor(part)); at = from.map((value, n) => value + (to[n] - value) * (part % 1)); send("dragover", document.elementsFromPoint(...at).find(e => !tabs[0].contains(e) && strip.contains(e)) ?? strip, at); await new Promise(requestAnimationFrame); went = Math.max(went, Math.abs(middle(tabs[0])[1] - way[0][1])); }
+  const [, start = 0, ...times] = window.windowUtils.stopFrameTimeRecording(record).map(Math.round); send("dragend", tabs[0], at); seen.getOrInsertComputed("A tab is dragged", () => []).push({ moved: went > 50, start, times }); await wait(400);
+}
 // SPC-11: the collection of icons, from its first row to its last and back
 S.openForm(); await wait(400); [...document.querySelectorAll(".sennit-button")].find(b => b.textContent == "Change icon").click(); await wait(600);
 const long = [...document.querySelectorAll(".sennit-icons, .sennit-icons *")].find(e => e.scrollHeight > e.clientHeight + 20 && /auto|scroll/.test(getComputedStyle(e).overflowY));

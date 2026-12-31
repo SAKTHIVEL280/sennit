@@ -16,6 +16,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 
 const MINUTE = 60 * 1000;
 const READY = "sennit.ready.tabs";
+const ON_BATTERY = 2; // tabs that load ahead at most without a plug
 const KEEP = "sennit-keep-awake"; // the permission of a site that someone keeps awake
 
 /** The site of a tab. A sleeping tab has no page that could say it, only its address. */
@@ -53,7 +54,7 @@ export const Sleep = {
    */
   async wakeRecent(window) {
     const pref = Services.prefs.getIntPref(READY, 0);
-    const most = pref < 0 ? this.readyTabs() : pref;
+    let most = pref < 0 ? this.readyTabs() : pref;
     const { gBrowser, gSennit } = window;
     const before = this.ready;
     const late = Date.now() + MINUTE;
@@ -67,8 +68,11 @@ export const Sleep = {
       gBrowser.tabs
         .filter(tab => tab.hasAttribute("pending") && !tab.closing && this.canKeep(tab) && gSennit.spaces.describe(tab).live)
         .sort((a, b) => b.lastAccessed - a.lastAccessed)[0];
-    if (!most || !(await loaded(gBrowser.selectedTab)) || !(await window.navigator.getBattery()).charging) {
+    if (!most || !(await loaded(gBrowser.selectedTab))) {
       return 0;
+    }
+    if (!(await window.navigator.getBattery()).charging) {
+      most = Math.min(most, ON_BATTERY);
     }
     for (let tab; this.ready < most && !Services.io.offline && !gSennit.focus?.now && (tab = waiting()); ) {
       this.ready++;

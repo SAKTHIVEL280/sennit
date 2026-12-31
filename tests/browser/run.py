@@ -195,18 +195,18 @@ def wrapped(script, pictures):
 class Browser:
     """One run of Firefox, driven through its own test interface."""
 
-    def __init__(self, program, profile, home, log, scale):
-        environment = {name: value for name, value in os.environ.items() if not name.startswith('XDG_')}
+    def __init__(self, program, profile, home, log, scale, screen=False):
+        environment = {name: value for name, value in os.environ.items() if not name.startswith('XDG_') or screen and name == 'XDG_RUNTIME_DIR'}
         environment |= {'HOME': str(home), 'MOZ_GTK_TITLEBAR_DECORATION': 'client', 'MOZ_HEADLESS_WIDTH': f'{1280 * scale:.0f}',
                         'MOZ_HEADLESS_HEIGHT': f'{768 * scale:.0f}'}
         self.process = subprocess.Popen(
-            [program, '--headless', '--no-remote', '--purgecaches', '--marionette', '--remote-allow-system-access',
+            [program, *([] if screen else ['--headless']), '--no-remote', '--purgecaches', '--marionette', '--remote-allow-system-access',
              '--profile', profile], stdout=log, stderr=log, env=environment)
         self.count = 0
         for _ in range(120):
             try:
                 wire = socket.create_connection(('127.0.0.1', PORT), 1)
-                wire.settimeout(150)
+                wire.settimeout(620 if screen else 150)
                 self.wire = wire.makefile('rwb')
                 break
             except OSError:

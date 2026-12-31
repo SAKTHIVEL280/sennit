@@ -2,6 +2,7 @@
 """DSN-03, SPC-11, DLY-08: makes one file that measures on a real Windows PC how smooth Sennit is, and how fast and light beside Edge.
 
   python3 tests/smooth/make.py          writes dist/Sennit-smoothness.cmd
+  python3 tests/smooth/make.py --screen [tabs]   the same on the screen of this Linux PC, with its graphics card. A window opens for minutes.
   python3 tests/smooth/make.py --here   runs the same measurement in Firefox for Linux. Its times say nothing about Windows.
 
 On the PC: install Sennit, plug it in, double-click the file and leave mouse and keyboard alone for about fifteen minutes. Then
@@ -95,7 +96,7 @@ def script(count, times=10):
     return run.wrapped((here / 'measure.js').read_text(encoding='utf8').replace('TABS', str(count)).replace('TIMES', str(times)), None)
 
 
-def in_linux():
+def in_linux(screen=False, counts=COUNTS[:2], times=2):
     plain = run.unpack()
     with tempfile.TemporaryDirectory(dir=run.engine, prefix='trial-') as folder:
         work = Path(folder)
@@ -103,11 +104,13 @@ def in_linux():
         (work / 'profile').mkdir(), (work / 'home').mkdir()
         run.write_settings(work / 'profile', run.shipped() | run.SETTINGS)
         with (work / 'log').open('w') as log:
-            window = run.Browser(work / 'firefox/firefox', work / 'profile', work / 'home', log, 1)
+            window = run.Browser(work / 'firefox/firefox', work / 'profile', work / 'home', log, 1, screen)
             try:
-                window.ask('WebDriver:SetTimeouts', script=140_000)
-                for count in COUNTS[:2]:
-                    answer = window.ask('WebDriver:ExecuteAsyncScript', args=[], script=script(count, 2))['value']
+                window.ask('WebDriver:SetTimeouts', script=140_000 if not screen else 600_000)
+                if screen:
+                    print(window.ask('WebDriver:ExecuteAsyncScript', args=[], script='const done = arguments[0]; setTimeout(() => done([`${innerWidth}x${innerHeight} at ${devicePixelRatio}, ${window.windowUtils.layerManagerType}, ${Cc["@mozilla.org/gfx/info;1"].getService(Ci.nsIGfxInfo).adapterDescription}`]), 4000)')['value'][0], flush=True)
+                for count in counts:
+                    answer = window.ask('WebDriver:ExecuteAsyncScript', args=[], script=script(count, times))['value']
                     result = json.loads(answer[0])
                     print(*answer[1:], result['tabs'], 'tabs, every', result['usual'], 'ms', *result['wrong'])
                     for line in result['lines']:
@@ -121,6 +124,9 @@ def in_linux():
 def main():
     if '--here' in sys.argv:
         in_linux()
+        return
+    if '--screen' in sys.argv:
+        in_linux(True, [int(n) for n in sys.argv[2:]] or COUNTS, 10)
         return
     import base64
     helpers = (here.parent / 'windows/browser.ps1').read_text(encoding='utf8')

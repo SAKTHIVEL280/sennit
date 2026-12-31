@@ -119,6 +119,17 @@ These features belong to later milestones. Nothing here counts as their test.
 
 **Why Firefox paints first.** From its second start on, Firefox puts up a placeholder window 33 to 57 ms after the start, before the browser itself is loaded (`mozglue/misc/PreXULSkeletonUI.cpp`). It shows Firefox’s toolbar. Its very first start has no placeholder and painted after 436 ms, as Sennit does. Sennit leaves the placeholder out, because it would show the wrong colors and the tabs in the wrong place.
 
+**Closed and opened again, beside Zen and Firefox.** `tests/windows/reopen.ps1` in the same virtual machine on 31 December 2026, on the build of `v0.1.0-alpha.4`. A YouTube Short stood in front, and YouTube, Wikipedia, GitHub and Stack Overflow were open too. The browser was closed and opened again, and ten seconds later the other tabs were clicked one after another. Three rounds by turns, middle values, public sites over the real network.
+
+| | Sennit, 16 GB or more | Sennit, 8 GB | Zen | Firefox 153.9.0 |
+| --- | --- | --- | --- | --- |
+| The Short in front is shown | 1,462 ms | 1,474 ms | not in front | 1,592 ms |
+| The Short plays | 1,732 ms | 1,767 ms | | 1,841 ms |
+| A click on another tab shows its page | **19 ms** | 184 ms | 313 ms | 373 ms |
+| Slowest such click | 334 ms | 2,042 ms | 1,887 ms | 1,855 ms |
+
+With 16 GB five tabs load ahead, so all four were ready. The virtual machine has 8 GB, where two do, and the first column was made with the setting for more memory. Zen opened with another tab in front, and its Short needed 662 and 677 ms after a click. The start itself is as fast as Firefox’s and not three times faster than anyone’s: most of it is the network and the page.
+
 **Beside Edge and Firefox.** The same measurement as in `Sennit-smoothness.cmd`, in the same virtual machine on 31 December 2026, on the build of `v0.1.0-alpha.4`, each with an empty profile. It is one run, and the reference setups are still to come (DLY-08).
 
 | | Sennit | Firefox 153.9.0 | Edge |
