@@ -97,3 +97,16 @@ On 31 December 2026, with build 20261231095001 of `4104ce1` and Firefox 153.9.0e
 No website called Sennit an unsupported browser or asked for a check against robots.
 
 **Limits.** Nothing behind a sign-in was tried, so calls, shops and paid video need a person with an account. Netflix, Prime Video and others decide themselves which browsers they serve, and in what quality.
+
+**YouTube Shorts, one gesture.** `tests/windows/shorts.ps1` on `v0.1.0-alpha.5`, 31 December 2026. How many videos the page moved:
+
+| Gesture | Sennit | Zen | Firefox 153.9.0 |
+| --- | --- | --- | --- |
+| Wheel, 1 notch | 1 | 1 | half of one |
+| Wheel, 3 notches | 1 | 1 | the other half |
+| Wheel, 6 and 12 notches | 1 | 1 | 1 |
+| Touchpad, 200 pixels | 1 | 1 | 1 |
+| Touchpad, 2,000 pixels | 1 | 5 | 3 |
+| Touchpad, 6,000 pixels | 1 | 8 | 8 |
+
+The touchpad here is Firefox’s own touchpad events, not a finger on a real one.

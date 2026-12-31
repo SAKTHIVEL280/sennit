@@ -4953,6 +4953,56 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 </table></div>
 <p>No website called Sennit an unsupported browser or asked for a check against robots.</p>
 <p><strong>Limits.</strong> Nothing behind a sign-in was tried, so calls, shops and paid video need a person with an account. Netflix, Prime Video and others decide themselves which browsers they serve, and in what quality.</p>
+<p><strong>YouTube Shorts, one gesture.</strong> <code>tests/windows/shorts.ps1</code> on <code>v0.1.0-alpha.5</code>, 31 December 2026. How many videos the page moved:</p>
+<div><table>
+<thead>
+<tr>
+<th>Gesture</th>
+<th>Sennit</th>
+<th>Zen</th>
+<th>Firefox 153.9.0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wheel, 1 notch</td>
+<td>1</td>
+<td>1</td>
+<td>half of one</td>
+</tr>
+<tr>
+<td>Wheel, 3 notches</td>
+<td>1</td>
+<td>1</td>
+<td>the other half</td>
+</tr>
+<tr>
+<td>Wheel, 6 and 12 notches</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Touchpad, 200 pixels</td>
+<td>1</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Touchpad, 2,000 pixels</td>
+<td>1</td>
+<td>5</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Touchpad, 6,000 pixels</td>
+<td>1</td>
+<td>8</td>
+<td>8</td>
+</tr>
+</tbody>
+</table></div>
+<p>The touchpad here is Firefox’s own touchpad events, not a finger on a real one.</p>
 </article><article id="research"><small>Chapter 17</small><h1>What people need from a browser</h1>
 <p><a href="#README">Overview</a> · Background for the <a href="#perspectives">broader Windows research</a></p>
 <p>See <a href="#layouts">layout research</a> for conflicting preferences about width and hover, and <a href="#field-tests">field tests</a> for how to evaluate them on Windows.</p>
