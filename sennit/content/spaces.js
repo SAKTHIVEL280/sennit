@@ -797,7 +797,9 @@
           have.add(id);
           this.keepIcon(tab);
           if (tab.group) {
+            this.sorting = true; // Nobody dragged it. Saving this as a new order would come back here without end.
             gBrowser.ungroupTab(tab);
+            this.sorting = false;
           }
         } else if (read(tab, IDLE) && !tab.selected) {
           this.remove(tab);
@@ -842,7 +844,7 @@
         }
         const to = tab?.pinned ? pinned++ : index++;
         if (tab && tab._tPos != to) {
-          gBrowser.moveTabTo(tab, { tabIndex: to });
+          gBrowser.moveTabTo(tab, { tabIndex: to, forceUngrouped: true }); // or it joins the group that stands there
         }
       }
       this.sorting = false;
@@ -854,7 +856,7 @@
         return;
       }
       const order = this.tabs.map(tab => read(tab, ANCHOR));
-      const beside = new Set(this.tabs.filter(tab => tab.splitview).map(tab => read(tab, ANCHOR))); // These keep their place.
+      const beside = new Set(this.tabs.filter(tab => tab.splitview || tab.group).map(tab => read(tab, ANCHOR))); // These keep their place.
       const sort = anchors => {
         const others = anchors.filter(a => !beside.has(a.id)).sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
         anchors.splice(0, anchors.length, ...anchors.map(a => (beside.has(a.id) ? a : others.shift())));
@@ -935,7 +937,7 @@
       }
       await this.flush(tabs);
       // Someone may have deleted it, or every other Space, while the pages answered.
-      if (!Spaces.get(space.id) || Spaces.all.length < 2) {
+      if (!Spaces.all.some(s => s.id == space.id) || Spaces.all.length < 2) {
         return;
       }
       const back = this.bringBack(tabs.filter(tab => !tab.closing && !read(tab, ANCHOR)));

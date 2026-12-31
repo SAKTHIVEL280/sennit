@@ -1,7 +1,7 @@
 """Many monkeys (monkey.js), each with its own order of actions, side by side:
 
-  python3 tests/browser/monkeys.py 40        # seeds 1 to 40, eight at a time
-  python3 tests/browser/monkeys.py 7 8       # only these two
+  python3 tests/browser/monkeys.py 1-40      # seeds 1 to 40, eight at a time
+  python3 tests/browser/monkeys.py 7 19      # only these two
 
 Each one gets a network of its own, so it runs on Linux alone.
 """
@@ -12,8 +12,10 @@ from pathlib import Path
 
 here = Path(__file__).resolve().parent
 script = (here / 'monkey.js').read_text(encoding='utf8')
-seeds = [int(word) for word in sys.argv[1:]] or [10]
-seeds = seeds if len(seeds) > 1 else range(1, seeds[0] + 1)
+seeds = []
+for word in sys.argv[1:] or ['1-10']:
+    first, _, last = word.partition('-')
+    seeds += range(int(first), int(last or first) + 1)
 
 
 def run(seed):

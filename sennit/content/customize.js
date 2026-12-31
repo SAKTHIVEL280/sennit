@@ -319,16 +319,21 @@
    * @param {Function} draw returns the elements
    */
   gSennit.keepDrawn = (body, draw) => {
-    // A page that is closing hears that it is hidden, and has no window any more.
-    const again = () => moving || !win() || redraw(body, () => body.replaceChildren(...draw().filter(Boolean))) || showUndo();
+    let top = null;
+    // The settings may have moved to another window. A page that is closing hears that it is hidden, and has none any more.
+    const follow = () => {
+      top?.removeEventListener("SennitSpace", again);
+      top = win();
+      top?.addEventListener("SennitSpace", again);
+      return top && (top.gSennit.spaces.now || top.gSennit.private.isOn); // A window that is still starting tells its Space later.
+    };
+    const again = () => !follow() || moving || redraw(body, () => body.replaceChildren(...draw().filter(Boolean))) || showUndo();
     const { prefs } = gSennit.choices;
     const buttons = { onWidgetAdded: again, onWidgetMoved: again, onWidgetRemoved: again, onAreaReset: again };
     CustomizableUI.addListener(buttons);
     prefs.forEach(name => Services.prefs.addObserver(name, again));
     const stops = [Spaces.listen(again), Layout.listen(again), Shortcuts.listen(again)];
-    const top = win();
-    top.addEventListener("SennitSpace", again);
-    document.addEventListener("visibilitychange", again); // The settings may have moved to another window.
+    document.addEventListener("visibilitychange", again);
     again();
     drawn.add(again);
     // A slider that ends where it began reports no change, so the end of every move is heard here.
@@ -340,7 +345,7 @@
       keep(); // It may be closed in the middle of a move.
       prefs.forEach(name => Services.prefs.removeObserver(name, again));
       stops.forEach(end => end());
-      top.removeEventListener("SennitSpace", again);
+      top?.removeEventListener("SennitSpace", again);
       document.removeEventListener("visibilitychange", again);
       CustomizableUI.removeListener(buttons);
       window.removeEventListener("unload", stop);
