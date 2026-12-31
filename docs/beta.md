@@ -47,6 +47,8 @@ ENG-02 is In test with a question for the owner: texts that say something true a
 
 **All tests on `v0.1.0-alpha.6`, 1 January 2027.** Firefox for Linux passed 186 of 186. The installed Windows build 20261231195118 of commit `dd14020` passed 183 of 183. The three left out there need a second profile, a sudden end of the program, or old data. One test was corrected on the way: it took a day for another one that was today in the virtual machine. Besides, windows were used in 352 different random orders in Firefox for Linux, 130 or 200 steps each, most of them before the last fixes. That found eight faults in Sennit, all fixed. Of 100 new orders after the fixes 99 passed, and the other one was a fault of the test, which asked for a card that does not exist. Windows still draws how a window is maximized, restored, minimized and closed as for any other program (`window-motion.ps1`). The virtual machine has no kind of sleep at all (`powercfg /a`), so TIM-01 waits for a real PC.
 
+**`v0.1.0-alpha.7`, 1 January 2027.** A double click counted as two in several lists (see the changelog). Firefox for Linux passed 187 of 187 on commit `c4ed105`. In the installed Windows build 20261231212656 of that commit, the 34 tests of the changed parts and of the features around them passed. The other tests were not repeated there after `v0.1.0-alpha.6`.
+
 **Checks that reach into a later milestone.** Accept the feature on what exists, then run the remaining part when its other half arrives.
 
 | Feature | Accepted first on | Finished in |
