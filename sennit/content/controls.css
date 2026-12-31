@@ -1032,7 +1032,7 @@
 }
 
 /* Keys and mouse: many short lines, so they stand closer */
-.sennit-settings .sennit-keys {
+.sennit-settings :is(.sennit-keys, .sennit-buttons) {
   > .line {
     min-height: 44px;
     margin: 0;
@@ -1065,6 +1065,15 @@
     min-width: 0;
     padding: 0;
     justify-content: center;
+  }
+
+  /* Where a dragged line will stand */
+  > .line[drop] {
+    box-shadow: 0 -2px var(--sennit-color-accent);
+
+    &[drop="after"] {
+      box-shadow: 0 2px var(--sennit-color-accent);
+    }
   }
 
   .key {

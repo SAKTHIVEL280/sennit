@@ -2192,6 +2192,10 @@ tab-split-view-wrapper[hidden] {
   }
 }
 
+#sennit-side-panel {
+  list-style-image: url("chrome://browser/content/sennit/panel.svg");
+}
+
 /* "Focus". A column has no room for it, and there the menu has it. */
 #sennit-focus-button {
   list-style-image: url("chrome://browser/content/sennit/focus.svg");

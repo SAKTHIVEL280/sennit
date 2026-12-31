@@ -19,8 +19,6 @@
   const PEEK = "sennit.peek.links";
   const PEEK_PLACE = "sennit.peek.place";
   const READY = "sennit.ready.tabs";
-  const HOME = "home-button";
-  const PICK_UP = "sennit-pick-up";
   const LIGHT = [["", "Like Windows", "contrast"], ["light", "Light", "sun"], ["dark", "Dark", "moon"]];
   const clamp = value => Math.max(0, Math.min(1, value));
   const undos = [];
@@ -43,18 +41,6 @@
     const before = Layout.get();
     Layout.set(change);
     act(() => Layout.save(before));
-  };
-
-  /** Home stands before the address, Pick up here after it. */
-  const setButton = id => on => {
-    const before = CustomizableUI.getPlacementOfWidget(id);
-    if (on) {
-      const address = CustomizableUI.getPlacementOfWidget("urlbar-container").position;
-      CustomizableUI.addWidgetToArea(id, CustomizableUI.AREA_NAVBAR, address + (id == HOME ? 0 : 1));
-    } else {
-      CustomizableUI.removeWidgetFromArea(id);
-    }
-    act(() => (before ? CustomizableUI.addWidgetToArea(id, before.area, before.position) : CustomizableUI.removeWidgetFromArea(id)));
   };
 
   /** @returns {Function} the way back */
@@ -272,11 +258,8 @@
         group(
           side && drawnOne("address", ["", "", ""]),
           side && Layout.get().address == "column" && one("buttons", Layout.get().spacing == "touch" ? "With the spacing for touch they are always visible." : "In the corner, a curved line stands for them and the page gets the room."),
-          one("floating", "Click the address and it opens large in the middle of the window."),
-          tick("home", "Home button", !!CustomizableUI.getPlacementOfWidget(HOME), setButton(HOME)),
-          tick("pick-up", "Pick up here button", !!CustomizableUI.getPlacementOfWidget(PICK_UP), setButton(PICK_UP))
+          one("floating", "Click the address and it opens large in the middle of the window.")
         ),
-        h("div", { class: "sennit-row" }, button("toolbar", "Other toolbar buttons", () => win().gCustomizeMode.enter())),
       ];
     },
 
@@ -320,7 +303,7 @@
     // A page that is closing hears that it is hidden, and has no window any more.
     const again = () => moving || !win() || redraw(body, () => body.replaceChildren(...draw().filter(Boolean))) || showUndo();
     const { prefs } = gSennit.choices;
-    const buttons = { onWidgetAdded: again, onWidgetRemoved: again, onAreaReset: again };
+    const buttons = { onWidgetAdded: again, onWidgetMoved: again, onWidgetRemoved: again, onAreaReset: again };
     CustomizableUI.addListener(buttons);
     prefs.forEach(name => Services.prefs.addObserver(name, again));
     const stops = [Spaces.listen(again), Layout.listen(again), Shortcuts.listen(again)];

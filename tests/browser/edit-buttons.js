@@ -1,0 +1,25 @@
+// CUS-01: the buttons of the bar as a list, for the mouse, the keyboard and a finger. What protects people cannot be taken away.
+await until("Spaces are ready", () => S.row); const CUI = CustomizableUI, bar = () => CUI.getWidgetIdsInArea("nav-bar"), more = () => CUI.getWidgetIdsInArea("widget-overflow-fixed-list");
+await layout({ edge: "left", address: "bar" }, 1280, 900); gBrowser.selectedTab = gBrowser.addTrustedTab("about:preferences#sennitAddress");
+const page = await until("the list", () => { const d = gBrowser.selectedBrowser.contentDocument; return d?.querySelector(".sennit-buttons .line") && d; }); await wait(500);
+const lists = () => [...page.querySelectorAll(".sennit-buttons")].map(l => [...l.querySelectorAll(".line")].map(e => e.querySelector(".name").textContent)), line = name => [...page.querySelectorAll(".sennit-buttons .line")].find(e => e.querySelector(".name").textContent == name), tool = (name, label) => [...line(name).querySelectorAll("button")].find(b => b.getAttribute("aria-label") == `${label}: ${name}`), press = async (name, label) => { const b = tool(name, label); b.focus(); b.click(); await wait(200); };
+const first = lists()[0]; is("as in the window", first, ["Back", "Forward", "Reload", "Home", "Address", "Pick up here", "Focus", "Downloads", "Extensions"]); is("names in the other list too", lists()[1].filter(n => !n.trim()), []); await picture("edit-buttons");
+is("these always stay", ["Back", "Forward", "Address", "Extensions"].map(n => [!!tool(n, "Take out"), !!tool(n, "Behind the »"), !!line(n).querySelector(".small").textContent]), Array(4).fill([false, false, true]));
+// Moving
+await press("Focus", "Earlier"); is("one earlier", lists()[0].slice(4, 7), ["Address", "Focus", "Pick up here"]); is("in the window too", bar().indexOf("sennit-focus-button") < bar().indexOf("sennit-pick-up"), true); is("the keyboard stays on the button", page.activeElement?.getAttribute("aria-label"), "Earlier: Focus");
+is("the ends", [tool("Back", "Earlier").disabled, tool("Extensions", "Later").disabled], [true, true]); await press("Reload", "Later"); await press("Reload", "Later"); is("past the address", lists()[0].slice(2, 5), ["Home", "Address", "Reload"]);
+// Taking out, adding, behind the »
+await press("Home", "Take out"); is("taken out", [bar().includes("home-button"), lists()[0].includes("Home"), lists().at(-1).includes("Home")], [false, false, true]); await press("Home", "Add"); is("added at the end", [bar().includes("home-button"), lists()[0].at(-1)], [true, "Home"]);
+await press("Focus", "Behind the »"); is("behind the »", [more(), lists()[1]], [["sennit-focus-button"], ["Focus"]]); await picture("edit-buttons-more"); await press("Focus", "Into the bar"); is("and back", [more(), bar().includes("sennit-focus-button")], [[], true]);
+await press("Print", "Add"); is("one of Firefox's", bar().includes("print-button"), true); const gap = [...page.querySelectorAll("button")].find(b => b.textContent == "Add a gap"); gap.click(); await wait(200); is("a gap", [lists()[0].at(-1), bar().some(id => id.startsWith("customizableui-special-spring"))], ["Gap", true]); await press("Gap", "Take out"); is("without a gap", bar().some(id => id.startsWith("customizableui-special-spring")), false);
+// Dragging a line
+const drag = async (from, to) => { const data = new page.defaultView.DataTransfer(), r = line(to).getBoundingClientRect(); for (const [e, type, y] of [[line(from), "dragstart", 0], [line(to), "dragover", r.bottom - 2], [line(to), "drop", r.bottom - 2], [line(from), "dragend", 0]]) e.dispatchEvent(new page.defaultView.DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: data, clientY: y })); await wait(200); };
+const was = lists()[0].indexOf("Downloads"); await drag("Print", "Back"); is("dragged behind Back", lists()[0].slice(0, 2), ["Back", "Print"]);
+// Undo takes back each step
+const undo = page.querySelector('.sennit-pane:not([hidden]) [data-key="undo"]'); for (let i = 0; i < 40 && !undo.disabled; i++) { undo.click(); await wait(60); } await wait(300); is("all as it was", [lists()[0], more()], [first, []]);
+// Protected, also from another way in
+for (const id of ["urlbar-container", "back-button", "unified-extensions-button"]) CUI.removeWidgetFromArea(id); CUI.addWidgetToArea("urlbar-container", "widget-overflow-fixed-list"); await wait(200); is("nothing else takes them out", ["urlbar-container", "back-button", "unified-extensions-button"].map(id => CUI.getPlacementOfWidget(id)?.area), Array(3).fill("nav-bar"));
+const badge = document.getElementById("trust-icon-container") ?? document.getElementById("identity-box"); is("the sign of the connection is in the address, not in a button", [!!badge.closest("#urlbar"), CUI.getPlacementOfWidget(badge.id)], [true, null]);
+// The way there
+window.goDoCommand; document.getElementById("cmd_CustomizeToolbars") && is("Firefox's screen is still there for the mouse", !![...page.querySelectorAll("button")].find(b => b.textContent == "Drag them in the window"), true);
+CUI.removeWidgetFromArea("home-button"); Services.prefs.savePrefFile(null);

@@ -1001,7 +1001,7 @@ python3 checks/review.py
 <td>CUS-01</td>
 <td><a href="#layouts">Edit Layout for toolbars and controls</a></td>
 <td>Protected security controls cannot be removed or covered</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 <tr>
 <td>CUS-02</td>
@@ -2803,7 +2803,8 @@ python3 checks/review.py
 <p><strong>Parity means capability.</strong> All five support create, find, reorder, multiselect, close, undo, duplicate, mute, pin, group, move to Space, open in another container, split, detach and reopen. Every hidden command has a visible route from the selected tab or all-tabs list. Offer menu actions for “Move before”, “Move after” and “Move to window” alongside dragging.</p>
 <h2>Make customization discoverable</h2>
 <ol>
-<li><strong>Change this.</strong> Through a context menu or a keyboard-accessible Edit Layout command, select a toolbar, tab, panel or card. Show only relevant choices and an Advanced link. Use ordinary words like “show names” and “move to the right”.</li>
+<li><strong>Change this.</strong> Through a context menu or a keyboard-accessible Edit Layout command, select a toolbar, tab, panel or card. Show only relevant choices and an Advanced link. Use ordinary words like “show names” and “move to the right”.
+<strong>Built so far (CUS-01).</strong> The section <strong>Address</strong> of Sennit Settings lists the buttons of the bar in their order, those behind the », and the ones not in use. Each line has buttons for earlier, later, behind the » and taking out, so the mouse, the keyboard and a finger can all do it. A line can be dragged too. Undo takes back every step. The address, Back, Forward and Extensions can be moved and never taken out, and the line says why. The signs of the connection and of permissions are parts of the address, so no button can cover or replace them. <strong>Drag them in the window</strong> opens Firefox’s own screen for the same buttons.</li>
 <li><strong>Find a missing control.</strong> Searching settings for “where are downloads?” finds the command, explains its current location and offers to reveal or pin it. Use local aliases. Include controls hidden by compact mode.
 <strong>Built so far.</strong> The search field of both settings pages also knows 29 controls of the window, each with the words people use for it. A row says where the control is, also when compact mode hides it or it waits behind the ». <strong>Show</strong> gives it the keyboard focus, which brings a hidden bar. A gray button cannot take the focus and gets the same ring for three seconds. <strong>Add</strong> puts back a button that was taken out, and Undo takes it out again. The words are English only so far. The search and <strong>Show</strong> were seen in Windows on 26 December 2026, <strong>Add</strong> in Firefox for Linux only.</li>
 <li><strong>Borrow one thing.</strong> Someone likes a shared layout’s tab strip but wants to keep their colors, shortcuts and Home. Import only the strip. Preview the exact fields being replaced, flag unavailable buttons and offer undo. Start with local files.</li>
@@ -3328,12 +3329,12 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 </table></div>
 <p><strong>Two settings pages (owner decision, 25 December 2026).</strong> <strong>Settings</strong> in the main menu opens <strong>Sennit Settings</strong>. It shows the browser as a small picture with its tabs, address, Home and Spaces where they stand in the window and in its real colors. A click on a part opens its settings beside the picture. The picture stands on the Space’s color at its full strength. Buttons below it name every section: Look, Tabs, Address, Home, Links, Keys, Spaces and Your data. A link leads to <strong>Engine Settings</strong> with Firefox’s sections for search, privacy, passwords, downloads, languages and permissions in Sennit’s colors, and from there a link leads back. Nothing stands in both: Firefox’s own choices for things that Sennit already offers are taken out, see One of each. Both are one document inside, so the search field finds the settings of both. A search that is cleared leads back to the section it began in (<code>settings.js</code>).</p>
 <p>Below 1000 pixels the settings stand under the picture. Undo is beside the heading.</p>
-<p><strong>Built so far.</strong> Everything in the table. The name, icon and logins of a Space open in the form for that Space. Other toolbar buttons are moved on Firefox’s own screen for that, without its choices for things Sennit has itself.</p>
+<p><strong>Built so far.</strong> Everything in the table. The name, icon and logins of a Space open in the form for that Space. Firefox’s own screen for dragging buttons stays, without its choices for things Sennit has itself.</p>
 <ul>
 <li><strong>Essentials</strong> are gray, take the color of their site’s icon, or have no fill. One or two can show their names, three or more have no room for them. The color of a site is drawn weaker if its name would be hard to read. A site with an icon in black, white and gray keeps the gray tile.</li>
 <li><strong>The close button</strong> is on the open tab and on the one under the pointer, or always on every tab. Tabs too narrow for it show it on the open one only.</li>
 </ul>
-<p>The fuller toolbar editor and shared layouts come later in M8.</p>
+<p>The buttons of the bar are arranged in the section Address, see <a href="#layouts">Edit Layout</a>. Shared layouts come later in M8.</p>
 <h3>The side panel</h3>
 <p>One panel beside the page shows bookmarks, the reading list, history, downloads or notes (CUS-05). It keeps nothing itself. Each list is the same one that the rest of Sennit shows.</p>
 <div><table>

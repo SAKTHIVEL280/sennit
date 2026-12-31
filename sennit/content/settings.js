@@ -104,7 +104,7 @@
       true,
     ],
     tabs: ["layout-sidebar", "Tabs", () => choices.tabs(), true],
-    address: ["layout-navbar", "Address", () => choices.address(), true],
+    address: ["layout-navbar", "Address", () => [...choices.address(), ...choices.buttons(win())], true],
     home: ["home", "Home", () => choices.home(win()), true],
     links: ["link", "Links", () => choices.links(), true],
     keys: ["keyboard", "Keys", () => choices.keys(win()), true, "Keys and mouse"],

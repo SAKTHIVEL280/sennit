@@ -6,6 +6,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
+- The buttons of the bar can be arranged in a list in **Sennit Settings → Address**: move them, put them behind the », take them out or add others, with the mouse, the keyboard or a finger. The address and the Extensions button always stay. Tested with Firefox for Linux, not in Windows yet. (CUS-01)
 - Every shortcut can be changed in **Sennit Settings → Keys**. If the keys are taken, the line says by what and asks first. Each one can be reset, and Sennit’s own commands, such as Next Space or Focus, can have a key too. Tested with Firefox for Linux, not in Windows yet. (CUS-04)
 - Gestures: hold the right button on a page and move left, right, up or down for Back, Forward, New tab and Close the tab, or for what you choose. They are off until you turn them on. The wheel over the tabs and a double click on a tab can be set there too. (CUS-04)
 - Side panel: bookmarks, the reading list, history, downloads and notes stand beside the page, on the left or on the right. Open it with **Side panel** in the main menu, with Ctrl+B or with Ctrl+H, pull its edge to make it wider, and find it again after a restart. Tested in Windows. (CUS-05)
@@ -13,11 +14,13 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- The side panel’s button had no picture. (CUS-05)
 - In a Windows contrast theme an open button in the toolbar, such as the main menu, was a black square without its icon. (DSN-01)
 - The main menu and the tooltips named the old key after a shortcut was changed, until a new window was opened. (CUS-04)
 
 ### Changed
 
+- The two switches for the Home and Pick up here buttons are gone from the settings. The new list has both. (CUS-01)
 - Ctrl+B opens the bookmarks in the side panel. It opened the whole list before, which is still there with Ctrl+Shift+O. Ctrl+H opens Sennit’s own list of history instead of Firefox’s. (CUS-05)
 - Letting a tab go on another tab opens both beside each other. It made a group before. Groups are made in the menu of the selected tabs, and a tab can still be dragged into one. (FOC-04)
 

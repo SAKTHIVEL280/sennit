@@ -189,7 +189,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
-| CUS-01 | [Edit Layout for toolbars and controls](layouts.md) | Protected security controls cannot be removed or covered | Not started |
+| CUS-01 | [Edit Layout for toolbars and controls](layouts.md) | Protected security controls cannot be removed or covered | In progress |
 | CUS-02 | [Find a missing control](layouts.md) | Searching settings reveals where any control lives | In test |
 | CUS-03 | Themes, fonts, colors and wallpaper | Contrast stays readable and contrast themes win | Not started |
 | CUS-04 | [Shortcuts, mouse actions and gestures](customization.md) | Conflicts are shown and each action can be reset | In progress |
