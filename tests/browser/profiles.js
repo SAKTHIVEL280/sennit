@@ -2,7 +2,7 @@
 await until("Spaces are ready", () => S.row);
 const { SelectableProfileService: P } = ChromeUtils.importESModule("resource:///modules/profiles/SelectableProfileService.sys.mjs"), { Profiles } = ChromeUtils.importESModule("resource:///modules/sennit/Profiles.sys.mjs");
 const G = gSennit.profiles, started = []; P.execProcess = args => started.push(args); await until("the menu entry", () => G.names); await wait(300);
-const pop = () => document.getElementById("sennit-profiles"), by = text => [...pop().querySelectorAll("button")].find(b => b.textContent == text), shown = () => G.names.filter(n => n.checkVisibility()), said = () => document.querySelector("#sennit-message span")?.textContent;
+const pop = () => document.querySelector("#sennit-profiles:not([sennit-leaving])"), by = text => [...pop().querySelectorAll("button")].find(b => b.textContent == text), shown = () => G.names.filter(n => n.checkVisibility()), said = () => document.querySelector("#sennit-message span")?.textContent;
 const box = e => e.getBoundingClientRect(), middle = e => (box(e).top + box(e).bottom) / 2, type = (field, text) => { field.value = text; field.dispatchEvent(new Event("input", { bubbles: true })); };
 const click = e => { const { x, y, width, height } = box(e); for (const kind of ["mousedown", "mouseup"]) window.synthesizeMouseEvent(kind, x + width / 2, y + height / 2, { button: 0, clickCount: 1, inputSource: MouseEvent.MOZ_SOURCE_MOUSE }, { isDOMEventSynthesized: false }); };
 await layout({ edge: "left", address: "bar" }, 1280, 800);
