@@ -119,6 +119,16 @@ These features belong to later milestones. Nothing here counts as their test.
 
 **Why Firefox paints first.** From its second start on, Firefox puts up a placeholder window 33 to 57 ms after the start, before the browser itself is loaded (`mozglue/misc/PreXULSkeletonUI.cpp`). It shows Firefox’s toolbar. Its very first start has no placeholder and painted after 436 ms, as Sennit does. Sennit leaves the placeholder out, because it would show the wrong colors and the tabs in the wrong place.
 
+**Beside Edge.** `Sennit-smoothness.cmd` in the same virtual machine on 31 December 2026, build of `0ed44ef`, both with an empty profile. It is one run, and the reference setups are still to come (DLY-08).
+
+| | Sennit | Edge |
+| --- | --- | --- |
+| Start until the page has its title, middle of five | 618 ms | 305 ms |
+| Memory with ten small pages, 45 seconds after the start | 571 MB | 332 MB |
+| Work of the processor in one idle minute after that | 0.22 s | 0.08 s |
+
+Edge is faster and lighter here. How much of that is Firefox and how much is Sennit was not measured in this run.
+
 ## Network
 
 `tests/windows/network.ps1` on 25 December 2026, commit `76b6ce2`, build 20261224233536: a new profile, its first launch and 60 minutes without anyone touching it. Windows itself reported the names and connections. **Nothing went to Mozilla’s usage, study, crash or advertising services.** All first requests came within 30 seconds of the start.

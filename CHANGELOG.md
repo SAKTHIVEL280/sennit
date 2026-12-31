@@ -4,6 +4,10 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ## Unreleased
 
+## 0.1.0-alpha.4, 31 December 2026
+
+Tag `v0.1.0-alpha.4`. Every part of the beta is built: split view, the side panel, your own keys and gestures, saved layouts, moving in from another browser, and updates that wait for a place to come from.
+
 ### Added
 
 - A test opens 26 public websites in Sennit and in Firefox and compares them. None refused Sennit. The [list and its limits](docs/field-tests.md) are published. (DLY-04)

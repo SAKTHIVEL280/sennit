@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""DSN-03: makes one file that measures on a real Windows PC how smooth Sennit's movements are.
+"""DSN-03, SPC-11, DLY-08: makes one file that measures on a real Windows PC how smooth Sennit is, and how fast and light beside Edge.
 
   python3 tests/smooth/make.py          writes dist/Sennit-smoothness.cmd
   python3 tests/smooth/make.py --here   runs the same measurement in Firefox for Linux. Its times say nothing about Windows.
 
-On the PC: install Sennit, plug it in, double-click the file and leave mouse and keyboard alone for about ten minutes. Then
-again on battery. It uses an empty profile of its own, touches nothing in yours, sends nothing, and writes its result as a
-text file on the desktop. An open Sennit can stay open, but it takes part of the PC's time."""
+On the PC: install Sennit, plug it in, double-click the file and leave mouse and keyboard alone for about fifteen minutes. Then
+again on battery. It starts Sennit and Edge with empty profiles of their own and touches nothing in yours. The file sends
+nothing, though Edge talks to Microsoft as it always does when it starts. The result is a text file on the desktop. An open Sennit can stay open, but it takes part of the PC's time."""
 import json
 import sys
 import tempfile
@@ -31,7 +31,27 @@ $exe = "$env:ProgramFiles\Sennit\sennit.exe", "$env:LOCALAPPDATA\Sennit\sennit.e
 if (-not $exe) { 'Sennit is not installed in its usual folder.'; return }
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type 'using System; using System.Runtime.InteropServices; public class Win { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e); }'
-'This takes about ten minutes. Leave the mouse and the keyboard alone, and keep the window of Sennit in front.'
+'This takes about fifteen minutes. Edge opens too, with an empty profile. Leave the mouse and the keyboard alone, and keep the window of Sennit in front.'
+function Get-Tree([int]$Root) { # The process that was started and everything it started. The first one of Sennit may be gone by then.
+    $every = Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId; $ids = @($Root)
+    for ($i = 0; $i -lt $ids.Count; $i++) { $ids += @($every | Where-Object { $_.ParentProcessId -eq $ids[$i] -and $_.ProcessId -notin $ids } | ForEach-Object { [int]$_.ProcessId }) }
+    @(Get-Process -Id $ids -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -in 'sennit', 'msedge' })
+}
+function Stop-Tree([int]$Root) { Get-Tree $Root | ForEach-Object { $_.CloseMainWindow() | Out-Null }; Start-Sleep 3; Get-Tree $Root | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2 }
+function Measure-Speed([string]$Program, [string]$Folder) {
+    $sennit = $Program -like '*sennit.exe'; New-Item -ItemType Directory -Force "$Folder\profile" | Out-Null; if ($sennit) { Set-Honest "$Folder\profile" }
+    $pages = 1..10 | ForEach-Object { $page = "$Folder\$_.html"; Set-Content $page "<!doctype html><title>Page $_ of ten</title>$('<p>Trials that run for more than one season lose plots at a steady rate.</p>' * 400)"; ([Uri]$page).AbsoluteUri }
+    $own = if ($sennit) { '--no-remote', '--profile', "`"$Folder\profile`"" } else { "--user-data-dir=`"$Folder\profile`"", '--no-first-run', '--no-default-browser-check' }
+    $starts = foreach ($try in 0..5) {
+        $watch = [Diagnostics.Stopwatch]::StartNew(); $root = (Start-Process $Program ($own + $pages[0]) -PassThru).Id; $shown = $false
+        while ($watch.Elapsed.TotalSeconds -lt 40 -and -not $shown) { $shown = @(Get-Process -Name sennit, msedge -ErrorAction SilentlyContinue | Where-Object MainWindowTitle -like 'Page 1 of ten*').Count -gt 0; Start-Sleep -Milliseconds 10 }
+        if ($try) { [int]$watch.ElapsedMilliseconds }; Start-Sleep 3; Stop-Tree $root # The very first start fills the empty profile and does not count.
+    }
+    $root = (Start-Process $Program ($own + $pages) -PassThru).Id; Start-Sleep 45
+    $before = Get-Tree $root; $memory = ($before | Measure-Object PrivateMemorySize64 -Sum).Sum / 1MB; $work = ($before | Measure-Object CPU -Sum).Sum; Start-Sleep 60
+    $idle = ($(Get-Tree $root) | Measure-Object CPU -Sum).Sum - $work; Stop-Tree $root
+    '{0,-12}{1,18}{2,22:n0}{3,26:n2}' -f $(if ($sennit) { 'Sennit' } else { 'Edge' }), (($starts | Sort-Object)[2]), $memory, $idle
+}
 $power = [Windows.Forms.SystemInformation]::PowerStatus
 $folder = "$env:TEMP\sennit-smoothness-$(Get-Random)"; $lines = @(); $all = 0; $late = 0; $usual = 0
 try {
@@ -53,6 +73,12 @@ try {
     }
 } catch { $lines += '', "It stopped: $_" } finally {
     try { Stop-Browser } catch { $browser | Stop-Process -Force -ErrorAction SilentlyContinue }
+    Start-Sleep 2; Remove-Item $folder -Recurse -Force -ErrorAction SilentlyContinue
+}
+"beside Edge ..."
+$lines += '', 'Beside Edge, both with an empty profile. The start is the middle of five.', ('{0,-12}{1,18}{2,22}{3,26}' -f '', 'Start, ms', '10 pages, MB', 'Idle minute, CPU seconds')
+foreach ($program in $exe, "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe") {
+    try { $lines += Measure-Speed $program $folder } catch { $lines += "$program stopped: $_" }
     Start-Sleep 2; Remove-Item $folder -Recurse -Force -ErrorAction SilentlyContinue
 }
 $system = Get-CimInstance Win32_OperatingSystem

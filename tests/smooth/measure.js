@@ -24,5 +24,10 @@ const pairs = [
 const seen = new Map(), measure = async (name, run) => { const got = await frames(run); if (name) seen.getOrInsertComputed(name, () => []).push(got); await wait(250); };
 for (let i = 0; i < TIMES; i++) for (const [open, run, close, back, before] of pairs) { await measure(open, run); if (before) { before(); await wait(500); } await measure(close, back); if (open == "Another Space") gBrowser.selectedTab = tabs[0]; }
 await settings({ compact: true, hide: "tabs" }); for (let i = 0; i < TIMES; i++) { await measure("Hidden tabs slide in", () => gSennit.show("tabs", true)); await measure("Hidden tabs slide out", () => gSennit.show("tabs", false)); } await settings();
+// SPC-11: the collection of icons, from its first row to its last and back
+S.openForm(); await wait(400); [...document.querySelectorAll(".sennit-button")].find(b => b.textContent == "Change icon").click(); await wait(600);
+const long = [...document.querySelectorAll(".sennit-icons, .sennit-icons *")].find(e => e.scrollHeight > e.clientHeight + 20 && /auto|scroll/.test(getComputedStyle(e).overflowY));
+for (let i = 0; i < TIMES; i++) { const from = long.scrollTop, record = window.windowUtils.startFrameTimeRecording(); long.scrollTo({ top: from > 9 ? 0 : long.scrollHeight, behavior: "smooth" }); await new Promise(done => { long.addEventListener("scrollend", done, { once: true }); setTimeout(done, 3000); }); const [, start = 0, ...times] = window.windowUtils.stopFrameTimeRecording(record).map(Math.round); seen.getOrInsertComputed("The icons scroll", () => []).push({ moved: Math.abs(long.scrollTop - from) > 9, start, times }); await wait(250); }
+S.closeForm();
 if (group) gBrowser.ungroupTabs?.(group) ?? group.ungroupTabs?.();
 return JSON.stringify({ usual, tabs: tabs.length, wrong: bad.splice(0), lines: [...seen].map(([name, all]) => { const times = all.flatMap(one => one.times); return { name, runs: all.length, moved: all.filter(one => one.moved).length, frames: times.length, longest: Math.max(0, ...times), start: Math.max(...all.map(one => one.start)), slow: times.filter(t => t > 25).length, late: times.filter(t => t > usual * 1.5 + 1).length }; }) });
