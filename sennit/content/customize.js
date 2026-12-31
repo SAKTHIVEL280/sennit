@@ -142,6 +142,7 @@
         move(n, x, y);
       }
       pad.addEventListener("pointermove", follow);
+      pad.addEventListener("lostpointercapture", () => pad.removeEventListener("pointermove", follow), { once: true }); // Without a move nothing is drawn again.
     });
     put();
     const many = points.length;

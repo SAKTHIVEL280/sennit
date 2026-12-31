@@ -21,7 +21,7 @@
       const inside = await Promise.all(all.map(one => read(one.id)));
       const done = button("Done", () => spaces.closeForm(), { class: "sennit-button main" });
       const forget = async list => {
-        await Promise.all(list.map(one => CrashReports.deletePendingReport(one.id)));
+        await gSennit.library.erased(Promise.all(list.map(one => CrashReports.deletePendingReport(one.id))));
         await this.open();
       };
       spaces.openSheet(

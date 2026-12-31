@@ -51,6 +51,7 @@ gSennit.say("Hello"); await wait(300); { const m = r(document.getElementById("se
 await press(note().querySelector(".sides"), "Birch hut"); is("which shows the other page", gBrowser.selectedTab == birch, true); is("no page was loaded again", [birch, lake].map(t => t.linkedBrowser.browsingContext.sessionHistory?.count ?? 1), [1, 1]);
 window.resizeTo(1440, 800); await wait(900); is("with room, both again", birch.splitview && birch.splitview == lake.splitview, true);
 gBrowser.removeTab(lake); await wait(500); is("one page closed: the note stays with the other", [note().hidden, gBrowser.selectedTab == birch], [false, true]);
+await add("Breakfast"); is("a new point still knows both", [...note().querySelectorAll('[aria-label^="Breakfast"]')].map(field => field.getAttribute("aria-label")), ["Breakfast, Birch hut", "Breakfast, Lakeside hut"]);
 gBrowser.removeTab(birch); await wait(400); is("both closed: it goes, and the step stays", [note().hidden, (await stepOf(two.id)).state], [true, "open"]);
 
 // A page that does not open

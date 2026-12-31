@@ -50,10 +50,11 @@
     }
 
     #compare() {
+      const names = [...this.names]; // The two columns stay when one of the pages is closed.
       const rows = h("div", { class: "points" });
       const add = point => {
         const cell = at => {
-          const field = h("input", { class: "sennit-field", dir: "auto", maxlength: 500, "aria-label": `${point.name}, ${this.names[at]}`, oninput: () => this.#typed(() => (point.answers[at] = field.value)), onblur: () => this.save() });
+          const field = h("input", { class: "sennit-field", dir: "auto", maxlength: 500, "aria-label": `${point.name}, ${names[at]}`, oninput: () => this.#typed(() => (point.answers[at] = field.value)), onblur: () => this.save() });
           field.value = point.answers[at];
           return field;
         };

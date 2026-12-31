@@ -140,8 +140,9 @@
     },
 
     async removeOld() {
-      await Stored.removeOld();
-      gSennit.say("Deleted the old copies");
+      if (await library.erased(Stored.removeOld())) {
+        gSennit.say("Deleted the old copies");
+      }
       this.open();
     },
 

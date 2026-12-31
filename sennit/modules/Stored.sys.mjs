@@ -47,10 +47,7 @@ export const Stored = {
   },
 
   async removeOld() {
-    for (const { name, old } of (await this.list()).files) {
-      if (old) {
-        await IOUtils.remove(PathUtils.join(folder(), name));
-      }
-    }
+    const old = (await this.list()).files.filter(file => file.old);
+    await Promise.all(old.map(({ name }) => IOUtils.remove(PathUtils.join(folder(), name)))); // One that stays does not keep the others.
   },
 };

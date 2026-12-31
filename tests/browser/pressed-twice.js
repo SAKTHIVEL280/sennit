@@ -1,5 +1,5 @@
 // Two quick presses, as with a double click: a form saves once, two marks of a habit are both kept,
-// one task is finished and not the next one too, and the message keeps its Undo. (BKM-02, HOM-06, HOM-12)
+// one task is finished and not the next one too, and the message keeps its Undo. (BKM-02, HOM-06, HOM-12, TIM-05, CUS-07)
 const { Bookmarks: B } = ChromeUtils.importESModule("resource:///modules/sennit/Bookmarks.sys.mjs");
 const L = gSennit.library.store, sheet = () => document.getElementById("sennit-sheet");
 await until("Spaces are ready", () => S.row);
@@ -69,3 +69,33 @@ const tickBox = ticks()[0].getBoundingClientRect();
 const pressTick = clickCount => ["mousedown", "mouseup"].forEach(type => window.synthesizeMouseEvent(type, tickBox.left + tickBox.width / 2, tickBox.top + tickBox.height / 2, { button: 0, clickCount }, { isDOMEventSynthesized: false }));
 pressTick(1); await wait(350); pressTick(2); await wait(700);
 is("a double click marks one page as read", (await B.list({ unread: true })).length, 2);
+gSennit.panel.close();
+
+// So does the list of missed reminders,
+const twice = async find => {
+  const { left, top, width, height } = find().getBoundingClientRect();
+  for (const clickCount of [1, 2]) {
+    ["mousedown", "mouseup"].forEach(type => window.synthesizeMouseEvent(type, left + width / 2, top + height / 2, { button: 0, clickCount }, { isDOMEventSynthesized: false }));
+    await wait(350);
+  }
+  await wait(400);
+};
+const before = (await finished()).length;
+const at = Temporal.Now.plainDateTimeISO().subtract({ hours: 2 }).toString({ smallestUnit: "minute" });
+for (const title of ["Seeds", "Prices", "Ink"]) await L.add("task", { title, remind: { at, zone: null, repeat: "", told: 0 } });
+gSennit.missed.toggle(true);
+// The list stands at the bottom of the column, so the line above comes down to the place of the last one.
+const missedDone = () => [...document.querySelectorAll("#sennit-missed .tool, #sennit-missed-list .tool")].findLast(b => b.title == "Done");
+await until("the reminders are there", () => document.querySelectorAll("#sennit-missed li, #sennit-missed-list li").length == 3);
+await wait(300);
+await twice(missedDone);
+is("a double click finishes one reminder", (await finished()).length - before, 1);
+
+// and the questions of the first start, whose next one has its button in the same place.
+gSennit.setUp();
+await wait(600);
+const go = () => document.querySelector("#sennit-setup footer .main");
+await twice(go);
+is("a double click goes on by one question", gSennit.setup.step, 1);
+await twice(go);
+is("and so does the next", gSennit.setup.step, 2);

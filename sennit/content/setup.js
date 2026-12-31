@@ -190,8 +190,9 @@
       this.step = step;
       this.draw();
       this.footer.replaceChildren(
-        h("button", { class: "sennit-button main" }, isLast ? "Start Sennit" : "Continue"),
-        ...(this.step ? [button("back", "Back", () => this.go(this.step - 1))] : []),
+        // The second click of a double click would answer the next question.
+        h("button", { class: "sennit-button main", onclick: event => event.detail > 1 && event.preventDefault() }, isLast ? "Start Sennit" : "Continue"),
+        ...(this.step ? [button("back", "Back", gSennit.once(() => this.go(this.step - 1)))] : []),
         h("span", { class: "muted" }, `${this.step + 1} of ${QUESTIONS.length}`),
         ...(isLast ? [] : [button("skip", this.step ? "Skip the rest" : "Skip setup", () => this.end(), { class: "sennit-button quiet" })])
       );

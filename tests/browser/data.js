@@ -35,6 +35,8 @@ const file = PathUtils.join(PathUtils.tempDir, `sennit-data-${Date.now()}.json`)
 await D.export(file); const out = JSON.parse(await IOUtils.readUTF8(file)); await IOUtils.remove(file);
 is("the export holds all of it", [out.library.records.map(r => r.kind).sort(), out.layout.edge, out.spaces.spaces?.length ?? out.spaces.length], [["block", "bookmark", "collection", "countdown", "habit", "step", "task"], "left", Spaces.all.length]);
 await press("Delete old copies"); is("old copies go on request", await IOUtils.exists(PathUtils.join(folder, "spaces.json.corrupt")), false);
+// A folder with something in it cannot be deleted like a file, as one that another program holds in Windows.
+{ const held = PathUtils.join(folder, "spaces.json.corrupt"); await IOUtils.makeDirectory(PathUtils.join(held, "x")); await D.open(); await wait(300); await press("Delete old copies"); is("a file that cannot be deleted is told", said(), "Not everything could be deleted. Another program may be using it"); await IOUtils.remove(held, { recursive: true }); await D.open(); await wait(300); }
 await press("Reset the layout"); is("the layout goes back", gSennit.Layout.get().edge, gSennit.Layout.DEFAULTS.edge); gSennit.Layout.undo(); await wait(300);
 await press("Delete everything you wrote"); await press("Delete for good");
 is("nothing is left", (await L.list(null)).length, 0);

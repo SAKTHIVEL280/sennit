@@ -48,6 +48,18 @@
       }
     },
 
+    /** Waits until files are deleted. One that another program holds stays, and the person hears of it. @returns {Promise<boolean>} */
+    async erased(work) {
+      try {
+        await work;
+        return true;
+      } catch (error) {
+        console.error("Sennit: a file was not deleted", error.name);
+        gSennit.say("Not everything could be deleted. Another program may be using it");
+        return false;
+      }
+    },
+
     /** Firefox's file window, to save when there is a name. Gives null when it was closed. */
     pickFile(title, kind, pattern, name = "") {
       const picker = Cc["@mozilla.org/filepicker;1"].createInstance(Ci.nsIFilePicker);

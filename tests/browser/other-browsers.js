@@ -24,6 +24,8 @@ key("copy").click(); await until("the report", () => title() == "From Vivaldi");
 const all = await B.list(); is("the bookmarks, with every letter, and the known one stays", all.map(b => b.title).sort(), ["Known here", "Seeds", "Soil", "Zürich – Gärten 🌱"].sort()); is("in their folder", (await PlacesUtils.bookmarks.search({ title: "Garden" })).length, 1); is("the history", [await PlacesUtils.history.hasVisits("https://new.example/a"), await PlacesUtils.history.hasVisits("https://old.example/")], [true, false]);
 is("the other browser is exactly as it was", JSON.stringify(await print()) == before, true);
 key("take-back").click(); await until("taken back", async () => (await B.list()).length == 1); is("only what was here stays", (await B.list()).map(b => b.title), ["Known here"]);
+// Undo that does not work says so, and can be tried again
+gSennit.otherBrowsers.report("Vivaldi", { came: { bookmarks: 1 }, failed: [], left: [], undo: async () => { throw new Error("invented"); } }); await wait(300); key("take-back").click(); await wait(300); is("a way back that fails is told", [key("take-back")?.disabled, document.querySelector("#sennit-message span")?.textContent], [false, "The bookmarks could not be taken back"]);
 // Again: nothing doubles
 const [again] = await OtherBrowsers.list(); const found = await again.look(); await found.copy(["bookmarks"]); is("a second look finds them here", [(await again.look()).kinds.bookmarks ?? 0, (await again.look()).there], [0, 4]);
 // Damaged, and gone

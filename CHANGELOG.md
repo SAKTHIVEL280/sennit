@@ -4,6 +4,19 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ## Unreleased
 
+## 0.1.0-alpha.8, 1 January 2027
+
+Tag `v0.1.0-alpha.8`. Faults found by reading the rest of Sennit's own code, each shown by a failing test first.
+
+### Fixed
+
+- A double click on **Continue** in the first launch skipped the next question. (CUS-07)
+- A double click on **Done** or **Remind me tomorrow** in the list of missed reminders did the same to the next reminder. (TIM-05)
+- A color point in Customize that was pressed and let go without moving kept following the mouse. (CUS-09)
+- In a comparison of two pages, a point added after one of the pages was closed named the other page “undefined” for screen readers. (PUH-02)
+- When Windows held a file, **Delete old copies** and deleting a crash report did nothing and said nothing. Sennit now says so, and deletes the others. (HOM-07, DLY-11)
+- When bookmarks from another browser could not be taken back, the button stayed gray without a word. (DLY-01)
+
 ## 0.1.0-alpha.7, 1 January 2027
 
 Tag `v0.1.0-alpha.7`. A double click never does more than one click meant.

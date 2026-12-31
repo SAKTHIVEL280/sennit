@@ -142,8 +142,8 @@
         "li",
         {},
         url ? h("button", { class: "two", title: "Open the page", onclick: event => this.visit(record, url, event) }, ...words) : h("div", { class: "two" }, ...words),
-        !record.remind.repeat && tool("clock", "Remind me tomorrow", () => this.again(record)),
-        tool("check", record.remind.repeat ? "Done for this time" : "Done", () => this.done(record))
+        !record.remind.repeat && tool("clock", "Remind me tomorrow", gSennit.once(() => this.again(record))),
+        tool("check", record.remind.repeat ? "Done for this time" : "Done", gSennit.once(() => this.done(record)))
       );
     },
 

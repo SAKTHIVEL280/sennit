@@ -159,7 +159,14 @@
       const lines = Object.entries(came).map(([kind, n]) => {
         const back = kind == "bookmarks" && undo && n > 0 && button("Take back", async () => {
           back.disabled = true;
-          await undo();
+          try {
+            await undo();
+          } catch (error) {
+            console.error(error);
+            back.disabled = false;
+            gSennit.say("The bookmarks could not be taken back");
+            return;
+          }
           back.replaceWith(h("span", { class: "note" }, "Taken back"));
         }, { "data-key": "take-back", "aria-label": "Take the bookmarks back" });
         const line = row(SIGNS[kind], n ? counted(kind, n) : `No new ${WORDS[kind][1]}`, "", back || null);
