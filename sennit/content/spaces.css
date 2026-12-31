@@ -231,8 +231,8 @@
   flex: none;
   align-self: end;
   width: var(--sennit-control-height);
-  height: var(--sennit-control-height);
-  margin-block: calc((var(--row) + var(--sennit-control-height)) / -2) calc((var(--row) - var(--sennit-control-height)) / 2);
+  height: var(--row); /* as the name */
+  margin-block-start: calc(-1 * var(--row));
   margin-inline-end: calc(var(--sennit-space-6) - var(--sennit-control-height) / 2);
   background: url("chrome://browser/skin/sidebar-expanded.svg") center / 16px no-repeat;
   -moz-context-properties: fill;
@@ -252,6 +252,7 @@
 
   /* In the rail there is no name beside it. */
   :root[sennit-rail] & {
+    height: var(--sennit-control-height);
     align-self: start; /* The list is wider than the rail, so its middle is not the middle of the icons. */
     margin: 0 0 var(--sennit-space-1) calc(var(--sennit-space-2) + (var(--sennit-tab-height) - var(--sennit-control-height)) / 2);
   }

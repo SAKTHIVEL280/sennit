@@ -18,6 +18,11 @@ Found by running every browser test in the installed Windows build:
 - The menus that Alt brings no longer cover the top of the column.
 - The site panel begins on one line in Windows too.
 
+Found by walking through the window with the keyboard alone:
+
+- With everything in the tab column, Tab reaches Reload, Home, the address, Pick up here and the extensions again. It went from the menu straight to the tabs. (DLY-07)
+- Tab reaches the search of all tabs beside New Tab, which shows the same ring as every other button. (DLY-07)
+
 ## 0.1.0-alpha.2, 31 December 2026
 
 Tag `v0.1.0-alpha.2`. It replaces 0.1.0-alpha.1, whose window could not be moved by its upper edge with the address in the bar.

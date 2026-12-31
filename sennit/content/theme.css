@@ -1944,6 +1944,8 @@ tab-split-view-wrapper[hidden] {
 
 .sennit-find {
   list-style-image: url("chrome://global/skin/icons/search-glass.svg");
+  appearance: none; /* else its ring has square corners */
+  -moz-user-focus: normal; /* as New Tab beside it */
   flex: none;
   width: var(--sennit-control-height);
   height: var(--sennit-control-height);
@@ -1958,6 +1960,11 @@ tab-split-view-wrapper[hidden] {
 
   &:hover {
     background-color: var(--sennit-color-hover);
+  }
+
+  &:focus-visible {
+    outline: var(--sennit-focus-width) solid var(--sennit-color-focus-ring);
+    outline-offset: calc(-1 * var(--sennit-focus-width));
   }
 
   #tabbrowser-tabs[orient="horizontal"] &,

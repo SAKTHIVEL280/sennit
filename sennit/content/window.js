@@ -52,6 +52,7 @@ var gSennit = {
     document.getElementById("forward-button").removeAttribute("overflows"); // Back and Reload always stay.
     this.addMenu();
     this.addFindButton();
+    this.reachButtons();
     this.hideFirefoxTools();
     this.private.init();
     this.addCorner();
@@ -843,6 +844,18 @@ var gSennit = {
       ".buttons-wrapper, #sidebar-tools-and-extensions-splitter { display: none } .wrapper { width: 100% !important }"
     );
     document.querySelector("sidebar-main").shadowRoot.adoptedStyleSheets.push(sheet);
+  },
+
+  /**
+   * In one column the box around the buttons is `display: contents`. Firefox takes that for a hidden box, and the keyboard
+   * would skip everything in it.
+   */
+  reachButtons() {
+    const bar = document.getElementById("nav-bar");
+    const { filter } = ToolbarKeyboardNavigator._getWalker(bar);
+    bar._toolbarKeyNavWalker = document.createTreeWalker(bar, NodeFilter.SHOW_ELEMENT, node =>
+      getComputedStyle(node).display == "contents" ? NodeFilter.FILTER_SKIP : filter(node)
+    );
   },
 
   /** Search all tabs, beside New tab. Firefox's own list opens from it. */

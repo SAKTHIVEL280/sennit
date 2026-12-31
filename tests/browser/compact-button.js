@@ -8,7 +8,7 @@ gBrowser.selectedTab = await open("Oak"); const long = S.create({ name: "A Space
 for (const how of [{ edge: "left" }, { edge: "right" }, { edge: "left", address: "column" }, { edge: "right", address: "column" }, { edge: "left", width: 200, spacing: "dense" }, { edge: "left", spacing: "touch" }]) {
   const name = Object.values(how).join(" "); await layout(how, 1280, 800); const button = el("sennit-compact");
   is(`${name}: it can be seen`, button.checkVisibility(), true); is(`${name}: it says what it does`, said(), twice(`Hide ${what(how)}`));
-  is(`${name}: above the search, on the line of the name`, mid(button), [mid(document.querySelector(".sennit-find"))[0], mid(S.name)[1]]);
+  is(`${name}: as high as the name, so that nothing cuts its ring`, [r(button).top, r(button).height], [r(S.name).top, r(S.name).height]); is(`${name}: above the search, on the line of the name`, mid(button), [mid(document.querySelector(".sennit-find"))[0], mid(S.name)[1]]);
   S.switchTo(long); await wait(200); is(`${name}: a long name ends before it`, r(S.name.querySelector("span")).right <= r(button).left, true); if (!how.width) await picture(`compact-button-${name.replaceAll(" ", "-")}`); S.switchTo(Spaces.all[0]); await wait(300);
   is(`${name}: the first tab stands right below the name`, Math.round(r(gBrowser.visibleTabs.find(t => !t.pinned)).top - r(S.name).bottom) < 12, true);
   await click(); point(640, 500); await wait(900); is(`${name}: the tabs are hidden`, [saved(), r(S.name).right <= 0 || r(S.name).left >= innerWidth || !S.name.checkVisibility({ opacityProperty: true })], [true, true]);
