@@ -81,7 +81,7 @@ Every animation in the beta appears here. Add a row before adding an animation.
 These stay instant:
 
 - **The page of another tab, and typing in the address bar.** People do both hundreds of times a day.
-- **The window itself.** Windows draws how it is minimized, maximized, restored and closed, for every program and by its own setting. A program can only turn that off, and Sennit does not.
+- **The window itself.** Windows draws how it is minimized, maximized, restored and closed, for every program and by its own setting. A program can only turn that off, and Sennit does not: `tests/windows/window-motion.ps1` saw 6 to 11 pictures on the way of each, over 330 to 390 ms.
 - **Commands run from the keyboard.** The result appears at once.
 - **Permission prompts, certificate warnings and recording indicators.** A security signal must never be delayed or half visible.
 - **Clock and timer digits, rings and bars.** They step once a second without sliding. A display that moves every second is a distraction.

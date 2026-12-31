@@ -38,6 +38,10 @@ Found by walking through the window with the keyboard alone:
 - Tab reaches the search of all tabs beside New Tab, which shows the same ring as every other button. (DLY-07)
 - Tab goes on after the last button of a panel, a form or a board. It stayed there, and in Your day it began there, so Earlier, Later, Day and Week were reached only backwards. The cause is in Firefox and is mended in Sennit’s copy. Tested in the Windows build. (DLY-07)
 
+Found by installing and removing Sennit in Windows:
+
+- The list of default apps in Windows describes Sennit in its own words. It showed Firefox’s sentence. (DLY-09)
+
 ## 0.1.0-alpha.2, 31 December 2026
 
 Tag `v0.1.0-alpha.2`. It replaces 0.1.0-alpha.1, whose window could not be moved by its upper edge with the address in the bar.

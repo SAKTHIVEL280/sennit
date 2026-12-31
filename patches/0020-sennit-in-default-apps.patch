@@ -1,0 +1,16 @@
+Purpose: Default apps in Windows describes Sennit in its own words. It showed Firefox's sentence, which promises
+         protection from identity theft.
+Feature: DLY-09
+Remove:  never. Test: tests/windows/clean-uninstall.ps1
+
+--- a/browser/locales/en-US/installer/custom.properties
++++ b/browser/locales/en-US/installer/custom.properties
+@@ -18,7 +18,7 @@
+ # You can use \n to create a newline in the string but only when the string
+ # from en-US contains a \n.
+ 
+-REG_APP_DESC=$BrandShortName delivers safe, easy web browsing. A familiar user interface, enhanced security features including protection from online identity theft, and integrated search let you get the most out of the web.
++REG_APP_DESC=$BrandShortName is a web browser that keeps every project in a Space of its own, with its tabs, its notes and the next step.
+ BRIEF_APP_DESC=Fast and private web browsing
+ # LOCALIZATION NOTE:
+ # The non-variable portion of this MUST match the translation of

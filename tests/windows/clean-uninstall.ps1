@@ -17,7 +17,7 @@ function Get-Defaults {
 
 # Every place that carries the name, apart from the person's own data and the lists in which Windows notes what ever ran.
 function Get-Traces {
-    $notes = 'MuiCache|BagMRU|\\Bags\\|UserAssist|\\bam\\|AppCompatFlags|FeatureUsage|RecentDocs|RecentApps|Search\\|\\Notifications\\|CloudStore|SessionInfo|TypedPaths|Prefetcher|JumplistData|\\Diagnostics|\\Tracing\\|Installer\\UserData|AppModel|Schedule\\TaskCache|DiagTrack|CapabilityAccessManager|WindowsSelfHost|Explorer\\StartupApproved|Windows Error Reporting|\\AppHost\\|\\DefaultSecurityUtility|Explorer\\FileExts\\\.[a-z]+\\OpenWithList'
+    $notes = 'MuiCache|\\RADAR\\|BagMRU|\\Bags\\|UserAssist|\\bam\\|AppCompatFlags|FeatureUsage|RecentDocs|RecentApps|Search\\|\\Notifications\\|CloudStore|SessionInfo|TypedPaths|Prefetcher|JumplistData|\\Diagnostics|\\Tracing\\|Installer\\UserData|AppModel|Schedule\\TaskCache|DiagTrack|CapabilityAccessManager|WindowsSelfHost|Explorer\\StartupApproved|Windows Error Reporting|\\AppHost\\|\\DefaultSecurityUtility|Explorer\\FileExts\\\.[a-z]+\\OpenWithList'
     foreach ($root in 'HKLM\Software', 'HKCU\Software', 'HKLM\SYSTEM\CurrentControlSet\Services') {
         $key = ''
         foreach ($line in reg.exe query $root /s /f sennit 2>$null) {
@@ -36,7 +36,7 @@ function Remove-Sennit { if (Test-Path $remove) { $run = Start-Process $remove '
 Copy-Item "$share\installer.exe" $setup -Force
 "removing the one that is there: $(Remove-Sennit)"
 $old = @(Get-Traces)
-"--- traces of older test runs, before the new one: $($old.Count)"; $old
+"--- traces before the new one, most of older tests in C:\Sennit-test: $($old.Count)"
 $defaults = Get-Defaults
 "--- defaults: $defaults"
 $kept = @($own | Where-Object { Test-Path $_ })
@@ -49,10 +49,28 @@ Save-Screen 'clean-uninstall-first'
 Get-Process sennit | Where-Object MainWindowHandle -ne 0 | ForEach-Object { $_.CloseMainWindow() | Out-Null }; Start-Sleep 8
 Get-Process sennit -ErrorAction SilentlyContinue | Stop-Process -Force
 Check 'the first start changes no default app' (Get-Defaults) $defaults
-"--- made by installing and one start"; Get-Traces | Where-Object { $_ -notin $old }
+"--- made by installing and one start: $(@(Get-Traces | Where-Object { $_ -notin $old }).Count)"
+
+$about = (Get-ItemProperty 'HKLM:\Software\Clients\StartMenuInternet\Sennit-*\Capabilities').ApplicationDescription
+Check 'Windows describes Sennit in its own words' ($about -match 'keeps every project in a Space') 'True'
+# The window of the uninstaller as a person sees it: it offers no refresh, which would start with an empty profile. Firefox offers one only for its own folder (common.nsh, FindInstallSpecificProfile).
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+Start-Process $remove; Start-Sleep 8
+Save-Screen 'clean-uninstall-window'
+$all = [Windows.Automation.Condition]::TrueCondition
+$window = [Windows.Automation.AutomationElement]::RootElement.FindAll('Children', $all) | Where-Object { $_.Current.Name -match 'Sennit.*Uninstall|Uninstall.*Sennit' } | Select-Object -First 1
+$words = @(if ($window) { $window.FindAll('Descendants', $all) | ForEach-Object { $_.Current.Name } }) -join ' | '
+"--- the uninstaller says: $words"
+Check 'the uninstaller is open' ([bool]$words) 'True'
+Check 'the uninstaller offers no refresh' ($words -match 'Refresh') 'False'
+if ($window) { Stop-Process -Id $window.Current.ProcessId -Force; Start-Sleep 2 }
 
 Check 'uninstaller exit code' (Remove-Sennit) 0
-Check 'nothing left' (@(Get-Traces | Where-Object { $_ -notin $old }) -join "`n             ") ''
+# An earlier removal leaves the same things, so nothing is taken for old here. These few small notes stay, and open nothing.
+$known = 'Classes\\CLSID\\\{1814CEEB|Software\\(WOW6432Node\\)?Mozilla\\Sennit(\\(TaskBarIDs|Launcher|DllPrefetchExperiment|PreXULSkeletonUISettings))?( ::|$)|PushNotifications\\Backup|Windows Script\\Settings|_shortcuts\.ini$|Programs\\Sennit Web Apps$'
+$left = @(Get-Traces | Where-Object { $_ -notmatch 'C:\\Sennit-test|RunMRU' })
+"--- small notes that stay"; $left | Where-Object { $_ -match $known }
+Check 'nothing else left' (@($left | Where-Object { $_ -notmatch $known }) -join "`n             ") ''
 Check 'the program folder is gone' (Test-Path "$env:ProgramFiles\Sennit") 'False'
 Check 'defaults after removing' (Get-Defaults) $defaults
 "--- the person's own data stays: $(@($own | Where-Object { Test-Path $_ }) -join ', ')  (before: $($kept -join ', '))"

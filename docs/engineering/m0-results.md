@@ -135,6 +135,8 @@ These features belong to later milestones. Nothing here counts as their test.
 
 `mozilla.map.fastly.net` and `d156sk07toobyl.cloudfront.net` were also looked up. They are names of delivery networks, not further services. Connections shorter than 0.7 seconds can be missing from the list of connections, but their names are not.
 
+The same capture on 31 December 2026, build 20261231013253 of `10edf24`, now with icons of websites and the first launch: the same names, and Google’s part for protected video came from `edgedl.me.gvt1.com` instead of `dl.google.com` (`widevinecdm.json`). The last new name was asked for 30 seconds after the start.
+
 **For the owner:** Widevine reaches Google before anyone plays a protected video. It can wait until a website asks, which also puts off the licensing question in R-10.
 
 ## Outside services
