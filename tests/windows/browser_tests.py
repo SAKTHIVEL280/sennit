@@ -3,6 +3,7 @@
 
   python3 tests/windows/browser_tests.py                 every test
   python3 tests/windows/browser_tests.py spaces align    some tests
+  python3 tests/windows/browser_tests.py --pictures rest  and their pictures, in ~/Windows/sennit/tests/pictures
 
 The VM must be open and runner.ps1 running in it. The tests are the same files as on Linux. Here they meet the real build:
 its window buttons, fonts, menus and compiled code. The screen of the VM limits the size of a window, so a test for a wider
@@ -86,17 +87,18 @@ LINUX_ONLY = {'import', 'library-kill', 'profiles'}
 def main():
     here = ROOT / 'tests/browser'
     every = sorted(f.stem for f in here.glob('*.js') if f.name != 'kit.js' and not f.name.endswith(('.after.js', '.other.js')))
-    names = sys.argv[1:] or [name for name in every if name not in LINUX_ONLY]
+    pictures = '--pictures' in sys.argv
+    names = [name for name in sys.argv[1:] if name != '--pictures'] or [name for name in every if name not in LINUX_ONLY]
     if unknown := set(names) - set(every):
         sys.exit(f'No such test: {", ".join(sorted(unknown))}')
     folder = SHARED / 'tests'
-    folder.mkdir(exist_ok=True)
+    (folder / 'pictures').mkdir(parents=True, exist_ok=True)
     for name in names:
         for kind in ('', '.after'):
             # An older copy of a step that is gone would still run, so each is written, and an empty one is not.
             step = here / f'{name}{kind}.js'
             if step.exists():
-                (folder / step.name).write_text(run.wrapped(step.read_text(encoding='utf8'), None), encoding='utf8')
+                (folder / step.name).write_text(run.wrapped(step.read_text(encoding='utf8'), r'\\host.lan\Data\sennit\tests\pictures' if pictures else None), encoding='utf8')
     (folder / 'names.txt').write_text('\n'.join(names), encoding='utf8')
     (folder / 'user.js').write_text(run.lines(SETTINGS), encoding='utf8')
     job = folder / 'job-browser-tests.ps1'

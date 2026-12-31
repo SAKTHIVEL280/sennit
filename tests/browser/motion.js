@@ -4,7 +4,7 @@ const times = ["fast", "base", "moderate", "slow"].map(name => parseFloat(token(
 let act = "", watching = true; const wrong = new Set(), main = new Set(), ran = {};
 const watch = () => {
   for (const one of document.getAnimations()) {
-    const { effect } = one, { target } = effect ?? {}; if (!target || one.playState != "running" || target.closest(".tab-throbber")) continue; // The sign of a page that loads is progress.
+    const { effect } = one, { target } = effect ?? {}; if (!target || one.playState != "running" || target.closest(".tab-throbber") || target.matches("panel:not([panelopen], [animating])")) continue; // Nobody sees a closed panel. The sign of a page that loads is progress.
     const { duration, easing } = effect.getComputedTiming(), frames = effect.getKeyframes(), curve = [easing, frames[0].easing].map(e => e.replace(/\s/g, "")).find(e => e != "linear") ?? "linear", name = `${act}: ${target.id || target.localName + "." + target.className + " in " + target.parentElement?.id}`;
     for (const { property, runningOnCompositor } of effect.getProperties()) { (ran[act] ??= new Set()).add(property); if (!allowed.includes(property)) wrong.add(`${name} ${property}`); if (/transform|opacity/.test(property) && !runningOnCompositor && one.currentTime > 60) main.add(`${name} ${property}`); }
     if (!times.includes(duration)) wrong.add(`${name} ${duration} ms`); if (!curves.includes(curve)) wrong.add(`${name} ${curve}`);

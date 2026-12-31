@@ -5,7 +5,7 @@ const watch = () => {
   for (const one of document.getAnimations()) {
     const { effect } = one, { target } = effect ?? {}; if (!target || one.playState != "running") continue;
     const parts = new Set(effect.getProperties().map(({ property }) => property)), name = `${act}: ${target.id || target.localName}${effect.pseudoElement ?? ""}`;
-    for (const part of parts) { seen[mode].add(part); if (mode == "less" && !["opacity", "background-color", "color"].includes(part)) moved.add(`${name} ${part}`); }
+    for (const part of parts) { seen[mode].add(part); if (mode == "less" && !["opacity", "visibility", "background-color", "color"].includes(part)) moved.add(`${name} ${part}`); }
     if (mode == "less" && effect.getComputedTiming().duration > 100) long.add(`${name} ${effect.getComputedTiming().duration}`);
   }
   if (watching) requestAnimationFrame(watch);

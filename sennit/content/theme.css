@@ -1769,6 +1769,10 @@ tab-split-view-wrapper[hidden] {
   .titlebar-buttonbox-container {
     visibility: hidden;
     transition: visibility var(--sennit-duration-base); /* It changes at the end, when the bar has left. */
+
+    @media (prefers-reduced-motion: reduce) {
+      transition-duration: var(--sennit-duration-fast);
+    }
   }
 }
 

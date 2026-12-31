@@ -19,7 +19,7 @@ await press(note(), "Not now"); const gone = (await L.change(first, { mark: "wor
 await until("words that are gone are named", () => state() == "The page has changed. The marked words are gone."); is("and what they were stays readable", note().querySelector(".quote").textContent, "words that are not on this page"); await picture("note-gone"); await press(note(), "Not now");
 
 // The width
-window.resizeTo(1000, 800); await wait(600); trials.linkedBrowser.finder.removeSelection(); const small = Math.round(r(trials.linkedBrowser).width); await click(document.getElementById("sennit-pick-up")); await wait(400);
+await layout({ edge: "left", address: "bar" }, 1000, 800); trials.linkedBrowser.finder.removeSelection(); const small = Math.round(r(trials.linkedBrowser).width); await click(document.getElementById("sennit-pick-up")); await wait(400);
 is("without marked words only the width is offered", labels(), [`The width of this page, ${small} pixels`]); await click(box(0)); await picture("note-form-width"); await write("The order button must be visible without scrolling"); const second = (await L.list("step")).find(s => s.width); is("it is kept", [second?.width, second?.mark], [small, ""]);
 await layout({ edge: "left", address: "bar" }, 1600, 800); gSennit.note.start(second, [{ url: url("Field trials"), title: "Field trials" }], [trials]); await wait(500);
 const page = () => Math.round(r(trials.linkedBrowser).width), room = () => r(document.getElementById("tabbrowser-tabpanels")), sides = () => [...note().querySelectorAll(".widths button")].map(b => `${b.textContent} ${b.getAttribute("aria-pressed")}`);

@@ -5,7 +5,7 @@ const { panel } = FullPageTranslationsPanel.elements, button = by("translations-
 const point = (x, y) => window.synthesizeMouseEvent("mousemove", x, y, { inputSource: MouseEvent.MOZ_SOURCE_MOUSE }, { isDOMEventSynthesized: false });
 const show = () => PanelMultiView.openPopup(panel, button, { position: "bottomright topright" }); // as Firefox opens it (fullPageTranslationsPanel.js)
 for (const how of [{ edge: "left", address: "column" }, { edge: "right", address: "column" }, { edge: "left", address: "column", compact: true }, { edge: "left" }]) {
-  const name = Object.values(how).join(" "); await layout(how, 1280, 800); const tab = await open("Kompost"); gBrowser.selectedTab = tab; tab.linkedBrowser.focus(); button.hidden = false; point(640, 600); await wait(700);
+  const name = Object.values(how).join(" "); await layout(how, 1280, 800); const tab = await open("Kompost"); gBrowser.selectedTab = tab; tab.linkedBrowser.focus(); point(640, 600); await wait(700); button.hidden = false; // Only now: after a start Firefox looks at the language late and hides it.
   if (how.address) is(`${name}: at rest only the site`, button.checkVisibility(), false);
   await show(); await wait(700); // The offer Firefox makes by itself on the first page in another language
   is(`${name}: the offer is seen`, [panel.state, button.checkVisibility()], ["open", true]);

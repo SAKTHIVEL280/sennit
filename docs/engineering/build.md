@@ -52,7 +52,7 @@ Measured on the Linux PC on 24 December 2026: 44 minutes for the first build wit
 
 ## Using it by hand in Windows
 
-`python3 tests/windows/browser_tests.py` runs the browser tests of `tests/browser` in the Sennit that is installed in the VM, all of them or those named. They meet the real window buttons, fonts and compiled code there. The pages come from a small server inside the VM. A test for a window wider than the screen of the VM cannot pass there, and a second profile is tested on Linux only.
+`python3 tests/windows/browser_tests.py` runs the browser tests of `tests/browser` in the Sennit that is installed in the VM, all of them or those named. They meet the real window buttons, fonts and compiled code there. The pages come from a small server inside the VM. With `--pictures` it keeps their pictures in `~/Windows/sennit/tests/pictures`. A test for a window wider than the screen of the VM cannot pass there, and three tests that need something of Linux are left out. `tests/windows/clock-changes.ps1` goes through the two nights when the clocks change. It turns off the time service of Windows meanwhile, which would correct the clock after a minute and a half.
 
 `python3 tests/windows/hand.py install` installs the newest build in the VM and opens it with a new profile. After that, `hand.py picture.png c:900,63 "t:example.org" "k:{ENTER}" w:4` clicks and types with the real mouse and keyboard of Windows and saves a picture of the screen. `hand.py restart` closes and opens it again. The start of the file lists every step.
 

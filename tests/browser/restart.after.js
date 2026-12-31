@@ -31,7 +31,8 @@ is("closing its last tab keeps the window open", [secret.closed, secret.gBrowser
 secret.close();
 is("Firefox's sidebar button stays away", !!document.getElementById("sidebar-button")?.isConnected, false);
 
-// An Essential that nobody opened since the restart.
+// An Essential that nobody opened since the restart. Firefox opens no menu in a window behind another one.
+window.focus(); await until("this window is in front", () => Services.focus.activeWindow == window);
 const mail = gBrowser.tabs.find(t => t.label == "Mail"), menu = document.getElementById("tabContextMenu"); is("it has no page yet", mail.hasAttribute("pending"), true);
 let press; mail.addEventListener("contextmenu", e => { press = e; e.preventDefault(); e.stopPropagation(); }, { once: true, capture: true }); mail.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
 menu.openPopup(mail, { position: "after_start", isContextMenu: true, triggerEvent: press }); await until("the menu opens", () => menu.state == "open"); is("the menu is for it", TabContextMenu.contextTab == mail, true);
