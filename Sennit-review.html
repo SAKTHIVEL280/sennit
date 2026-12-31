@@ -337,6 +337,7 @@ python3 checks/review.py
 <li>An update that was changed or signed by a stranger is refused, a good one is installed, and the older version goes back over it without a loss (DLY-10). Removing leaves nothing of Sennit but the person’s own data (DLY-09).</li>
 <li>A finger and a pen pull hidden tabs in from the edge of a window (LAY-09). At the left edge of the whole screen Windows takes a finger for its Widgets from about the first 20 pixels, so a maximized Sennit listens for 40. A pen works from the first.</li>
 <li>NVDA said a name at every stop of the tabs, the address, Home, the side panel and Settings. Nobody has listened to Narrator, so DLY-07 stays In progress.</li>
+<li>Microsoft’s Japanese input wrote a word in the address, in the bar and in the middle, and in a note: Space chose, Enter took the word and went nowhere, the first Escape belonged to the word (LAY-12). In the first try after Windows had installed that input, one letter was lost in the bar. It was right in all 20 tries after that, so the cause is unproven.</li>
 <li>Snap worked: halves, quarters and the choice under Win+Z. This test PC cannot change its display scale, so LAY-08 stays In progress.</li>
 </ul>
 <p>ENG-02 is In test with a question for the owner: texts that say something true about Mozilla, such as whose list of certificate issuers is used, are still there. ENG-08 waits for the owner’s eye.</p>
@@ -625,7 +626,7 @@ python3 checks/review.py
 <td>LAY-12</td>
 <td><a href="#layouts">Floating address bar</a></td>
 <td>It opens by click, Ctrl+L and typing without losing a letter, also with an input method such as Japanese. The tabs darken behind it, every row works by keyboard, and no key meant for it can answer a permission prompt.</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>LAY-03</td>
@@ -2123,7 +2124,7 @@ python3 checks/review.py
 </table></div>
 <p>The modest setup is a stand-in. Its processor is still faster than a budget laptop’s, so a borrowed 8 GB PC must pass before the beta, plugged in and on battery, tested by the owner. A virtual machine never counts.</p>
 <p>Run the frame-rate check on both setups. Repeat it with 1, 20 and 100 tabs, while a video plays and on the first run after launch.</p>
-<p><strong>Status, 31 December 2026.</strong> Built: hover and press colors, both rows of setup, Home, the message, Customize, Edit Home and its cards, Peek, the floating address bar, and hidden tabs and top bar. No frame rate has been measured on Windows. The curves and durations are engineering proposals that meet the requirement on paper. The frame check (DSN-05) uses Firefox’s own record of the frames that reached the screen. It runs in Firefox for Linux without a screen, where its frame rates say nothing about Windows. How to run it on the reference setups is still open. <code>python3 tests/browser/run.py --pictures &lt;folder&gt; frames</code> writes the numbers to <code>frames.txt</code>.</p>
+<p><strong>Status, 31 December 2026.</strong> Built: hover and press colors, both rows of setup, Home, the message, Customize, Edit Home and its cards, Peek, the floating address bar, and hidden tabs and top bar. No frame rate has been measured on Windows. The curves and durations are engineering proposals that meet the requirement on paper. The frame check (DSN-05) uses Firefox’s own record of the frames that reached the screen. It runs in Firefox for Linux without a screen, where its frame rates say nothing about Windows. On a real PC one file measures it: <code>python3 tests/smooth/make.py</code> writes <code>dist/Sennit-smoothness.cmd</code>. Install Sennit, plug the PC in, double-click the file and leave the PC alone for about ten minutes, then again on battery. It plays 19 kinds of movement ten times each, with 1, 20 and 100 tabs, in an empty profile, and writes the result to the desktop. In the test PC, whose screen shows only 32 pictures a second, 11 of 1769 frames missed that rhythm. That proves the file, not the frame rate. <code>python3 tests/browser/run.py --pictures &lt;folder&gt; frames</code> writes the numbers to <code>frames.txt</code>.</p>
 <p>Tabs, Spaces and the side of the tabs follow the catalog since 26 December 2026. Sennit turns Firefox’s own scripted motion off with <code>gReduceMotionOverride</code> and moves the tabs itself. Only while a tab is dragged does Firefox move the others, over 200 ms, and that has not been checked against the catalog.</p>
 </article><article id="audit"><small>Chapter 4</small><h1>What broke when we challenged Sennit</h1>
 <p><a href="#README">Review index</a> · Review of the design and offline demos</p>

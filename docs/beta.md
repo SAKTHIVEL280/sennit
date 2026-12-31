@@ -38,6 +38,7 @@ In the evening of 31 December these ran in the installed Windows build too, and 
 - An update that was changed or signed by a stranger is refused, a good one is installed, and the older version goes back over it without a loss (DLY-10). Removing leaves nothing of Sennit but the person’s own data (DLY-09).
 - A finger and a pen pull hidden tabs in from the edge of a window (LAY-09). At the left edge of the whole screen Windows takes a finger for its Widgets from about the first 20 pixels, so a maximized Sennit listens for 40. A pen works from the first.
 - NVDA said a name at every stop of the tabs, the address, Home, the side panel and Settings. Nobody has listened to Narrator, so DLY-07 stays In progress.
+- Microsoft’s Japanese input wrote a word in the address, in the bar and in the middle, and in a note: Space chose, Enter took the word and went nowhere, the first Escape belonged to the word (LAY-12). In the first try after Windows had installed that input, one letter was lost in the bar. It was right in all 20 tries after that, so the cause is unproven.
 - Snap worked: halves, quarters and the choice under Win+Z. This test PC cannot change its display scale, so LAY-08 stays In progress.
 
 ENG-02 is In test with a question for the owner: texts that say something true about Mozilla, such as whose list of certificate issuers is used, are still there. ENG-08 waits for the owner’s eye.
@@ -118,7 +119,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | LAY-09 | [Hidden tabs and top bar that come back on hover](layouts.md) | Every choice works by pointer, keyboard and touch, and no prompt, warning or recording sign is ever hidden | In test |
 | LAY-10 | [Address and buttons in the tab column](layouts.md) | Every command, prompt and warning of the top bar works from the column, the end of a long site name stays visible, and the window buttons are always reachable | In test |
 | LAY-11 | [Shelf of bookmarks](layouts.md) | One click or Ctrl+Shift+B opens it in every layout, it works by keyboard alone, and a dropped tab is saved | In test |
-| LAY-12 | [Floating address bar](layouts.md) | It opens by click, Ctrl+L and typing without losing a letter, also with an input method such as Japanese. The tabs darken behind it, every row works by keyboard, and no key meant for it can answer a permission prompt. | In progress |
+| LAY-12 | [Floating address bar](layouts.md) | It opens by click, Ctrl+L and typing without losing a letter, also with an input method such as Japanese. The tabs darken behind it, every row works by keyboard, and no key meant for it can answer a permission prompt. | In test |
 | LAY-03 | Comfortable, dense and touch spacing | Works independently of compact mode | In test |
 | LAY-04 | Overflow and all-tabs search | 100 tabs stay reachable and the selected tab stays visible | In test |
 | LAY-05 | Equal commands in every layout | The parity list in the layout chapter passes in all five modes | In test |
