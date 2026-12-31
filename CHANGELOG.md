@@ -4,6 +4,12 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ## Unreleased
 
+### Added
+
+- A button beside the name of the Space hides the tabs, or whatever compact mode hides for you, and shows them again. It was in **View → Layout** and in the settings only. Tested in Firefox for Linux, not yet in Windows. (LAY-02)
+
+### Fixed
+
 Found by running every browser test in the installed Windows build:
 
 - The panels of Firefox, such as the main menu, the downloads and the site panel, open in Sennit's way: they grow from the click and only fade after a key. In Windows they slid down with a motion of their own. A question of a website is there at once.

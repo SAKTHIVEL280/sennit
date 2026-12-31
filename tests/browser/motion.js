@@ -15,7 +15,7 @@ requestAnimationFrame(watch);
 const mouse = el => { const r = el.getBoundingClientRect(); for (const type of ["mousemove", "mousedown", "mouseup"]) window.synthesizeMouseEvent(type, r.x + r.width / 2, r.y + r.height / 2, { button: 0, clickCount: 1, inputSource: MouseEvent.MOZ_SOURCE_MOUSE }, { isDOMEventSynthesized: false }); };
 const key = (name, more) => { const tip = Cc["@mozilla.org/text-input-processor;1"].createInstance(Ci.nsITextInputProcessor); tip.beginInputTransactionForTests(window); const control = new KeyboardEvent("", { key: "Control", code: "ControlLeft", keyCode: 17 }), e = new KeyboardEvent("", { key: name, ...more }); tip.keydown(control); tip.keydown(e); tip.keyup(e); tip.keyup(control); };
 const step = async (name, run) => { act = name; await run(); await wait(500); }, moves = name => ["transform", "opacity"].filter(part => ran[name]?.has(part));
-S.create({ name: "Thesis", icon: "school", color: "green" }); S.switchTo(Spaces.all[0]); await layout({ edge: "left" }, 1280, 800);
+S.create({ name: "Thesis", icon: "school", color: "leaf" }); S.switchTo(Spaces.all[0]); await layout({ edge: "left" }, 1280, 800);
 const names = ["One", "Two", "Three", "Four"], tabs = []; for (const name of names) tabs.push(await open(name));
 for (const edge of ["left", "top"]) {
   await step(`${edge}: the tabs change their side`, () => layout({ edge }, 1280, 800)); gBrowser.selectedTab = tabs[1]; await wait(400);

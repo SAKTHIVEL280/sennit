@@ -14,7 +14,7 @@ requestAnimationFrame(watch);
 const mouse = (el, ...types) => { const r = el.getBoundingClientRect(); for (const type of types.length ? types : ["mousemove", "mousedown", "mouseup"]) window.synthesizeMouseEvent(type, r.x + r.width / 2, r.y + r.height / 2, { button: 0, clickCount: 1, inputSource: MouseEvent.MOZ_SOURCE_MOUSE }, { isDOMEventSynthesized: false }); };
 const shown = e => { const r = e?.getBoundingClientRect(); return !!r && r.width > 0 && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }); };
 const $ = id => document.getElementById(id), home = () => shown(document.querySelector("#sennit-home .cards"));
-S.create({ name: "Thesis", icon: "school", color: "green" }); S.switchTo(Spaces.all[0]); const paper = await open("Sample sizes");
+S.create({ name: "Thesis", icon: "school", color: "leaf" }); S.switchTo(Spaces.all[0]); const paper = await open("Sample sizes");
 const ends = {};
 const all = async () => {
   const end = (ends[mode] = []); const step = async (name, run, look) => { act = name; await run(); await wait(450); end.push(`${name}: ${look()}`); };

@@ -113,7 +113,7 @@
 }
 
 /* Buttons of the strip share one look. */
-:where(#sennit-space-name), /* Its ID would beat every rule for a pressed button below. */
+:where(#sennit-space-name, #sennit-compact), /* Its ID would beat every rule for a pressed button below. */
 .sennit-space-button,
 .sennit-space,
 .sennit-more,
@@ -216,11 +216,49 @@
   align-items: center;
   height: calc(var(--sennit-tab-height) - 6px);
   contain: inline-size; /* A long name ends in dots and never makes the column wider. */
-  margin-inline-end: var(--sennit-space-2);
+  margin-inline-end: calc(var(--sennit-space-6) + var(--sennit-control-height) / 2); /* The button that hides the tabs stands there. */
   padding-inline: var(--sennit-space-4) var(--sennit-space-2);
   font-weight: var(--sennit-weight-strong);
 
   #tabbrowser-tabs:is([orient="horizontal"], :not([expanded])) > & {
+    display: none;
+  }
+}
+
+/* It stands at the end of the name's row, above the search and the close buttons. */
+#sennit-compact {
+  --row: calc(var(--sennit-tab-height) - 6px);
+  flex: none;
+  align-self: end;
+  width: var(--sennit-control-height);
+  height: var(--sennit-control-height);
+  margin-block: calc((var(--row) + var(--sennit-control-height)) / -2) calc((var(--row) - var(--sennit-control-height)) / 2);
+  margin-inline-end: calc(var(--sennit-space-6) - var(--sennit-control-height) / 2);
+  background: url("chrome://browser/skin/sidebar-expanded.svg") center / 16px no-repeat;
+  -moz-context-properties: fill;
+  fill: currentColor;
+
+  :root[sennit-edge="right"] & {
+    background-image: url("chrome://browser/skin/sidebar-expanded-right.svg");
+  }
+
+  &[sennit-on] {
+    background-image: url("chrome://browser/skin/sidebar-collapsed.svg");
+
+    :root[sennit-edge="right"] & {
+      background-image: url("chrome://browser/skin/sidebar-collapsed-right.svg");
+    }
+  }
+
+  /* In the rail there is no name beside it. */
+  :root[sennit-rail] & {
+    align-self: start; /* The list is wider than the rail, so its middle is not the middle of the icons. */
+    margin: 0 0 var(--sennit-space-1) calc(var(--sennit-space-2) + (var(--sennit-tab-height) - var(--sennit-control-height)) / 2);
+  }
+
+  &[hidden],
+  :root[sennit-focus]:not([sennit-focus=""]) &,
+  #tabbrowser-tabs[orient="horizontal"] > & {
     display: none;
   }
 }

@@ -302,7 +302,9 @@
         this.openList(e.currentTarget);
       };
       this.name = h("button", { id: "sennit-space-name", "aria-haspopup": "menu", onclick: e => this.openMenu(this.now, e.currentTarget) });
-      byId("tabbrowser-arrowscrollbox").before(this.name);
+      this.toggle = h("button", { id: "sennit-compact", onclick: () => gSennit.Layout.set({ compact: !gSennit.Layout.get().compact }) });
+      byId("tabbrowser-arrowscrollbox").before(this.name, this.toggle);
+      this.drawToggle();
       this.button = h("button", { class: "sennit-space-button", "aria-haspopup": "menu", onclick: list, oncontextmenu: list });
       tabs.prepend(this.button, ...gSennit.bookmarks.ribbon());
       this.dock = h("div", { class: "sennit-dock", role: "group", "aria-label": "Spaces", onkeydown: e => this.arrows(e), onwheel: e => this.wheel(e) });
@@ -369,6 +371,18 @@
       } else {
         tab.removeAttribute("aria-description");
       }
+    },
+
+    /** The button beside the name turns compact mode on and off, and says what that hides here. */
+    drawToggle() {
+      const { Layout } = gSennit;
+      const layout = Layout.get();
+      const { hideTabs, hideBar, narrow } = Layout.resolve({ ...layout, compact: true }, window.innerWidth);
+      const what = [hideTabs && "the tabs", hideBar && "the top bar"].filter(Boolean).join(" and ") || "the tab titles";
+      this.toggle.toggleAttribute("sennit-on", layout.compact);
+      this.toggle.title = layout.compact ? `Always show ${what}` : `Hide ${what}`;
+      this.toggle.setAttribute("aria-label", this.toggle.title);
+      this.toggle.hidden = narrow; // A small window has its rail in any case.
     },
 
     drawName() {

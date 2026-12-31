@@ -3,7 +3,7 @@ await until("Spaces are ready", () => S.row); await layout({ edge: "left" }, 140
 const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs"), store = gSennit.library.store;
 for (const title of ["Call the lab", "Sort photos", "Mail Ines about the plots"]) await store.add("task", { title });
 await store.add("note", { text: "Paint: two liters\nBrushes\nTape" }); await store.add("habit", { title: "Stretch" }).catch(() => null);
-S.create({ name: "Thesis", icon: "school", color: "green" }); S.switchTo(Spaces.all[0]); await wait(300);
+S.create({ name: "Thesis", icon: "school", color: "leaf" }); S.switchTo(Spaces.all[0]); await wait(300);
 // The clock says its longest words, whatever the time is.
 const spoken = HomeRules.spoken; HomeRules.spoken = () => "Twenty-five past eleven"; is("it cannot say anything longer", Math.max(...Array.from({ length: 1440 }, (_, m) => spoken(Math.floor(m / 60), m % 60).length)), HomeRules.spoken().length);
 const bad = [], beside = []; const { Bookmarks: B } = ChromeUtils.importESModule("resource:///modules/sennit/Bookmarks.sys.mjs");

@@ -114,6 +114,9 @@ var gSennit = {
   /** Puts the layout on the window. A change of place fades, everything else is immediate. */
   apply(changed = false) {
     const saved = this.Layout.get();
+    if (this.spaces?.toggle) {
+      this.spaces.drawToggle();
+    }
     const now = this.focus.lay(this.Layout.resolve(saved, window.innerWidth));
     const key = JSON.stringify(now);
     if (key == this.applied) {

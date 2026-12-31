@@ -121,6 +121,7 @@ With everything in one column, compact mode hides the column. Only when the wind
 - **Touch.** Swipe in from that edge. Unproven until it is tried on a touch screen.
 - A bar stays open while its menu is open, while someone types in it and while a tab is dragged.
 - Turning compact mode on says which edge to use and offers Undo.
+- With tabs on the left or right a button at the end of the row with the Space’s name turns compact mode on and off. The owner asked for it on 27 December 2026. Its name says what it does here, such as “Hide the tabs” or “Always show the tabs and the top bar”. In the icon rail it stands above the tabs. A window narrower than 720 pixels always has the rail, so the button is not there. With tabs on top or at the bottom, **View → Layout** and Sennit Settings have the switch.
 
 **What hiding may never do.** See the [decision record](adr/0005-compact-mode-may-hide-the-address.md).
 
