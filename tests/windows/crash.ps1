@@ -12,6 +12,8 @@ wevtutil set-log $log /enabled:true /quiet:true; wevtutil clear-log $log; ipconf
 $before = (Get-Reports).Count
 
 Start-Browser $exe $profile | Out-Null
+# A word in a note, a task and a tab. No report may name it, see docs/engineering/leaks.md.
+Invoke-Script 'const word = ["zebra", "quartz"].join(""), { store } = gSennit.library; await store.add("note", { text: `${word} note` }); await store.add("task", { title: `${word} task` }); gBrowser.addTrustedTab(`data:text/html,<title>${word}</title>`); return "";' -Chrome | Out-Null
 Invoke-Script 'gBrowser.selectedTab = gBrowser.addTrustedTab("about:crashcontent"); await new Promise(r => setTimeout(r, 12000)); return "";' -Chrome | Out-Null
 Save-Screen 'crash-page'
 Check 'the crash of a page is recorded' (Get-Reports).Count ($before + 1)
@@ -44,6 +46,9 @@ Save-Screen 'crash-again'
 Check 'Sennit is open again' ([bool](Get-Process sennit -ErrorAction SilentlyContinue | Where-Object MainWindowTitle)) 'True'
 Check 'the window is gone' ([bool](Get-Process -Id $program.Id -ErrorAction SilentlyContinue)) 'False'
 Check 'the report stays' (Get-Reports).Count ($before + 2)
+$new = @(Get-Reports | Sort-Object LastWriteTime | Select-Object -Last 2)
+Check 'no report names a word of a note, a task or a tab' (@($new | Where-Object { [IO.File]::ReadAllText([IO.Path]::ChangeExtension($_.FullName, 'extra')) -match 'zebraquartz' }).Count) 0
+"--- pictures of the memory with the word in them: $(@($new | Where-Object { $bytes = [IO.File]::ReadAllBytes($_.FullName); [Text.Encoding]::GetEncoding(28591).GetString($bytes) -match 'zebraquartz|z\0e\0b\0r\0a\0q\0u' }).Count) of $($new.Count)"
 
 # What the crash program and Sennit asked for.
 $names = @(Get-WinEvent -FilterHashtable @{ LogName = $log; Id = 3006 } -ErrorAction SilentlyContinue | Where-Object { [int]$_.ProcessId -in $ids } | ForEach-Object { $_.Properties[0].Value } | Sort-Object -Unique)

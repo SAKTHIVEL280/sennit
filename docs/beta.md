@@ -17,7 +17,7 @@ This page is the only place that records feature status. Other chapters explain 
 
 Status values are **Not started**, **In progress**, **In test**, **Accepted** and **Blocked**. Only the owner’s test moves a feature to Accepted.
 
-**In test, 25 December 2026.** These features were used with real clicks and typing in Windows. Tests in Firefox for Linux check the main part of their “Accepted when” line, not every case of it. A Space does not keep a layout of its own, by owner decision of 26 December 2026, so SPC-01 is among them since that day. The words and outlines that show during a drag are newer than the last look in Windows (SPC-05). Others stay In progress while a part of their line has not been seen in Windows: touch (LAY-09), an input method such as Japanese (LAY-12) and frame rates (SPC-11), among others.
+**In test, 25 December 2026.** These features were used with real clicks and typing in Windows. Tests in Firefox for Linux check the main part of their “Accepted when” line, not every case of it. A Space does not keep a layout of its own, by owner decision of 26 December 2026, so SPC-01 is among them since that day. The words and outlines that show during a drag are newer than the last look in Windows (SPC-05). Others stayed In progress while a part of their line had not been seen in Windows: touch (LAY-09), an input method such as Japanese (LAY-12) and frame rates (SPC-11), among others.
 
 **In test, 26 December 2026.** Separate profiles, Focus, reminders, your day, missed reminders, picking up a step and the search for a missing control were used with real clicks and typing in Windows too (SPC-07, FOC-01 to FOC-03, TIM-02, TIM-04, TIM-05, PUH-01, PUH-02, CUS-02). Focus was seen in Windows without a real call (FOC-02), and three missed reminders stood in one list there, seven only in a test (TIM-05). Still In progress: real sleep (TIM-01).
 
@@ -30,6 +30,17 @@ In the evening of 26 December 2026 the window buttons in the corner were used in
 Late that evening the curved line took the place of the dots. In Windows, with build 20261226174133 of commit `365f85b`, it was seen with soft, round and square corners, it left for the window buttons and came back, a link right beside it got its click, and a click thrown into the corner closed the window. `window-buttons.ps1` passed again with 20 checks, and all 130 browser tests passed in Firefox for Linux. How smoothly the line moves was measured in Linux only (LAY-10).
 
 **31 December 2026.** The browser tests that ran only in Firefox for Linux until then now also run in the installed Windows build (`tests/windows/browser_tests.py`). They showed that menus, panels, the menu bar and the address looked a little different there, and those differences are gone. The two nights when the clocks change were gone through in Windows with `tests/windows/clock-changes.ps1`: a daily reminder for 2:30 gave one alert at 3:00 in March, one at the first 2:30 in October, none at the second one, and one on the day after. Sennit’s own list says that 2:30 came twice (TIM-03).
+
+In the evening of 31 December these ran in the installed Windows build too, and moved to In test:
+
+- The first launch with the keyboard alone, the controls in every state, contrast buttons, less movement, a slow animation that the frame check catches, search engines, reader, PDF and zoom, a translated page, picking up several tabs and pages whose container was deleted (CUS-07, DSN-01, DSN-02, DSN-04, DSN-05, DLY-05, PUH-04, HOM-07).
+- The capture of the first launch is in [M0 results](engineering/m0-results.md) (DLY-06). Alerts passed there on 25 December (ENG-06).
+- An update that was changed or signed by a stranger is refused, a good one is installed, and the older version goes back over it without a loss (DLY-10). Removing leaves nothing of Sennit but the person’s own data (DLY-09).
+- A finger and a pen pull hidden tabs in from the edge of a window (LAY-09). At the left edge of the whole screen Windows takes the finger for its Widgets, and a maximized Sennit never hears of it. A pen works there.
+- NVDA said a name at every stop of the tabs, the address, Home, the side panel and Settings. Nobody has listened to Narrator, so DLY-07 stays In progress.
+- Snap worked: halves, quarters and the choice under Win+Z. This test PC cannot change its display scale, so LAY-08 stays In progress.
+
+ENG-02 is In test with a question for the owner: texts that say something true about Mozilla, such as whose list of certificate issuers is used, are still there. ENG-08 waits for the owner’s eye.
 
 **Checks that reach into a later milestone.** Accept the feature on what exists, then run the remaining part when its other half arrives.
 
@@ -80,23 +91,23 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
 | ENG-01 | Repeatable Windows build from pinned Firefox ESR source | A clean environment, holding nothing from earlier builds, produces a working build from the written steps | In test |
-| ENG-02 | Sennit name, icon and separate profile folder | No Mozilla trademark remains and an installed Firefox is untouched | In progress |
+| ENG-02 | Sennit name, icon and separate profile folder | No Mozilla trademark remains and an installed Firefox is untouched | In test |
 | ENG-03 | Patch and upgrade process | A real Firefox ESR point release is merged and rebuilt | Not started |
 | ENG-04 | Full uBlock Origin compatibility | Every operation in the [extension test](privacy.md) passes | In test |
 | ENG-05 | Container isolation | Two test accounts stay signed in separately on one site after restart | In test |
-| ENG-06 | Windows notification trial | An alert is scheduled, shown and canceled from the build | In progress |
-| ENG-07 | Automatic checks and scripted builds | GitHub checks every change and one local command produces a Windows build | In progress |
-| ENG-08 | [Sennit logo](../design/logo.html) and app icon | The owner accepts the design and the Windows icon is clear at 16 pixels | In progress |
+| ENG-06 | Windows notification trial | An alert is scheduled, shown and canceled from the build | In test |
+| ENG-07 | Automatic checks and scripted builds | GitHub checks every change and one local command produces a Windows build | In test |
+| ENG-08 | [Sennit logo](../design/logo.html) and app icon | The owner accepts the design and the Windows icon is clear at 16 pixels | In test |
 
 ### M1 Design and motion
 
 | ID | Feature | Accepted when | Status |
 | --- | --- | --- | --- |
-| DSN-01 | Design tokens for light, dark and Windows contrast themes | All interface colors, sizes and type come from tokens | In progress |
-| DSN-02 | Shared controls | Buttons, fields, menus, tabs, cards, panels and dialogs show every required state | In progress |
+| DSN-01 | Design tokens for light, dark and Windows contrast themes | All interface colors, sizes and type come from tokens | In test |
+| DSN-02 | Shared controls | Buttons, fields, menus, tabs, cards, panels and dialogs show every required state | In test |
 | DSN-03 | [60 FPS motion with smooth curves](motion.md) | Every animation built so far passes on both reference setups. Repeated at each later milestone. | In progress |
-| DSN-04 | Reduced motion | Movement disappears and every action still completes | In progress |
-| DSN-05 | Frame-rate test harness | It catches a deliberately slow animation | In progress |
+| DSN-04 | Reduced motion | Movement disappears and every action still completes | In test |
+| DSN-05 | Frame-rate test harness | It catches a deliberately slow animation | In test |
 
 ### M2 Layouts
 
@@ -104,7 +115,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | --- | --- | --- | --- |
 | LAY-01 | [Tabs on top, bottom, left or right](layouts.md) | Changing edge never reloads a page | In test |
 | LAY-02 | Compact mode with any edge | Every hidden command has a visible route | In test |
-| LAY-09 | [Hidden tabs and top bar that come back on hover](layouts.md) | Every choice works by pointer, keyboard and touch, and no prompt, warning or recording sign is ever hidden | In progress |
+| LAY-09 | [Hidden tabs and top bar that come back on hover](layouts.md) | Every choice works by pointer, keyboard and touch, and no prompt, warning or recording sign is ever hidden | In test |
 | LAY-10 | [Address and buttons in the tab column](layouts.md) | Every command, prompt and warning of the top bar works from the column, the end of a long site name stays visible, and the window buttons are always reachable | In test |
 | LAY-11 | [Shelf of bookmarks](layouts.md) | One click or Ctrl+Shift+B opens it in every layout, it works by keyboard alone, and a dropped tab is saved | In test |
 | LAY-12 | [Floating address bar](layouts.md) | It opens by click, Ctrl+L and typing without losing a letter, also with an input method such as Japanese. The tabs darken behind it, every row works by keyboard, and no key meant for it can answer a permission prompt. | In progress |
@@ -112,7 +123,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | LAY-04 | Overflow and all-tabs search | 100 tabs stay reachable and the selected tab stays visible | In test |
 | LAY-05 | Equal commands in every layout | The parity list in the layout chapter passes in all five modes | In test |
 | LAY-07 | Undo, reset and safe layout | A broken layout is recoverable with the keyboard alone | In test |
-| LAY-08 | Windows Snap, mixed display scaling, touch and pen | The Windows checks in field tests pass | Not started |
+| LAY-08 | Windows Snap, mixed display scaling, touch and pen | The Windows checks in field tests pass | In progress |
 
 ### M3 Spaces
 
@@ -143,7 +154,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | HOM-04 | Clock | Follows system time and 12 or 24-hour choice | In test |
 | HOM-05 | Notes | Two windows editing one note never lose text | In test |
 | HOM-06 | Tasks | Removing the card keeps the tasks | In test |
-| HOM-07 | Local library | Storage passes every drill in [resilience](resilience.md) | In progress |
+| HOM-07 | Local library | Storage passes every drill in [resilience](resilience.md) | In test |
 | HOM-08 | Data manager | Lists, exports and clears everything Sennit stores | In test |
 | HOM-09 | Quick tools | Calculator, pinned sites, saved tasks and reading list open on demand | In test |
 | HOM-10 | Shared Home or own Home, chosen when creating a Space | Changing the choice can be undone and never deletes notes or tasks | In test |
@@ -164,7 +175,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | PUH-01 | [Pick up here](identity.md) | The source and next step reappear together after restart | In test |
 | PUH-02 | Reopen a check, return to a question, compare two sources | Each action has its safe fallback | In test |
 | PUH-03 | Home card for the next step | Hiding the card keeps the bookmark | In test |
-| PUH-04 | [Pick up here for several tabs](design.md) | A failed save never closes a tab | In progress |
+| PUH-04 | [Pick up here for several tabs](design.md) | A failed save never closes a tab | In test |
 
 ### M6 Time
 
@@ -195,7 +206,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | CUS-04 | [Shortcuts, mouse actions and gestures](customization.md) | Conflicts are shown and each action can be reset | In test |
 | CUS-05 | [Side panels](customization.md) | Bookmarks, history, downloads, notes and reading list work on either side | In test |
 | CUS-06 | Saved, shared and imported layouts | Import previews changes and never runs code | In test |
-| CUS-07 | [First launch](product.md) in its own window, before the browser starts | All ten questions work by mouse and keyboard, Back keeps every answer, skipping keeps the answers already given, and setup never returns by itself | In progress |
+| CUS-07 | [First launch](product.md) in its own window, before the browser starts | All ten questions work by mouse and keyboard, Back keeps every answer, skipping keeps the answers already given, and setup never returns by itself | In test |
 | CUS-09 | [A theme for each Space](customization.md) | No color, blend, strength or pattern makes text fail its contrast at any point, and contrast themes win | In test |
 | CUS-10 | [Customize panel](customization.md) | Every change shows at once, works by keyboard and can be undone | In test |
 | CUS-08 | [Role and interest suggestions](personalization.md) from Settings | Nothing changes until the person accepts a suggestion | In test |
@@ -208,12 +219,12 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | DLY-02 | Passwords, passkeys and Windows Hello | Test accounts sign in and out in each container | In test |
 | DLY-03 | Extension compatibility report | The extensions named in the privacy chapter have recorded results | In test |
 | DLY-04 | Website compatibility, including a protected video attempt | The site matrix passes or its limits are published | In test |
-| DLY-05 | Search engines, reader, translation, PDF, zoom and downloads | Firefox’s versions work in every Sennit layout | In progress |
-| DLY-06 | [Privacy defaults and permissions](privacy.md) | A network capture of first launch shows only explained traffic | In progress |
+| DLY-05 | Search engines, reader, translation, PDF, zoom and downloads | Firefox’s versions work in every Sennit layout | In test |
+| DLY-06 | [Privacy defaults and permissions](privacy.md) | A network capture of first launch shows only explained traffic | In test |
 | DLY-07 | Accessibility | Main tasks pass with keyboard, Narrator and NVDA | In progress |
 | DLY-08 | Speed, memory and battery | Results against Edge are recorded on both reference setups and the [memory leak checks](engineering/leaks.md) pass | In progress |
-| DLY-09 | Installer and clean uninstall, signed if free signing is available | Default apps change only when the person asks. If unsigned, testers are told about the Windows warning in advance. | In progress |
-| DLY-10 | Verified updates and failed-update recovery | A tampered update is refused and a bad one can be recovered without losing data | In progress |
+| DLY-09 | Installer and clean uninstall, signed if free signing is available | Default apps change only when the person asks. If unsigned, testers are told about the Windows warning in advance. | In test |
+| DLY-10 | Verified updates and failed-update recovery | A tampered update is refused and a bad one can be recovered without losing data | In test |
 | DLY-11 | Crash reports that ask every time | Nothing is sent without consent and the contents are visible first | In test |
 
 ## Outside the first beta

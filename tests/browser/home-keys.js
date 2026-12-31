@@ -10,5 +10,9 @@ for (const how of [{ edge: "top", address: "bar" }, { edge: "left", address: "co
   const seen = new Set(); for (let i = 0; i < 40; i++) { await press("Tab", 9); seen.add(at()); } is(`${name}: Tab never stops at it`, seen.has(gBrowser.selectedBrowser), false);
   // A page has the keyboard as before, and coming back to Home gives it to Home or the address, never to nothing.
   gBrowser.selectedTab = page; await wait(400); gBrowser.selectedBrowser.focus(); await wait(100); is(`${name}: a page takes the keyboard`, inPage(), true); gBrowser.selectedTab = tab; await wait(500); is(`${name}: coming back, the keyboard is somewhere`, gURLBar.focused || home.contains(at()), true); gBrowser.selectedTab = page; await wait(400); is(`${name}: and back in the page`, inPage(), true);
+  // Peek over Home and away again: the blank page is passed as before.
+  gBrowser.selectedTab = tab; await wait(400); gSennit.peek.next = tab; gBrowser.addTrustedTab("http://127.0.0.1:8765/Cedar"); await until("Peek", () => gSennit.peek.shown); await wait(500); await gSennit.peek.close(); await until("Home again", () => !gSennit.peek.shown && !home.hidden); await wait(400); is(`${name}: after Peek`, [gBrowser.selectedTab == tab, gBrowser.selectedBrowser.getAttribute("tabindex"), gBrowser.tabpanels.getAttribute("aria-hidden")], [true, "-1", "true"]);
+  // An address typed on Home: the page has the keyboard when it is there.
+  gBrowser.selectedTab = tab; await wait(400); gURLBar.focus(); gURLBar.value = "http://127.0.0.1:8765/Birch"; await press("Enter", 13); await until("the page is there", () => gBrowser.contentTitle == "Birch" && home.hidden); await wait(400); is(`${name}: a page opened from Home has the keyboard`, inPage(), true); is(`${name}: and a screen reader finds it`, !!gBrowser.selectedBrowser.closest("[aria-hidden]"), false);
   gBrowser.removeTab(tab); gBrowser.removeTab(page); await wait(300);
 }

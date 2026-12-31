@@ -60,9 +60,9 @@
       BrowserCommands.home = event => event?.button != 2 && this.command(event);
       window.addEventListener("keydown", event => this.key(event), true);
       gBrowser.tabContainer.addEventListener("TabClose", event => this.closed(event));
-      // Firefox gives the keyboard to the page of the tab that came. Under Home that one cannot take it.
+      // Firefox gives the keyboard to the page of the tab that came. Here that is the one beneath Home.
       gBrowser.addEventListener("TabSwitchDone", () => {
-        if (!this.element.hidden && [null, document.body, document.documentElement].includes(document.activeElement)) {
+        if (!this.element.hidden && document.activeElement == gBrowser.selectedBrowser) {
           this.element.focus({ focusVisible: false });
         }
       });
@@ -281,7 +281,7 @@
         this.below = null;
       }
       this.element.hidden = surface == "tabs";
-      gBrowser.tabpanels.toggleAttribute("sennit-beneath", !this.element.hidden);
+      this.cover(this.element.hidden ? null : gBrowser.selectedBrowser);
       if (!this.private) {
         this.page.hidden = !surface.endsWith("-local");
         if (this.editing && (this.element.hidden || this.page.hidden || spaces.now.id != this.editing)) {
@@ -290,6 +290,17 @@
         this.drawCards();
       }
       this.drawButton();
+    },
+
+    /**
+     * Nobody sees the blank page beneath Home, so Tab and a screen reader pass it. `inert` does nothing in XUL. Hiding it
+     * would be too much: Firefox gives it the keyboard when an address is opened from Home, and the next page keeps that.
+     */
+    cover(page) {
+      this.beneath?.removeAttribute("tabindex");
+      this.beneath = page;
+      page?.setAttribute("tabindex", "-1");
+      page ? gBrowser.tabpanels.setAttribute("aria-hidden", "true") : gBrowser.tabpanels.removeAttribute("aria-hidden");
     },
 
     /**

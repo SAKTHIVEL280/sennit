@@ -45,7 +45,7 @@
   const INFO = "chrome://global/skin/icons/info.svg";
   CONFIG_PANES.about.iconSrc = INFO; // Instead of a drawing of the fox.
 
-  // shortcut: Sennit has no updater before M9, and Firefox would say that Windows takes care of it.
+  // Without an address for updates, Firefox would say that Windows takes care of them.
   const updates = item =>
     item.l10nId == "update-application-updates-managed-by-os"
       ? { ...item, l10nId: undefined, controlAttrs: { ...item.controlAttrs, message: "Sennit does not update itself yet. Each new version comes as an installer." } }

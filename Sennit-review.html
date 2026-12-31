@@ -323,13 +323,23 @@ python3 checks/review.py
 <li>Fix what the owner finds. After the owner accepts the milestone, merge <code>develop</code> into <code>main</code> and start the next one.</li>
 </ol>
 <p>Status values are <strong>Not started</strong>, <strong>In progress</strong>, <strong>In test</strong>, <strong>Accepted</strong> and <strong>Blocked</strong>. Only the owner’s test moves a feature to Accepted.</p>
-<p><strong>In test, 25 December 2026.</strong> These features were used with real clicks and typing in Windows. Tests in Firefox for Linux check the main part of their “Accepted when” line, not every case of it. A Space does not keep a layout of its own, by owner decision of 26 December 2026, so SPC-01 is among them since that day. The words and outlines that show during a drag are newer than the last look in Windows (SPC-05). Others stay In progress while a part of their line has not been seen in Windows: touch (LAY-09), an input method such as Japanese (LAY-12) and frame rates (SPC-11), among others.</p>
+<p><strong>In test, 25 December 2026.</strong> These features were used with real clicks and typing in Windows. Tests in Firefox for Linux check the main part of their “Accepted when” line, not every case of it. A Space does not keep a layout of its own, by owner decision of 26 December 2026, so SPC-01 is among them since that day. The words and outlines that show during a drag are newer than the last look in Windows (SPC-05). Others stayed In progress while a part of their line had not been seen in Windows: touch (LAY-09), an input method such as Japanese (LAY-12) and frame rates (SPC-11), among others.</p>
 <p><strong>In test, 26 December 2026.</strong> Separate profiles, Focus, reminders, your day, missed reminders, picking up a step and the search for a missing control were used with real clicks and typing in Windows too (SPC-07, FOC-01 to FOC-03, TIM-02, TIM-04, TIM-05, PUH-01, PUH-02, CUS-02). Focus was seen in Windows without a real call (FOC-02), and three missed reminders stood in one list there, seven only in a test (TIM-05). Still In progress: real sleep (TIM-01).</p>
 <p>Later the same day these were used in Windows too: the three spacings, 100 tabs, resetting the layout by keyboard, containers, a rule for a site, tab groups after a restart, closing and bringing back tabs, 41 Spaces in one row, bookmarks in and out, hiding the card for the next step, one note written in two windows and an empty Home (LAY-03, LAY-04, LAY-07, SPC-02, SPC-03, SPC-06, SPC-08, SPC-12, BKM-04, PUH-03, HOM-03, HOM-05). Touch spacing was used with a mouse, not a finger. A container was made and used there; its color and deleting it were tested in Linux only (SPC-02). Of the Home decision table the last tab, Home itself and bringing a tab back were tried there; the other rows ran in Firefox for Linux (SPC-08).</p>
 <p>A third round followed that day: Essentials, sleeping tabs, collections, search of bookmarks, the cards of Home and their sizes, the quick tools, and a Home of its own for a Space (SPC-04, SPC-09, BKM-02, BKM-03, HOM-02, HOM-09, HOM-10, HOM-12, HOM-14), then the looks of the cards and equal commands in every layout (HOM-11, LAY-05). A connected test call without a camera, a running upload and a form with typed words stayed awake while a plain page went to sleep (SPC-09). Moving a bookmark between folders was not tried there (BKM-02). That no search text leaves the computer was measured in Firefox for Linux, not in Windows (BKM-03). Of the cards, only tasks were cleared there, and the calculator, tasks and clocks were used without a connection (HOM-12). The menu of a tab was opened there with tabs on top, at the bottom, on the left, on the right and as icons, and a tab was moved, copied, closed and brought back from the row (LAY-05). Reader view, zoom, a PDF and the list of search engines worked with tabs on top. Translation was not tried, so DLY-05 stays In progress.</p>
 <p>In the evening of 26 December 2026 the window buttons in the corner were used in Windows with a real mouse: the dots, a click thrown into the corner, links of a page right beside them, the Snap choices, moving the window by the column, the column on the right and spacing for touch (LAY-10). <code>tests/windows/window-buttons.ps1</code> passed there with 20 checks. Settings in two Spaces and translating a page from the column were tried too (CUS-10, DLY-05). A daily reminder for 2:30 in the night of 28 March 2027 said that there is no 2:30, and Windows had one alert planned for 3:00 and one at 2:30 for every day after it. The clock of the test PC set itself back, so no alert was seen in such a night that day (TIM-03). Every control has a name for a screen reader in Firefox for Linux. Narrator and NVDA were not tried (DLY-07).</p>
 <p>Late that evening the curved line took the place of the dots. In Windows, with build 20261226174133 of commit <code>365f85b</code>, it was seen with soft, round and square corners, it left for the window buttons and came back, a link right beside it got its click, and a click thrown into the corner closed the window. <code>window-buttons.ps1</code> passed again with 20 checks, and all 130 browser tests passed in Firefox for Linux. How smoothly the line moves was measured in Linux only (LAY-10).</p>
 <p><strong>31 December 2026.</strong> The browser tests that ran only in Firefox for Linux until then now also run in the installed Windows build (<code>tests/windows/browser_tests.py</code>). They showed that menus, panels, the menu bar and the address looked a little different there, and those differences are gone. The two nights when the clocks change were gone through in Windows with <code>tests/windows/clock-changes.ps1</code>: a daily reminder for 2:30 gave one alert at 3:00 in March, one at the first 2:30 in October, none at the second one, and one on the day after. Sennit’s own list says that 2:30 came twice (TIM-03).</p>
+<p>In the evening of 31 December these ran in the installed Windows build too, and moved to In test:</p>
+<ul>
+<li>The first launch with the keyboard alone, the controls in every state, contrast buttons, less movement, a slow animation that the frame check catches, search engines, reader, PDF and zoom, a translated page, picking up several tabs and pages whose container was deleted (CUS-07, DSN-01, DSN-02, DSN-04, DSN-05, DLY-05, PUH-04, HOM-07).</li>
+<li>The capture of the first launch is in M0 results (DLY-06). Alerts passed there on 25 December (ENG-06).</li>
+<li>An update that was changed or signed by a stranger is refused, a good one is installed, and the older version goes back over it without a loss (DLY-10). Removing leaves nothing of Sennit but the person’s own data (DLY-09).</li>
+<li>A finger and a pen pull hidden tabs in from the edge of a window (LAY-09). At the left edge of the whole screen Windows takes the finger for its Widgets, and a maximized Sennit never hears of it. A pen works there.</li>
+<li>NVDA said a name at every stop of the tabs, the address, Home, the side panel and Settings. Nobody has listened to Narrator, so DLY-07 stays In progress.</li>
+<li>Snap worked: halves, quarters and the choice under Win+Z. This test PC cannot change its display scale, so LAY-08 stays In progress.</li>
+</ul>
+<p>ENG-02 is In test with a question for the owner: texts that say something true about Mozilla, such as whose list of certificate issuers is used, are still there. ENG-08 waits for the owner’s eye.</p>
 <p><strong>Checks that reach into a later milestone.</strong> Accept the feature on what exists, then run the remaining part when its other half arrives.</p>
 <div><table>
 <thead>
@@ -487,7 +497,7 @@ python3 checks/review.py
 <td>ENG-02</td>
 <td>Sennit name, icon and separate profile folder</td>
 <td>No Mozilla trademark remains and an installed Firefox is untouched</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>ENG-03</td>
@@ -511,19 +521,19 @@ python3 checks/review.py
 <td>ENG-06</td>
 <td>Windows notification trial</td>
 <td>An alert is scheduled, shown and canceled from the build</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>ENG-07</td>
 <td>Automatic checks and scripted builds</td>
 <td>GitHub checks every change and one local command produces a Windows build</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>ENG-08</td>
 <td>Sennit logo and app icon</td>
 <td>The owner accepts the design and the Windows icon is clear at 16 pixels</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 </tbody>
 </table></div>
@@ -542,13 +552,13 @@ python3 checks/review.py
 <td>DSN-01</td>
 <td>Design tokens for light, dark and Windows contrast themes</td>
 <td>All interface colors, sizes and type come from tokens</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>DSN-02</td>
 <td>Shared controls</td>
 <td>Buttons, fields, menus, tabs, cards, panels and dialogs show every required state</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>DSN-03</td>
@@ -560,13 +570,13 @@ python3 checks/review.py
 <td>DSN-04</td>
 <td>Reduced motion</td>
 <td>Movement disappears and every action still completes</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>DSN-05</td>
 <td>Frame-rate test harness</td>
 <td>It catches a deliberately slow animation</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 </tbody>
 </table></div>
@@ -597,7 +607,7 @@ python3 checks/review.py
 <td>LAY-09</td>
 <td><a href="#layouts">Hidden tabs and top bar that come back on hover</a></td>
 <td>Every choice works by pointer, keyboard and touch, and no prompt, warning or recording sign is ever hidden</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>LAY-10</td>
@@ -645,7 +655,7 @@ python3 checks/review.py
 <td>LAY-08</td>
 <td>Windows Snap, mixed display scaling, touch and pen</td>
 <td>The Windows checks in field tests pass</td>
-<td>Not started</td>
+<td>In progress</td>
 </tr>
 </tbody>
 </table></div>
@@ -797,7 +807,7 @@ python3 checks/review.py
 <td>HOM-07</td>
 <td>Local library</td>
 <td>Storage passes every drill in <a href="#resilience">resilience</a></td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>HOM-08</td>
@@ -906,7 +916,7 @@ python3 checks/review.py
 <td>PUH-04</td>
 <td><a href="#design">Pick up here for several tabs</a></td>
 <td>A failed save never closes a tab</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 </tbody>
 </table></div>
@@ -1041,7 +1051,7 @@ python3 checks/review.py
 <td>CUS-07</td>
 <td><a href="#product">First launch</a> in its own window, before the browser starts</td>
 <td>All ten questions work by mouse and keyboard, Back keeps every answer, skipping keeps the answers already given, and setup never returns by itself</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>CUS-09</td>
@@ -1102,13 +1112,13 @@ python3 checks/review.py
 <td>DLY-05</td>
 <td>Search engines, reader, translation, PDF, zoom and downloads</td>
 <td>Firefox’s versions work in every Sennit layout</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>DLY-06</td>
 <td><a href="#privacy">Privacy defaults and permissions</a></td>
 <td>A network capture of first launch shows only explained traffic</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>DLY-07</td>
@@ -1126,13 +1136,13 @@ python3 checks/review.py
 <td>DLY-09</td>
 <td>Installer and clean uninstall, signed if free signing is available</td>
 <td>Default apps change only when the person asks. If unsigned, testers are told about the Windows warning in advance.</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>DLY-10</td>
 <td>Verified updates and failed-update recovery</td>
 <td>A tampered update is refused and a bad one can be recovered without losing data</td>
-<td>In progress</td>
+<td>In test</td>
 </tr>
 <tr>
 <td>DLY-11</td>
@@ -2532,7 +2542,7 @@ python3 checks/review.py
 </tr>
 </tbody>
 </table></div>
-<p><strong>State on 31 December 2026.</strong> These drills run as tests: <code>library-file.js</code> (writes that fail half way, a full disk, damage, a file from a newer Sennit), <code>library-kill.js</code> (the browser is killed while it saves), <code>library.js</code> and <code>two-notes.js</code> (the same request twice, two windows at once), <code>library-data.js</code> and <code>data.js</code> (clearing with drafts and other windows open), <code>lost-container.js</code> (a page whose container was deleted), <code>pick-up-close.js</code> (a save that fails closes nothing) and <code>find-tools.js</code> (chosen tools stay). All but the killed browser and the newest one, about a deleted container, also ran in the installed Windows build. Nothing can be captured from a page, so permission that is taken back during a capture does not apply yet. An update that turns a feature off has not happened yet.</p>
+<p><strong>State on 31 December 2026.</strong> These drills run as tests: <code>library-file.js</code> (writes that fail half way, a full disk, damage, a file from a newer Sennit), <code>library-kill.js</code> (the browser is killed while it saves), <code>library.js</code> and <code>two-notes.js</code> (the same request twice, two windows at once), <code>library-data.js</code> and <code>data.js</code> (clearing with drafts and other windows open), <code>lost-container.js</code> (a page whose container was deleted), <code>pick-up-close.js</code> (a save that fails closes nothing) and <code>find-tools.js</code> (chosen tools stay). All but the killed browser also ran in the installed Windows build. <code>markers.js</code> proves that what was deleted is in no file after a restart, see leaks. Nothing can be captured from a page, so permission that is taken back during a capture does not apply yet. An update that turns a feature off has not happened yet.</p>
 <h2>Release process</h2>
 <ol>
 <li>On every change GitHub runs the schema fixtures, duplicate and conflict checks, and all role and interest combinations. In the Windows VM run the <a href="#field-tests">96 layout states</a> and migration tests from each supported prior version. Verify the clean path with every optional tool disabled.</li>

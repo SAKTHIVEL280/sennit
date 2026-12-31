@@ -1,0 +1,6 @@
+// docs/engineering/leaks.md: closed tabs are let go, and changing Space keeps nothing. Closed windows: tests/released.py.
+await until("Spaces are ready", () => S.row); const mgr = Cc["@mozilla.org/memory-reporter-manager;1"].getService(Ci.nsIMemoryReporterManager);
+const clean = async () => { for (let i = 0; i < 3; i++) { await new Promise(r => mgr.minimizeMemoryUsage(r)); await wait(600); } }, heap = () => mgr.JSMainRuntimeGCHeap / 1048576;
+const tabs = []; for (let i = 0; i < 100; i++) tabs.push(gBrowser.addTrustedTab("about:blank", { skipAnimation: true })); const weak = tabs.map(t => Cu.getWeakReference(t)); await wait(500); for (const t of tabs) gBrowser.removeTab(t, { animate: false }); tabs.length = 0; await wait(1000); await clean(); is("100 closed tabs are let go", weak.filter(r => r.get()).length, 0);
+const first = S.now, second = (S.create({ name: "Garden" }), S.now), change = async () => { for (let i = 0; i < 100; i++) { S.switchTo(i % 2 ? second : first); await wait(20); } await wait(800); await clean(); return [document.querySelectorAll("*").length, heap()]; };
+await change(); const before = await change(), after = await change(); is("changing Space 100 times leaves nothing in the window", after[0] - before[0], 0); is(`and at most 3 MB of memory, it was ${(after[1] - before[1]).toFixed(1)}`, after[1] - before[1] < 3, true);

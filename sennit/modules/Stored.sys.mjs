@@ -19,7 +19,7 @@ const FILES = [
   [/^home-[\w-]+\.\w+\.part$/, "A picture that is being saved"],
   [/^home-[\w-]+\.\w+$/, "A picture behind Home or the window"],
   [/^spaces\.json$/, "Your Spaces, pins and Essentials"],
-  [/^spaces\.json\.backup$/, "The Spaces as they were one save before"],
+  [/^spaces\.json\.backup$/, "A copy of your Spaces, used if the first file is damaged"],
   [/^spaces\.json(-\d+)?\.corrupt$/, "A damaged file of Spaces that was replaced", true],
   [/^spaces\.json(-\d+)?\.kept(-\d+)?$/, "An earlier file of Spaces with parts this version cannot read", true],
 ];

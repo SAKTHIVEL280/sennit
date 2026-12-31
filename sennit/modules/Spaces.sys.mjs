@@ -43,6 +43,10 @@ export const Spaces = {
         },
       });
       file.ensureDataReady();
+      if (!keep) {
+        // The copy is one save behind, so the name of a deleted Space would stay in it for as long as nothing changes.
+        ChromeUtils.idleDispatch(() => IOUtils.copy(path, `${path}.backup`).catch(() => {})); // a new profile has none
+      }
       Services.obs.addObserver(({ wrappedJSObject: gone }) => {
         this.dropContainer(Number(gone.userContextId));
       }, "contextual-identity-deleted");

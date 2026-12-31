@@ -26,6 +26,7 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Fixed
 
+- The name of a deleted Space stayed in the copy of the Spaces file until something else changed. It goes with the next start. (DLY-08)
 - Shortcuts and the reading list on Home open a page with the container it was saved with, as the list of bookmarks does. Until now they took that of the Space, which could mean another account. A reminder about a page remembers the container too. (SPC-02, HOM-12, TIM-02)
 - When that container was deleted, Sennit asks where the page should open. It took that of the Space without a word. (HOM-07, SPC-02)
 - With Home in front, Tab and F6 went into the blank page beneath it, where a screen reader has nothing to read. F6 goes to Home now and says so. The page under Peek is out of reach as well. (DLY-07)
