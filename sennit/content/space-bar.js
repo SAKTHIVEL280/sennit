@@ -785,7 +785,7 @@
         this.paint();
       }
       const refused = sheet?.querySelector(".sennit-wrong:not([hidden])");
-      sheet?.remove();
+      gSennit.dismiss(sheet);
       if (sheet?.typedIn && (!sheet.sent || refused)) {
         gSennit.say("Your changes were not saved", null, [["Open them again", () => this.showSheet(sheet, sheet.typedIn)]]);
       }

@@ -16,7 +16,7 @@ is("bookmarks by a click", await step(() => press(ribbon)), ["sennit-shelf opaci
   is("it grows from the button", p.map((at, i) => Math.abs(c[i] + (at - c[i]) * m.a + [m.e, m.f][i] - at) < 1), [true, true]); is("from a little smaller", m.a.toFixed(2), "0.96"); }
 gSennit.bookmarks.closeShelf(); is("bookmarks by a key", await step(() => (key(), gSennit.bookmarks.openShelf())), ["sennit-shelf opacity 100"]); gSennit.bookmarks.closeShelf();
 const pressed = () => press(document.getElementById("sennit-spaces"));
-is("Customize", await step(() => (pressed(), gSennit.customize.open())), ["sennit-customize opacity 160", "sennit-customize transform 160"]); gSennit.customize.close();
+is("Customize", await step(() => (pressed(), gSennit.customize.open())), ["sennit-customize opacity 160", "sennit-customize transform 160"]); gSennit.customize.close(); await wait(200);
 is("a new Space rises", await step(() => (pressed(), S.openForm())), ["sennit-sheet opacity 160", "sennit-sheet transform 160"]); is("by a key", await step(() => (key(), S.openForm())), ["sennit-sheet opacity 100"]); S.closeForm();
 // A message leaves as it came, and its buttons work once.
 let undone = 0; gSennit.say("Saved", () => undone++); await wait(300); const message = document.getElementById("sennit-message"), undo = message.querySelector("button"); press(undo); press(undo); await wait(300); is("Undo works once", [undone, message.isConnected], [1, false]);

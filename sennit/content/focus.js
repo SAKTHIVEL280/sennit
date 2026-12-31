@@ -410,7 +410,7 @@
 
     close() {
       const { form } = this;
-      form?.remove();
+      gSennit.dismiss(form);
       this.form = null;
       byId(BUTTON)?.removeAttribute("open");
       gSennit.offerAgain(form, () => this.open(...form.again()));

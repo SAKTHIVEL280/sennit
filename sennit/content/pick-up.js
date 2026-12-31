@@ -123,7 +123,7 @@
     close() {
       const { left } = this;
       this.left = null;
-      this.form?.remove();
+      gSennit.dismiss(this.form);
       this.form = null;
       this.button?.removeAttribute("open");
       left?.();

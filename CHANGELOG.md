@@ -6,9 +6,21 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ### Added
 
-- A button beside the name of the Space hides the tabs, or whatever compact mode hides for you, and shows them again. It was in **View → Layout** and in the settings only. Tested in Firefox for Linux, not yet in Windows. (LAY-02)
+- A button beside the name of the Space hides the tabs, or whatever compact mode hides for you, and shows them again. It was in **View → Layout** and in the settings only. Tested in Windows. (LAY-02)
+
+### Changed
+
+- The first launch opens in the middle of the screen, 1280 by 800 pixels at most, and stands there from its first frame on. It opened in the upper left corner, or filled a small screen. There the browser fills the screen after the last question. Any other window without a place of its own opens in the middle too. (CUS-07)
+
+- Whatever a click closes now fades away instead of vanishing: every small window, New Space, Customize, Bookmarks, the notes and the reminders. Edit Home slides out to its side. (DSN-03)
+- The tabs of a group fade in when it is opened by a click, and what stands below slides. Home fades in with a Space that has no tabs. (DSN-03)
 
 ### Fixed
+
+Found by looking for what still jumps:
+
+- A tab changes its color softly again when it is chosen or pointed at. That was lost on 26 December. (DSN-03)
+- The find bar no longer makes the page lay itself out ten times while it opens and closes. The page makes room once, and the bar fades. (DSN-03)
 
 Found by running every browser test in the installed Windows build:
 
@@ -17,13 +29,14 @@ Found by running every browser test in the installed Windows build:
 - The address has the text size of the words around it, and its hint is no longer cut in a narrow column.
 - The menus that Alt brings no longer cover the top of the column.
 - The site panel begins on one line in Windows too.
+- No white strip stands beside a list that scrolls, as in the questions of the first launch in a low window.
 - “Remind me” no longer closes by itself right after the window changed. Windows reports the size of the window up to two seconds late. (TIM-02)
 
 Found by walking through the window with the keyboard alone:
 
 - With everything in the tab column, Tab reaches Reload, Home, the address, Pick up here and the extensions again. It went from the menu straight to the tabs. (DLY-07)
 - Tab reaches the search of all tabs beside New Tab, which shows the same ring as every other button. (DLY-07)
-- Tab goes on after the last button of a panel, a form or a board. It stayed there, and in Your day it began there, so Earlier, Later, Day and Week were reached only backwards. The cause is in Firefox and is mended in Sennit’s copy. Not yet seen in Windows. (DLY-07)
+- Tab goes on after the last button of a panel, a form or a board. It stayed there, and in Your day it began there, so Earlier, Later, Day and Week were reached only backwards. The cause is in Firefox and is mended in Sennit’s copy. Tested in the Windows build. (DLY-07)
 
 ## 0.1.0-alpha.2, 31 December 2026
 

@@ -197,16 +197,34 @@ var gSennit = {
   },
 
   /** By itself only in a new profile, once, also when its window is closed halfway. A profile made inside Sennit has its answers already. */
-  askFirst() {
-    const ASKED = "sennit.setup.asked";
-    if (PrivateBrowsingUtils.isWindowPrivate(window) || Services.prefs.getBoolPref(ASKED, false)) {
-      return;
+  get isFirst() {
+    if (PrivateBrowsingUtils.isWindowPrivate(window) || Services.prefs.getBoolPref("sennit.setup.asked", false)) {
+      return false;
     }
-    Services.prefs.setBoolPref(ASKED, true);
     const { Profiles } = ChromeUtils.importESModule("resource:///modules/sennit/Profiles.sys.mjs");
-    if (Cc["@mozilla.org/browser/clh;1"].getService(Ci.nsIBrowserHandler).firstRunProfile && !Profiles.expected) {
-      this.setUp({ first: true });
+    return Cc["@mozilla.org/browser/clh;1"].getService(Ci.nsIBrowserHandler).firstRunProfile && !Profiles.expected;
+  },
+
+  askFirst() {
+    const { isFirst } = this;
+    PrivateBrowsingUtils.isWindowPrivate(window) || Services.prefs.setBoolPref("sennit.setup.asked", true);
+    isFirst && this.setUp({ first: true });
+  },
+
+  /** A window without a place of its own yet opens in the middle of the screen. Firefox puts it into the upper left corner. */
+  center() {
+    if (!window.toolbar.visible || Services.xulStore.hasValue(document.URL, "main-window", "screenX")) {
+      return; // A small window of a page stands where the page puts it.
     }
+    this.root.removeAttribute("screenX");
+    this.root.removeAttribute("screenY");
+    if (this.isFirst) {
+      this.isSmall = this.root.getAttribute("sizemode") == "maximized"; // Firefox fills a small screen. setup.js does that after the questions.
+      this.root.setAttribute("sizemode", "normal");
+      this.root.setAttribute("height", Math.min(this.root.getAttribute("height"), 800)); // Firefox's 1040 would leave them half empty.
+    }
+    const { treeOwner } = window.docShell;
+    treeOwner.QueryInterface(Ci.nsIInterfaceRequestor).getInterface(Ci.nsIAppWindow).center(null, true, false);
   },
 
   /** Firefox's menus with one line between two parts, and with Sennit's way of writing. */
@@ -413,6 +431,7 @@ var gSennit = {
     if (!element) {
       return null;
     }
+    this.leaving.get(element)?.(); // It is wanted again.
     let time = parseFloat(this.token(`duration-${duration}`));
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       time = Math.min(time, 100);
@@ -439,6 +458,36 @@ var gSennit = {
     const { left, top, width, height } = element.getBoundingClientRect();
     const [x, y] = [this.pressedAt[0] - left - width / 2, this.pressedAt[1] - top - height / 2].map(way => way * 0.04);
     return this.animate(element, [{ opacity: 0, transform: `translate(${x}px, ${y}px) scale(0.96)` }, { opacity: 1, transform: "none" }], duration, "out");
+  },
+
+  leaving: new WeakMap(),
+
+  /** What a click closes fades away. It is closed at once, just as if it were gone. After a key it is gone. */
+  dismiss(element, frames = [{ opacity: 1 }, { opacity: 0 }], duration = "fast", ease = "fade") {
+    const going = element?.isConnected && this.byMouse && this.animate(element, frames, duration, ease);
+    if (!going) {
+      element?.remove();
+      return;
+    }
+    if (element.contains(document.activeElement)) {
+      const quiet = event => event.stopImmediatePropagation(); // A field that is taken away saves nothing.
+      const told = ["change", "blur", "focusout"];
+      told.forEach(type => element.addEventListener(type, quiet, true));
+      Services.focus.clearFocus(window);
+      told.forEach(type => element.removeEventListener(type, quiet, true));
+    }
+    element.toggleAttribute("sennit-leaving", true); // Not inert, which means that a form is saved.
+    const stay = () => {
+      this.leaving.delete(element);
+      going.onfinish = null;
+      going.cancel();
+      element.removeAttribute("sennit-leaving");
+    };
+    this.leaving.set(element, stay);
+    going.onfinish = () => {
+      element.remove();
+      stay();
+    };
   },
 
   /** The same for Firefox's own panels, which have their animation in theme.css. What comes by pointing alone has no click. */
@@ -475,7 +524,7 @@ var gSennit = {
       this.places = this.tabPlaces(); // Now, because Firefox lays out the row before it tells of a new tab.
       firefoxMoves(false); // A tab that left for another window never tells its end.
     }, true);
-    for (const name of ["TabOpen", "TabClose"]) {
+    for (const name of ["TabOpen", "TabClose", "TabGroupExpand", "TabGroupCollapse"]) {
       gBrowser.tabContainer.addEventListener(name, event => this.slideTabs(event.target));
     }
   },
@@ -485,11 +534,11 @@ var gSennit = {
     return Date.now() - (this.pressed ?? 0) < 1000;
   },
 
-  /** The tabs in view, and the button after them, with their places when they were last drawn. */
+  /** The tabs in view, the names of their groups and the button after them, with their places when they were last drawn. */
   tabPlaces(measure = element => window.windowUtils.getBoundsWithoutFlushing(element)) {
     const strip = measure(gBrowser.tabContainer);
     return new Map(
-      [...gBrowser.visibleTabs, document.getElementById("tabbrowser-arrowscrollbox-periphery")]
+      [...gBrowser.visibleTabs, ...gBrowser.tabGroups.map(group => group.querySelector(".tab-group-label-container")), document.getElementById("tabbrowser-arrowscrollbox-periphery")]
         .map(element => [element, measure(element)])
         .filter(([, r]) => r.width && r.right > strip.left && r.left < strip.right && r.bottom > strip.top && r.top < strip.bottom)
     );
@@ -506,7 +555,10 @@ var gSennit = {
     });
   },
 
-  /** @param {Map} before where each tab comes from */
+  /**
+   * @param {Map} before where each tab comes from
+   * @param {Element} [changed] the new tab, or the group that opened
+   */
   slideFrom(before, changed) {
     this.slides?.forEach(slide => slide?.cancel());
     this.slides = [];
@@ -516,7 +568,7 @@ var gSennit = {
       const [x, y] = old ? [old.left - now.left, old.top - now.top] : [0, 0];
       if (x || y) {
         this.slides.push(this.animate(element, [{ transform: `translate(${x}px, ${y}px)` }, { transform: "none" }], "base", "out"));
-      } else if (element == changed) {
+      } else if (element == changed || (!old && changed?.tabs?.includes(element))) {
         this.slides.push(this.animate(element, [{ opacity: 0 }, { opacity: 1 }], "base", "out"));
       }
     }
@@ -526,6 +578,9 @@ var gSennit = {
   slideSpace(forward) {
     if (!this.byMouse) {
       return;
+    }
+    if (this.home.element?.checkVisibility()) {
+      this.animate(this.home.grid, [{ opacity: 0 }, { opacity: 1 }], "base", "fade");
     }
     const x = forward == window.RTL_UI ? -16 : 16;
     for (const element of this.tabPlaces(e => e.getBoundingClientRect()).keys()) {
@@ -764,11 +819,11 @@ var gSennit = {
     const isTold = name => Services.prefs.getBoolPref(`sennit.${name}.told`, false);
     const name = this.now.focus || this.setup?.element ? null : Object.keys(this.TOLD).find(one => !isTold(one) && this.TOLD[one].due(this));
     const id = `sennit-${name}-note`;
-    const old = document.querySelector(".sennit-told");
+    const old = document.querySelector(".sennit-told:not([sennit-leaving])");
     if (old?.id == id) {
       return;
     }
-    old?.remove();
+    this.dismiss(old);
     if (!name) {
       return;
     }
@@ -1066,3 +1121,5 @@ var gSennit = {
 
 // Firefox shows the window after this event, so its own look is never seen.
 window.addEventListener("load", () => gSennit.init(), { once: true });
+// Firefox sets the size of a new window in this event too, before this. The window itself then moves, before it is shown.
+window.addEventListener("MozBeforeInitialXULLayout", () => gSennit.center(), { once: true });

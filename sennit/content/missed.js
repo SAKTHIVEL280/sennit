@@ -99,7 +99,7 @@
         bell.setAttribute("aria-expanded", String(this.shown));
         bell.replaceChildren(icon("bell", 18), h("span", {}, due.length > 99 ? "99" : String(due.length)));
       }
-      this.float?.remove();
+      this.shown ? this.float?.remove() : gSennit.dismiss(this.float);
       this.float = null;
       this.plate.hidden = !due.length || !this.inColumn;
       this.plate.replaceChildren();

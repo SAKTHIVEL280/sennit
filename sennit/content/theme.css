@@ -125,7 +125,35 @@ body {
   border-block-end: var(--sennit-border-width) solid transparent;
 }
 
-.tab-background,
+/* Firefox opens the find bar by its margin, and the page lays itself out again on every frame. Here it makes room once and the bar fades in. */
+:root[sennit] findbar {
+  transition: opacity var(--sennit-duration-base) var(--sennit-ease-out);
+
+  > * {
+    opacity: 1 !important;
+    transition: none;
+  }
+
+  &[hidden] {
+    opacity: 0;
+    transition: opacity var(--sennit-duration-fast) var(--sennit-ease-fade), visibility var(--sennit-duration-fast);
+  }
+
+  &[noanim] {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* What fades away is closed already (gSennit.dismiss). */
+[sennit-leaving],
+[sennit-leaving] * {
+  pointer-events: none !important;
+}
+
 /* A tab that asks to be looked at: its dot stands under the middle of the site's icon in every layout. */
 #tabbrowser-tabs#tabbrowser-tabs#tabbrowser-tabs .tab-content:is([attention], [titlechanged]) {
   --start: calc(var(--tab-inline-padding) + (var(--icon-size) - 4px) / 2);
@@ -168,6 +196,7 @@ body {
   margin-inline: -6px 2px;
 }
 
+.tab-background,
 .tabbrowser-tab .tab-label-container {
   transition: background-color var(--sennit-duration-fast) var(--sennit-ease-fade);
 }
@@ -297,6 +326,7 @@ body {
 
 /* How much width the tab column takes from the page. window.js sets --sennit-side. */
 :root[sennit] {
+  scrollbar-color: var(--sennit-color-control-border) transparent; /* Every list inherits it. Else a white strip stands beside it on a colored ground. */
   --rail: calc(var(--sennit-tab-height) + 2 * var(--sennit-space-2));
   --column: 0px;
 

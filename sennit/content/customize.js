@@ -378,7 +378,7 @@
         return;
       }
       this.stop();
-      this.panel.remove();
+      gSennit.dismiss(this.panel);
       this.panel = null;
       gSennit.root.toggleAttribute("sennit-customize", false);
     },

@@ -208,6 +208,7 @@
       element.remove();
       document.body.inert = false;
       document.body.removeAttribute("id");
+      gSennit.isSmall && window.maximize();
       gURLBar.focus();
       gSennit.tell();
       gSennit.sayHidden();

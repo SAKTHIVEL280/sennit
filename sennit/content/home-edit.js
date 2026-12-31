@@ -37,7 +37,7 @@
       }
       const focused = [this.panel, this.menu].some(part => part?.contains(document.activeElement));
       !on && this.menu?.hidePopover();
-      this.panel?.remove();
+      gSennit.dismiss(this.panel, [{ transform: "none" }, { transform: `translateX(${isRtl(this.element) ? "-100%" : "100%"})` }], "base", "out");
       this.panel = null;
       if (!on) {
         if (focused) {

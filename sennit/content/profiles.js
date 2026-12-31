@@ -73,7 +73,7 @@
       }
       const inside = pop.contains(document.activeElement);
       this.pop = null;
-      pop.remove();
+      gSennit.dismiss(pop);
       this.names.forEach(name => name.setAttribute("aria-expanded", "false"));
       if (inside) {
         (this.names.find(name => name.checkVisibility()) ?? gBrowser.selectedBrowser).focus();

@@ -300,7 +300,7 @@
 
     closeForm() {
       const { form } = this;
-      form?.remove();
+      gSennit.dismiss(form);
       this.form = null;
       gSennit.offerAgain(form, () => this.showForm(form));
     },

@@ -146,7 +146,7 @@
     },
 
     closeShelf() {
-      this.shelf?.remove();
+      gSennit.dismiss(this.shelf);
       this.shelf = null;
       document.querySelectorAll(".sennit-ribbon").forEach(one => one.setAttribute("aria-expanded", "false"));
     },

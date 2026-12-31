@@ -64,10 +64,6 @@
     }
   }
 
-  :is(.scroller, .scroll) {
-    scrollbar-color: var(--sennit-color-control-border) transparent;
-  }
-
   > .scroller {
     overflow: hidden auto;
     container: home / inline-size;
@@ -1107,6 +1103,13 @@
 }
 
 #sennit-home > aside {
+  /* Home has its room already while the panel slides out. */
+  &[sennit-leaving] {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+  }
+
   box-sizing: border-box;
   width: 336px;
   min-height: 0;
@@ -1127,7 +1130,6 @@
   > .body {
     overflow: hidden auto;
     scrollbar-width: thin;
-    scrollbar-color: var(--sennit-color-control-border) transparent;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;

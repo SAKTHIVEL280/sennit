@@ -1842,6 +1842,36 @@ python3 checks/review.py
 <td>base, out</td>
 </tr>
 <tr>
+<td>Whatever a click closes: a small window, a screen, Customize, a note</td>
+<td>It fades away. It is closed at once and takes no more clicks.</td>
+<td>opacity</td>
+<td>fast, fade</td>
+</tr>
+<tr>
+<td>Edit Home closes</td>
+<td>The panel slides out to its side. Home has its room at once.</td>
+<td>transform</td>
+<td>base, out</td>
+</tr>
+<tr>
+<td>Tab group opens or shuts by a click</td>
+<td>Its tabs fade in, and what stands below slides</td>
+<td>opacity, transform</td>
+<td>base, out</td>
+</tr>
+<tr>
+<td>Find bar</td>
+<td>The page makes room once and the bar fades in, and out again</td>
+<td>opacity</td>
+<td>base, out. Leaving: fast, fade</td>
+</tr>
+<tr>
+<td>Another tab is chosen</td>
+<td>The page is there at once. Only the color of the two tabs changes softly.</td>
+<td>background-color</td>
+<td>fast, fade</td>
+</tr>
+<tr>
 <td>Section of the settings</td>
 <td>The same. A search changes nothing but the results.</td>
 <td>opacity, transform</td>
@@ -1908,7 +1938,7 @@ python3 checks/review.py
 <td>moderate, in-out</td>
 </tr>
 <tr>
-<td>Home appears</td>
+<td>Home appears, also with a Space that has no tabs</td>
 <td>Cards fade in together</td>
 <td>opacity</td>
 <td>base, fade</td>
@@ -1935,7 +1965,8 @@ python3 checks/review.py
 </table></div>
 <p>These stay instant:</p>
 <ul>
-<li><strong>Switching tabs and typing in the address bar.</strong> People do both hundreds of times a day.</li>
+<li><strong>The page of another tab, and typing in the address bar.</strong> People do both hundreds of times a day.</li>
+<li><strong>The window itself.</strong> Windows draws how it is minimized, maximized, restored and closed, for every program and by its own setting. A program can only turn that off, and Sennit does not.</li>
 <li><strong>Commands run from the keyboard.</strong> The result appears at once.</li>
 <li><strong>Permission prompts, certificate warnings and recording indicators.</strong> A security signal must never be delayed or half visible.</li>
 <li><strong>Clock and timer digits, rings and bars.</strong> They step once a second without sliding. A display that moves every second is a distraction.</li>
@@ -1975,7 +2006,7 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>No repeated layout</td>
-<td><code>tests/browser/frames.js</code> counts how often the window is laid out during each animation of Sennit. More than three fails.</td>
+<td><code>tests/browser/frames.js</code> counts how often the window is laid out during each animation of Sennit. More than three fails. Firefox’s find bar failed it with ten and has Sennit’s motion since 31 December 2026.</td>
 <td>Every change</td>
 </tr>
 <tr>
@@ -1986,6 +2017,11 @@ python3 checks/review.py
 <tr>
 <td>Only the catalog</td>
 <td><code>tests/browser/motion.js</code> records every animation of tabs, Spaces and the side of the tabs, and rejects other properties, curves and times, movement after a key and work off the compositor</td>
+<td>Every change</td>
+</tr>
+<tr>
+<td>What a click closes</td>
+<td><code>tests/browser/leave.js</code> checks that it fades, is out of use at once, and can be opened again meanwhile</td>
 <td>Every change</td>
 </tr>
 <tr>
@@ -2866,7 +2902,7 @@ python3 checks/review.py
 <li>Setup makes no network request before the person chooses something that needs one. The icons of the suggested sites ship with Sennit.</li>
 <li>Which data each browser allows Sennit to copy, passwords above all, is unproven until M9.</li>
 </ul>
-<p><strong>As built, 31 December 2026.</strong> The questions fill the browser’s own first window, and the window behind them is out of reach until the last answer. So the picture is not a drawing: it shows that window itself, smaller. Tested in Firefox for Linux and used by hand in Windows on 31 December 2026: history came from Microsoft Edge, uBlock Origin asked before it was added, the default browser opened the settings of Windows, and a second start asked nothing. Passwords and bookmarks from another browser are untested there. A site nobody has opened yet shows its drawing until its own icon is known. It differs from the design in these points:</p>
+<p><strong>As built, 31 December 2026.</strong> The first window opens in the middle of the screen (owner’s wish), and the questions fill it, and the window behind them is out of reach until the last answer. So the picture is not a drawing: it shows that window itself, smaller. Tested in Firefox for Linux and used by hand in Windows on 31 December 2026: history came from Microsoft Edge, uBlock Origin asked before it was added, the default browser opened the settings of Windows, and a second start asked nothing. Passwords and bookmarks from another browser are untested there. A site nobody has opened yet shows its drawing until its own icon is known. It differs from the design in these points:</p>
 <ul>
 <li>There is no bookmarks bar any more, so the second question does not offer one. With everything in one column it asks only whether to hide the column.</li>
 <li>Home always has the color of the window, so the third question does not ask about it.</li>

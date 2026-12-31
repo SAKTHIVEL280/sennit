@@ -57,6 +57,11 @@ Every animation in the beta appears here. Add a row before adding an animation.
 | Setup ends | The small browser grows into the real window | transform | slow, out |
 | Menu or popover, also a panel of Firefox | Grows from the place that was clicked. After a key it only fades, over fast. A panel of Firefox fades away over fast. | opacity, transform | base, out |
 | Screen over the page, such as New Space or Bookmarks | It comes up 8 pixels as it fades in. After a key it only fades, over fast. | opacity, transform | base, out |
+| Whatever a click closes: a small window, a screen, Customize, a note | It fades away. It is closed at once and takes no more clicks. | opacity | fast, fade |
+| Edit Home closes | The panel slides out to its side. Home has its room at once. | transform | base, out |
+| Tab group opens or shuts by a click | Its tabs fade in, and what stands below slides | opacity, transform | base, out |
+| Find bar | The page makes room once and the bar fades in, and out again | opacity | base, out. Leaving: fast, fade |
+| Another tab is chosen | The page is there at once. Only the color of the two tabs changes softly. | background-color | fast, fade |
 | Section of the settings | The same. A search changes nothing but the results. | opacity, transform | base, out |
 | Floating address bar opens or closes with the mouse | The window darkens and the bar fades in. It never moves. | opacity | base then fast, out |
 | Compact rail expands | Overlay slides from the window edge. The page stays still. | transform | moderate, out |
@@ -68,14 +73,15 @@ Every animation in the beta appears here. Add a row before adding an animation.
 | Docked sidebar or panel opens | Panel slides in. The page resizes once. | transform | moderate, out |
 | Tab position or address place changes | Old strip fades out, layout changes once, new strip fades in | opacity | fast each way, fade |
 | Space changes by a click | Its tabs slide in from the side of the chosen Space. Essentials stay and the page changes immediately. | transform, opacity | moderate, in-out |
-| Home appears | Cards fade in together | opacity | base, fade |
+| Home appears, also with a Space that has no tabs | Cards fade in together | opacity | base, fade |
 | Home card moved or resized | Other cards slide to their new places | transform | base, in-out |
 | Focus begins or ends | Panels fade, layout changes once | opacity | slow, fade |
 | Saved confirmation | Short message comes up 8 pixels as it fades in, and fades out | opacity, transform | base, out. Leaving: fast, fade |
 
 These stay instant:
 
-- **Switching tabs and typing in the address bar.** People do both hundreds of times a day.
+- **The page of another tab, and typing in the address bar.** People do both hundreds of times a day.
+- **The window itself.** Windows draws how it is minimized, maximized, restored and closed, for every program and by its own setting. A program can only turn that off, and Sennit does not.
 - **Commands run from the keyboard.** The result appears at once.
 - **Permission prompts, certificate warnings and recording indicators.** A security signal must never be delayed or half visible.
 - **Clock and timer digits, rings and bars.** They step once a second without sliding. A display that moves every second is a distraction.
@@ -102,9 +108,10 @@ With less movement, remove all movement. Keep fades of 100 ms or less so changes
 | --- | --- | --- |
 | Correct values | `checks/repo.py` rejects unnamed curves and durations | Every change |
 | Runs on the compositor | `tests/browser/motion.js` rejects a movement or fade that the compositor does not play | Every change |
-| No repeated layout | `tests/browser/frames.js` counts how often the window is laid out during each animation of Sennit. More than three fails. | Every change |
+| No repeated layout | `tests/browser/frames.js` counts how often the window is laid out during each animation of Sennit. More than three fails. Firefox’s find bar failed it with ten and has Sennit’s motion since 31 December 2026. | Every change |
 | The check itself | The same test makes an animation slow on purpose and must catch it, by its missed frames and by its layouts | Every change |
 | Only the catalog | `tests/browser/motion.js` records every animation of tabs, Spaces and the side of the tabs, and rejects other properties, curves and times, movement after a key and work off the compositor | Every change |
+| What a click closes | `tests/browser/leave.js` checks that it fades, is out of use at once, and can be opened again meanwhile | Every change |
 | What a click opens | `tests/browser/arrive.js` checks that it grows from the click, only fades after a key, and that Full moves when Windows does not | Every change |
 | Less movement | `tests/browser/reduced-motion.js` does the everyday actions twice, records every animation in the window, and compares how each action ended | Every change |
 | Real frame rate and evenness | Record presented frames, the time each one stays on screen and a Gecko profile on Windows for each catalog row | Each milestone and release |
