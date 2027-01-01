@@ -174,7 +174,7 @@
     gestures: "mouse gesture, swipe, right click",
     key_newNavigatorTab: "shortcut, hotkey, key binding, keyboard",
     import: "chrome, edge, firefox, switch",
-    written: "backup, export, copy",
+    written: "backup, export, import, restore, copy",
     crashes: "error, report, problem, freeze",
   };
   const withWords = parts => {

@@ -42,13 +42,14 @@ def article(number, stem):
     body = render(source.read_text(encoding='utf8'))
     body = re.sub(r'<a href="([^"]+)">(.*?)</a>', link, body, flags=re.S)
     body = re.sub(r'<picture>.*?</picture>', '', body, flags=re.S)  # the review page is one offline file
+    body = re.sub(r'<p><img [^>]*></p>\n?', '', body)
     body = body.replace('<table>', '<div><table>').replace('</table>', '</table></div>')
     label = f'<small>Chapter {number}</small>' if number else ''
     if stem == 'README':
         demos = (root / 'tools/review/demos.html').read_text(encoding='utf8')
-        marker = '<h2>Start here</h2>'
+        marker = '<h2>Start here if you want to build or change it</h2>'
         if body.count(marker) != 1:
-            raise SystemExit('README.md needs exactly one "Start here" heading')
+            raise SystemExit('README.md needs exactly one "Start here if you want to build or change it" heading')
         body = body.replace(marker, demos + marker)
     return f'<article id="{stem}">{label}{body}</article>'
 

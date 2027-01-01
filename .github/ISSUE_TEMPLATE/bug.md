@@ -1,16 +1,21 @@
 ---
-name: Bug
-about: Something in Sennit does not work as described
+name: Something does not work
+about: Sennit does something wrong, looks broken, or stops
+labels: bug
 ---
 
-Use invented accounts, notes and addresses. This page is public. For a security problem, follow SECURITY.md instead.
+<!-- Everybody can read this page. Please use invented names, notes and addresses, also in pictures. For a security problem, follow SECURITY.md instead. -->
 
-**Build ID and Windows version**
+**What did you do?** Step by step, so that somebody else can do the same.
 
-**Steps**
+1.
 
-**Expected result**
+**What did you expect?**
 
-**Actual result**
+**What happened?** A picture helps.
 
-**Severity** (S1 to S4, see CONTRIBUTING.md)
+**Your Sennit.** Open the menu, then Help, then About Sennit, and copy the line that begins with “Version”.
+
+**Your Windows.** Such as Windows 11 25H2, laptop, screen at 150 percent.
+
+**Does it also happen in Firefox?** Yes, no, or not tried

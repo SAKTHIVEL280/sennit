@@ -10,10 +10,12 @@
   const { Stored } = ChromeUtils.importESModule("resource:///modules/sennit/Stored.sys.mjs");
   const { Layout } = ChromeUtils.importESModule("resource:///modules/sennit/Layout.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
+  const { DataFile } = ChromeUtils.importESModule("resource:///modules/sennit/DataFile.sys.mjs");
   const { h, button, library, row, spaces } = gSennit;
   const { redraw } = gSennit.controls;
 
   const AT_ONCE = 100;
+  const LARGEST_FILE = 200 * 1024 * 1024; // as LibraryRules.readExport
   const WORDS = {
     note: ["note", "notes"],
     task: ["task", "tasks"],
@@ -93,6 +95,7 @@
             { class: "sennit-row" },
             done,
             button("Export", () => gSennit.data.export()),
+            button("Import", () => gSennit.data.import()),
             old.length > 0 && button("Delete old copies", () => gSennit.data.removeOld()),
             kinds.length > 0 && button("Delete everything you wrote", () => gSennit.data.askToClear(), { class: "sennit-button danger" })
           ),
@@ -152,9 +155,66 @@
     },
 
     async export(path = null) {
-      const all = async () =>
-        JSON.stringify({ format: "sennit-data", version: 1, library: JSON.parse(await library.store.export()), layout: Layout.get(), spaces: Spaces.data }, null, 1);
-      await library.saveFile({ title: "Export your data", kind: "Sennit data", name: "Sennit data.json", text: all, done: "Exported your data, without the pictures behind Home" }, path);
+      await library.saveFile({ title: "Export your data", kind: "Sennit data", name: "Sennit data.json", text: () => DataFile.write(library.store, Layout.get()), done: "Exported your data, without the pictures behind Home" }, path);
+    },
+
+    /** Shows what is in the file first. Nothing changes before the button is pressed. */
+    async import(path = null) {
+      path ??= await library.pickFile("Import your data", "Sennit data", "*.json");
+      if (!path) {
+        return;
+      }
+      let plan;
+      try {
+        if ((await IOUtils.stat(path)).size > LARGEST_FILE) {
+          throw new Error("too large");
+        }
+        plan = await DataFile.read(await IOUtils.readUTF8(path), library.store);
+      } catch (error) {
+        console.error(error);
+        gSennit.say(error.name == "Newer" ? "A newer Sennit made this file. Update Sennit first" : "This file holds no data that Sennit can read");
+        return;
+      }
+      const { written, spaces: places } = plan;
+      const some = (n, one, many) => `${n} ${n == 1 ? one : many}`;
+      const listed = names => new Intl.ListFormat("en").format(names.length > 6 ? [...names.slice(0, 5), `${names.length - 5} more`] : names);
+      const records = written.fresh + written.changed;
+      const parts = [
+        records && ["written", "What you wrote", true, [`${some(records, "entry", "entries")}: notes, tasks and more`, written.changed && `${written.changed} of them differ from yours and come in beside them`]],
+        (places.names.length || places.essentials) && ["spaces", "Spaces", true, [places.names.length && listed(places.names), (places.pins || places.essentials) && `With ${some(places.pins, "pin", "pins")} and ${some(places.essentials, "Essential", "Essentials")}`]],
+        plan.hasLook && ["look", "Layout and Home", false, ["They take the place of yours"]],
+      ].filter(Boolean);
+      const there = written.same + places.there;
+      const left = written.refused + places.left + places.full;
+      const wanted = Object.fromEntries(parts.map(([key, , on]) => [key, on]));
+      const go = button("Import", gSennit.once(async () => {
+        await library.did("Imported your data", plan.apply(wanted, layout => Layout.set(layout)));
+        this.open();
+      }), { class: "sennit-button main" });
+      const check = () => (go.disabled = !Object.values(wanted).some(Boolean));
+      check();
+      const stop = button("Cancel", () => this.open());
+      spaces.openSheet(
+        [
+          h("h1", {}, "Import your data"),
+          h("p", {}, records || places.names.length || places.essentials ? "Nothing has changed yet. What you have now stays." : "Everything you wrote and every Space in this file is here already."),
+          h(
+            "div",
+            { class: "sennit-changes" },
+            ...parts.map(([key, name, on, lines]) =>
+              h(
+                "label",
+                { class: "sennit-choice" },
+                h("input", { type: "checkbox", checked: on, "data-key": `import-${key}`, onchange: event => ((wanted[key] = event.target.checked), check()) }),
+                h("span", {}, h("span", {}, name), ...lines.filter(Boolean).map(line => h("span", { class: "note", dir: "auto" }, line)))
+              )
+            )
+          ),
+          (there > 0 || left > 0) && h("p", { class: "note" }, [there > 0 && `${there} here already.`, left > 0 && `${left} left out, because Sennit cannot use ${left == 1 ? "it" : "them"}.`].filter(Boolean).join(" ")),
+          h("div", { class: "sennit-row" }, go, stop),
+        ].filter(Boolean),
+        go.disabled ? stop : go
+      );
     },
   };
 }

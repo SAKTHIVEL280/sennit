@@ -10,6 +10,7 @@
 
 if (gSennit.library.store) {
   const { Bookmarks } = ChromeUtils.importESModule("resource:///modules/sennit/Bookmarks.sys.mjs");
+  const { DayRules } = ChromeUtils.importESModule("resource:///modules/sennit/DayRules.sys.mjs");
   const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { LibraryRules } = ChromeUtils.importESModule("resource:///modules/sennit/LibraryRules.sys.mjs");
@@ -662,6 +663,67 @@ if (gSennit.library.store) {
         box.pad.field.className = `sennit-field ${card.style}`;
         box.pad.show(note.id);
         return box.pad.parts;
+      },
+    },
+
+    today: {
+      icon: "calendar-time",
+      every: () => "minute",
+      read() {
+        const [blocks, tasks] = [read("block"), read("task")];
+        if (!blocks || !tasks) {
+          return null;
+        }
+        const now = new Date();
+        const today = HomeRules.isoDay(now);
+        const minute = now.getHours() * 60 + now.getMinutes();
+        const clock = at => gSennit.timeText(new Date(2027, 0, 1, 0, at));
+        const isOpen = ({ state }) => state == "open";
+        const plan = DayRules.on(blocks.filter(isOpen), today)
+          .sort((a, b) => a.from - b.from || a.to - b.to)
+          .map(({ id, title, from, to, late, space }) => ({
+            id,
+            title,
+            time: late ? `Until ${clock(to)}` : clock(from),
+            span: late ? `Until ${clock(to)}` : `${clock(from)} to ${clock(to)}`,
+            until: clock(to),
+            color: Spaces.all.find(one => one.id == space)?.color ?? spaces.now.color,
+            when: to <= minute ? "past" : from <= minute ? "now" : "",
+          }));
+        return { plan, due: tasks.filter(task => isOpen(task) && task.due && task.due <= today) };
+      },
+      draw(card, shown) {
+        if (!shown) {
+          return [];
+        }
+        const { plan, due } = shown;
+        const open = () => gSennit.day.open();
+        const left = plan.filter(({ when }) => when != "past");
+        const tasks = due.length > 0 && h("p", { class: "small muted" }, count(due.length, "task is due", "tasks are due"));
+        if (card.style == "next" ? !left.length : !plan.length) {
+          return [empty(plan.length ? "Nothing more today." : "Nothing planned today."), tasks, h("div", { class: "sennit-row" }, button("plan", "Your day", open))];
+        }
+        if (card.style == "next") {
+          const [one] = left;
+          return [
+            h("p", { class: "big num" }, one.when ? "Now" : one.time),
+            row("next", "", open, cut(one.title), h("span", { class: "small muted" }, one.when ? `until ${one.until}` : left.length > 1 ? count(left.length - 1, "more", "more") : "")),
+            tasks,
+          ];
+        }
+        const isBlocks = card.style == "blocks";
+        return [
+          list(
+            ...plan.map(one =>
+              h(
+                "button",
+                { class: `plain row ${one.when}`, "data-key": `plan-${one.id}`, "aria-current": one.when == "now" && "time", style: isBlocks && `--mark: var(--sennit-mark-${one.color})`, onclick: open },
+                ...(isBlocks ? [cut(one.title), h("span", { class: "small muted num" }, one.span)] : [h("span", { class: "muted num" }, one.time), cut(one.title)])
+              )
+            )
+          ),
+          tasks,
+        ];
       },
     },
 

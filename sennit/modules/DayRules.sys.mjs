@@ -7,7 +7,7 @@
  *
  * A time block has a `day` such as "2027-01-06", and `from` and `to` in minutes after midnight. It says what the clock
  * on the wall shows, wherever the PC is. One that ends after midnight has a `to` above 1440. With a `repeat`, `day` is
- * the first one, and `skip` names the days that are left out.
+ * the first one, `until` the last day it may come on, if any, and `skip` names the days that are left out.
  *
  * on() gives the pieces of blocks that stand on one day: `day` is then that day, `start` the day on which the piece
  * begins, and `late` is true for what is left of it after midnight.
@@ -47,7 +47,10 @@ export const DayRules = {
   },
 
   /** Whether a block begins on this day. */
-  starts({ day, repeat, skip }, on) {
+  starts({ day, repeat, skip, until }, on) {
+    if (repeat && until && on > until) {
+      return false;
+    }
     if (on <= day || !repeat) {
       return on == day && !(repeat == "workday" && Temporal.PlainDate.from(on).dayOfWeek > 5) && !skip?.includes(on);
     }
@@ -126,14 +129,22 @@ export const DayRules = {
   },
 
   /** Moved by minutes and days, it keeps its length. One of every day has no other day to go to. */
-  move({ day, from, to, repeat, skip }, by, days = 0) {
+  move({ day, from, to, repeat, skip, until }, by, days = 0) {
     const start = Math.min(MIDNIGHT - STEP, Math.max(0, from + by));
     const shift = one => Temporal.PlainDate.from(one).add({ days: repeat == "day" || repeat == "workday" ? 0 : days }).toString();
-    return { day: shift(day), from: start, to: start + to - from, ...(skip?.length && { skip: skip.map(shift) }) };
+    return { day: shift(day), from: start, to: start + to - from, ...(skip?.length && { skip: skip.map(shift) }), ...(until && { until: shift(until) }) };
   },
 
   /** Longer or shorter at its end, and never longer than a day. */
   stretch: ({ from, to }, by) => ({ to: Math.min(from + MIDNIGHT, Math.max(from + STEP, to + by)) }),
+
+  /** The rule of a reminder, moved on the board. It stays on its day, unless it has the clock of another zone. One of every day has no other day to go to. */
+  moveReminder(rule, by, days = 0) {
+    const at = Temporal.PlainDateTime.from(rule.at);
+    const now = at.hour * 60 + at.minute;
+    const to = rule.zone ? now + by : Math.min(MIDNIGHT - STEP, Math.max(0, now + by));
+    return { ...rule, at: at.add({ minutes: to - now, days: rule.repeat == "day" || rule.repeat == "workday" ? 0 : days }).toString({ smallestUnit: "minute" }) };
+  },
 
   /** When reminders come on a day, as { record, at }. */
   reminders(records, day, here = Temporal.Now.timeZoneId()) {

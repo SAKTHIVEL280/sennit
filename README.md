@@ -1,73 +1,94 @@
 <picture><source media="(prefers-color-scheme: dark)" srcset="design/logo/logo-dark.svg"><img src="design/logo/logo-light.svg" alt="Sennit" height="64"></picture>
 
-# Sennit for Windows
+# A browser for Windows that remembers what you were doing
 
-**A browser that keeps projects and accounts apart and helps you return to unfinished work.**
+Sennit keeps your projects and accounts apart, and brings you back to the exact place where you stopped. It is built on Firefox, so your extensions and websites work. Free, open source, and everything you write in it stays on your computer.
 
-Sennit is being built and tested by its owner. There is no public release yet. Testers find what to expect in [Installing Sennit](docs/installing.md). Sennit is based on Gecko, the Firefox engine, and the first beta will contain [every feature on this list](docs/beta.md). A sennit is a cord braided from several strands.
+**[Download](https://github.com/SAKTHIVEL280/sennit/releases)** · [Installing](docs/installing.md) · [What is new](CHANGELOG.md) · [Report a problem](https://github.com/SAKTHIVEL280/sennit/issues) · [Support Sennit](https://github.com/sponsors/SAKTHIVEL280)
 
-## Pick up here
+![A Sennit window with tabs at the side and a page](docs/pictures/window.png)
 
-Save a page with the next thing you want to do. Come back to the exact question, comparison or check you left unfinished. Close the last tab and Home appears with whatever you chose to keep there: a timer and two assignments, a single clock, or nothing at all.
+> **Early version.** Sennit is for people who like to test. Keep another browser, and keep a copy of what matters to you. Windows warns before it installs Sennit, because there is no paid signature. [Why, and what to check](docs/installing.md).
 
-Every interface animation must run at [60 FPS or better with smooth curves](docs/motion.md), or a steady 30 on battery, and never flutter. Horizontal and vertical tabs have equal priority, and compact mode works with both.
+## What it does
 
-## Start here
+**Spaces.** One for work, one for university, one for yourself. Each has its own tabs, pins, colors and Home, and can have its own logins, so two accounts of one site stay signed in side by side.
 
-Open [the interactive review](Sennit-review.html) in a browser, or go straight to [the layout preview](Sennit-review.html#preview). On GitHub choose **Download raw file** first. It works offline with sample pages and saves nothing.
+**Pick up here.** Save a page with the next thing you want to do. Later you come back to that question, not only to the address.
 
-| Document | What it covers |
-| --- | --- |
-| [First beta](docs/beta.md) | Every feature, its milestone, acceptance check and status. The list to finish before building starts. |
-| [Product behavior](docs/product.md) | Spaces, containers, Essentials, pins, Peek, Focus and bookmarks that remember why you saved a page |
-| [Layouts](docs/layouts.md) | Tab positions, everything in one column, compact mode, competing preferences and recovery |
-| [Home and reminders](docs/home.md) | Clock, notes, tasks, timers, scheduling and Windows sleep behavior |
-| [Customization](docs/customization.md) | Space themes, the Customize panel, toolbars, shortcuts and panels |
-| [Installing Sennit](docs/installing.md) | The warning of Windows, what installing changes and how to remove it |
-| [Motion](docs/motion.md) | The 60 FPS requirement, curves, animation catalog and tests |
-| [Privacy and extensions](docs/privacy.md) | uBlock Origin, permissions and data controls |
-| [Suggestions](docs/personalization.md) | Optional tools for 13 situations, offered from Settings |
-| [What makes it recognizable](docs/identity.md) | The idea behind Pick up here and how to test it |
+![Home with a clock, tasks, notes and the next step](docs/pictures/home.png)
 
-## Build and quality
+**Home instead of an empty tab.** Close the last tab and your Home is there: clock, tasks, notes, timers, habits, your day, or nothing at all. No news, no advertising.
 
-| Document | What it covers |
-| --- | --- |
-| [Contributing](CONTRIBUTING.md) | Branches, commits, reviews and the definition of done |
-| [Architecture](docs/engineering/architecture.md) | Where code goes, and which machine builds and tests it |
-| [Build guide](docs/engineering/build.md) | Making a Windows build on Linux and testing it |
-| [M0 test steps](docs/engineering/m0-tests.md) and [results](docs/engineering/m0-results.md) | How the first milestone is proven, and what happened |
-| [Design system](docs/engineering/design-system.md) | Logo, tokens, components, accessibility and wording |
-| [Leak prevention](docs/engineering/leaks.md) | Data, network, memory and repository leaks |
-| [Answers of the owner](docs/owner-answers.md) | What was asked, what was answered and what follows |
-| [Reliability and recovery](docs/resilience.md) | Failed saves, migration and release checks |
-| [Releases](docs/engineering/releases.md) and [risks](docs/engineering/risks.md) | Versions, Firefox upgrades and what could go wrong |
-| [Delivery](docs/delivery.md), [field tests](docs/field-tests.md) and [Windows testing](docs/windows.md) | Technical boundaries, failure cases and measurements |
-| [Glossary](GLOSSARY.md) | The one name for each concept |
+**Tabs where you want them.** On top, below, left or right, or all in one column with the address. Hide everything, and it slides back when you move to the edge.
 
-Decisions: [Gecko](docs/adr/0001-gecko-engine.md), [full beta scope](docs/adr/0002-full-scope-beta.md), [patches over pinned source](docs/adr/0003-patches-over-pinned-source.md), [Essentials belong to containers](docs/adr/0004-essentials-belong-to-containers.md), [compact mode may hide the address](docs/adr/0005-compact-mode-may-hide-the-address.md), [Firefox keeps the bookmarks](docs/adr/0006-firefox-keeps-the-bookmarks.md). Coding agents start with `AGENTS.md`.
+![Two pages side by side in a split view](docs/pictures/split.png)
 
-`main` holds the settled plan and every accepted milestone. Work in progress is on `develop`.
+**Peek and split view.** Look at a link over the page you are reading, and close it with Esc. Or put up to four pages side by side.
 
-Run the checks with Python 3 and Node.js. [Contributing](CONTRIBUTING.md) has the one-time setup.
+**Focus.** Choose one thing and the pages it needs. Sennit asks before you wander off, and never locks you out.
+
+![Sennit Settings with a small picture of the window](docs/pictures/settings.png)
+
+**Your look.** Colors and blends for every Space, pictures, letters, corners, spacing, your own shortcuts and mouse gestures. Save a layout, or share it as a file.
+
+**Fast or frugal, as you like.** Say what matters most to you: speed, a balance, or battery and memory. Tabs you do not use go to sleep.
+
+## Privacy
+
+- No account, no usage data, no suggestions sent to us. Sennit has no server.
+- It asks GitHub every 6 hours whether there is a new version. GitHub sees your internet address then.
+- A crash report is never sent by itself. You see its text first.
+- uBlock Origin works in full, and setup offers it.
+- **Missing so far:** Sennit does not warn about dangerous websites and downloads yet. Check the address before you enter a password.
+
+[More about privacy](docs/privacy.md)
+
+## Get it
+
+You need Windows 11, 64-bit. Download the installer from the [releases](https://github.com/SAKTHIVEL280/sennit/releases), open it, and answer twelve short questions, or skip them. Later versions come by themselves, or Sennit asks you first.
+
+Something is wrong? [Open an issue](https://github.com/SAKTHIVEL280/sennit/issues) with what you did, what you expected and what happened. Please use invented names and addresses, because everybody can read it. Security problems go a [private way](SECURITY.md).
+
+## Support
+
+Sennit is made by one person, without investors and without advertising. If it helps you, you can [sponsor it on GitHub](https://github.com/sponsors/SAKTHIVEL280). A good description of a fault helps as much.
+
+## Start here if you want to build or change it
+
+Sennit is a set of patches and its own interface on top of the source of Firefox ESR. The Windows version is built on Linux, in a container.
 
 ```sh
-python3 checks/repo.py
-python3 checks/review.py
+python3 tools/build.py build      # the Windows installer, 2 to 45 minutes
+python3 tests/browser/run.py      # all tests of the window, in Firefox for Linux
+python3 checks/repo.py && python3 checks/review.py
 ```
 
-## Research behind it
+| Document | What it covers |
+| --- | --- |
+| [Contributing](CONTRIBUTING.md) | Setting up, branches, commits and when a change is done |
+| [Build guide](docs/engineering/build.md) and [architecture](docs/engineering/architecture.md) | How a build is made, and where code goes |
+| [Features and their state](docs/beta.md) | Everything the first beta holds, and how each part is accepted |
+| [Product](docs/product.md), [layouts](docs/layouts.md), [Home](docs/home.md), [customization](docs/customization.md) | How Sennit behaves, in detail |
+| [Design system](docs/engineering/design-system.md) and [motion](docs/motion.md) | Colors, sizes, wording and movement |
+| [Leak prevention](docs/engineering/leaks.md) and [reliability](docs/resilience.md) | What must never get out, and what must never get lost |
+| [Releases](docs/engineering/releases.md) and [risks](docs/engineering/risks.md) | Versions, updates, Firefox upgrades and what could go wrong |
+| [Glossary](GLOSSARY.md) | The one name for each thing |
 
-[Review failures and retests](docs/audit.md), [why people switch or leave](docs/perspectives.md), [published studies](docs/research.md), [daily browser checklist](docs/requirements.md) and [further experiments](docs/design.md).
+The [interactive review](Sennit-review.html) holds the whole plan as one page that works offline. On GitHub choose **Download raw file** first.
 
-The research combines published studies, product documentation and community reports. It includes no original interviews, working build or compatibility results. Community requests identify problems worth testing. They cannot establish how widespread a preference is.
+<details><summary>Decisions, research and history</summary>
 
-## Open questions
+Decisions: [Gecko](docs/adr/0001-gecko-engine.md), [full beta scope](docs/adr/0002-full-scope-beta.md), [patches over pinned source](docs/adr/0003-patches-over-pinned-source.md), [Essentials belong to containers](docs/adr/0004-essentials-belong-to-containers.md), [compact mode may hide the address](docs/adr/0005-compact-mode-may-hide-the-address.md), [Firefox keeps the bookmarks](docs/adr/0006-firefox-keeps-the-bookmarks.md).
 
-1. Can Windows code signing be obtained for free?
-2. Can protected video services such as Netflix be supported?
-3. Which data must move between devices before people will switch? The first beta keeps data local and offers export.
+Research: [why people switch or leave](docs/perspectives.md), [published studies](docs/research.md), [daily browser checklist](docs/requirements.md), [what makes it recognizable](docs/identity.md), [optional tools](docs/personalization.md), [further experiments](docs/design.md) and [failures that were reviewed](docs/audit.md).
+
+Testing: [first milestone](docs/engineering/m0-tests.md) and its [results](docs/engineering/m0-results.md), [delivery](docs/delivery.md), [field tests](docs/field-tests.md), [Windows](docs/windows.md) and the [answers of the owner](docs/owner-answers.md).
+
+</details>
+
+`main` holds what the owner has accepted, `develop` what is being built. Coding agents start with `AGENTS.md`.
 
 ## License
 
-Sennit’s own code uses the [Mozilla Public License 2.0](LICENSE). Report security problems as described in [SECURITY.md](SECURITY.md).
+Sennit’s own code uses the [Mozilla Public License 2.0](LICENSE). Sennit is an independent browser, built on the open source code of Firefox. Mozilla does not make or support it. A sennit is a cord braided from several strands.

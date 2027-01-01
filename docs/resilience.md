@@ -54,6 +54,7 @@ An open item can be completed or archived. A completed item can also be archived
 | Every command | 16 kinds of pages, such as one that does not exist or that changes its title all the time | `odd-pages.js` |
 | Every panel and form | Something else happens before it is open, each pair of 416, and a window that closes. The same with 576 pairs in a private window | `interrupted.js`, `interrupted-private.js` |
 | Every file that someone can bring | Empty, cut off, of another kind, 6,000 folders deep, not there | `odd-files.js` |
+| The file of “Your data” that comes back | Damaged, foreign, from a newer Sennit, with scripts for names, with a container that belongs to somebody else here, twice, and with Undo | `data-import.js` |
 | Downloads | Refused, stopped, without an answer, with a lost file, with names that nobody expects | `downloads-wrong.js` |
 | A container | It is deleted while its pages are in 11 places, such as Peek, Focus and a second window | `container-gone.js` |
 | The browser | It stops while Peek, Focus, a split view and a private window are open | `restart-busy.js` |

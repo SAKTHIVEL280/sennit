@@ -34,11 +34,11 @@ for (const [wrong, why] of [[{ at: "2027-02-30T09:00" }, "a day that does not ex
 }
 bad("task", { title: "a", remind: "tomorrow" }, "words instead of a rule");
 const block = { title: "Seminar", day: "2027-01-06", from: 660, to: 750 };
-assert.deepEqual(R.check("block", block), { ...block, space: null, repeat: "", skip: [] });
-for (const wrong of [{ to: 660 }, { from: 750.5 }, { to: 660 + 1441 }, { from: 1440, to: 1500 }, { repeat: "hour" }, { skip: ["2027-02-30"] }, { skip: "2027-01-06" }, { day: "2027-02-30" }, { title: " " }]) {
+assert.deepEqual(R.check("block", block), { ...block, space: null, repeat: "", skip: [], until: null });
+for (const wrong of [{ to: 660 }, { from: 750.5 }, { to: 660 + 1441 }, { from: 1440, to: 1500 }, { repeat: "hour" }, { skip: ["2027-02-30"] }, { skip: "2027-01-06" }, { day: "2027-02-30" }, { until: "2027-02-30" }, { title: " " }]) {
   bad("block", { ...block, ...wrong }, JSON.stringify(wrong));
 }
-assert.deepEqual(R.check("block", { ...block, from: 1320, to: 1800, repeat: "week", skip: ["2027-01-20", "2027-01-13", "2027-01-20"] }), { ...block, from: 1320, to: 1800, space: null, repeat: "week", skip: ["2027-01-13", "2027-01-20"] }, "a night that repeats");
+assert.deepEqual(R.check("block", { ...block, from: 1320, to: 1800, repeat: "week", skip: ["2027-01-20", "2027-01-13", "2027-01-20"], until: "2027-06-30" }), { ...block, from: 1320, to: 1800, space: null, repeat: "week", skip: ["2027-01-13", "2027-01-20"], until: "2027-06-30" }, "a night that repeats");
 bad("step", { text: "a", width: -1 }, "a width below nothing");
 bad("step", { text: "a", width: "390" }, "a width that is a word");
 bad("step", { text: "a", points: ["Price"] }, "a point that is only a word");

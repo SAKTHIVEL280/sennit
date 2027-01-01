@@ -1,12 +1,35 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Sennit for Windows, product review</title>
 <style>body{margin:0;background:#fff;color:#1d2e34;font:17px/1.62 system-ui}main{max-width:980px;margin:auto;padding:0 5vw}nav{background:#161a19;color:white;padding:12px 5vw;position:sticky;top:0;display:flex;justify-content:space-between}nav a{color:#5cc79f}article{scroll-margin-top:60px;padding:42px 0;border-bottom:1px solid #cbd6d0}small{color:#4c5f66}h1{font:600 clamp(30px,4vw,44px)/1.15 system-ui;letter-spacing:-.02em;margin:14px 0 24px}h2{line-height:1.25;margin-top:42px}a{color:#0f6a4c;text-underline-offset:3px}td,th{padding:12px;vertical-align:top;text-align:left;border-bottom:1px solid #ddd}th{background:#eaf0ec}table{border-collapse:collapse;font-size:15px;width:100%}li{margin-bottom:9px}div,pre{overflow:auto}pre{padding:14px;background:#eee}@media print{article{break-before:page}nav{display:none}tr{break-inside:avoid}body,table{font-size:10pt}th{color:black}div{overflow:visible}}</style>
 <nav><b>Sennit for Windows</b><a style="margin-left:auto;margin-right:20px" href="#preview">Try layout</a><a href="#README">Index</a></nav><main><article id="README"><p></p>
-<h1>Sennit for Windows</h1>
-<p><strong>A browser that keeps projects and accounts apart and helps you return to unfinished work.</strong></p>
-<p>Sennit is being built and tested by its owner. There is no public release yet. Testers find what to expect in <a href="#installing">Installing Sennit</a>. Sennit is based on Gecko, the Firefox engine, and the first beta will contain <a href="#beta">every feature on this list</a>. A sennit is a cord braided from several strands.</p>
-<h2>Pick up here</h2>
-<p>Save a page with the next thing you want to do. Come back to the exact question, comparison or check you left unfinished. Close the last tab and Home appears with whatever you chose to keep there: a timer and two assignments, a single clock, or nothing at all.</p>
-<p>Every interface animation must run at <a href="#motion">60 FPS or better with smooth curves</a>, or a steady 30 on battery, and never flutter. Horizontal and vertical tabs have equal priority, and compact mode works with both.</p>
+<h1>A browser for Windows that remembers what you were doing</h1>
+<p>Sennit keeps your projects and accounts apart, and brings you back to the exact place where you stopped. It is built on Firefox, so your extensions and websites work. Free, open source, and everything you write in it stays on your computer.</p>
+<p><strong><a href="https://github.com/SAKTHIVEL280/sennit/releases">Download</a></strong> · <a href="#installing">Installing</a> · What is new · <a href="https://github.com/SAKTHIVEL280/sennit/issues">Report a problem</a> · <a href="https://github.com/sponsors/SAKTHIVEL280">Support Sennit</a></p>
+<blockquote>
+<p><strong>Early version.</strong> Sennit is for people who like to test. Keep another browser, and keep a copy of what matters to you. Windows warns before it installs Sennit, because there is no paid signature. <a href="#installing">Why, and what to check</a>.</p>
+</blockquote>
+<h2>What it does</h2>
+<p><strong>Spaces.</strong> One for work, one for university, one for yourself. Each has its own tabs, pins, colors and Home, and can have its own logins, so two accounts of one site stay signed in side by side.</p>
+<p><strong>Pick up here.</strong> Save a page with the next thing you want to do. Later you come back to that question, not only to the address.</p>
+<p><strong>Home instead of an empty tab.</strong> Close the last tab and your Home is there: clock, tasks, notes, timers, habits, your day, or nothing at all. No news, no advertising.</p>
+<p><strong>Tabs where you want them.</strong> On top, below, left or right, or all in one column with the address. Hide everything, and it slides back when you move to the edge.</p>
+<p><strong>Peek and split view.</strong> Look at a link over the page you are reading, and close it with Esc. Or put up to four pages side by side.</p>
+<p><strong>Focus.</strong> Choose one thing and the pages it needs. Sennit asks before you wander off, and never locks you out.</p>
+<p><strong>Your look.</strong> Colors and blends for every Space, pictures, letters, corners, spacing, your own shortcuts and mouse gestures. Save a layout, or share it as a file.</p>
+<p><strong>Fast or frugal, as you like.</strong> Say what matters most to you: speed, a balance, or battery and memory. Tabs you do not use go to sleep.</p>
+<h2>Privacy</h2>
+<ul>
+<li>No account, no usage data, no suggestions sent to us. Sennit has no server.</li>
+<li>It asks GitHub every 6 hours whether there is a new version. GitHub sees your internet address then.</li>
+<li>A crash report is never sent by itself. You see its text first.</li>
+<li>uBlock Origin works in full, and setup offers it.</li>
+<li><strong>Missing so far:</strong> Sennit does not warn about dangerous websites and downloads yet. Check the address before you enter a password.</li>
+</ul>
+<p><a href="#privacy">More about privacy</a></p>
+<h2>Get it</h2>
+<p>You need Windows 11, 64-bit. Download the installer from the <a href="https://github.com/SAKTHIVEL280/sennit/releases">releases</a>, open it, and answer twelve short questions, or skip them. Later versions come by themselves, or Sennit asks you first.</p>
+<p>Something is wrong? <a href="https://github.com/SAKTHIVEL280/sennit/issues">Open an issue</a> with what you did, what you expected and what happened. Please use invented names and addresses, because everybody can read it. Security problems go a private way.</p>
+<h2>Support</h2>
+<p>Sennit is made by one person, without investors and without advertising. If it helps you, you can <a href="https://github.com/sponsors/SAKTHIVEL280">sponsor it on GitHub</a>. A good description of a fault helps as much.</p>
 <section id="setup" aria-label="Optional setup demonstration">
 <style>
 #setup{scroll-margin-top:65px;background:#123d3d;color:#fff;padding:clamp(16px,4vw,36px);border-radius:18px;margin:30px 0}
@@ -186,59 +209,12 @@ render()
 if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observe(strip)
 })()
 </script></section>
-<h2>Start here</h2>
-<p>Open <a href="#setup">the interactive review</a> in a browser, or go straight to <a href="#preview">the layout preview</a>. On GitHub choose <strong>Download raw file</strong> first. It works offline with sample pages and saves nothing.</p>
-<div><table>
-<thead>
-<tr>
-<th>Document</th>
-<th>What it covers</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><a href="#beta">First beta</a></td>
-<td>Every feature, its milestone, acceptance check and status. The list to finish before building starts.</td>
-</tr>
-<tr>
-<td><a href="#product">Product behavior</a></td>
-<td>Spaces, containers, Essentials, pins, Peek, Focus and bookmarks that remember why you saved a page</td>
-</tr>
-<tr>
-<td><a href="#layouts">Layouts</a></td>
-<td>Tab positions, everything in one column, compact mode, competing preferences and recovery</td>
-</tr>
-<tr>
-<td><a href="#home">Home and reminders</a></td>
-<td>Clock, notes, tasks, timers, scheduling and Windows sleep behavior</td>
-</tr>
-<tr>
-<td><a href="#customization">Customization</a></td>
-<td>Space themes, the Customize panel, toolbars, shortcuts and panels</td>
-</tr>
-<tr>
-<td><a href="#installing">Installing Sennit</a></td>
-<td>The warning of Windows, what installing changes and how to remove it</td>
-</tr>
-<tr>
-<td><a href="#motion">Motion</a></td>
-<td>The 60 FPS requirement, curves, animation catalog and tests</td>
-</tr>
-<tr>
-<td><a href="#privacy">Privacy and extensions</a></td>
-<td>uBlock Origin, permissions and data controls</td>
-</tr>
-<tr>
-<td><a href="#personalization">Suggestions</a></td>
-<td>Optional tools for 13 situations, offered from Settings</td>
-</tr>
-<tr>
-<td><a href="#identity">What makes it recognizable</a></td>
-<td>The idea behind Pick up here and how to test it</td>
-</tr>
-</tbody>
-</table></div>
-<h2>Build and quality</h2>
+<h2>Start here if you want to build or change it</h2>
+<p>Sennit is a set of patches and its own interface on top of the source of Firefox ESR. The Windows version is built on Linux, in a container.</p>
+<pre><code class="language-sh">python3 tools/build.py build      # the Windows installer, 2 to 45 minutes
+python3 tests/browser/run.py      # all tests of the window, in Firefox for Linux
+python3 checks/repo.py &amp;&amp; python3 checks/review.py
+</code></pre>
 <div><table>
 <thead>
 <tr>
@@ -249,67 +225,47 @@ if(typeof ResizeObserver==='function')new ResizeObserver(revealSelection).observ
 <tbody>
 <tr>
 <td>Contributing</td>
-<td>Branches, commits, reviews and the definition of done</td>
+<td>Setting up, branches, commits and when a change is done</td>
 </tr>
 <tr>
-<td>Architecture</td>
-<td>Where code goes, and which machine builds and tests it</td>
+<td>Build guide and architecture</td>
+<td>How a build is made, and where code goes</td>
 </tr>
 <tr>
-<td>Build guide</td>
-<td>Making a Windows build on Linux and testing it</td>
+<td><a href="#beta">Features and their state</a></td>
+<td>Everything the first beta holds, and how each part is accepted</td>
 </tr>
 <tr>
-<td>M0 test steps and results</td>
-<td>How the first milestone is proven, and what happened</td>
+<td><a href="#product">Product</a>, <a href="#layouts">layouts</a>, <a href="#home">Home</a>, <a href="#customization">customization</a></td>
+<td>How Sennit behaves, in detail</td>
 </tr>
 <tr>
-<td>Design system</td>
-<td>Logo, tokens, components, accessibility and wording</td>
+<td>Design system and <a href="#motion">motion</a></td>
+<td>Colors, sizes, wording and movement</td>
 </tr>
 <tr>
-<td>Leak prevention</td>
-<td>Data, network, memory and repository leaks</td>
-</tr>
-<tr>
-<td><a href="#owner-answers">Answers of the owner</a></td>
-<td>What was asked, what was answered and what follows</td>
-</tr>
-<tr>
-<td><a href="#resilience">Reliability and recovery</a></td>
-<td>Failed saves, migration and release checks</td>
+<td>Leak prevention and <a href="#resilience">reliability</a></td>
+<td>What must never get out, and what must never get lost</td>
 </tr>
 <tr>
 <td>Releases and risks</td>
-<td>Versions, Firefox upgrades and what could go wrong</td>
-</tr>
-<tr>
-<td><a href="#delivery">Delivery</a>, <a href="#field-tests">field tests</a> and <a href="#windows">Windows testing</a></td>
-<td>Technical boundaries, failure cases and measurements</td>
+<td>Versions, updates, Firefox upgrades and what could go wrong</td>
 </tr>
 <tr>
 <td>Glossary</td>
-<td>The one name for each concept</td>
+<td>The one name for each thing</td>
 </tr>
 </tbody>
 </table></div>
-<p>Decisions: Gecko, full beta scope, patches over pinned source, Essentials belong to containers, compact mode may hide the address, Firefox keeps the bookmarks. Coding agents start with <code>AGENTS.md</code>.</p>
-<p><code>main</code> holds the settled plan and every accepted milestone. Work in progress is on <code>develop</code>.</p>
-<p>Run the checks with Python 3 and Node.js. Contributing has the one-time setup.</p>
-<pre><code class="language-sh">python3 checks/repo.py
-python3 checks/review.py
-</code></pre>
-<h2>Research behind it</h2>
-<p><a href="#audit">Review failures and retests</a>, <a href="#perspectives">why people switch or leave</a>, <a href="#research">published studies</a>, <a href="#requirements">daily browser checklist</a> and <a href="#design">further experiments</a>.</p>
-<p>The research combines published studies, product documentation and community reports. It includes no original interviews, working build or compatibility results. Community requests identify problems worth testing. They cannot establish how widespread a preference is.</p>
-<h2>Open questions</h2>
-<ol>
-<li>Can Windows code signing be obtained for free?</li>
-<li>Can protected video services such as Netflix be supported?</li>
-<li>Which data must move between devices before people will switch? The first beta keeps data local and offers export.</li>
-</ol>
+<p>The <a href="#setup">interactive review</a> holds the whole plan as one page that works offline. On GitHub choose <strong>Download raw file</strong> first.</p>
+<details><summary>Decisions, research and history</summary>
+<p>Decisions: Gecko, full beta scope, patches over pinned source, Essentials belong to containers, compact mode may hide the address, Firefox keeps the bookmarks.</p>
+<p>Research: <a href="#perspectives">why people switch or leave</a>, <a href="#research">published studies</a>, <a href="#requirements">daily browser checklist</a>, <a href="#identity">what makes it recognizable</a>, <a href="#personalization">optional tools</a>, <a href="#design">further experiments</a> and <a href="#audit">failures that were reviewed</a>.</p>
+<p>Testing: first milestone and its results, <a href="#delivery">delivery</a>, <a href="#field-tests">field tests</a>, <a href="#windows">Windows</a> and the <a href="#owner-answers">answers of the owner</a>.</p>
+</details>
+<p><code>main</code> holds what the owner has accepted, <code>develop</code> what is being built. Coding agents start with <code>AGENTS.md</code>.</p>
 <h2>License</h2>
-<p>Sennit’s own code uses the Mozilla Public License 2.0. Report security problems as described in SECURITY.md.</p>
+<p>Sennit’s own code uses the Mozilla Public License 2.0. Sennit is an independent browser, built on the open source code of Firefox. Mozilla does not make or support it. A sennit is a cord braided from several strands.</p>
 </article><article id="beta"><small>Chapter 1</small><h1>What ships in the first beta</h1>
 <p><a href="#README">Review index</a> · Scope, order and status</p>
 <p><strong>Owner decision, 24 December 2026.</strong> The first beta contains every feature in this list. Build and test them one milestone at a time. Nobody outside the project receives a build until the whole list passes.</p>
@@ -819,7 +775,7 @@ python3 checks/review.py
 <tr>
 <td>HOM-08</td>
 <td>Data manager</td>
-<td>Lists, exports and clears everything Sennit stores</td>
+<td>Lists, exports, brings back and clears everything Sennit stores</td>
 <td>In test</td>
 </tr>
 <tr>
@@ -1334,6 +1290,14 @@ python3 checks/review.py
 </tr>
 <tr>
 <td>Sennit asks GitHub for updates, and a version reaches people when its release there is published</td>
+<td>Decided by the owner on 1 January 2027</td>
+</tr>
+<tr>
+<td>“Your data” reads its own file again, with a preview. What is here stays as it is.</td>
+<td>Decided by the owner on 1 January 2027</td>
+</tr>
+<tr>
+<td>People can support Sennit on GitHub Sponsors. The link stands in the README, in About and in Engine Settings, and nothing asks for money.</td>
 <td>Decided by the owner on 1 January 2027</td>
 </tr>
 <tr>
@@ -2385,7 +2349,7 @@ python3 checks/review.py
 </article><article id="personalization"><small>Chapter 6</small><h1>Suggestions people can skip, change or combine</h1>
 <p><a href="#README">Review index</a> · <a href="#setup">Try the suggestions example</a></p>
 <h2>From installation to a useful first page</h2>
-<p>The installer installs Sennit. A <a href="#product">setup window</a> then asks ten short questions and starts the browser. Its last question lets a person write a first task and choose what Home shows. Setup never returns by itself.</p>
+<p>The installer installs Sennit. A <a href="#product">setup window</a> then asks twelve short questions and starts the browser. One of them lets a person write a first task and choose what Home shows. Setup never returns by itself.</p>
 <p><strong>Proposed.</strong> Role and interest suggestions are not part of setup, which is long enough. The prompts below open from <strong>Find tools for me</strong> in Settings, whenever the person wants them.</p>
 <p><a href="https://developer.apple.com/design/human-interface-guidelines/onboarding">Apple’s onboarding guidance</a> favors brief, optional, hands-on experiences. <a href="https://design-system.service.gov.uk/patterns/question-pages/">GOV.UK’s question design</a> calls for a reason behind each question. A <a href="https://connect.mozilla.org/t5/ideas/setup-nagging-quot-finish-setup-quot-message/idc-p/100482">Firefox user’s complaint</a> describes a persistent setup reminder for an import they did not want. These support a simple rule. Skipping is a finished state.</p>
 <p><strong>Built so far (CUS-08).</strong> <strong>Sennit Settings → Home → Find tools for me</strong> asks three questions on one page, each with answers to press. It shows at most three tools and why, and <strong>Show all tools</strong> lists every one. <strong>Add to Home</strong> and <strong>Add to the bar</strong> only mark a place. A line at the end says exactly what would change, <strong>Put them there</strong> does it, and one Undo takes it back. <strong>Try it</strong> opens a tool at once. Answers live only as long as the page is open: they are not stored, sent or guessed. The list is <code>Tools.sys.mjs</code>, and <code>tests/tools.mjs</code> checks its order. Sample pages and changes for a single Space beyond its own Home are not built.</p>
@@ -2654,6 +2618,11 @@ python3 checks/review.py
 <td>Every file that someone can bring</td>
 <td>Empty, cut off, of another kind, 6,000 folders deep, not there</td>
 <td><code>odd-files.js</code></td>
+</tr>
+<tr>
+<td>The file of “Your data” that comes back</td>
+<td>Damaged, foreign, from a newer Sennit, with scripts for names, with a container that belongs to somebody else here, twice, and with Undo</td>
+<td><code>data-import.js</code></td>
 </tr>
 <tr>
 <td>Downloads</td>
@@ -3216,7 +3185,7 @@ python3 checks/review.py
 <li>Home always has the color of the window, so the third question does not ask about it.</li>
 <li>The fourth question lists only browsers that are on this computer and have something to copy. Another Firefox is not among them, because Firefox’s own importer copies from it only before a profile is used for the first time. Passwords are not ticked at first.</li>
 <li>The suggested sites have Sennit’s own drawings until the site is opened and gives its icon.</li>
-<li>The last question offers 11 cards. Today follows when that card is built.</li>
+<li>The last question offers 12 cards.</li>
 <li>Copying, uBlock Origin and the default browser start after the last answer, one after the other. Closing the window before that starts none of them.</li>
 </ul>
 <p>The proposed <a href="#identity">Pick up here</a> action works with or without personalization.</p>
@@ -4392,6 +4361,14 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <h3>Layout and storage</h3>
 <p>Every Space uses the shared Home unless the person chose <strong>Its own Home</strong> when creating the Space or later. Keep the default sparse. Offer an entirely blank Home. Edit mode exposes add, resize, move, duplicate, remove, undo and reset. Use a stable reading order and snap to fewer columns on narrow windows. A keyboard menu offers the same operations. Preview small and large screens before saving.</p>
 <p>Store widget placement separately from content. A second Tasks card can filter the same records by Space. Removing one card does not delete tasks or cancel reminders. A separate data manager lists hidden records, scheduled alerts and export options. A presentation switch hides sensitive content, including notification previews.</p>
+<p><strong>Your data comes back (owner decision, 1 January 2027).</strong> <strong>Sennit Settings → Your data → Open → Export</strong> writes one file with everything made in Sennit, and <strong>Import</strong> reads it, on this computer or another one. First a preview counts what is in it, and each part has a tick.</p>
+<ul>
+<li><strong>What you wrote</strong> and <strong>Spaces</strong>, with their pins and Essentials, are added. Nothing that is here is changed. An entry that differs from yours comes in beside it.</li>
+<li><strong>Layout and Home</strong> take the place of yours, so this tick is off at first.</li>
+<li>Containers are found by their name, because their numbers differ in every profile. One that is missing is made, without any login. Files from before alpha 13 name no containers, so their Spaces come without one.</li>
+<li>Logins, tabs, history, bookmarks and the pictures behind Home are not in the file. Bookmarks have an export of their own.</li>
+<li><strong>Undo</strong> takes back all of it.</li>
+</ul>
 <h3>The timer</h3>
 <p><strong>Built so far.</strong> Home has one timer. Every Timer card in every window shows it, as digits, a ring or a bar. It offers 5, 25 and 50 minutes, and can be paused, resumed and reset. Sennit counts with a clock that includes sleep and that nobody can set, and saves the time of the end for a restart. When it is over, the window in use says so once. If Sennit was closed, it says when that was at the next start. On Windows it also schedules an alert with the words “Time is up”, which can show while Sennit is closed. After someone sets the clock of the PC back or forward, that alert can be wrong for up to a minute.</p>
 <p>Tests cover sleep and a changed clock with an invented clock, and windows and a restart in Firefox for Linux. When the timer ends while the person is in another program, the alert of Windows stays until Sennit has told it. In Windows the alert came once, at its time, behind another program (26 December 2026). Real sleep is untested.</p>
@@ -4448,10 +4425,11 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <p><strong>Built so far.</strong> A task or a bookmark can carry one reminder. “Remind me” offers ready times that take one click: in 1 hour, this evening, tomorrow morning and next Monday. “Another time” asks for a day, a time and a repeat. It stands in the menu of a task, in the form of a bookmark, in the menu of a tab and in the main menu. A page becomes a task that knows its address. When clocks go forward, a time that does not exist becomes the next one that does. When they go back, the first of the two counts. The form says so in both cases.</p>
 <p>What came due is one list, the oldest first, and one line for each reminder, however often it was missed. In a wide tab column it stands above the Spaces. In every other layout it is a small list beside a bell with their number. It opens by itself once for each reminder and never takes the keyboard. Closed, the number stays. A line opens its page, moves the reminder to tomorrow at 9, or marks the task done. A repeating one is only done for this time. “Dismiss all” leaves the tasks open.</p>
 <p>The reminder is a field of its record, so finishing, deleting, undoing, exporting and clearing always include it, and an alert cannot belong to something else. A finished task that is opened again has no reminder. Undo brings it back. After every change Sennit compares the alerts that Windows holds for this profile with the records, adds what is missing and takes back what does not belong there. One that is due this minute stays when the person is in another program, because Windows needs a moment to show it. Each says only “Reminder”. A repeating one is given to Windows seven times ahead, for when Sennit stays closed. If Windows does not allow alerts, the message after saving says that the reminder shows while Sennit is open.</p>
-<p>Tests cover this in Node.js and in Firefox for Linux, with an invented Windows. In Windows an alert came at its time with Sennit closed and behind another program. A click on it opened the profile that set the reminder and showed the list (26 December 2026). Real sleep, a repeating reminder and the alerts of a deleted profile are untested there. Not built: choosing a city in the form, and hiding titles while presenting. The rules know cities already.</p>
+<p>Tests cover this in Node.js and in Firefox for Linux, with an invented Windows. In Windows an alert came at its time with Sennit closed and behind another program. A click on it opened the profile that set the reminder and showed the list (26 December 2026). Real sleep, a repeating reminder and the alerts of a deleted profile are untested there. Left out by the owner’s decision of 1 January 2027: choosing a city in the form, and hiding titles while the screen is shown to others. The rules know cities already.</p>
 <h3>Your day</h3>
-<p><strong>Built so far.</strong> “Your day” in the main menu opens a board: hours down, today and tomorrow or a whole week across. It shows time blocks and the times of reminders. A block has a name, a day, a start and an end, takes the color of its Space and shows what the clock on the wall shows, wherever the PC is. Blocks move with the pointer or the arrow keys in steps of 15 minutes. Left and right change the day, and Shift with up or down changes the length. A double click on a free hour or “Add to the day” makes a new one. A block may end after midnight. It then stands on both days as one block with one time. It can come again every day, workday, week, month or year, and a change counts for every time it comes. “Delete this day” leaves one day out, and “Delete all” takes the block away. Tasks with a date stand above their day and can be ticked there. Two blocks at the same time stand beside each other, their names say so, and the form warns before saving. Both may stay. The board shows 7 to 21 o’clock and more hours when something stands outside them.</p>
-<p>Seen in Firefox for Linux in five window sizes, in dark mode, with a contrast theme and from right to left. A new block, dragging, Undo and the week were seen in Windows on 26 December 2026. Untested by touch and with a real screen reader. Blocks past midnight, repeats and tasks came on 1 January 2027, by the owner’s choice. Not built: a card for Home, an end for a repeat, changing only one of a repeating block, and moving a reminder on the board.</p>
+<p><strong>Built so far.</strong> “Your day” in the main menu opens a board: hours down, today and tomorrow or a whole week across. It shows time blocks and the times of reminders. A block has a name, a day, a start and an end, takes the color of its Space and shows what the clock on the wall shows, wherever the PC is. Blocks move with the pointer or the arrow keys in steps of 15 minutes. Left and right change the day, and Shift with up or down changes the length. A double click on a free hour or “Add to the day” makes a new one. A block may end after midnight. It then stands on both days as one block with one time. It can come again every day, workday, week, month or year, until a last day if one is given. “Save changes” counts for every time it comes, and “Only this day” gives that one day a block of its own. “Delete this day” leaves one day out, and “Delete all” takes the block away. Tasks with a date stand above their day and can be ticked there. Two blocks at the same time stand beside each other, their names say so, and the form warns before saving. Both may stay. A reminder on the board moves like a block, by pointer or arrow keys, and never to a time that is over. The board shows 7 to 21 o’clock and more hours when something stands outside them.</p>
+<p>Seen in Firefox for Linux in five window sizes, in dark mode, with a contrast theme and from right to left. A new block, dragging, Undo and the week were seen in Windows on 26 December 2026. Untested by touch and with a real screen reader. Blocks past midnight, repeats and tasks came on 1 January 2027, by the owner’s choice. A last day, changing one day alone and moving reminders followed the same day, seen in Firefox for Linux.</p>
+<p>The card <strong>Today</strong> shows the plan of the day on Home: as a list with times, as blocks in the colors of their Spaces, or only what is next. What goes on now is bold and what is over is quieter. It counts the tasks that are due, and every line opens “Your day”.</p>
 <p><strong>Prototype boundary.</strong> Build local tasks, notes, time blocks and a Windows scheduling experiment first. Account linking, shared calendars and background services need explicit decisions about operating cost, privacy and battery use.</p>
 </article><article id="perspectives"><small>Chapter 12</small><h1>Other reasons people choose or leave a browser</h1>
 <p><a href="#README">Review index</a> · Evidence and candidate requirements</p>

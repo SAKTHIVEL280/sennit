@@ -15,6 +15,7 @@ EXTRA_JS_MODULES.sennit += [
     "modules/Buttons.sys.mjs",
     "modules/Color.sys.mjs",
     "modules/Containers.sys.mjs",
+    "modules/DataFile.sys.mjs",
     "modules/DayRules.sys.mjs",
     "modules/FindControl.sys.mjs",
     "modules/FocusRules.sys.mjs",

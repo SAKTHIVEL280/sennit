@@ -16,6 +16,9 @@ Tag `v0.1.0-alpha.13`. A click on a pin at the top of the hidden tabs is followe
 
 ### Added
 
+- **Today** is a card for Home. It shows the plan of the day as a list, as blocks or only what is next, and how many tasks are due. (HOM-11, TIM-04)
+- **Your day**: a repeat can have a last day, one day of a repeat can be changed alone, and reminders can be moved with the pointer or the arrow keys. (TIM-04)
+- **Your data** has **Import**. It reads the file that **Export** wrote, shows first what is in it, and adds it without changing what you have. Undo takes it back. (HOM-08)
 - Sennit updates itself. It asks GitHub for a new version, loads it by itself or asks first, and says which version it is after an update. An older version is never taken for a new one. Works from the first public release on. (DLY-10)
 - **Engine Settings → About** leads to what is new, to reporting a problem, to the source code and to the page where people can support Sennit. (DLY-10)
 

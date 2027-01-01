@@ -41,7 +41,7 @@
 - Home always has the color of the window, so the third question does not ask about it.
 - The fourth question lists only browsers that are on this computer and have something to copy. Another Firefox is not among them, because Firefox’s own importer copies from it only before a profile is used for the first time. Passwords are not ticked at first.
 - The suggested sites have Sennit’s own drawings until the site is opened and gives its icon.
-- The last question offers 11 cards. Today follows when that card is built.
+- The last question offers 12 cards.
 - Copying, uBlock Origin and the default browser start after the last answer, one after the other. Closing the window before that starts none of them.
 
 The proposed [Pick up here](identity.md) action works with or without personalization.

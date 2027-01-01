@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Installing Sennit
+    url: https://github.com/SAKTHIVEL280/sennit/blob/main/docs/installing.md
+    about: The warning of Windows, updates, and how to remove Sennit

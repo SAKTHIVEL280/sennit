@@ -101,6 +101,7 @@ const KINDS = {
     space,
     repeat: value => (ReminderRules.repeats.includes(value ?? "") ? (value ?? "") : fail("repeat")),
     skip: value => [...new Set(list(date, 5000)(value))].sort(),
+    until: maybe(date),
   },
   collection: { title },
   // What Sennit adds to a bookmark of Firefox's, with a copy of its address and title (ADR 6). `pending`: Firefox

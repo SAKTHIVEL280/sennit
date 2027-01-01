@@ -168,7 +168,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | HOM-05 | Notes | Two windows editing one note never lose text | In test |
 | HOM-06 | Tasks | Removing the card keeps the tasks | In test |
 | HOM-07 | Local library | Storage passes every drill in [resilience](resilience.md) | In test |
-| HOM-08 | Data manager | Lists, exports and clears everything Sennit stores | In test |
+| HOM-08 | Data manager | Lists, exports, brings back and clears everything Sennit stores | In test |
 | HOM-09 | Quick tools | Calculator, pinned sites, saved tasks and reading list open on demand | In test |
 | HOM-10 | Shared Home or own Home, chosen when creating a Space | Changing the choice can be undone and never deletes notes or tasks | In test |
 | HOM-11 | [Card styles, sizes and backgrounds](home.md) | Every style of every card fits at every size, a card keeps the size it was given, and a card’s data never depends on its style | In test |
@@ -290,6 +290,8 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Crash reports ask every time | Decided by the owner |
 | A crash is reported as an issue on GitHub, by the person, after seeing the text | Decided by the owner on 1 January 2027 |
 | Sennit asks GitHub for updates, and a version reaches people when its release there is published | Decided by the owner on 1 January 2027 |
+| “Your data” reads its own file again, with a preview. What is here stays as it is. | Decided by the owner on 1 January 2027 |
+| People can support Sennit on GitHub Sponsors. The link stands in the README, in About and in Engine Settings, and nothing asks for money. | Decided by the owner on 1 January 2027 |
 | The key that signs updates is kept in the secrets of the repository on GitHub, with a copy outside it | Decided by the owner on 1 January 2027 |
 | No money for Windows code signing, only a free way | Decided by the owner on 1 January 2027 |
 | A permission prompt waits while an address is typed, and the lock moves with the address | Decided by the owner on 1 January 2027 |

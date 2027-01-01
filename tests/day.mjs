@@ -80,3 +80,12 @@ for (let i = 0; i < 300; i++) {
   }
 }
 console.log("PASS day: days, hours, clashes, places, moves and reminders");
+
+// A repeat that ends, and reminders moved on the board
+assert.deepEqual([D.starts({ day: "2027-01-06", repeat: "day", until: "2027-01-08" }, "2027-01-08"), D.starts({ day: "2027-01-06", repeat: "day", until: "2027-01-08" }, "2027-01-09")], [true, false], "the last day counts");
+assert.equal(D.starts({ day: "2027-01-06", repeat: "", until: "2027-01-01" }, "2027-01-06"), true, "without a repeat there is no last day");
+assert.deepEqual(D.move({ ...seminar, repeat: "week", until: "2027-02-03" }, 0, 1), { day: "2027-01-07", from: 660, to: 750, until: "2027-02-04" }, "the last day moves too");
+const moved = (rule, ...way) => D.moveReminder({ zone: null, repeat: "", ...rule }, ...way).at;
+assert.deepEqual([moved({ at: "2027-01-06T09:10" }, 15, 1), moved({ at: "2027-01-06T09:00" }, -9999), moved({ at: "2027-01-06T09:00" }, 9999)], ["2027-01-07T09:25", "2027-01-06T00:00", "2027-01-06T23:45"]);
+assert.deepEqual([moved({ at: "2027-01-06T09:00", repeat: "day" }, 15, 1), moved({ at: "2027-01-06T09:00", repeat: "week" }, 0, 1)], ["2027-01-06T09:15", "2027-01-07T09:00"], "one of every day stays on its days");
+assert.equal(moved({ at: "2027-01-06T00:30", zone: "Asia/Tokyo" }, -60), "2027-01-05T23:30", "midnight in Tokyo is the middle of the day here");

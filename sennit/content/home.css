@@ -1043,6 +1043,65 @@
     }
   }
 
+  &[data-kind="today"] {
+    .row {
+      &.past {
+        color: var(--sennit-color-text-muted);
+      }
+
+      &.now > .cut {
+        font-weight: var(--sennit-weight-strong);
+      }
+    }
+
+    .in > .row {
+      margin-inline: calc(-1 * var(--sennit-space-2));
+      width: calc(100% + 2 * var(--sennit-space-2));
+    }
+
+    /* The times stand in one column, and so do the names. */
+    .scroll {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: var(--sennit-space-3);
+
+      > .row {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: subgrid;
+      }
+
+      > .row > .num {
+        white-space: nowrap;
+      }
+    }
+
+    .scroll ~ .small {
+      margin-block-start: var(--sennit-space-2);
+    }
+
+    /* The blocks of the board: a strip in the color of the Space, and the time under the name */
+    .scroll > .row[style] {
+      position: relative;
+      height: auto;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      padding-block: var(--sennit-space-1);
+      padding-inline-start: 20px;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block: 6px;
+        inset-inline-start: var(--sennit-space-2); /* Under the name of the card */
+        width: 4px;
+        border-radius: 2px;
+        background: var(--mark);
+        forced-color-adjust: none;
+      }
+    }
+  }
+
   &[data-kind="until"] {
     .big {
       font-size: clamp(var(--sennit-text-title), min(18cqw, 34cqh) * var(--scale, 1), min(20cqw, 60cqh));
