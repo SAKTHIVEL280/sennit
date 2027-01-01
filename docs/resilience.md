@@ -54,6 +54,12 @@ An open item can be completed or archived. A completed item can also be archived
 | Every command | 16 kinds of pages, such as one that does not exist or that changes its title all the time | `odd-pages.js` |
 | Every panel and form | Something else happens before it is open, each pair of 416, and a window that closes. The same with 576 pairs in a private window | `interrupted.js`, `interrupted-private.js` |
 | Every file that someone can bring | Empty, cut off, of another kind, 6,000 folders deep, not there | `odd-files.js` |
+| Downloads | Refused, stopped, without an answer, with a lost file, with names that nobody expects | `downloads-wrong.js` |
+| A container | It is deleted while its pages are in 11 places, such as Peek, Focus and a second window | `container-gone.js` |
+| The browser | It stops while Peek, Focus, a split view and a private window are open | `restart-busy.js` |
+| The smallest window | Every list of 27 pages and 6 screens scrolls | `scroll-strips.js` |
+| Two windows | Both act at the same moment, each pair of 196 | `two-at-once.js` |
+| A busy disk | It answers in the wrong order, or needs 0.9 seconds to save | `late-answers.js`, `two-notes.js` |
 | Notes | More than can be saved | `note-full.js` |
 | Undo | Pressed in another Space, and after random actions | `essential-undo.js`, `split-travels.js`, `peek-undo.js`, `monkeys.py` |
 

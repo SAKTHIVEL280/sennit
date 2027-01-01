@@ -1,0 +1,21 @@
+// A container is deleted while its pages are in every place a page can be: pinned, an Essential, side by side with another account, in a group, asleep, in Peek, in Focus, and in a second window.
+await until("Spaces are ready", () => S.row); const { Containers } = ChromeUtils.importESModule("resource:///modules/sennit/Containers.sys.mjs"), { ContextualIdentityService: C } = ChromeUtils.importESModule("resource://gre/modules/ContextualIdentityService.sys.mjs"), said = [], hear = { observe: m => m instanceof Ci.nsIScriptError && !(m.flags & Ci.nsIScriptError.warningFlag) && /sennit/.test(m.sourceName) && said.push(`${m.errorMessage} ${m.sourceName.split("/").at(-1)}:${m.lineNumber}`) }; Services.console.registerListener(hear);
+addEventListener("unhandledrejection", e => said.push(`rejected: ${e.reason} ${e.reason?.stack?.split("\n")[0]}`)); const load = async (name, id, win = window) => { const tab = win.gBrowser.addTrustedTab(url(name), { userContextId: id }); await until(name, () => tab.label == name); return tab; };
+const WAYS = {
+  "a page in front": async id => { gBrowser.selectedTab = await load("Inside", id); },
+  "a pin": async id => { const t = await load("Inside", id); gBrowser.selectedTab = t; S.pin(t); },
+  "an Essential": async id => { const t = await load("Inside", id); gBrowser.selectedTab = t; gBrowser.pinTab(t); },
+  "side by side": async id => { const [a, b] = [await load("Inside", id), await load("Outside", 0)]; gBrowser.selectedTab = a; gSennit.split.join([a], b); },
+  "a group": async id => { const t = await load("Inside", id); gBrowser.addTabGroup([t, await load("Outside", 0)], { label: "G" }); gBrowser.selectedTab = t; },
+  asleep: async id => { const t = await load("Inside", id); gBrowser.discardBrowser(t, true); },
+  "a closed tab": async id => { gBrowser.removeTab(await load("Inside", id)); },
+  Peek: async id => { const under = await load("Inside", id); gBrowser.selectedTab = under; await wait(200); gSennit.peek.next = under; gBrowser.addTrustedTab(url("Over"), { userContextId: id }); await until("Peek", () => gSennit.peek.shown); },
+  Focus: async id => { gBrowser.selectedTab = await load("Inside", id); await wait(200); await gSennit.focus.start({ text: "Plan", what: "page", minutes: 25, sites: [] }); },
+  "a Space with it": async id => { S.create({ name: "Lab", icon: "school", color: "leaf", container: id }); await wait(300); await load("Inside", id); },
+  "another window": async id => { const win = OpenBrowserWindow(); await until("the window", () => win.gBrowserInit?.delayedStartupFinished && win.gSennit?.spaces?.row); win.gBrowser.selectedTab = await load("Inside", id, win); },
+};
+const keep = await load("Kept", 0);
+for (const [name, go] of Object.entries(WAYS)) { const id = C.create(`Box ${name}`, "briefcase", "blue").userContextId; gBrowser.selectedTab = keep; await wait(150); try { await go(id); await wait(400); await Promise.race([Containers.delete(id), wait(8000).then(() => { throw new Error("it took 8 seconds"); })]); await wait(700); } catch (error) { bad.push(`${name}: ${error} ${error.stack?.split("\n")[0]}`); }
+  const wins = [...Services.wm.getEnumerator("navigator:browser")].filter(w => !w.closed), left = wins.flatMap(w => w.gBrowser.tabs.filter(t => !t.closing && t.userContextId == id)).length; is(`${name}: nothing of it is left`, [left, C.getPublicIdentityFromId(id) == null, Spaces.all.some(s => s.container == id || s.pins.some(p => p.container == id)), !!Spaces.data.essentials[id]?.length], [0, true, false, false]); is(`${name}: the window can be used`, [!!gBrowser.selectedTab && !gBrowser.selectedTab.closing, !gSennit.peek.shown, !gBrowser.tabs.some(t => t.splitview && t.splitview.tabs.length < 2), !document.body.inert], [true, true, true, true]);
+  if (gSennit.focus.now) { gSennit.focus.end(); await wait(200); } for (const w of wins) if (w != window) { w.close(); await wait(300); } if (Spaces.all.length > 1) { S.switchTo(Spaces.all[0]); await wait(200); } for (const t of gBrowser.tabs.filter(t => t.label == "Outside")) gBrowser.removeTab(t); const again = await load("Fine", 0); is(`${name}: a new page opens`, again.linkedBrowser.currentURI.spec, url("Fine")); gBrowser.removeTab(again); for (const text of said.splice(0)) bad.push(`${name}: ${text}`); }
+Services.console.unregisterListener(hear);

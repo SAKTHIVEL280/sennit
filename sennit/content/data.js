@@ -37,10 +37,15 @@
     const { parts, focus } = await make();
     spaces.openSheet(parts, focus);
     const { sheet } = spaces;
+    let turn = 0;
     drawn?.();
     drawn = library.store.listen(async () => {
       if (spaces.sheet == sheet) {
+        const mine = ++turn;
         const { parts: now } = await make();
+        if (mine != turn) {
+          return; // A later change draws it.
+        }
         redraw(sheet, () => sheet.replaceChildren(...now.filter(Boolean)));
       }
     });

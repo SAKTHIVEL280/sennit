@@ -824,6 +824,7 @@ body {
 #downloadsListBox {
   border: none !important;
   background: none !important;
+  scrollbar-color: var(--sennit-color-control-border) transparent !important; /* Its track would be a white stripe. */
 
   > richlistitem {
     min-height: calc(var(--sennit-control-height) + var(--sennit-space-6)) !important;

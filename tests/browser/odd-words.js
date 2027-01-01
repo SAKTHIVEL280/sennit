@@ -16,7 +16,7 @@ const FORMS = {
   "A reminder": [() => gSennit.remind.open({ title: "", remind: null, opener: el("PanelUI-menu-button"), save: () => {} }), () => [...document.querySelectorAll(".sennit-pop")].at(-1), () => document.querySelectorAll(".sennit-pop").forEach(p => p.remove())],
   Home: [async () => { BrowserCommands.home(); await until("Home", () => el("sennit-home")?.checkVisibility()); }, () => el("sennit-home"), () => {}],
 };
-const { Bookmarks } = ChromeUtils.importESModule("resource:///modules/sennit/Bookmarks.sys.mjs"); let mark = null; gSennit.bookmarks.savePage(); await wait(600); S.closeForm?.(); mark = (await Bookmarks.list())[0];
+const { Bookmarks } = ChromeUtils.importESModule("resource:///modules/sennit/Bookmarks.sys.mjs"); await PlacesUtils.bookmarks.insert({ parentGuid: PlacesUtils.bookmarks.unfiledGuid, url: url("Mark"), title: "Mark" }); const mark = (await Bookmarks.list()).find(b => b.title == "Mark"); is("a bookmark of our own", !!mark, true);
 let tried = 0;
 for (const [name, [show, root, end]] of Object.entries(FORMS)) { for (const words of WORDS) { const where = `${name} with ${JSON.stringify(words.slice(0, 18))}`; try { await show(); await wait(120); const form = root(); if (!form?.isConnected) { bad.push(`${where}: no form`); break; } for (const f of fields(form)) { type(f, words); tried++; } await wait(60); look(where, form); } catch (error) { bad.push(`${where}: ${error} ${error.stack?.split("\n")[0]}`); } try { await end(); } catch (error) { bad.push(`${where}, closing: ${error}`); } await wait(40); document.querySelectorAll("#sennit-message").forEach(m => m.remove()); } }
 is("fields were filled", tried > 60, true);

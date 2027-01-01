@@ -390,10 +390,12 @@ if (gSennit.library.store) {
         await draw();
         found.querySelector(`[data-key="pin-${note.id}"]`)?.focus();
       };
+      let turn = 0;
       const draw = async () => {
+        const mine = ++turn;
         const words = search.value;
         const notes = await store.list("note", { search: words });
-        if (words != search.value) {
+        if (mine != turn) {
           return;
         }
         notes.sort((a, b) => !!b.pinned - !!a.pinned);

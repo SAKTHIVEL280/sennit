@@ -90,7 +90,11 @@
     },
 
     async read() {
+      const mine = (this.asked = (this.asked ?? 0) + 1);
       const [blocks, tasks] = await Promise.all(["block", "task"].map(kind => library.store.list(kind, { state: "open" })));
+      if (mine != this.asked) {
+        return; // Something changed meanwhile, and the newer answer may be here already.
+      }
       this.blocks = blocks;
       this.tasks = tasks.filter(({ due }) => due);
       if (this.board.isConnected && !this.dragging) {
