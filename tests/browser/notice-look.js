@@ -29,7 +29,7 @@ for (const [name, change] of Object.entries({ left: LOOKS.left, column: LOOKS.co
 
 // Contrast themes give it a line around it and the system's colors. Right to left, the X stands on the left.
 await layout({ ...LOOKS.left, compact: false, width: 240 }, 1280, 800); window.browsingContext.forcedColorsOverride = "active"; await wait(600);
-{ const n = await tell("one", "This page wanted to open a new window.", 5), c = getComputedStyle(n); is("contrast: a line around it", [c.borderTopWidth, c.borderTopColor == c.color, c.backgroundColor != c.color], ["1px", true, true]); n.close(); }
+{ const n = await tell("one", "This page wanted to open a new window.", 5), c = getComputedStyle(n); is("contrast: a line around it", [parseFloat(c.borderTopWidth) > 0.5, c.borderTopColor == c.color, c.backgroundColor != c.color], [true, true, true]); n.close(); }
 window.browsingContext.forcedColorsOverride = "none"; Services.prefs.setStringPref("intl.l10n.pseudo", "bidi"); await wait(1200);
 { const n = await tell("one", "This page wanted to open a new window.", 5), at = s => (n.shadowRoot.querySelector(s) ?? n.querySelector(s)).getBoundingClientRect().left, a = n.getBoundingClientRect(), p = gBrowser.selectedBrowser.getBoundingClientRect();
   is("right to left: the X, the button, the sign", at(".close") < at(".notification-button") && at(".notification-button") < at(".icon"), true); is("right to left: as wide as the page", [a.left, a.right], [p.left, p.right]); n.close(); }

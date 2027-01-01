@@ -30,7 +30,7 @@
 
   choices.layouts = win => {
     const saved = Layouts.list();
-    const field = h("input", { class: "sennit-field", "data-key": "layout-name", placeholder: "Name", "aria-label": "Name of the layout", maxlength: 40, value: "", onkeydown: event => event.key == "Enter" && save() });
+    const field = h("input", { class: "sennit-field", "data-key": "layout-name", placeholder: "Name", "aria-label": "Name of the layout", maxlength: 40, value: "", disabled: Layouts.isFull, onkeydown: event => event.key == "Enter" && !event.repeat && save() });
     const save = () => choices.act(keep(Layouts.take(win, field.value)));
     const file = one => {
       const text = `Sennit layout ${one.name.replace(/[^\p{L}\p{N} ._-]/gu, "").trim()}`.trim();

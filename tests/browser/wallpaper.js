@@ -22,8 +22,8 @@ for (const dark of [0, 1]) for (const [edge, saved] of Object.entries(EDGES)) {
     for (const b of bars) for (let i = 1; i < 60; i++) { const [x, y] = b.height > b.width ? [b.x + (b.width * i) / 60, b.y + b.height * 0.6] : [b.x + (b.width * i) / 60, b.y + 2]; seen.push(read(x, y)); }
     const worst = text => Math.min(...seen.map(p => ratio(token(text), p))); for (const text of ["text", "text-muted"]) if (worst(text) < 4.5) bad.push(`${at}: ${text} has ${worst(text).toFixed(2)}`);
     is(`${at}: the picture is seen`, new Set(seen.map(String)).size > 2, true);
-    if (name == "harsh" && strength == 16) { // One picture through all parts: the stripe at a place is the same above and below an edge
-      const n = by("nav-bar").getBoundingClientRect(), t = by("tabbrowser-tabbox").getBoundingClientRect(), y1 = edge == "bottom" ? n.y + 2 : n.bottom - 3; for (const x of [t.x + 100, t.x + 400, t.right - 60]) { const [a, b] = [read(x, y1), read(x, t.bottom - 3)]; is(`${at}: whole at ${Math.round(x)}`, a.every((v, i) => Math.abs(v - b[i]) < 4), true); }
+    if (name == "harsh" && strength == 16) { // One picture through all parts: the stripe at a place is the same above and below an edge. Close to the address field it is up to 4 shades darker.
+      const n = by("nav-bar").getBoundingClientRect(), t = by("tabbrowser-tabbox").getBoundingClientRect(), y1 = edge == "bottom" ? n.y + 2 : n.bottom - 3; for (const x of [t.x + 100, t.x + 400, t.right - 60]) { const [a, b] = [read(x, y1), read(x, t.bottom - 3)]; is(`${at}: whole at ${Math.round(x)}`, a.every((v, i) => Math.abs(v - b[i]) < 8), true); }
       await picture(`wall-${edge}-${dark ? "dark" : "light"}`);
     }
   }

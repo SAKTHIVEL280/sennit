@@ -4,6 +4,7 @@
   python3 tests/windows/browser_tests.py                 every test
   python3 tests/windows/browser_tests.py spaces align    some tests
   python3 tests/windows/browser_tests.py --pictures rest  and their pictures, in ~/Windows/sennit/tests/pictures
+  python3 tests/windows/browser_tests.py --scale=1.5 corner  as on a screen that Windows shows at 150%
 
 The VM must be open and runner.ps1 running in it. The tests are the same files as on Linux. Here they meet the real build:
 its window buttons, fonts, menus and compiled code. The screen of the VM limits the size of a window, so a test for a wider
@@ -97,7 +98,9 @@ def main():
     here = ROOT / 'tests/browser'
     every = sorted(f.stem for f in here.glob('*.js') if f.name != 'kit.js' and not f.name.endswith(('.after.js', '.other.js')))
     pictures = '--pictures' in sys.argv
-    names = [name for name in sys.argv[1:] if name != '--pictures'] or [name for name in every if name not in LINUX_ONLY]
+    scale = next((name.partition('=')[2] for name in sys.argv if name.startswith('--scale=')), '')  # such as --scale=1.5
+    settings = SETTINGS | ({'layout.css.devPixelsPerPx': scale} if scale else {})
+    names = [name for name in sys.argv[1:] if not name.startswith('--')] or [name for name in every if name not in LINUX_ONLY]
     if unknown := set(names) - set(every):
         sys.exit(f'No such test: {", ".join(sorted(unknown))}')
     (SHARED / 'tests/pictures').mkdir(parents=True, exist_ok=True)
@@ -108,7 +111,7 @@ def main():
             if step.exists():
                 (folder / step.name).write_text(run.wrapped(step.read_text(encoding='utf8'), r'\\host.lan\Data\sennit\tests\pictures' if pictures else None), encoding='utf8')
     (folder / 'names.txt').write_text('\n'.join(names), encoding='utf8')
-    (folder / 'user.js').write_text(run.lines(SETTINGS), encoding='utf8')
+    (folder / 'user.js').write_text(run.lines(settings), encoding='utf8')
     job = folder / 'job-browser-tests.ps1'
     job.write_text(JOB.replace('PORT', str(run.PAGES)).replace('RUN', folder.name), encoding='utf8')
     code = subprocess.run([sys.executable, ROOT / 'tests/windows/vm.py', job, str(60 + 45 * len(names))]).returncode

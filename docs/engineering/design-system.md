@@ -101,7 +101,7 @@ A sennit is braided cord. The mark is four strands, plaited, with the right side
 
 1. **Quiet.** The web page is the subject. Color marks state, never decoration.
 2. **Predictable.** A control keeps its name and behavior in every layout, and its place within one.
-3. **Recoverable.** Every change can be undone, and the way back is visible. A double click counts as one: a form saves once (`form.inert`), and a button that brings the next entry to its own place is made with `gSennit.once`.
+3. **Recoverable.** Every change can be undone, and the way back is visible. A double click counts as one: a form saves once (`form.inert`), and a button that brings the next entry to its own place is made with `gSennit.once`. So does Enter that is held: `controls.js` sees to it for every button, and a field that acts on Enter looks at `event.repeat`.
 4. **Honest.** Say what happened. A failed save says it failed.
 
 ## Tokens

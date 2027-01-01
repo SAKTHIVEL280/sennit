@@ -4,6 +4,20 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ## Unreleased
 
+## 0.1.0-alpha.9, 1 January 2027
+
+Tag `v0.1.0-alpha.9`. Enter that is held a little too long counts as one.
+
+### Fixed
+
+- Enter held on **Delete** in a list, for example under **Your data**, deleted one entry after the other, and Undo brought back only the last. It now presses a button once until it is let go. This holds for every button of Sennit. (HOM-07)
+- Enter held in the first launch ran through the questions. (CUS-07)
+- Enter held in the name of a new layout saved it many times, and with 40 saved layouts it seemed to save one more and did not. (CUS-06)
+
+### Added
+
+- The browser tests can run at the display scales of laptops, on Linux with `--scale 1.5` and in Windows with `--scale=1.5`. (LAY-08)
+
 ## 0.1.0-alpha.8, 1 January 2027
 
 Tag `v0.1.0-alpha.8`. Faults found by reading the rest of Sennit's own code, each shown by a failing test first.

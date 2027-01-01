@@ -75,7 +75,7 @@
       this.todo = "";
       this.task = null;
       this.dropped = {}; // Cards that were taken away keep their style while the questions are open.
-      this.heading = h("h1", { tabindex: -1, onkeydown: event => event.key == "Enter" && this.next() });
+      this.heading = h("h1", { tabindex: -1, onkeydown: event => event.key == "Enter" && !event.repeat && this.next() }); // Held a little too long, Enter would run through all of them.
       this.body = h("div", { class: "question" }, this.heading);
       this.footer = h("footer");
       this.about = h("p", { class: "muted" });

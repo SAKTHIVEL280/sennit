@@ -80,6 +80,9 @@ var gSennit = window.gSennit ?? {};
     return `data:image/svg+xml,${encodeURIComponent(svg)}`;
   };
 
+  // Enter that is held presses a button many times a second, and the next entry of a list may have come to its place.
+  window.addEventListener("keydown", event => event.repeat && event.key == "Enter" && event.target.localName == "button" && event.preventDefault(), true);
+
   let radios = 0;
 
   /** One of a few. `options` are pairs of a value and its name. With a third part, a drawing, the name is only said. */
