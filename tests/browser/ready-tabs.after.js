@@ -11,13 +11,13 @@ is("its address counts as open", tab("Oldest").linkedBrowser.currentURI.host, "1
 F.end(); await wait(500); gBrowser.selectedTab = tab("Front"); await wait(300); await seen();
 const slept = waits().length;
 // On battery two at most, those used last. Plugged in later, the rest of the share may still come.
-const { navigator } = window; Object.defineProperty(navigator, "getBattery", { value: async () => ({ charging: false }), configurable: true }); is("two on battery", [await Sleep.wakeRecent(window), waits().length], [2, slept - 2]); is("and no more", [await Sleep.wakeRecent(window), waits().length], [0, slept - 2]); delete navigator.getBattery;
+const { navigator } = window; Object.defineProperty(navigator, "getBattery", { value: async () => ({ charging: false }), configurable: true }); const loading = () => gBrowser.tabs.filter(t => Sleep.woken.has(t) && (t.hasAttribute("pending") || t.hasAttribute("busy"))).length; is("two on battery, both at the same time", [await Sleep.wakeRecent(window), loading()], [2, 2]); await until("both have their page", () => waits().length == slept - 2 && !loading()); is("and no more", [await Sleep.wakeRecent(window), waits().length], [0, slept - 2]); delete navigator.getBattery;
 window.dispatchEvent(new CustomEvent("SSWindowRestored")); await until("they come", () => waits().length <= slept - 3); await wait(1500);
 is("the last three, in any Space", waits(), ["Older", "Mail"]); is("the front stays in front", gBrowser.selectedTab.label, "Front");
 const asked = await seen(); is("each page is asked for once", ["Latest", "Recent", "Elsewhere", "Older"].map(name => asked.split(name).length - 1), [1, 1, 1, 0]);
 await Sleep.check(Date.now() + 60 * 60 * 1000); is("they do not fall asleep again at once", waits().filter(name => name != "Oldest"), ["Older", "Mail"]);
 gBrowser.selectedTab = tab("Latest"); await wait(50); is("a click shows it at once", [tab("Latest").hasAttribute("busy"), gBrowser.selectedBrowser.contentTitle], [false, "Latest"]);
-is("by memory", [4, 8, 16, 32].map(gb => Sleep.readyTabs(gb * 1e9 * 0.98)), [0, 2, 5, 5]);
+is("by memory, and when speed comes first", [false, true].map(isFast => [4, 8, 16, 32].map(gb => Sleep.readyTabs(isFast, gb * 1e9 * 0.98))), [[0, 2, 5, 5], [1, 4, 10, 10]]);
 window.dispatchEvent(new CustomEvent("SSWindowRestored")); await wait(2500); is("a second window or a reopened one does not start the count again", waits().length, slept - 3);
 // Its switch in Sennit Settings
 await openPreferences("paneSennitTabs"); await wait(2000); const page = gBrowser.selectedBrowser.contentDocument, tick = () => page.querySelector('[data-key="ready"]'); is("the switch says on", tick().checked, true);

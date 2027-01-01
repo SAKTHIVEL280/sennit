@@ -1,0 +1,14 @@
+Purpose: About has a link to the page where people can support Sennit. It opens only when somebody clicks it.
+Feature: DLY-10
+Remove:  when Sennit has no such page any more. Test: tests/browser/about.js
+
+--- a/browser/base/content/aboutDialog.xhtml
++++ b/browser/base/content/aboutDialog.xhtml
+@@ -131,6 +131,7 @@
+     <vbox id="bottomBox">
+       <hbox pack="center">
+         <label is="text-link" class="bottom-link" useoriginprincipal="true" href="about:license" data-l10n-id="bottomLinks-license"/>
++        <label is="text-link" class="bottom-link" id="sennit-support" href="https://github.com/sponsors/SAKTHIVEL280" value="Support Sennit"/>
+       </hbox>
+       <description id="trademark" data-l10n-id="trademarkInfo"></description>
+     </vbox>

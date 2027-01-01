@@ -29,7 +29,7 @@
     // Without a card that reports trouble with Firefox's updater and offers Firefox, and without Mozilla's VPN.
     privacy: ["securityPrivacyWarnings", "etpStatus", "cookiesAndSiteData2", "history2", "nonTechnicalPrivacy2", "dnsOverHttps", "connectionLink"],
     connectionSecurity: ["httpsOnly", "networkProxy", "privacyPanel", "certificates"],
-    about: ["updates"], // The other group leads to Mozilla's help.
+    about: ["updates", "support"],
   };
   /** Single settings that would change what Sennit's own sections change. */
   const DROP = new Set(["enableSafeBrowsing", "safeBrowsingWarningMessageBox", "browserContainersbox", "tabGroupSuggestions", "linkPreviewEnabled"]);
@@ -48,7 +48,7 @@
   // Without an address for updates, Firefox would say that Windows takes care of them.
   const updates = item =>
     item.l10nId == "update-application-updates-managed-by-os"
-      ? { ...item, l10nId: undefined, controlAttrs: { ...item.controlAttrs, message: "Sennit does not update itself yet. Each new version comes as an installer." } }
+      ? { ...item, l10nId: undefined, controlAttrs: { ...item.controlAttrs, message: "This Sennit does not update itself. A new version comes as an installer." } }
       : item;
   const without = items =>
     items
@@ -64,6 +64,18 @@
       // A name of its own: Firefox's says that dangerous sites are blocked.
       Object.assign(groups.browsingProtection, { l10nId: undefined, controlAttrs: { label: "Dangerous websites and downloads" } });
       groups.browsingProtection.items.push({ id: "sennitNoWarnings", control: "moz-message-bar", controlAttrs: { type: "warning", message } });
+    }
+    if (groups.support) { // Firefox's leads to Mozilla's help.
+      const links = [
+        ["sennitNews", "What’s new", "/releases"],
+        ["sennitReport", "Report a problem", "/issues"],
+        ["sennitCode", "Source code", ""],
+        ["sennitSponsor", "Support Sennit", null],
+      ];
+      links.forEach(([id]) => Preferences.addSetting({ id }));
+      Object.assign(groups.support, { inProgress: false, l10nId: undefined, controlAttrs: { label: "Sennit on GitHub" } });
+      const [list] = groups.support.items;
+      list.items = links.map(([id, label, path]) => ({ id, control: "moz-box-link", controlAttrs: { label, href: path === null ? "https://github.com/sponsors/SAKTHIVEL280" : `https://github.com/SAKTHIVEL280/sennit${path}` } }));
     }
     const ours = Object.entries(groups).map(([id, group]) => [id, group.items ? { ...group, items: without(group.items) } : group]);
     return registerGroups.call(this, Object.fromEntries(ours));
@@ -156,7 +168,8 @@
     "layout-save": "preset, share, export layout, theme file",
     spacing: "density, size",
     motion: "animation, transition, smooth, effects",
-    ready: "speed, fast, faster, preload, performance",
+    ready: "speed, fast, faster, preload",
+    priority: "performance, efficiency, battery, power, memory, RAM, slow, fast, optimize",
     links: "preview, pop-up",
     gestures: "mouse gesture, swipe, right click",
     key_newNavigatorTab: "shortcut, hotkey, key binding, keyboard",

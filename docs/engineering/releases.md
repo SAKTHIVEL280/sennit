@@ -14,17 +14,23 @@ Each build records its Sennit version, Git commit and Firefox ESR version, and A
 
 ## Updates
 
-Sennit looks for updates at one address, the value `updates` in `engine.json`. **There is none yet, so nothing is asked and nothing is shown.** The owner decides where the files lie and who keeps the keys.
+**Owner decision, 1 January 2027.** Sennit asks GitHub for updates. It looks at one address, the value `updates` in `engine.json`: `update.xml` of the latest public release. GitHub gives that address only to releases that are neither a draft nor marked as a pre-release, so **a version reaches everybody when its release is published without the pre-release mark, and nobody before**. As long as there is no such release, the address answers with an error and Sennit stays as it is.
+
+It looks every 6 hours, as Firefox does. People choose in setup, or in **Engine Settings → About**, whether a new version loads by itself or Sennit asks first. A version that is ready shows a sign on the menu, after a day a question, and is put in place at the next start. After it, one line names the new version and leads to what is new. This is Firefox’s own updater, which Zen uses too.
+
+Versions of Sennit often share one version of Firefox. The updater then goes by the build: an older build is never an update (`patches/0022`). Firefox alone would take any other build of the same version, also an older one.
 
 An update is one signed file and `update.xml`, which names it. Sennit asks for `update.xml` as it is, so the request says nothing about the person or the PC beyond what every request carries. Windows asks before each update is put in place, because the service that does it silently needs a paid signature.
 
 1. Done on 1 January 2027: `python3 tools/updates.py keys <folder outside this repository>`, and the two `.der` files are in `sennit/updates/`. They are public. The owner keeps `first.pem` in the secrets of this repository on GitHub, by decision of that day. GitHub never shows a secret again, so a copy stays outside it. `spare.pem` belongs in another place, never beside the first. **Whoever has one of them can send every person an update. If both are lost, nobody can be updated any more.**
-2. Set `updates` in `engine.json`, and `app.update.url.manual` in Sennit’s preferences to the page with the installer.
-3. For each release: build, then `SENNIT_UPDATE_KEYS=<folder> python3 tools/updates.py pack <address> <folder>`. Put both files at the address.
+2. Done on 1 January 2027: `updates` in `engine.json`.
+3. For each release: build, then `SENNIT_UPDATE_KEYS=<folder> python3 tools/updates.py pack https://github.com/SAKTHIVEL280/sennit/releases/download/<tag> <folder>`. Put both files into the release, beside the installer. A later release without them takes the update away from everybody, because the address always leads to the latest one.
+
+The way over GitHub itself is unproven until the first public release. The rehearsal goes through two redirects, as GitHub answers.
 
 Without `sennit/updates/`, a build trusts a pair made for tests in `engine/`. Such a build must not go to people. This is true of every build up to `v0.1.0-alpha.9`, so none of them can be updated to a later one. Testers install the later one over it once.
 
-**Rehearsal**, before each release: `python3 tests/windows/updates.py keep` after building the older version, and `run` after building the new one. It installs a good update, offers one that was changed on the way and one of a stranger, then puts the older version back over the new one. Both builds need the same keys, and `SENNIT_UPDATE_KEYS` names the folder with the private one.
+**Rehearsal**, before each release: `python3 tests/windows/updates.py keep` after building the older version, and `run` after building the new one. It installs a good update, offers one that was changed on the way, one of a stranger and an older build, then puts the older version back over the new one. Both builds need the same keys, and `SENNIT_UPDATE_KEYS` names the folder with the private one.
 
 An older version opens the profile of a newer one as long as both stand on the same Firefox ESR (`CompareCompatVersions` in `nsAppRunner.cpp`). Across two of them it offers only a new profile, so there the backup is the way back.
 

@@ -51,11 +51,18 @@ pref("browser.startup.page", 3);
 pref("browser.startup.preXulSkeletonUI", false);
 // Updates come only from the address in engine.json (patch 0022). This check wants a number that only Mozilla's builds set.
 pref("app.update.checkInstallTime", false);
+pref("app.update.interval", 21600); // Every 6 hours, as in Firefox.
+pref("app.update.badgeWaitTime", 0); // An update that is ready shows a sign on the menu at once,
+pref("app.update.promptWaitTime", 86400); // and asks for a restart after a day.
+pref("app.update.url.manual", "https://github.com/SAKTHIVEL280/sennit/releases");
+pref("app.update.url.details", "https://github.com/SAKTHIVEL280/sennit/releases");
+pref("app.releaseNotesURL", "https://github.com/SAKTHIVEL280/sennit/releases"); // "What's new" in Settings and in About
+pref("app.releaseNotesURL.aboutDialog", "https://github.com/SAKTHIVEL280/sennit/releases");
 // A crash is recorded on this PC and sent nowhere (patch 0023).
 pref("browser.tabs.crashReporting.sendReport", false);
 pref("browser.crashReports.unsubmittedCheck.enabled", false);
 pref("browser.crashReports.onDemand", false); // Mozilla asks for reports of certain crashes.
-// No news page after an update.
+// No news page after an update. Sennit says it in one line (window.js, sayNew).
 pref("startup.homepage_override_url", "");
 
 // No promotion of Mozilla's other products. Sync is outside the beta, so its account is off too.
@@ -99,7 +106,7 @@ pref("browser.toolbarbuttons.introduced.sidebar-button", true);
 pref("privacy.userContext.enabled", true);
 pref("privacy.userContext.ui.enabled", true);
 pref("browser.sessionstore.restore_pinned_tabs_on_demand", true);
-pref("sennit.ready.tabs", -1); // How many tabs load ahead after a start. -1 goes by the memory of the PC (Sleep.sys.mjs).
+pref("sennit.ready.tabs", -1); // How many tabs load ahead after a start. -1 and -2 go by the memory of the PC (Sleep.sys.mjs).
 pref("browser.tabs.closeWindowWithLastTab", false);
 // A site as an app in the taskbar would take the tab out of its Space into a window without Sennit's interface.
 pref("browser.taskbarTabs.enabled", false);

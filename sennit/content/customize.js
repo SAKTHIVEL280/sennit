@@ -12,6 +12,7 @@
   const { CustomizableUI } = ChromeUtils.importESModule("moz-src:///browser/components/customizableui/CustomizableUI.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
   const { Shortcuts } = ChromeUtils.importESModule("resource:///modules/sennit/Shortcuts.sys.mjs");
+  const { Priority } = ChromeUtils.importESModule("resource:///modules/sennit/Priority.sys.mjs");
   const { colorAt, field, placeOf } = ChromeUtils.importESModule("resource:///modules/sennit/Paint.sys.mjs");
   const { h, icon, tile, controls } = gSennit;
   const { button, choice, homeDesign, pairs, pictures, redraw, slider, spaceLook, tick } = controls;
@@ -194,7 +195,7 @@
     // For the sections in files of their own
     act,
     setPref,
-    prefs: [PEEK, PEEK_PLACE, READY],
+    prefs: [PEEK, PEEK_PLACE, ...Priority.prefs],
 
     /** Customize */
     most: win => [
@@ -267,7 +268,10 @@
           tick("compact", "Compact mode", layout.compact, on => setLayout({ compact: on }), layout.hide == "titles" && !column ? `${side ? "Tabs show only their icons" : "Only the tab in front keeps its title"}, and nothing else is hidden` : "Move to the window edge to bring back what is hidden"),
           one("hide", undefined, value => value == "titles" && column, {}, column && layout.hide == "titles" ? "both" : layout.hide) // as Layout.resolve does
         ),
-        group(tick("ready", "Load recent tabs ahead", Services.prefs.getIntPref(READY, 0) != 0, on => setPref(READY, on ? -1 : 0), "After a start the tabs you used last get their pages by themselves, so a click shows them at once. This takes memory, so it needs a PC with 8 GB or more, and it is left out when Sennit starts on battery.")),
+        group(
+          choice("priority", "What matters most", Priority.CHOICES.map(([id, name]) => [id, name]), Priority.now, id => act(Priority.set(id)), Priority.CHOICES.find(([id]) => id == Priority.now)?.[2] ?? "You changed something by yourself. Choose one to start from there."),
+          tick("ready", "Load recent tabs ahead", Services.prefs.getIntPref(READY, 0) != 0, on => setPref(READY, on ? -1 : 0), "After a start the tabs you used last get their pages by themselves, all at once, so a click shows them without waiting. How many depends on the memory of your PC. On battery there are fewer.")
+        ),
         h("div", { class: "sennit-row" }, button("reset-layout", "Reset the window", () => act(win().gSennit.resetLayout()))),
       ];
     },

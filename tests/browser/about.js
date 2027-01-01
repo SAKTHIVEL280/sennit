@@ -6,4 +6,5 @@ const by = id => about.document.getElementById(id), seen = e => { const r = e.ge
 is("Sennit's version", by("release").textContent.trim(), `Version ${said}`); is("nothing about help or feedback of Firefox", [seen(by("aboutDialogHelpLink")), seen(by("submit-feedback")), seen(by("currentChannelText"))], [false, false, false]);
 if (isOurs) is("Firefox's is named as what it is", by("version").textContent, `Built on Firefox ${Services.appinfo.version}esr (64-bit)`);
 const left = e => { const range = about.document.createRange(); range.selectNodeContents(e); return Math.round((range.getBoundingClientRect().width ? range : e).getBoundingClientRect().left); };
+if (isOurs) is("the ways to what is new and to support", [by("releasenotes").href, by("sennit-support").href, seen(by("sennit-support"))], ["https://github.com/SAKTHIVEL280/sennit/releases", "https://github.com/sponsors/SAKTHIVEL280", true]);
 is("one edge", [...new Set(["release", "version", "communityDesc"].map(id => left(by(id))))].length, 1); about.close();

@@ -31,6 +31,7 @@ EXTRA_JS_MODULES.sennit += [
     "modules/Pages.sys.mjs",
     "modules/Paint.sys.mjs",
     "modules/PickUp.sys.mjs",
+    "modules/Priority.sys.mjs",
     "modules/Profiles.sys.mjs",
     "modules/ReminderRules.sys.mjs",
     "modules/Reminders.sys.mjs",

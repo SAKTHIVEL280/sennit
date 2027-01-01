@@ -5,5 +5,6 @@
   "linux": "https://archive.mozilla.org/pub/firefox/releases/153.9.0esr/linux-x86_64/en-US/firefox-153.9.0esr.tar.xz",
   "linux-sha256": "59d3245692ab4522bac50a8fe06d55e5783f95fe0bae9416bc93b113d3d8bc99",
   "profile": "https://firefox-ci-tc.services.mozilla.com/api/queue/v1/task/H_T8vTq5TsO1d67BntfRBQ/artifacts/public/build/profdata.tar.xz",
-  "profile-sha256": "fdab38138d1bd3b881ff74d6b9a82c4e0e1ce8ce652944c81b146baf01b1822a"
+  "profile-sha256": "fdab38138d1bd3b881ff74d6b9a82c4e0e1ce8ce652944c81b146baf01b1822a",
+  "updates": "https://github.com/SAKTHIVEL280/sennit/releases/latest/download/update.xml"
 }

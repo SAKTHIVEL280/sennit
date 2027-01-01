@@ -24,13 +24,15 @@
 | How should links open? | Over the page, in Peek | Nothing changes. The question explains Esc and Shift. |
 | Open links from other apps in Sennit? | Not now | Nothing changes. Windows asks for confirmation later. |
 | What do you want to do first? Also which of 12 cards Home shows | Empty, with clock, tasks and notes | The words appear as a task on Home, and cards come and go |
+| How should Sennit stay up to date? By itself, or ask first | By itself | Nothing changes. The question says that GitHub sees the internet address. |
+| What matters most to you? A balance, speed, or battery and memory | A balance | Nothing changes. “What matters most” below says what each one sets. |
 
-- Every question has a safe answer selected, so accepting all ten as they are is fine. **Back** keeps every answer.
+- Every question has a safe answer selected, so accepting all twelve as they are is fine. **Back** keeps every answer.
 - **Skip setup** starts the browser at once. Answers already given are kept and the rest use the selected answer above. Skipping on the first question without choosing gives tabs on top, nothing hidden and no extension.
 - The answers use the room of the window. Layouts, hidden bars and links are chosen from large pictures.
-- Ten is long for a setup. The owner wants every layout choice asked, so each question fits on one screen, needs at most one click and can be skipped. Watch in M8 where testers stop reading.
+- Twelve is long for a setup. The owner wants every major choice asked and added the last two on 1 January 2027, so each question fits on one screen, needs at most one click and can be skipped. Watch in M8 where testers stop reading.
 - Setup never opens by itself again, including after its window is closed halfway. The menu item **Set up Sennit again** and Settings hold every choice.
-- Setup makes no network request before the person chooses something that needs one. The icons of the suggested sites ship with Sennit.
+- Setup itself makes no network request before the person chooses something that needs one. The check for updates may run meanwhile, as at every start. The icons of the suggested sites ship with Sennit.
 - Which data each browser allows Sennit to copy, passwords above all, is unproven until M9.
 
 **As built, 31 December 2026.** The first window opens in the middle of the screen (owner’s wish), and the questions fill it, and the window behind them is out of reach until the last answer. So the picture is not a drawing: it shows that window itself, smaller. Tested in Firefox for Linux and used by hand in Windows on 31 December 2026: history came from Microsoft Edge, uBlock Origin asked before it was added, the default browser opened the settings of Windows, and a second start asked nothing. Passwords and bookmarks from another browser are untested there. A site nobody has opened yet shows its drawing until its own icon is known. It differs from the design in these points:
@@ -219,13 +221,25 @@ Firefox keeps the pages together (`tabsplitview.js`) and knows two in one row. S
 - A sleeping tab still counts as open. It is dimmed and named “sleeping” for screen readers.
 - Before a tab sleeps its address and scroll position are saved. Waking offline shows the saved address and a retry, never an empty page.
 
-**Ready after a start.** Firefox gives only the tab in front its page after a start, and every other tab loads when it is clicked. Sennit also loads the ones that were used last, one after the other, once the front page is there. A click then shows them at once.
+**Ready after a start.** Firefox gives only the tab in front its page after a start, and every other tab loads when it is clicked. Sennit also loads the ones that were used last, all at the same time, once the front page is there. A click then shows them at once. Until 1 January 2027 they came one after the other. Windows gives pages in the background the lowest priority, so they take what the front page leaves over.
 
 - Five tabs with 16 GB of memory, two with 8 GB, none with less. At most two when Sennit starts on battery. None offline, and none during Focus. All windows share this number.
 - Measured in Windows on 30 December 2026 with five large sites: 11 to 30 ms from the click to the page, against 13 to 966 ms, for about 230 to 290 MB of memory a tab. Beside Zen and Firefox: [speed and memory](engineering/m0-results.md).
 - They are the last ones used in any Space of the window. An Essential or pin without an open page stays closed.
 - Each page is asked for once, just as after a click. Sound and video wait until the tab is in front.
 - **Sennit Settings → Tabs → Load recent tabs ahead** turns it off.
+
+### What matters most
+
+**Owner decision, 1 January 2027.** One choice, in setup and in **Sennit Settings → Tabs**, fits Sennit to what the person cares about. It only sets things that exist anyway, and each of them can still be changed by itself. Then none of the three is selected.
+
+| | Ready after a start, by memory | On battery | A tab sleeps after | Pages in the background |
+| --- | --- | --- | --- | --- |
+| A balance (usual) | 5 tabs with 16 GB, 2 with 8 GB | 2 at most | 2 hours | Lowest priority |
+| Speed | 10, 4, and 1 with less than 8 GB | 5 at most | 8 hours | Lowest priority |
+| Battery and memory | None | None | 30 minutes | Lowest priority in the efficiency mode of Windows |
+
+How much battery the last one saves is unproven until it is measured on a laptop.
 
 ## Bookmarks that answer “why did I save this?”
 

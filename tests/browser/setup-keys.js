@@ -1,4 +1,4 @@
-// CUS-07: all ten questions of the first launch are answered with the keyboard alone, and Back too.
+// CUS-07: all twelve questions of the first launch are answered with the keyboard alone, and Back too.
 await until("Spaces are ready", () => S.row); await layout({ edge: "top", address: "bar", compact: false }, 1366, 768); const { OtherBrowsers } = ChromeUtils.importESModule("resource:///modules/sennit/OtherBrowsers.sys.mjs");
 let bring; const found = new Promise(done => (bring = done)); OtherBrowsers.list = async () => { await found; return [{ name: "Microsoft Edge", offers: async () => ["bookmarks"] }]; }; gSennit.setUp({ first: true }); const el = () => document.getElementById("sennit-setup"); await until("setup opens", el); const { setup } = gSennit, later = []; setup.bring = async () => later.push("bring"); setup.block = async () => later.push("block"); setup.lead = async () => later.push("lead"); await wait(500);
 const codes = { Tab: 9, Enter: 13, " ": 32, ArrowDown: 40, ArrowRight: 39 }, at = () => document.activeElement, title = () => el().querySelector("h1").textContent;
@@ -7,7 +7,7 @@ const type = text => { const tip = Cc["@mozilla.org/text-input-processor;1"].cre
 const to = async (what, right) => { for (let i = 0; i < 60; i++) { if (right(at())) return at(); await press("Tab"); if (!el()?.contains(at())) { bad.push(`${what}: the keyboard left the questions`); return null; } } bad.push(`${title()}: ${what} cannot be reached`); return null; };
 const ringed = e => { const s = getComputedStyle(e), p = getComputedStyle(e.closest("label") ?? e), before = getComputedStyle(e.closest("label") ?? e, "::before"); return [s, p, before].some(x => (x.outlineStyle != "none" && parseFloat(x.outlineWidth) > 0) || x.boxShadow != "none"); };
 const answers = () => JSON.stringify([...el().querySelectorAll(".question [data-key]")].map(e => [e.dataset.key, e.checked ?? null, e.value ?? null, e.getAttribute("aria-pressed")])), seen = [];
-for (let n = 1; n <= 10; n++) {
+for (let n = 1; n <= 12; n++) {
   const name = title(); seen.push(name); is(`${n}: it starts at the question`, at().localName, "h1");
   if (n == 4) { const go = await to("Continue", e => e.textContent == "Continue"); bring(); await until("the list comes late", () => el().querySelector('[data-key="from-0"]')); await wait(100); is("the keyboard stays on the button when a list comes", at() == go, true); }
   if (n == 2) { const ends = [...el().querySelectorAll("button")]; ends[0].focus(); await press("Tab", true); is("back from the first stop to the last", at() == ends.at(-1), true); await press("Tab"); is("and round again", at() == ends[0], true); }
@@ -17,4 +17,4 @@ for (let n = 1; n <= 10; n++) {
   const kept = answers(); if (n == 2) { await to("Back", e => e.textContent == "Back" && e.localName == "button"); await press("Enter"); await wait(300); is("Back works by key", title(), seen[0]); await press("Enter"); await wait(300); is("Enter on the question goes on", title(), name); is("and the answer is kept", answers(), kept); }
   await to("Continue", e => e.localName == "button" && ["Continue", "Start Sennit"].includes(e.textContent)); await press("Enter"); await wait(400);
 }
-is("ten questions", new Set(seen).size, 10); await until("the browser is there", () => !el()); await wait(600); is("the first task was written", (await gSennit.library.store.list("task")).map(t => t.title), ["Prune"]); is("nothing is out of reach", document.body.inert, false);
+is("twelve questions", new Set(seen).size, 12); await until("the browser is there", () => !el()); await wait(600); is("the first task was written", (await gSennit.library.store.list("task")).map(t => t.title), ["Prune"]); is("nothing is out of reach", document.body.inert, false);

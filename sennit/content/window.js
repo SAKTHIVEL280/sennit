@@ -39,6 +39,7 @@ var gSennit = {
     const { Sleep } = ChromeUtils.importESModule("resource:///modules/sennit/Sleep.sys.mjs");
     Sleep.start();
     window.addEventListener("SSWindowRestored", () => Sleep.wakeRecent(window));
+    window.addEventListener("SSWindowRestored", () => this.sayNew());
     ChromeUtils.importESModule("resource:///modules/sennit/Accounts.sys.mjs").Accounts.start();
     ({ Pages: this.Pages } = ChromeUtils.importESModule("resource:///modules/sennit/Pages.sys.mjs"));
     this.Pages.start();
@@ -214,7 +215,19 @@ var gSennit = {
     }
   },
 
-  /** The ten questions of the first start (setup.js), also from Settings and the Layout menu. */
+  /** After an update, once and in one window. Nothing is asked of anyone before the click. */
+  sayNew() {
+    const SEEN = "sennit.version.seen";
+    const now = Services.prefs.getStringPref("sennit.version", "").replace(/ \(.*/, ""); // without the commit
+    const before = Services.prefs.getStringPref(SEEN, "");
+    if (!now || now == before) {
+      return;
+    }
+    Services.prefs.setStringPref(SEEN, now);
+    before && this.say(`This is Sennit ${now}`, null, [["What’s new", () => openTrustedLinkIn(Services.prefs.getStringPref("app.update.url.details"), "tab")]]);
+  },
+
+  /** The twelve questions of the first start (setup.js), also from Settings and the Layout menu. */
   setUp({ first = false } = {}) {
     if (!this.setup) {
       Services.scriptloader.loadSubScript("chrome://browser/content/sennit/setup.js", window);

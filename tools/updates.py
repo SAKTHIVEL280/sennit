@@ -1,11 +1,12 @@
 """Make and sign an update for Sennit (DLY-10).
 
   python3 tools/updates.py keys <folder>              two new keys, a first and a spare one. Never in this repository.
-  python3 tools/updates.py pack <address> <folder>    the last build as an update, for the web folder at that address
+  python3 tools/updates.py pack <address> <folder>    the last build as an update, for the web folder at that address, which is
+                                                      https://github.com/SAKTHIVEL280/sennit/releases/download/<tag>
   python3 tools/updates.py check <file.mar>           does a key that Sennit trusts fit this file?
 
-`pack` writes two files: the update itself and update.xml, which tells every older Sennit about it. Put both at the address in
-engine.json. It signs with <first.pem> in engine/update-keys, or in the folder that SENNIT_UPDATE_KEYS names.
+`pack` writes two files: the update itself and update.xml, which tells every older Sennit about it. Both go into the release on
+GitHub. The address in engine.json leads to the update.xml of the latest public one. It signs with <first.pem> in engine/update-keys, or in the folder that SENNIT_UPDATE_KEYS names.
 
 A browser installs nothing that its keys do not fit. Whoever has the private key can give every person an update, so it stays
 offline, and the spare one somewhere else. Needs openssl, xz and a finished build."""
@@ -13,6 +14,7 @@ from pathlib import Path
 import configparser
 import hashlib
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -84,6 +86,7 @@ def pack(address, folder):
     about = configparser.ConfigParser()
     about.read(built / 'application.ini', encoding='utf8')
     version, build = about['App']['Version'], about['App']['BuildID']
+    words, = re.findall(r'"sennit\.version", "([^"(]+) \(', (engine / 'firefox/browser/branding/sennit/pref/firefox-branding.js').read_text(encoding='utf8'))
     private = Path(os.environ.get('SENNIT_UPDATE_KEYS', engine / 'update-keys')) / 'first.pem'
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
@@ -101,7 +104,7 @@ def pack(address, folder):
     a = quoteattr
     (folder / 'update.xml').write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n<updates>\n'
-        f'  <update type="minor" displayVersion={a(version)} appVersion={a(version)} platformVersion={a(version)} buildID={a(build)}>\n'
+        f'  <update type="minor" displayVersion={a(words)} appVersion={a(version)} platformVersion={a(version)} buildID={a(build)}>\n'
         f'    <patch type="complete" URL={a(address.rstrip("/") + "/" + file.name)} hashFunction="sha512" '
         f'hashValue="{hashlib.sha512(update).hexdigest()}" size="{len(update)}"/>\n  </update>\n</updates>\n', encoding='utf8')
     print(f'{file} and update.xml, {len(update) / 1e6:.0f} MB')

@@ -16,7 +16,7 @@ ChromeUtils.defineESModuleGetters(lazy, {
 
 const MINUTE = 60 * 1000;
 const READY = "sennit.ready.tabs";
-const ON_BATTERY = 2; // tabs that load ahead at most without a plug
+const ON_BATTERY = [2, 5]; // tabs that load ahead at most without a plug, usually and when speed comes first
 const KEEP = "sennit-keep-awake"; // the permission of a site that someone keeps awake
 
 /** The site of a tab. A sleeping tab has no page that could say it, only its address. */
@@ -43,46 +43,45 @@ export const Sleep = {
   },
 
   /** How many tabs get their page ahead on a PC with this much memory, each takes 230 to 290 MB, measured with large sites. */
-  readyTabs: (bytes = Services.sysinfo.getProperty("memsize")) => (bytes > 15e9 ? 5 : bytes > 7.5e9 ? 2 : 0),
+  readyTabs: (isFast = false, bytes = Services.sysinfo.getProperty("memsize")) => (bytes > 15e9 ? [5, 10] : bytes > 7.5e9 ? [2, 4] : [0, 1])[Number(isFast)],
 
   /**
-   * After a start only the tab in front has its page. Those that were used last before get theirs too, one after the
-   * other, so that a click shows them at once. An Essential or pin without an open page stays as it is, and during Focus
-   * nothing loads that nobody opened. All windows share one count, because they share the memory.
+   * After a start only the tab in front has its page. Once it is there, those that were used last before get theirs too,
+   * all at the same time, so that a click shows them at once. Windows gives pages in the background the lowest priority
+   * (WindowsProcessPriority.cpp), so they take only what the page in front leaves over. An Essential or pin without an open
+   * page stays as it is, and during Focus nothing loads that nobody opened. All windows share one count, because they share
+   * the memory.
    *
    * @returns {number} how many were woken
    */
   async wakeRecent(window) {
-    const pref = Services.prefs.getIntPref(READY, 0);
-    let most = pref < 0 ? this.readyTabs() : pref;
+    const pref = Services.prefs.getIntPref(READY, 0); // -1 goes by the memory, -2 too and takes twice as many (Priority.sys.mjs).
+    const isFast = pref == -2;
+    let most = pref < 0 ? this.readyTabs(isFast) : pref;
     const { gBrowser, gSennit } = window;
-    const before = this.ready;
     const late = Date.now() + MINUTE;
-    const loaded = async tab => {
-      do {
-        await new Promise(done => setTimeout(done, 500));
-      } while (!window.closed && tab.hasAttribute("busy") && Date.now() < late);
-      return !window.closed && Date.now() < late;
-    };
-    const waiting = () =>
-      gBrowser.tabs
-        .filter(tab => tab.hasAttribute("pending") && !tab.closing && this.canKeep(tab) && gSennit.spaces.describe(tab).live)
-        .sort((a, b) => b.lastAccessed - a.lastAccessed)[0];
-    if (!most || !(await loaded(gBrowser.selectedTab))) {
+    while (most && !window.closed && gBrowser.selectedTab.hasAttribute("busy") && Date.now() < late) {
+      await new Promise(done => setTimeout(done, 100));
+    }
+    if (!most || window.closed || Date.now() >= late) {
       return 0;
     }
     if (!(await window.navigator.getBattery()).charging) {
-      most = Math.min(most, ON_BATTERY);
+      most = Math.min(most, ON_BATTERY[Number(isFast)]);
     }
-    for (let tab; this.ready < most && !Services.io.offline && !gSennit.focus?.now && (tab = waiting()); ) {
+    if (window.closed || Services.io.offline || gSennit.focus?.now) {
+      return 0;
+    }
+    const waiting = gBrowser.tabs
+      .filter(tab => tab.hasAttribute("pending") && !tab.closing && !this.woken.has(tab) && this.canKeep(tab) && gSennit.spaces.describe(tab).live)
+      .sort((a, b) => b.lastAccessed - a.lastAccessed)
+      .slice(0, Math.max(0, most - this.ready));
+    for (const tab of waiting) {
       this.ready++;
       this.woken.set(tab, Date.now());
       tab.linkedBrowser.reload(); // Firefox's way for a tab that waits: it loads once, and sound and video wait for the person.
-      if (!(await loaded(tab))) {
-        break;
-      }
     }
-    return this.ready - before;
+    return waiting.length;
   },
   ready: 0,
   woken: new WeakMap(),

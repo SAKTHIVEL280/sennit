@@ -16,7 +16,8 @@ If you are unsure, choose **Don’t run** and ask. Nothing has been installed at
 
 - Sennit stands in the Start menu and on the desktop. Your default browser and the programs that open your files stay as they are, until you change them yourself.
 - Your other browsers and their data are not touched. Bookmarks and more come over only when you ask for it in **Sennit Settings → Your data → From another browser**.
-- Nothing is sent to us. Sennit does not look for updates yet, so a newer version is installed over the old one. Your tabs, Spaces and settings stay.
+- Nothing is sent to us. Every 6 hours Sennit asks GitHub whether there is a new version, and GitHub sees your internet address then. A new version loads by itself, unless you chose **Ask me first** in setup or in **Engine Settings → About**. Windows asks for permission before it is put in place. Your tabs, Spaces and settings stay.
+- Versions up to alpha 12 do not look for updates. Install the newer one over them once.
 
 ## Removing it
 

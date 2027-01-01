@@ -1057,7 +1057,7 @@ python3 checks/review.py
 <tr>
 <td>CUS-07</td>
 <td><a href="#product">First launch</a> in its own window, before the browser starts</td>
-<td>All ten questions work by mouse and keyboard, Back keeps every answer, skipping keeps the answers already given, and setup never returns by itself</td>
+<td>All twelve questions work by mouse and keyboard, Back keeps every answer, skipping keeps the answers already given, and setup never returns by itself</td>
 <td>In test</td>
 </tr>
 <tr>
@@ -1333,6 +1333,10 @@ python3 checks/review.py
 <td>Decided by the owner on 1 January 2027</td>
 </tr>
 <tr>
+<td>Sennit asks GitHub for updates, and a version reaches people when its release there is published</td>
+<td>Decided by the owner on 1 January 2027</td>
+</tr>
+<tr>
 <td>The key that signs updates is kept in the secrets of the repository on GitHub, with a copy outside it</td>
 <td>Decided by the owner on 1 January 2027</td>
 </tr>
@@ -1449,8 +1453,12 @@ python3 checks/review.py
 <td>Decided by the owner on 25 December 2026, built the same day.</td>
 </tr>
 <tr>
-<td>Setup’s ten questions, their order and first answers, beside a small live picture of the browser</td>
+<td>Setup’s first ten questions, their order and first answers, beside a small live picture of the browser</td>
 <td>Left to the agent by the owner on 26 December 2026, as long as every major thing is asked. Built on 31 December (CUS-07).</td>
+</tr>
+<tr>
+<td>Setup asks two more questions: how Sennit updates, and what matters most (speed, a balance, or battery and memory)</td>
+<td>Decided by the owner on 1 January 2027. The three sets of values are the agent’s.</td>
 </tr>
 <tr>
 <td>The side of the tabs and the rest of the layout count for every Space</td>
@@ -1624,11 +1632,6 @@ python3 checks/review.py
 <tr>
 <td>A Google account for a Safe Browsing key. M0 showed that one is needed and that Google allows non-commercial use only. The steps are in Releases.</td>
 <td>Phishing and malware warnings</td>
-<td>M9</td>
-</tr>
-<tr>
-<td>A place to host updates</td>
-<td>Updates</td>
 <td>M9</td>
 </tr>
 <tr>
@@ -3186,15 +3189,25 @@ python3 checks/review.py
 <td>Empty, with clock, tasks and notes</td>
 <td>The words appear as a task on Home, and cards come and go</td>
 </tr>
+<tr>
+<td>How should Sennit stay up to date? By itself, or ask first</td>
+<td>By itself</td>
+<td>Nothing changes. The question says that GitHub sees the internet address.</td>
+</tr>
+<tr>
+<td>What matters most to you? A balance, speed, or battery and memory</td>
+<td>A balance</td>
+<td>Nothing changes. “What matters most” below says what each one sets.</td>
+</tr>
 </tbody>
 </table></div>
 <ul>
-<li>Every question has a safe answer selected, so accepting all ten as they are is fine. <strong>Back</strong> keeps every answer.</li>
+<li>Every question has a safe answer selected, so accepting all twelve as they are is fine. <strong>Back</strong> keeps every answer.</li>
 <li><strong>Skip setup</strong> starts the browser at once. Answers already given are kept and the rest use the selected answer above. Skipping on the first question without choosing gives tabs on top, nothing hidden and no extension.</li>
 <li>The answers use the room of the window. Layouts, hidden bars and links are chosen from large pictures.</li>
-<li>Ten is long for a setup. The owner wants every layout choice asked, so each question fits on one screen, needs at most one click and can be skipped. Watch in M8 where testers stop reading.</li>
+<li>Twelve is long for a setup. The owner wants every major choice asked and added the last two on 1 January 2027, so each question fits on one screen, needs at most one click and can be skipped. Watch in M8 where testers stop reading.</li>
 <li>Setup never opens by itself again, including after its window is closed halfway. The menu item <strong>Set up Sennit again</strong> and Settings hold every choice.</li>
-<li>Setup makes no network request before the person chooses something that needs one. The icons of the suggested sites ship with Sennit.</li>
+<li>Setup itself makes no network request before the person chooses something that needs one. The check for updates may run meanwhile, as at every start. The icons of the suggested sites ship with Sennit.</li>
 <li>Which data each browser allows Sennit to copy, passwords above all, is unproven until M9.</li>
 </ul>
 <p><strong>As built, 31 December 2026.</strong> The first window opens in the middle of the screen (owner’s wish), and the questions fill it, and the window behind them is out of reach until the last answer. So the picture is not a drawing: it shows that window itself, smaller. Tested in Firefox for Linux and used by hand in Windows on 31 December 2026: history came from Microsoft Edge, uBlock Origin asked before it was added, the default browser opened the settings of Windows, and a second start asked nothing. Passwords and bookmarks from another browser are untested there. A site nobody has opened yet shows its drawing until its own icon is known. It differs from the design in these points:</p>
@@ -3517,7 +3530,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <li>A sleeping tab still counts as open. It is dimmed and named “sleeping” for screen readers.</li>
 <li>Before a tab sleeps its address and scroll position are saved. Waking offline shows the saved address and a retry, never an empty page.</li>
 </ul>
-<p><strong>Ready after a start.</strong> Firefox gives only the tab in front its page after a start, and every other tab loads when it is clicked. Sennit also loads the ones that were used last, one after the other, once the front page is there. A click then shows them at once.</p>
+<p><strong>Ready after a start.</strong> Firefox gives only the tab in front its page after a start, and every other tab loads when it is clicked. Sennit also loads the ones that were used last, all at the same time, once the front page is there. A click then shows them at once. Until 1 January 2027 they came one after the other. Windows gives pages in the background the lowest priority, so they take what the front page leaves over.</p>
 <ul>
 <li>Five tabs with 16 GB of memory, two with 8 GB, none with less. At most two when Sennit starts on battery. None offline, and none during Focus. All windows share this number.</li>
 <li>Measured in Windows on 30 December 2026 with five large sites: 11 to 30 ms from the click to the page, against 13 to 966 ms, for about 230 to 290 MB of memory a tab. Beside Zen and Firefox: speed and memory.</li>
@@ -3525,6 +3538,43 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <li>Each page is asked for once, just as after a click. Sound and video wait until the tab is in front.</li>
 <li><strong>Sennit Settings → Tabs → Load recent tabs ahead</strong> turns it off.</li>
 </ul>
+<h3>What matters most</h3>
+<p><strong>Owner decision, 1 January 2027.</strong> One choice, in setup and in <strong>Sennit Settings → Tabs</strong>, fits Sennit to what the person cares about. It only sets things that exist anyway, and each of them can still be changed by itself. Then none of the three is selected.</p>
+<div><table>
+<thead>
+<tr>
+<th></th>
+<th>Ready after a start, by memory</th>
+<th>On battery</th>
+<th>A tab sleeps after</th>
+<th>Pages in the background</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A balance (usual)</td>
+<td>5 tabs with 16 GB, 2 with 8 GB</td>
+<td>2 at most</td>
+<td>2 hours</td>
+<td>Lowest priority</td>
+</tr>
+<tr>
+<td>Speed</td>
+<td>10, 4, and 1 with less than 8 GB</td>
+<td>5 at most</td>
+<td>8 hours</td>
+<td>Lowest priority</td>
+</tr>
+<tr>
+<td>Battery and memory</td>
+<td>None</td>
+<td>None</td>
+<td>30 minutes</td>
+<td>Lowest priority in the efficiency mode of Windows</td>
+</tr>
+</tbody>
+</table></div>
+<p>How much battery the last one saves is unproven until it is measured on a laptop.</p>
 <h2>Bookmarks that answer “why did I save this?”</h2>
 <p><a href="https://support.mozilla.org/en-US/kb/categorizing-bookmarks-make-them-easy-to-find?redirectlocale=en-US&amp;redirectslug=Bookmark+Tags">Firefox tags</a> support lookup beyond folders. <a href="https://www.reddit.com/r/browsers/comments/1d8dyip/years_of_bookmarks_how_do_you_keep_them_organized/">Bookmark users</a> describe pruning old links and relying on search. <a href="https://connect.mozilla.org/t5/ideas/avoid-duplicate-bookmarks-saved-urls/idc-p/4365">Duplicate bookmark feedback</a> and <a href="https://help.vivaldi.com/desktop/panels/notes/">source-linked notes</a> suggest a library where the reason to return survives filing mistakes.</p>
 <p><strong>Proposed interaction.</strong> Ctrl+D saves an eligible ordinary web address directly. Reject embedded credentials and ineligible contexts. Show a local review for potentially sensitive links before saving. A small optional row offers “Add a reason”, “Remind me” and “Add to collection”. No form is required. A bookmark can appear in several collections while retaining one editable record. A selected passage may be attached explicitly with source and date. Keep links usable if the page changes.</p>
@@ -4698,7 +4748,7 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 </tr>
 <tr>
 <td>Diagnostics</td>
-<td>No page contents or personal notes in analytics. Separate crash reports, optional metrics and operational updates. Ask before sending each crash report and show its contents. Collect no usage metrics in the beta. Built: Sennit sends no report. A person can open a new issue on GitHub with a short text that they see and can change first.</td>
+<td>No page contents or personal notes in analytics. Separate crash reports, optional metrics and operational updates. Ask before sending each crash report and show its contents. Collect no usage metrics in the beta. Built: every 6 hours Sennit asks GitHub for a new version, with an address that is the same for everybody (releases). Sennit sends no report. A person can open a new issue on GitHub with a short text that they see and can change first.</td>
 <td>Reports contain query strings, profile names or file paths. Inspect actual payloads before rollout.</td>
 </tr>
 <tr>
@@ -4853,7 +4903,8 @@ The form offers the same colors, blends, patterns, light and dark as Customize (
 <ul>
 <li>Sennit stands in the Start menu and on the desktop. Your default browser and the programs that open your files stay as they are, until you change them yourself.</li>
 <li>Your other browsers and their data are not touched. Bookmarks and more come over only when you ask for it in <strong>Sennit Settings → Your data → From another browser</strong>.</li>
-<li>Nothing is sent to us. Sennit does not look for updates yet, so a newer version is installed over the old one. Your tabs, Spaces and settings stay.</li>
+<li>Nothing is sent to us. Every 6 hours Sennit asks GitHub whether there is a new version, and GitHub sees your internet address then. A new version loads by itself, unless you chose <strong>Ask me first</strong> in setup or in <strong>Engine Settings → About</strong>. Windows asks for permission before it is put in place. Your tabs, Spaces and settings stay.</li>
+<li>Versions up to alpha 12 do not look for updates. Install the newer one over them once.</li>
 </ul>
 <h2>Removing it</h2>
 <p>Open <strong>Settings → Apps → Installed apps</strong> in Windows, find Sennit and choose <strong>Uninstall</strong>. The program goes. What you made in it stays in <code>%APPDATA%\Sennit</code> and <code>%LOCALAPPDATA%\Sennit</code>, so installing it again brings everything back. Delete these two folders if you want nothing to stay.</p>

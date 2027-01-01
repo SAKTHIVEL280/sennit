@@ -2,7 +2,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/* The first launch (docs/product.md): ten questions, one at a time, beside a small live picture of the person's own
+/* The first launch (docs/product.md): twelve questions, one at a time, beside a small live picture of the person's own
    browser. Every answer counts at once. What needs the network, another browser or Windows waits until the end.
    window.js loads this file when it is needed: at the first start, and from Settings. */
 
@@ -14,6 +14,8 @@
   const { OtherBrowsers } = ChromeUtils.importESModule("resource:///modules/sennit/OtherBrowsers.sys.mjs");
   const { SearchService } = ChromeUtils.importESModule("moz-src:///toolkit/components/search/SearchService.sys.mjs");
   const { AddonManager } = ChromeUtils.importESModule("resource://gre/modules/AddonManager.sys.mjs");
+  const { UpdateUtils } = ChromeUtils.importESModule("resource://gre/modules/UpdateUtils.sys.mjs");
+  const { Priority } = ChromeUtils.importESModule("resource:///modules/sennit/Priority.sys.mjs");
   gSennit.Layout.setOwn(false); // The answers are for every window.
   const { Layout, SpaceRules, spaces, home, library, h, icon, tile, controls } = gSennit;
   const { blends, button, choice, redraw, swatches, tick } = controls;
@@ -72,6 +74,7 @@
       this.first = first;
       this.later = { from: null, kinds: new Set(["bookmarks", "history"]), block: false, lead: false };
       this.found = this.engines = null;
+      this.auto = undefined;
       this.todo = "";
       this.task = null;
       this.dropped = {}; // Cards that were taken away keep their style while the questions are open.
@@ -325,7 +328,7 @@
       }
     },
 
-    /** The task from the last question. Writing it again changes it, and emptying the field takes it away. */
+    /** The task from the tenth question. Writing it again changes it, and emptying the field takes it away. */
     keepTask(title) {
       const { store } = library;
       this.task = (async () => {
@@ -556,5 +559,36 @@
         ),
       ];
     },
+
+    () => {
+      const { step } = setup;
+      if (setup.auto === undefined) {
+        setup.auto = null; // Windows keeps the answer in a file for the whole installation.
+        UpdateUtils.getAppUpdateAutoEnabled().then(isAuto => {
+          setup.auto = isAuto;
+          setup.element && setup.step == step && setup.draw();
+        }).catch(console.error);
+      }
+      const set = answer => {
+        setup.auto = !!answer;
+        UpdateUtils.setAppUpdateAutoEnabled(setup.auto).catch(error => {
+          console.error(error);
+          gSennit.say("The choice about updates could not be saved");
+        });
+      };
+      return [
+        "How should Sennit stay up to date?",
+        "Sennit asks GitHub a few times a day whether there is a new version. GitHub sees your internet address then, and nothing about you or your pages.",
+        "A new version starts with the next start of Sennit. Your tabs come back.",
+        picks("updates", "Updates", [["yes", "By itself", "New versions, also against security holes, load quietly in the background."], ["", "Ask me first", "Sennit tells you about a new version, and you decide."]], setup.auto === null ? null : setup.auto ? "yes" : "", set),
+      ];
+    },
+
+    () => [
+      "What matters most to you?",
+      "Sennit sets itself up for it.",
+      "You can change every answer later in Settings.",
+      picks("priority", "What matters most", Priority.CHOICES, Priority.now, id => Priority.set(id)),
+    ],
   ];
 }

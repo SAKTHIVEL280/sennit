@@ -1,4 +1,4 @@
-Purpose: About says which Sennit this is, with its commit, so that a report about a fault can name it. Firefox's version
+Purpose: About and Settings say which Sennit this is, with its commit, so that a report about a fault can name it. Firefox's version
          stands below as what it is. tools/build.py writes the pref.
 Feature: DLY-10
 Remove:  when Firefox lets a build name its own version there. Test: tests/browser/about.js
@@ -29,3 +29,13 @@ Remove:  when Firefox lets a build name its own version there. Test: tests/brows
  
  # Example of resulting string: 66.0a1 (2019-01-16) (64-bit)
  # Variables:
+--- a/browser/components/preferences/config/about-firefox.mjs
++++ b/browser/components/preferences/config/about-firefox.mjs
+@@ -221,6 +221,7 @@
+       : "aboutDialog.architecture.thirtyTwoBit";
+     let arch = bundle.GetStringFromName(archResource);
+     version += ` (${arch})`;
++    version = `${Services.prefs.getStringPref("sennit.version", "")}, built on Firefox ${version}`;
+ 
+     // Show a release notes link if we have a URL.
+     let relNotesPrefType = Services.prefs.getPrefType("app.releaseNotesURL");

@@ -31,7 +31,7 @@ def make(name, change=None):
     """An update in the shared folder under this name. A change is made after signing, and update.xml describes the changed file."""
     with tempfile.TemporaryDirectory(dir=root / 'engine', prefix='update-') as folder:
         folder = Path(folder)
-        updates.pack(WEB, folder)
+        updates.pack(f'{WEB}/latest', folder)
         file, = folder.glob('*.mar')
         plain = file.read_bytes()
         data = change(plain) if change else plain
@@ -58,6 +58,8 @@ def main(what):
     (shared / 'new.txt').write_text(build_id())
     make('good')
     make('changed', flipped)
+    shutil.copy(shared / 'good.mar', shared / 'older.mar')
+    (shared / 'older.xml').write_text((shared / 'good.xml').read_text(encoding='utf8').replace(f'buildID="{build_id()}"', 'buildID="20260101000000"'), encoding='utf8')
     with tempfile.TemporaryDirectory() as folder:
         updates.keys(Path(folder) / 'stranger')
         os.environ['SENNIT_UPDATE_KEYS'] = str(Path(folder) / 'stranger')

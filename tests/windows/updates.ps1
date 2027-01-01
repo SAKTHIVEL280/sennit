@@ -31,12 +31,15 @@ $server = Start-Server {
     $listener = [Net.HttpListener]::new(); $listener.Prefixes.Add('http://127.0.0.1:8143/'); $listener.Start()
     while ($true) {
         $context = $listener.GetContext(); $answer = $context.Response
+        if ($context.Request.Url.AbsolutePath -match '^/(latest|download)/') { # GitHub answers with two redirects and calls every file a plain one.
+            $answer.Redirect('http://127.0.0.1:8143/' + $(if ($Matches[1] -eq 'latest') { 'download/' } else { '' }) + [IO.Path]::GetFileName($context.Request.Url.AbsolutePath)); $answer.Close(); continue
+        }
         Add-Content 'C:\Sennit-test\updates-asked.txt' $context.Request.RawUrl
         $file = 'C:\Sennit-test\updates-web\' + [IO.Path]::GetFileName($context.Request.Url.AbsolutePath)
         if ([IO.File]::Exists($file)) {
             $bytes = [IO.File]::ReadAllBytes($file); $first = 0; $last = $bytes.Length - 1
             if ($context.Request.Headers['Range'] -match 'bytes=(\d+)-(\d*)') { $first = [int]$Matches[1]; if ($Matches[2]) { $last = [Math]::Min($last, [int]$Matches[2]) }; $answer.StatusCode = 206; $answer.Headers['Content-Range'] = "bytes $first-$last/$($bytes.Length)" }
-            $answer.Headers['Accept-Ranges'] = 'bytes'; $answer.ContentType = if ($file -like '*.xml') { 'text/xml' } else { 'application/octet-stream' }
+            $answer.Headers['Accept-Ranges'] = 'bytes'; $answer.ContentType = 'application/octet-stream'
             $answer.ContentLength64 = $last - $first + 1
             try { if ($context.Request.HttpMethod -ne 'HEAD') { $answer.OutputStream.Write($bytes, $first, $last - $first + 1) } } catch { }
         } else { $answer.StatusCode = 404 }
@@ -46,19 +49,21 @@ $server = Start-Server {
 Set-Content 'C:\Sennit-test\updates-asked.txt' ''
 try {
     Check 'the older one is installed' "$(Install-Old) $(Get-Build)" "0 $old"
-    # Without an address there is nothing to see and nothing to ask.
     Start-Browser $exe $profile | Out-Null
+    $asleep = -not (Invoke-Script 'return Services.appinfo.updateURL;' -Chrome)
+    if ($asleep) { # Builds up to alpha 12 have no address. There is nothing to see then and nothing to ask.
     Check 'no address, no updates' (Invoke-Script 'const s = Cc["@mozilla.org/updates/update-service;1"].getService(Ci.nsIApplicationUpdateService); return `${s.disabled} ${Services.appinfo.updateURL}`;' -Chrome) 'true '
     Invoke-Script 'window.openAboutDialog(); await new Promise(r => setTimeout(r, 3000)); const about = Services.wm.getMostRecentWindow("Browser:About"); return "";' -Chrome | Out-Null
     Save-Screen 'updates-about-asleep'
     Check 'About says nothing of updates' (Invoke-Script 'const about = Services.wm.getMostRecentWindow("Browser:About"), d = about.document, seen = id => { const b = d.getElementById(id).getBoundingClientRect(); return b.width * b.height > 0; }; const r = ["updateDeck", "updateIcon", "currentChannelText", "aboutDialogHelpLink", "submit-feedback"].filter(seen).join(); about.close(); return r;' -Chrome) ''
+    }
     Invoke-Script "$made Spaces.change(() => (Spaces.all[0].name = 'Garden')); await library.store.add('note', { text: 'Water the beans' }); await PlacesUtils.bookmarks.insert({ parentGuid: 'unfiled_____', url: 'https://garden.example/seeds', title: 'Seeds' }); return '';" -Chrome | Out-Null
     $before = Invoke-Script $look -Chrome
     "--- made: $before"
     Stop-Browser
 
     New-Item -ItemType Directory -Force "$folder\distribution" | Out-Null
-    Set-Content "$folder\distribution\policies.json" '{ "policies": { "AppUpdateURL": "http://127.0.0.1:8143/update.xml" } }' -Encoding ascii
+    Set-Content "$folder\distribution\policies.json" '{ "policies": { "AppUpdateURL": "http://127.0.0.1:8143/latest/update.xml" } }' -Encoding ascii
 
     Get-Update 'changed'
     Start-Browser $exe $profile | Out-Null
@@ -90,6 +95,8 @@ try {
     Start-Browser $exe $profile | Out-Null
     Check 'nothing the person made is lost' (Invoke-Script $look -Chrome) ($before -replace $old, $new)
     Check 'there is no newer one now' ((Invoke-Script $seek -Chrome) -split ' ')[-1] 'NO_UPDATES_FOUND'
+    Get-Update 'older'
+    Check 'an older build is no update' ((Invoke-Script $seek -Chrome) -split ' ')[-1] 'NO_UPDATES_FOUND'
     Stop-Browser
 
     # Say the new one is bad: the older installer goes over it, as the page of releases tells people.

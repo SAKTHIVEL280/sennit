@@ -219,7 +219,7 @@ M0 starts only when every line is checked. Problems found on paper cost minutes.
 | CUS-04 | [Shortcuts, mouse actions and gestures](customization.md) | Conflicts are shown and each action can be reset | In test |
 | CUS-05 | [Side panels](customization.md) | Bookmarks, history, downloads, notes and reading list work on either side | In test |
 | CUS-06 | Saved, shared and imported layouts | Import previews changes and never runs code | In test |
-| CUS-07 | [First launch](product.md) in its own window, before the browser starts | All ten questions work by mouse and keyboard, Back keeps every answer, skipping keeps the answers already given, and setup never returns by itself | In test |
+| CUS-07 | [First launch](product.md) in its own window, before the browser starts | All twelve questions work by mouse and keyboard, Back keeps every answer, skipping keeps the answers already given, and setup never returns by itself | In test |
 | CUS-09 | [A theme for each Space](customization.md) | No color, blend, strength or pattern makes text fail its contrast at any point, and contrast themes win | In test |
 | CUS-10 | [Customize panel](customization.md) | Every change shows at once, works by keyboard and can be undone | In test |
 | CUS-08 | [Role and interest suggestions](personalization.md) from Settings | Nothing changes until the person accepts a suggestion | In test |
@@ -289,6 +289,7 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | The product is called Sennit, previously Skein | Decided by the owner |
 | Crash reports ask every time | Decided by the owner |
 | A crash is reported as an issue on GitHub, by the person, after seeing the text | Decided by the owner on 1 January 2027 |
+| Sennit asks GitHub for updates, and a version reaches people when its release there is published | Decided by the owner on 1 January 2027 |
 | The key that signs updates is kept in the secrets of the repository on GitHub, with a copy outside it | Decided by the owner on 1 January 2027 |
 | No money for Windows code signing, only a free way | Decided by the owner on 1 January 2027 |
 | A permission prompt waits while an address is typed, and the lock moves with the address | Decided by the owner on 1 January 2027 |
@@ -318,7 +319,8 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Home has all three designs of the [clickable page](../design/choices.html), and each person chooses one. Settings follow its third design, picture first. Customize follows its third design, the color field. | Decided by the owner on 25 December 2026 |
 | There is no bookmarks bar. Bookmarks get a place of Sennit’s own that is quick to reach. | Decided by the owner on 25 December 2026 |
 | Two settings pages with a link between them: Sennit Settings for look, tabs, Spaces and Home, and Engine Settings for privacy, passwords, downloads and search. Nothing in them overlaps. This replaces the one page decided earlier the same day. | Decided by the owner on 25 December 2026, built the same day. |
-| Setup’s ten questions, their order and first answers, beside a small live picture of the browser | Left to the agent by the owner on 26 December 2026, as long as every major thing is asked. Built on 31 December (CUS-07). |
+| Setup’s first ten questions, their order and first answers, beside a small live picture of the browser | Left to the agent by the owner on 26 December 2026, as long as every major thing is asked. Built on 31 December (CUS-07). |
+| Setup asks two more questions: how Sennit updates, and what matters most (speed, a balance, or battery and memory) | Decided by the owner on 1 January 2027. The three sets of values are the agent’s. |
 | The side of the tabs and the rest of the layout count for every Space | Decided by the owner on 26 December 2026. This replaces a layout for each Space. |
 | The darker green of the icon is `#127a57` | Decided by the owner on 26 December 2026. Built on 30 December, for the app icon only. The logo keeps its own green. |
 | Home starts with the design Tiles | Left to the agent by the owner on 26 December 2026 |
@@ -365,5 +367,4 @@ Owner decisions date from 24 December 2026. Proposed items are the working plan 
 | An 8 GB Windows PC to borrow for a day | Proof that Sennit is smooth on modest hardware. The owner runs the test, so no build leaves the project. | Before M10 |
 | A proper trademark search for the name and logo | Any release beyond invited friends | Before a public release |
 | A Google account for a Safe Browsing key. M0 showed that one is needed and that Google allows non-commercial use only. The steps are in [Releases](engineering/releases.md). | Phishing and malware warnings | M9 |
-| A place to host updates | Updates | M9 |
 | Names of up to 20 testers and a private contact for security reports | The beta itself | M10 |
