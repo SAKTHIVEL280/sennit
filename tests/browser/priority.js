@@ -1,8 +1,8 @@
 // What matters most: one choice sets how many tabs are ready after a start, when a tab sleeps, and how Windows runs the pages in the background.
 const { Priority } = ChromeUtils.importESModule("resource:///modules/sennit/Priority.sys.mjs"), P = Services.prefs, [READY, MINUTES, ECO] = Priority.prefs;
-const state = () => [P.getIntPref(READY, 0), P.getIntPref(MINUTES, 120), P.getBoolPref(ECO, true)], usual = state();
+const state = () => [P.getIntPref(READY, 0), P.getIntPref(MINUTES, 120), P.getBoolPref(ECO, true)];
 const own = () => Priority.prefs.filter(name => P.prefHasUserValue(name));
-is("what Sennit has at first is a balance on Windows too, where Firefox sets the efficiency mode", Priority.prefs.slice(2).every(name => P.getPrefType(name) == P.PREF_INVALID || P.getDefaultBranch("").getBoolPref(name) === true), true); P.setIntPref(READY, -1); is("usually a balance", Priority.now, "balance"); P.clearUserPref(READY); const before = own();
+is("what Sennit has at first is a balance on Windows too, where Firefox sets the efficiency mode", Priority.prefs.slice(2).every(name => P.getPrefType(name) == P.PREF_INVALID || P.getDefaultBranch("").getBoolPref(name) === true), true); P.setIntPref(READY, -1); is("usually a balance", Priority.now, "balance"); P.clearUserPref(READY); const before = own(), usual = state();
 const back = Priority.set("speed"); is("speed", [Priority.now, state()], ["speed", [-2, 480, false]]);
 back(); is("the way back leaves nothing behind", [state(), own()], [usual, before]);
 
