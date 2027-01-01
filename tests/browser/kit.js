@@ -4,9 +4,12 @@ const bad = [];
 const wait = time => new Promise(done => setTimeout(done, time));
 
 /** Compares two values and notes the difference. The test goes on, so one run shows every fault. */
+// At 125% or 150% a pixel of the screen is a part of one in CSS, so what stands on whole pixels there differs by less than one.
+const near = (a, b) =>
+  typeof a == "number" && typeof b == "number" ? Math.abs(a - b) < 1 : Array.isArray(a) && Array.isArray(b) ? a.length == b.length && a.every((one, i) => near(one, b[i])) : JSON.stringify(a) == JSON.stringify(b);
 const is = (what, got, want) => {
   const [a, b] = [got, want].map(value => JSON.stringify(value));
-  if (a != b) {
+  if (a != b && !(devicePixelRatio % 1 && near(got, want))) {
     bad.push(`${what}: got ${a}, wanted ${b}`);
   }
 };

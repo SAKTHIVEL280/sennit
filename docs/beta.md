@@ -51,6 +51,8 @@ ENG-02 is In test with a question for the owner: texts that say something true a
 
 **All tests on `v0.1.0-alpha.8`, 1 January 2027.** The rest of Sennit's own scripts and patches was read for faults, and the changelog lists what that found. On commit `b391fa0` Firefox for Linux passed 189 of 189, and 100 new random orders passed. The installed Windows build 20261231221657 of that commit passed 186 of 186. The installer of the release, build 20261231232522, was made again from the same commit after the tag, so that About names the version. Six of the tests were repeated on it and passed.
 
+**`v0.1.0-alpha.9`, 1 January 2027.** Enter that was held on **Delete** deleted one entry after the other (see the changelog). On commit `cec464c` Firefox for Linux passed 190 of 190 at 100%. In the installed Windows build 20270101000945 of that commit 17 tests of the changed parts and of those around them passed at 100%. All 187 tests that run in Windows passed there with everything drawn at 150%. Eleven failed at first, because the tests expected whole pixels or photographed too little of the window, and passed after the tests were corrected. Nothing in Sennit had to change for it. Firefox's own setting made things larger, not Windows, so two displays with different scales, and touch, still need a real PC (LAY-08).
+
 **Checks that reach into a later milestone.** Accept the feature on what exists, then run the remaining part when its other half arrives.
 
 | Feature | Accepted first on | Finished in |

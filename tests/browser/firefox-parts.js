@@ -27,7 +27,7 @@ is("no sidebars, library or bookmarks menu of Firefox", ["sidebar-button", "libr
 is("other buttons are there", ["print-button", "screenshot-button"].every(id => shown(`wrapper-${id}`)), true);
 await gCustomizeMode.reset(); await wait(500); gCustomizeMode.exit(); await until("it closes", () => !document.documentElement.hasAttribute("customizing")); await wait(800);
 is("Restore Defaults leaves the layout", [gSennit.now.edge, Services.prefs.getBoolPref("sidebar.position_start"), byId("PersonalToolbar").getBoundingClientRect().height], ["right", false, 0]);
-const column = byId("sidebar-container").getBoundingClientRect(); is("on the screen too", Math.round(column.right), 1280);
+const column = byId("sidebar-container").getBoundingClientRect(); is("on the screen too", column.right, 1280);
 is("and the Home button", !!byId("home-button")?.getBoundingClientRect().width, true); await picture("after");
 
 // The drawings

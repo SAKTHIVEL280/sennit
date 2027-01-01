@@ -5,7 +5,7 @@ const file = async (draw, w = 1600, h = 900, type = "image/png") => { const c = 
 const stripes = colors => (d, w, h) => colors.forEach((c, i) => { d.fillStyle = c; d.fillRect((i * w) / colors.length, 0, w / colors.length + 1, h); });
 const PICTURES = { harsh: ["#000", "#fff", "#f00", "#0f0", "#00f", "#ff0"], night: ["#02040a", "#101c3a", "#2a3560"], snow: ["#fff", "#dfe8f0", "#b8c8d8"] };
 const token = name => { const i = document.createElement("i"); document.documentElement.append(i); i.style.color = `var(--sennit-color-${name})`; const c = getComputedStyle(i).color.match(/[\d.]+/g).slice(0, 3).map(Number); i.remove(); return c; };
-const pixels = async () => { const c = await capture.canvas(window, window.browsingContext, 0, 0, W, H), d = c.getContext("2d"), k = devicePixelRatio; return (x, y) => [...d.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data].slice(0, 3); };
+const pixels = async () => { const c = await capture.canvas(window, window.browsingContext, 0, 0, innerWidth, innerHeight), d = c.getContext("2d"), k = devicePixelRatio; return (x, y) => [...d.getImageData(Math.round(x * k), Math.round(y * k), 1, 1).data].slice(0, 3); };
 const theme = change => { Spaces.change(data => { data.spaces.find(s => s.id == S.now.id).theme = change; }); return wait(500); };
 const { keepPicture } = gSennit.controls; gBrowser.selectedTab = await open("Ash");
 is("a file that is no picture is refused", await keepPicture(new File(["no"], "x.png", { type: "image/png" })), null);
