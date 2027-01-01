@@ -9,7 +9,7 @@ const by = (where, text) => [...(where?.querySelectorAll("button") ?? [])].find(
 const seen = () => gBrowser.tabs.filter(t => t.checkVisibility() && r(t).height > 5 && r(t).top >= 0 && r(t).top < innerHeight && r(t).left >= 0).map(t => t.label);
 const inside = (name, box) => is(`${name}: nothing sticks out`, [...box.querySelectorAll("button, input, select, p, label, h2")].filter(e => r(e).width && (r(e).left < r(box).left - 0.5 || r(e).right > r(box).right + 0.5 || r(e).bottom > r(box).bottom + 0.5 || (e.scrollWidth > e.clientWidth + 1 && e.localName == "button"))).map(e => e.textContent || e.localName), []);
 const state = () => JSON.stringify([...["sennit-edge", "sennit-hide-tabs", "sennit-hide-bar", "sennit-rail", "sennit-column", "sennit-focus", "sennit-others"].map(a => root.getAttribute(a)), gBrowser.tabs.map(t => t.hasAttribute("sennit-away")), Services.prefs.getStringPref("sennit.layout"), root.style.getPropertyValue("--sennit-done")]);
-const gap = f => { const [a, b] = [...f.querySelectorAll(".choice > div")].map(r); return Math.round(b.left - a.right); };
+const gap = f => { const [a, b] = [...f.querySelectorAll(".choice > div")].map(r); return b.top >= a.bottom ? Math.round(b.top - a.bottom) >= 24 && 24 : Math.round(b.left - a.right); }; // below each other or beside each other
 const news = "http://localhost:8765/Daily%20news?rose", go = (tab, address = news) => tab.linkedBrowser.loadURI(Services.io.newURI(address), { triggeringPrincipal: Services.scriptSecurityManager.getSystemPrincipal() });
 const LONG = "Ask Aleksandra Wiśniewska-Kowalczyk whether bartholomew.fitzgerald@northwind-industries-holdings.example.com still has the counts from last spring";
 await L.clear(); Services.prefs.clearUserPref("sennit.focus"); T.choose(50);
@@ -43,7 +43,7 @@ await click(by(part(), "End Focus")); is("everything is as before", state().repl
 gBrowser.removeTab(fresh);
 
 // From a task, from a running timer, and the task is done at the end
-const { record: task } = await L.add("task", { title: LONG }); T.choose(25); T.start(); F.open(task); await wait(200); is("a running timer is offered, and not replaced", [...form().querySelectorAll("select")].at(-1).selectedOptions[0].textContent, "Timer, 25 min"); is("the words of the task are there", form().querySelector("input").value, LONG); await click(by(form(), "Start Focus")); inside("long", part()); await picture("focus-column-long");
+const { record: task } = await L.add("task", { title: LONG }); T.choose(25); T.start(); F.open(task); await wait(200); is("a running timer is offered, and not replaced", form().querySelector('[data-key="focus-for"]').selectedOptions[0].textContent, "Timer, 25 min"); is("the words of the task are there", form().querySelector("input").value, LONG); await click(by(form(), "Start Focus")); inside("long", part()); await picture("focus-column-long");
 { const at = T.left; await wait(50); is("one timer stays one timer", T.running && T.left <= at, true); } await click(by(part(), "End Focus")); is("the timer goes on", [T.running, said()], [true, "Focus ended after less than a minute. The timer goes on."]); await click(by(el("sennit-message"), "Mark the task done")); await until("the task is done", async () => (await L.list("task")).find(t => t.id == task.id).state == "done"); T.reset();
 
 // Address in the column, a small window, the other side

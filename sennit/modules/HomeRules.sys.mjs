@@ -62,6 +62,7 @@ const LOOKS = {
 
 const isObject = value => !!value && typeof value == "object" && !Array.isArray(value);
 const isColor = value => typeof value == "string" && /^#[0-9a-f]{6}$/i.test(value);
+const has = (all, name) => typeof name == "string" && Object.hasOwn(all, name); // ["clock"] would read as "clock".
 const between = (value, least, most, usual) =>
   Number.isFinite(value) ? Math.round(Math.min(most, Math.max(least, value))) : usual;
 
@@ -73,10 +74,10 @@ const makeCard = (kind, saved = {}) => {
   const card = {
     id: typeof saved.id == "string" ? saved.id.slice(0, 64) : "",
     kind,
-    style: Object.hasOwn(styles, saved.style) ? saved.style : Object.keys(styles)[0],
+    style: has(styles, saved.style) ? saved.style : Object.keys(styles)[0],
     w: between(saved.w, min[0], WIDE, w),
     h: between(saved.h, min[1], WIDE, h),
-    frame: Object.hasOwn(FRAMES, saved.frame) ? saved.frame : "auto",
+    frame: has(FRAMES, saved.frame) ? saved.frame : "auto",
     tint: isColor(saved.tint) ? saved.tint : "",
   };
   if (Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
@@ -170,7 +171,7 @@ export const HomeRules = {
    */
   clean(saved, lost = () => {}) {
     const known = card => {
-      const good = isObject(card) && Object.hasOwn(CARDS, card.kind);
+      const good = isObject(card) && has(CARDS, card.kind);
       if (!good) {
         lost();
       }

@@ -1,6 +1,7 @@
 // The board for a day or a week: which days and hours, what clashes, and how blocks move. Run with: node tests/day.mjs
 import assert from "node:assert/strict";
 import { DayRules as D } from "../sennit/modules/DayRules.sys.mjs";
+import { ReminderRules as R } from "../sennit/modules/ReminderRules.sys.mjs";
 
 const block = (id, from, to, day = "2027-01-06") => ({ id, day, from: D.minutes(from), to: D.minutes(to) });
 assert.deepEqual([D.minutes("09:30"), D.clock(570), D.clock(1440)], [570, "09:30", "24:00"]);
@@ -28,8 +29,30 @@ assert.deepEqual([lanes(short), D.lanes(short, 30).map(({ of }) => of)], [["a 1/
 
 assert.deepEqual(D.move(seminar, 15), { day: "2027-01-06", from: 675, to: 765 });
 assert.deepEqual(D.move(seminar, -9999, -1), { day: "2027-01-05", from: 0, to: 90 });
-assert.deepEqual(D.move(seminar, 9999, 30), { day: "2027-02-05", from: 1350, to: 1440 }, "it keeps its length at the end of the day");
-assert.deepEqual([D.stretch(seminar, 30), D.stretch(seminar, -9999), D.stretch(seminar, 9999)], [{ to: 780 }, { to: 675 }, { to: 1440 }]);
+assert.deepEqual(D.move(seminar, 9999, 30), { day: "2027-02-05", from: 1425, to: 1515 }, "it keeps its length and begins on that day, also when it ends after midnight");
+assert.deepEqual([D.stretch(seminar, 30), D.stretch(seminar, -9999), D.stretch(seminar, 9999)], [{ to: 780 }, { to: 675 }, { to: 660 + 1440 }], "never longer than a day");
+
+// What stands on a day: past midnight, and again and again
+const pieces = (blocks, day) => D.on(blocks, day).map(({ id, day: on, from, to, start, late }) => `${id} ${on} ${D.clock(from)}-${D.clock(to)}${late ? ` from ${start}` : ""}`);
+const night = { ...block("n", "22:00", "00:00"), to: 1440 + 360 };
+assert.deepEqual([pieces([night], "2027-01-06"), pieces([night], "2027-01-07"), pieces([night], "2027-01-08")], [["n 2027-01-06 22:00-24:00"], ["n 2027-01-07 00:00-06:00 from 2027-01-06"], []]);
+assert.deepEqual(pieces([{ ...night, to: 1440 }], "2027-01-07"), [], "one that ends at midnight has nothing on the next day");
+const days = (repeat, day, ...asked) => asked.filter(on => D.starts({ day, repeat }, on));
+assert.deepEqual(days(undefined, "2027-01-06", "2027-01-05", "2027-01-06", "2027-01-07"), ["2027-01-06"], "a block of an older version has no repeat");
+assert.deepEqual(days("day", "2027-01-06", "2027-01-05", "2027-01-06", "2027-01-09"), ["2027-01-06", "2027-01-09"]);
+assert.deepEqual(days("workday", "2027-01-09", "2027-01-08", "2027-01-09", "2027-01-10", "2027-01-11", "2027-01-15", "2027-01-16"), ["2027-01-11", "2027-01-15"], "chosen on a Saturday it begins on Monday");
+assert.deepEqual(days("week", "2027-03-24", "2027-03-17", "2027-03-30", "2027-03-31", "2027-04-07"), ["2027-03-31", "2027-04-07"], "also over a change of the clocks");
+assert.deepEqual(days("month", "2027-01-31", "2027-02-27", "2027-02-28", "2027-03-28", "2027-03-31", "2027-04-30", "2028-02-29"), ["2027-02-28", "2027-03-31", "2027-04-30", "2028-02-29"], "the 31st comes back after a short month");
+assert.deepEqual(days("year", "2028-02-29", "2027-02-28", "2029-02-28", "2029-03-01", "2032-02-28", "2032-02-29"), ["2029-02-28", "2032-02-29"]);
+assert.deepEqual(["2027-01-08", "2027-01-09", "2027-01-10"].map(D.workday), ["2027-01-08", "2027-01-11", "2027-01-11"]);
+const daily = { ...night, repeat: "day", skip: ["2027-01-07"] };
+assert.deepEqual([pieces([daily], "2027-01-07"), pieces([daily], "2027-01-08"), pieces([daily], "2027-01-09")], [["n 2027-01-07 00:00-06:00 from 2027-01-06"], ["n 2027-01-08 22:00-24:00"], ["n 2027-01-09 00:00-06:00 from 2027-01-08", "n 2027-01-09 22:00-24:00"]], "a day that is left out takes its night with it");
+const early = block("e", "05:00", "07:00", "2027-01-07"), thing = D.on([night, early], "2027-01-07");
+assert.deepEqual([D.clash(thing[0], thing)?.id, D.clash(thing[1], thing)?.id], ["e", "n"], "a night clashes with the morning after it");
+assert.deepEqual([D.meets(night, [early])?.id, D.meets(early, [night])?.id, D.meets(seminar, [night]), D.meets({ ...seminar, repeat: "week" }, [block("x", "12:00", "13:00", "2027-01-20")])?.id, D.meets({ ...early, day: "2027-02-10" }, [daily])?.id, D.meets({ ...night, id: undefined }, [night])?.id, D.meets(daily, [daily])], ["e", "n", null, "x", "n", "n", null], "what the form warns of");
+const weekly = { ...seminar, repeat: "week", skip: ["2027-01-13"] };
+assert.deepEqual(D.move(weekly, 15, 1), { day: "2027-01-07", from: 675, to: 765, skip: ["2027-01-14"] }, "what was left out moves along");
+assert.deepEqual([D.move({ ...seminar, repeat: "day" }, 15, 1), D.move({ ...seminar, repeat: "workday" }, 0, -3)], [{ day: "2027-01-06", from: 675, to: 765 }, { day: "2027-01-06", from: 660, to: 750 }], "one of every day has no other day to go to");
 
 const water = { id: "w", remind: { at: "2027-03-26T02:30", zone: null, repeat: "day" } }, once = { id: "o", remind: { at: "2027-03-28T18:00", zone: null, repeat: "" } }, tokyo = { id: "t", remind: { at: "2027-03-29T06:00", zone: "Asia/Tokyo", repeat: "" } };
 const on = day => D.reminders([water, once, tokyo], day, "Europe/Berlin").map(({ record, at }) => `${record.id} ${D.clock(at)}`);
@@ -37,4 +60,23 @@ assert.deepEqual(on("2027-03-25"), []);
 assert.deepEqual(on("2027-03-27"), ["w 02:30"]);
 assert.deepEqual(on("2027-03-28"), ["w 03:00", "o 18:00", "t 23:00"], "clocks go forward that night, and a city stays a city");
 assert.deepEqual(on("2027-03-29"), ["w 02:30"]);
+
+// A block comes on the same days as a reminder with the same repeat. Those rules are older, and count in another way.
+let seed = 7;
+const chance = most => (seed = (seed * 48271) % 2147483647) % most;
+for (let i = 0; i < 300; i++) {
+  const repeat = ["", "day", "workday", "week", "month", "year"][i % 6];
+  const first = Temporal.PlainDate.from("2026-12-20").add({ days: chance(1500) });
+  const asked = first.add({ days: chance(3) ? chance(800) - 5 : chance(4000) });
+  for (let days = 0; days < 32; days++) {
+    const on = asked.add({ days });
+    const from = on.toZonedDateTime("UTC").epochMilliseconds;
+    const found = R.next({ at: `${first}T00:00`, zone: null, repeat }, from - 1, "UTC");
+    const comes = !!found && found.time == from;
+    const block = { id: "x", day: first.toString(), repeat, from: 1380, to: 1500 };
+    const isRest = !repeat ? false : repeat == "workday" && on.dayOfWeek > 5;
+    assert.equal(D.starts(block, on.toString()), comes && !isRest, `${repeat || "once"} from ${first} on ${on}`);
+    assert.equal(D.on([block], on.add({ days: 1 }).toString()).some(({ late }) => late), D.starts(block, on.toString()), "its night follows");
+  }
+}
 console.log("PASS day: days, hours, clashes, places, moves and reminders");

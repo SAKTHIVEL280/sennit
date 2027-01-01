@@ -2,7 +2,9 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
-/* The crashes recorded on this PC (DLY-11). Nothing sends them. Firefox deletes old ones, see CrashFileCleaner. */
+/* The crashes recorded on this PC (DLY-11). Nothing sends them. Firefox deletes old ones, see CrashFileCleaner.
+   Someone can tell about one on GitHub. The page for a new issue opens with a short text that they have seen and can
+   change. An issue is public, so the text holds only what is named here, and never a file. */
 
 "use strict";
 
@@ -11,6 +13,14 @@
   const { h, button, row, spaces } = gSennit;
   const when = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
   const WHAT = { main: "The whole browser", content: "A page", extension: "An extension", gpu: "The drawing part", rdd: "The video part", utility: "A helper" };
+
+  const ISSUES = "https://github.com/SAKTHIVEL280/sennit/issues/new";
+  // Who is not signed in goes there by way of another page, with the address encoded once more. Measured on 1 January
+  // 2027: 6,800 characters arrive, and with 10,000 the text is lost without a word.
+  const MOST = 6600;
+
+  /** A reason is a sentence of the program. It may name a page or a file, and a file of Windows names the person. */
+  const plain = reason => String(reason).replace(/\b(?:[a-z][a-z0-9+.-]*:\/\/|[a-z]:[\\/]|\\\\).*/gis, "(left out)");
 
   /** What stands in it, or null when it cannot be read. */
   const read = id => IOUtils.readJSON(PathUtils.join(CrashReports.pendingDir.path, `${id}.extra`)).catch(() => null);
@@ -57,7 +67,7 @@
         [
           h("h1", {}, what),
           h("p", {}, when.format(date)),
-          h("div", { class: "sennit-row" }, back, button("Show the files", () => file.reveal())),
+          h("div", { class: "sennit-row" }, back, button("Report on GitHub", () => this.tell({ id, date }, inside, what)), button("Show the files", () => file.reveal())),
           h("p", {}, "This is everything in the first file. The second one holds parts of the memory from that moment. It can contain words from the pages that were open, so give it only to somebody you trust."),
           inside
             ? h("dl", { class: "sennit-facts" }, ...Object.entries(inside).sort().map(([name, value]) => h("div", {}, h("dt", {}, name), h("dd", { dir: "auto" }, typeof value == "string" ? value : JSON.stringify(value)))))
@@ -65,6 +75,44 @@
         ],
         back
       );
+    },
+
+    tell(report, inside, what) {
+      const { MozCrashReason: reason, BuildID = Services.appinfo.appBuildID, Version = Services.appinfo.version } = inside ?? {};
+      const text = [
+        `What stopped: ${what}`,
+        `When: ${when.format(report.date)}`,
+        reason && `Reason: ${plain(reason)}`,
+        `Sennit: ${Services.prefs.getStringPref("sennit.version", "unknown")}, build ${BuildID}, Firefox ${Version}`,
+        `Windows: ${Services.sysinfo.getProperty("version")}.${Services.sysinfo.getProperty("build", "0")}`,
+        "",
+        "What I did before it stopped: ",
+      ].filter(line => typeof line == "string").join("\n");
+      const field = h("textarea", { class: "sennit-field", id: "sennit-crash-text", rows: 9, maxlength: 4000, dir: "auto" });
+      field.value = text;
+      const wrong = h("p", { class: "sennit-wrong", role: "alert" });
+      const send = () => {
+        const url = `${ISSUES}?title=${encodeURIComponent(`Crash: ${what}`)}&body=${encodeURIComponent(field.value)}`;
+        if (encodeURIComponent(url).length > MOST) {
+          wrong.textContent = "This is too long for GitHub. Make it shorter, or copy a part and add it there.";
+          field.focus();
+          return;
+        }
+        spaces.closeForm();
+        openTrustedLinkIn(url, "tab", { userContextId: spaces.now.container });
+      };
+      spaces.openSheet(
+        [
+          h("h1", {}, "Report on GitHub"),
+          h("p", {}, "Everybody can read a report there, so leave out names and addresses. “Open GitHub” gives it this text. It is public when you press the button there, and you need an account."),
+          h("label", { for: field.id }, "What the report says"),
+          field,
+          wrong,
+          h("div", { class: "sennit-row" }, button("Open GitHub", gSennit.once(send), { class: "sennit-button main" }), button("Back", () => this.look(report, inside, what))),
+        ],
+        field
+      );
+      field.setSelectionRange(text.length, text.length);
     },
   };
 }

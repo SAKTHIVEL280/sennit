@@ -107,10 +107,8 @@ These are the numbers of the approved [clickable design](../design/screens.html)
 - It shows the container whose logins the next page will use, by icon and name.
 - **A new tab begins with its address (owner decision, 25 December 2026), as in Zen.** Ctrl+T or the plus opens the empty bar over the page. Enter opens the tab, with the logins of the Space, which the bar names. Escape, a click outside or Ctrl+T once more leaves no tab behind. Where the bar does not float, a new tab shows Home.
 - In compact mode it opens without bringing the hidden column back.
-- **A permission prompt or warning that arrives while it is open** appears at once, above the darkened window. It does not take the typing, so an Enter meant for the address never answers it.
-- It is Firefox’s own address bar in another place, so search settings, warnings and private windows work as they do there. Site information and permission prompts stay at the address in the column.
-
-**Open for the owner.** Two proposed rules do not match how it is built. Firefox holds a permission prompt back while an address is being typed and shows it afterwards (`browser/base/content/browser.js`, `shouldSuppress`). That already keeps an Enter from answering it, so we recommend this over “appears at once”. And because there is only one field, the lock moves with it instead of staying in the column.
+- **A permission prompt that arrives while an address is typed** waits until the typing ends, as in Firefox (`browser/base/content/browser.js`, `shouldSuppress`), so an Enter meant for the address never answers it. Decided by the owner on 1 January 2027.
+- It is Firefox’s own address bar in another place, so search settings, warnings and private windows work as they do there. There is one address field, so the lock moves with it to the middle. Decided by the owner on 1 January 2027.
 
 ## Compact mode: hide it, then bring it back
 

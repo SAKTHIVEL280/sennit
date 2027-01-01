@@ -286,6 +286,10 @@ Earlier chapters already defer these or call them experiments. Moving one into t
 | Logo color is green | Decided by the owner |
 | The product is called Sennit, previously Skein | Decided by the owner |
 | Crash reports ask every time | Decided by the owner |
+| A crash is reported as an issue on GitHub, by the person, after seeing the text | Decided by the owner on 1 January 2027 |
+| The key that signs updates is kept in the secrets of the repository on GitHub, with a copy outside it | Decided by the owner on 1 January 2027 |
+| No money for Windows code signing, only a free way | Decided by the owner on 1 January 2027 |
+| A permission prompt waits while an address is typed, and the lock moves with the address | Decided by the owner on 1 January 2027 |
 | Windows code signing only if it is free | Decided by the owner |
 | Protected video is attempted and does not block the beta | Decided by the owner |
 | First beta goes to at most about 20 friends | Decided by the owner |
@@ -357,6 +361,6 @@ Owner decisions date from 24 December 2026. Proposed items are the working plan 
 | A touch-screen Windows PC to borrow for a day | Touch and pen checks for LAY-08 | M2 |
 | An 8 GB Windows PC to borrow for a day | Proof that Sennit is smooth on modest hardware. The owner runs the test, so no build leaves the project. | Before M10 |
 | A proper trademark search for the name and logo | Any release beyond invited friends | Before a public release |
-| A Google account for a Safe Browsing key. M0 showed that one is needed and that Google allows non-commercial use only. | Phishing and malware warnings | M9 |
-| A small server for crash reports and a place to host updates | Crash reports and updates | M9 |
+| A Google account for a Safe Browsing key. M0 showed that one is needed and that Google allows non-commercial use only. The steps are in [Releases](engineering/releases.md). | Phishing and malware warnings | M9 |
+| A place to host updates | Updates | M9 |
 | Names of up to 20 testers and a private contact for security reports | The beta itself | M10 |

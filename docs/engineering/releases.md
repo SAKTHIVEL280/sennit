@@ -18,15 +18,35 @@ Sennit looks for updates at one address, the value `updates` in `engine.json`. *
 
 An update is one signed file and `update.xml`, which names it. Sennit asks for `update.xml` as it is, so the request says nothing about the person or the PC beyond what every request carries. Windows asks before each update is put in place, because the service that does it silently needs a paid signature.
 
-1. Once, before the first release: `python3 tools/updates.py keys <folder outside this repository>`. Copy the two `.der` files to `sennit/updates/`. They are public. Keep `first.pem` offline and `spare.pem` in another place. **Whoever has one of them can send every person an update. If both are lost, nobody can be updated any more.**
+1. Done on 1 January 2027: `python3 tools/updates.py keys <folder outside this repository>`, and the two `.der` files are in `sennit/updates/`. They are public. The owner keeps `first.pem` in the secrets of this repository on GitHub, by decision of that day. GitHub never shows a secret again, so a copy stays outside it. `spare.pem` belongs in another place, never beside the first. **Whoever has one of them can send every person an update. If both are lost, nobody can be updated any more.**
 2. Set `updates` in `engine.json`, and `app.update.url.manual` in Sennit’s preferences to the page with the installer.
 3. For each release: build, then `SENNIT_UPDATE_KEYS=<folder> python3 tools/updates.py pack <address> <folder>`. Put both files at the address.
 
-Without `sennit/updates/`, a build trusts a pair made for tests in `engine/`. Such a build must not go to people.
+Without `sennit/updates/`, a build trusts a pair made for tests in `engine/`. Such a build must not go to people. This is true of every build up to `v0.1.0-alpha.9`, so none of them can be updated to a later one. Testers install the later one over it once.
 
-**Rehearsal**, before each release: `python3 tests/windows/updates.py keep` after building the older version, and `run` after building the new one. It installs a good update, offers one that was changed on the way and one of a stranger, then puts the older version back over the new one.
+**Rehearsal**, before each release: `python3 tests/windows/updates.py keep` after building the older version, and `run` after building the new one. It installs a good update, offers one that was changed on the way and one of a stranger, then puts the older version back over the new one. Both builds need the same keys, and `SENNIT_UPDATE_KEYS` names the folder with the private one.
 
 An older version opens the profile of a newer one as long as both stand on the same Firefox ESR (`CompareCompatVersions` in `nsAppRunner.cpp`). Across two of them it offers only a new profile, so there the backup is the way back.
+
+## A free signature for Windows
+
+Read on 1 January 2027. A signature of our own, such as the update key, does not stop the Windows warning. Windows wants one from a company that it trusts.
+
+- **SignPath Foundation** gives free signatures to open-source projects. [Its conditions](https://signpath.org/terms) include: an open-source license, a project that is already released in the form to be signed, a build that is made from the public source in a verifiable way, two-step login for everybody, a page named “Code signing policy”, and, for a changed version of another project, a visible fork of it. So it can be asked for after the first public release, and the build has to run on a public build service first. Whether the free machines of GitHub are large enough for a Firefox build is unproven. Windows would show SignPath Foundation as the maker.
+- **Microsoft Store** signs for free, and [its rule 10.2.1](https://learn.microsoft.com/en-us/windows/apps/publish/store-policies) asks for an engine that is at most two versions behind. Firefox was at 162 and our base is 153, so a browser on the long-term version does not fit.
+
+Until then testers are told about the warning, see [installing](../installing.md).
+
+## The key for dangerous websites
+
+It is free, and [for non-commercial use only](https://developers.google.com/safe-browsing/reference/Appropriate.Usage). If Sennit ever earns money, Google asks for its paid service. Only the owner can do these steps.
+
+1. Open [console.cloud.google.com](https://console.cloud.google.com/) with a Google account and make a new project named Sennit. If it asks for payment details, stop: then something here has changed. The names of the menus may differ a little.
+2. Choose **APIs & Services → Library**, search for **Safe Browsing API** and press **Enable**.
+3. Choose **APIs & Services → Credentials → Create credentials → API key**. Under **API restrictions**, allow only the Safe Browsing API.
+4. Save the key as one line in `engine/google-safebrowsing.key`. That folder never reaches Git. Do not write it into a chat, an issue or a document.
+
+The build then gets `--with-google-safebrowsing-api-keyfile` (`toolkit/moz.configure`), the sentence about it in `settings.js` goes, and a test page of Google shows whether the warning comes. As in Firefox, the key can be read in the finished browser, which is why step 3 limits it.
 
 ## Milestone build
 

@@ -161,7 +161,7 @@ function parse(text) {
   } catch {
     refuse("neither format");
   }
-  if (data?.format != "sennit-bookmarks" || data.version !== 1 || !data.roots || typeof data.roots != "object") {
+  if (data?.format !== "sennit-bookmarks" || data.version !== 1 || !data.roots || typeof data.roots != "object") {
     refuse("not a file this version reads");
   }
   return data.roots;

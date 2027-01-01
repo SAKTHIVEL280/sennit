@@ -245,7 +245,7 @@ Firefox keeps the pages together (`tabsplitview.js`) and knows two in one row. S
 
 [People ask for fewer distractions](https://connect.mozilla.org/t5/ideas/total-focus-mode/idc-p/137421/highlight/true). [Windows Focus](https://support.microsoft.com/en-us/windows/experience/focus-stay-on-task-without-distractions-in-windows) also handles notifications. Keep Sennit’s controls local to the browser unless users explicitly choose an OS integration.
 
-1. Start manually, from a timer or from a task. Choose one tab, a split pair or a Space. Offer timed or open-ended sessions.
+1. Start manually, from a timer or from a task. Choose one tab, two tabs, a split pair or a Space. Offer timed or open-ended sessions.
 2. Collapse optional panels and hide badges, feeds and unrelated tabs. Preserve the site address, recording indicator, permissions, security warnings, downloads in progress and a visible exit. Avoid blocking urgent controls.
 3. Offer a soft warning before visiting a chosen distraction. Allow an override. Never kill calls, mute all media or change system notification settings silently.
 4. Exit restores the layout, preserving tabs opened during the session and edits made deliberately. After a crash, offer normal mode first. Test with multiple windows, screen readers, a full-screen video and an overdue reminder.
@@ -256,9 +256,11 @@ Firefox keeps the pages together (`tabsplitview.js`) and knows two in one row. S
 - **Tabs on top or at the bottom, and very narrow windows.** The tabs and most buttons go. The ground beside the page fills from below while time passes, and the words, the time and the way out stand under the page.
 - **A site on the list.** The request waits and nothing is sent. “Stay here” cancels it, and “Open it” lets the same request go on, with what a form sent. Focus then does not ask again for this site. During a call the question never stands over the page.
 - **Time.** It is the [one timer](home.md) of Sennit. A timer that runs already is used and goes on afterwards. When time is up, nothing closes.
+- **Two pages.** Someone can choose a second page without a split view. Only pages that stand alone are offered. Both tabs stay in the column. With tabs on top, at the bottom or in a very narrow window, a button beside the time shows the other page.
+- **Private windows.** Focus works there too. It counts with a clock of its own, in memory. It saves no words, sites or time, and shows no site that a normal window saved.
 - **The end.** Focus never changes the saved layout or a tab, so its end only takes its marks away. After a restart the window is the normal one, and a message offers to go on with the same pages. Missed reminders open their list after the end.
 
-Seen in Firefox for Linux in both designs, in five window sizes, in dark mode, with a contrast theme and from right to left. Both designs, the question before a site, the end and going on after a restart were seen in Windows on 26 December 2026. Untested with a real call, a real screen reader and full-screen video. A page that a service worker answers without the network may open without the question: unproven. Not built: two pages chosen in the form without a split view (FOC-04), and Focus in private windows.
+Seen in Firefox for Linux in both designs, in five window sizes, in dark mode, with a contrast theme and from right to left. Both designs, the question before a site, the end and going on after a restart were seen in Windows on 26 December 2026. Untested with a real call, a real screen reader and full-screen video. A page that a service worker answers without the network may open without the question: unproven. Two chosen pages and private windows came on 1 January 2027, by the owner’s choice.
 
 ## Decisions to prototype
 

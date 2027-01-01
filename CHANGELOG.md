@@ -4,6 +4,34 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ## Unreleased
 
+## 0.1.0-alpha.10, 1 January 2027
+
+Tag `v0.1.0-alpha.10`. Every part was attacked with what should not happen: damaged files, a full disk, odd words and pages, and actions that interrupt each other. What that found is fixed.
+
+### Added
+
+- Your day: a block may end after midnight, and it can come again every day, workday, week, month or year. One day can be left out. Tasks with a date stand above their day and can be ticked there. (TIM-04)
+- Focus with two pages that you choose, also without a split view. With tabs on top, a button leads to the other page. (FOC-01)
+- Focus works in private windows, and nothing of it is saved. (FOC-01, SPC-10)
+- A crash can be reported on GitHub. You see the text first and can change it. No address of a page is in it. (DLY-11)
+- The keys that a real update must be signed with. Sennit still asks nowhere for updates. (DLY-10)
+
+### Fixed
+
+- Undo after deleting a Space brought a split view back as single tabs. The same happened when **Pick up here** closed pages, when a page in a group was pinned, and when a split view with a pin in it went to another Space. (FOC-04)
+- When the disk was full, the next try to save the Spaces wrote over the only good copy of them, so all Spaces and pins could have been lost. Sennit now leaves that copy alone, says that it could not save, and tries again by itself. (SPC-01, SPC-05)
+- **Your day**, asked for twice in a row or closed at once, and Focus, started twice, left something running that reported errors. (TIM-04, FOC-01)
+- In a private window **Open beside this page** in Peek, and dropping one tab on another, did nothing but report an error. Split view works there now. (SPC-10, FOC-04, SPC-13)
+- A picture that could not be saved was not spoken of. Sennit says so now. (CUS-09)
+- A note longer than 200,000 characters was never saved, although it said “Sennit tries again”. The field now takes what can be saved, and says when the note is full. (HOM-05, HOM-08)
+- One damaged reminder in the library could stop all reminders. It is left out now. (TIM-02)
+- Of two pins with the same number in a damaged file, one was never shown. (SPC-05)
+- A tab or split view with damaged details in the saved session stopped with an error while it came back. (SPC-08)
+- Undo after **Add to Essentials** put the page first in the list. It now goes back to its place, its group, its split view and its Space. (SPC-04)
+- Undo after closing a page in Peek, pressed in another Space, showed that page among the tabs of the wrong Space. It now goes back to its own. (SPC-13)
+- After Undo of a deleted Space, a tab that was still asleep could sometimes not be pinned or kept as an Essential. (SPC-04, SPC-05)
+- The note and the buttons at the end of the forms for a time block and for Focus stood twice as far apart as the fields. (DSN-01)
+
 ## 0.1.0-alpha.9, 1 January 2027
 
 Tag `v0.1.0-alpha.9`. Enter that is held a little too long counts as one.

@@ -23,6 +23,8 @@
   const clock = local => gSennit.timeText(new Date(`2027-01-01T${local.slice(11)}`));
 
   gSennit.remind = {
+    repeats: REPEATS,
+
     init() {
       if (!library.store) {
         return;

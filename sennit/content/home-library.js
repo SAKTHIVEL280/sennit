@@ -12,6 +12,7 @@ if (gSennit.library.store) {
   const { Bookmarks } = ChromeUtils.importESModule("resource:///modules/sennit/Bookmarks.sys.mjs");
   const { HomeRules } = ChromeUtils.importESModule("resource:///modules/sennit/HomeRules.sys.mjs");
   const { Spaces } = ChromeUtils.importESModule("resource:///modules/sennit/Spaces.sys.mjs");
+  const { LibraryRules } = ChromeUtils.importESModule("resource:///modules/sennit/LibraryRules.sys.mjs");
   const { OpenInTabsUtils } = ChromeUtils.importESModule("moz-src:///browser/components/tabbrowser/OpenInTabsUtils.sys.mjs");
   const { h, home, icon, library, once, spaces } = gSennit;
   const { button, choice, drops, tick } = gSennit.controls;
@@ -224,7 +225,7 @@ if (gSennit.library.store) {
     constructor(box, all) {
       this.#box = box;
       this.#all = all;
-      this.field = h("textarea", { "data-key": "note", "aria-label": "Note", placeholder: "Write a note", dir: "auto", oninput: () => this.#type(), onblur: () => this.#leave(), onkeydown: event => this.#key(event) });
+      this.field = h("textarea", { "data-key": "note", "aria-label": "Note", placeholder: "Write a note", dir: "auto", maxlength: LibraryRules.longestNote, oninput: () => this.#type(), onblur: () => this.#leave(), onkeydown: event => this.#key(event) });
       this.status = h("span", { class: "small muted", role: "status" });
       this.parts = [
         this.field,
@@ -370,7 +371,7 @@ if (gSennit.library.store) {
       if (this.field.value != text) {
         this.field.value = text;
       }
-      this.status.textContent = SAYS[state] ?? "";
+      this.status.textContent = SAYS[state] ?? (text.length >= LibraryRules.longestNote ? "This note is full. What comes after is not in it." : "");
       if (state == "apart") {
         this.#follow();
       }

@@ -85,14 +85,19 @@
       this.now = Spaces.get(SessionStore.getCustomWindowValue(window, SPACE) || read(gBrowser.selectedTab, SPACE));
       on("TabOpen", e => this.opened(e.target));
       on("TabClose", e => this.closed(e.detail.adoptedBy));
+      // Firefox takes a tab out of its group and split view first, and only then says that it is pinned.
+      const pin = gBrowser.pinTab;
+      gBrowser.pinTab = (tab, ...more) => {
+        this.stood = this.placeOf(tab);
+        pin.call(gBrowser, tab, ...more);
+        this.stood = null;
+      };
       on("TabPinned", e => this.pinned(e.target));
       on("TabUnpinned", e => this.unpinned(e.target));
       on("TabMove", e => {
         if (e.target == this.refused || this.landingAt) {
           return; // A drop puts it in its place at the end (space-bar.js, watchDrags).
         }
-        this.cameFrom = e.detail.previousTabState.tabIndex;
-        queueMicrotask(() => (this.cameFrom = null));
         if (!e.target.pinned && read(e.target, ANCHOR) && !read(e.target, SPACE)) {
           return; // An Essential on its way out. TabUnpinned follows, and saving the order now would bring it back.
         }
@@ -125,7 +130,7 @@
       return {
         essential: tab.pinned,
         container: tab.userContextId,
-        space: read(tab, SPACE) || this.now.id,
+        space: read(tab, SPACE) || (this.now?.id ?? ""), // A private window has no Spaces.
         pin: !tab.pinned && !!read(tab, ANCHOR),
         live: !read(tab, IDLE),
       };
@@ -351,8 +356,12 @@
       if (!group) {
         return;
       }
-      const { id, label, color } = JSON.parse(group);
-      if (!gBrowser.tabGroups.some(other => other.id == id)) {
+      let kept;
+      try {
+        kept = JSON.parse(group);
+      } catch {} // Someone changed the file. The tab comes back without a group.
+      const { id, label, color } = kept ?? {};
+      if (typeof id == "string" && !gBrowser.tabGroups.some(other => other.id == id)) {
         gBrowser.addTabGroup([tab], { id, label, color, insertBefore: tab });
       }
     },
@@ -562,14 +571,12 @@
       const url = this.addressOf(tab);
       const why = SpaceRules.canAddEssential(Spaces.data, tab.userContextId, url, this.now.container);
       if (why) {
-        const place = this.cameFrom; // Unpinning is a move too.
+        const { stood } = this;
         this.refused = tab;
         gBrowser.unpinTab(tab);
         // After a drop Firefox still moves the tab to where the pointer was.
         setTimeout(() => {
-          if (place != null && tab.isConnected) {
-            gBrowser.moveTabTo(tab, { tabIndex: place });
-          }
+          stood?.();
           this.refused = null;
         });
         const { container } = this.now;
@@ -584,7 +591,11 @@
       write(tab, SPACE, "");
       const undo = Spaces.change(data => SpaceRules.addAnchor(data, { container }, anchor, this.landingAt ? this.landingAt.index++ : undefined));
       this.saveOrder();
-      this.sayTogether("Added to Essentials", undo);
+      const { stood } = this;
+      this.sayTogether("Added to Essentials", () => {
+        undo();
+        stood?.();
+      });
     },
 
     /** Firefox adds or removes several chosen tabs one after the other. They share one message and one Undo. */
@@ -680,7 +691,8 @@
       const anchor = { id: Spaces.newId(), url, title: tab.label };
       const space = read(tab, SPACE);
       write(tab, ANCHOR, anchor.id);
-      if (tab.group && tab.splitview) {
+      const beside = tab.group && tab.splitview && gSennit.split.remember(tab.splitview);
+      if (beside) {
         gSennit.split.leave(tab);
       }
       const rejoin = this.leaveGroup(tab);
@@ -688,6 +700,7 @@
       this.sayTogether(`Pinned to ${Spaces.get(space).name}`, () => {
         undo();
         rejoin();
+        beside?.();
       });
     },
 
@@ -718,21 +731,50 @@
       if (!tabs.length) {
         return;
       }
+      const views = [];
       for (const one of all) {
         if (one.splitview && !tabs.includes(one)) {
+          views.push(gSennit.split.remember(one.splitview));
           gSennit.split.leave(one); // A pin stays in its Space.
         }
       }
       const back = [...new Set(tabs.map(one => one.splitview ?? one))].map(part => this.leaveGroup(part));
       gBrowser.clearMultiSelectedTabs();
-      this.moveTabs(tabs, space, () => back.toReversed().forEach(rejoin => rejoin()));
+      this.moveTabs(tabs, space, () => back.toReversed().forEach(rejoin => rejoin()), () => views.forEach(again => again()));
+    },
+
+    /** @returns {Function} puts an ordinary tab back to where it stands now: Space, group, split view and place */
+    placeOf(tab) {
+      const { _tPos: tabIndex, group, splitview } = tab;
+      const space = read(tab, SPACE);
+      const beside = splitview && gSennit.split.remember(splitview);
+      const rejoin = this.groupOf(tab);
+      return () => {
+        if (!tab.isConnected || tab.closing || tab.pinned) {
+          return;
+        }
+        if (Spaces.all.some(one => one.id == space)) {
+          write(tab, SPACE, space);
+          this.showTabs();
+        }
+        group ? rejoin() : gBrowser.moveTabTo(tab, { tabIndex });
+        beside?.();
+      };
+    },
+
+    leaveGroup(part) {
+      const rejoin = this.groupOf(part);
+      if (part.group) {
+        part.tabs ? gBrowser.ungroupSplitView(part) : gBrowser.ungroupTab(part);
+      }
+      return rejoin;
     },
 
     /**
      * @param {Element} part a tab, or a split view as a whole
-     * @returns {Function} puts it back in its place, also when the group is gone
+     * @returns {Function} puts it back in its place in its group, also when the group is gone
      */
-    leaveGroup(part) {
+    groupOf(part) {
       const { group } = part;
       if (!group) {
         return () => {};
@@ -740,7 +782,6 @@
       const tabs = part.tabs ?? [part];
       const { id, name: label, color } = TabGroupState.collect(group);
       const next = group.tabs[group.tabs.indexOf(tabs.at(-1)) + 1];
-      part.tabs ? gBrowser.ungroupSplitView(part) : gBrowser.ungroupTab(part);
       return () => {
         const there = part.isConnected ? [part] : tabs.filter(tab => tab.isConnected); // The split view may be gone.
         const now = gBrowser.tabGroups.find(one => one.id == id);
@@ -758,7 +799,8 @@
       this.moveTabs(group.tabs, space);
     },
 
-    moveTabs(tabs, space, before = () => {}) {
+    /** For Undo, `before` runs first and `after` when the tabs are in their Space again. */
+    moveTabs(tabs, space, before = () => {}, after = () => {}) {
       const from = read(tabs[0], SPACE);
       const put = id => {
         tabs.forEach(tab => write(tab, SPACE, id));
@@ -769,6 +811,7 @@
       gSennit.say(tabs.length > 1 ? `Moved ${tabs.length} tabs to ${space.name}` : `Moved to ${space.name}`, () => {
         before();
         put(from);
+        after();
       });
     },
 
@@ -930,12 +973,14 @@
       return Promise.race([Promise.all(asked), new Promise(done => setTimeout(done, 2000))]);
     },
 
-    /** Asked before `tabs` close. The answer brings them back to their place and group, asleep until the next click. */
-    bringBack(tabs) {
-      const closed = tabs.map(tab => ({ state: SessionStore.getTabState(tab), tabIndex: tab._tPos, group: tab.group && TabGroupState.collect(tab.group) }));
+    /** Asked before `tabs` close. The answer brings them back to their place, group and split view, asleep until the next click. `all` may hold pins too. */
+    bringBack(tabs, all = tabs) {
+      const views = [...new Set(all.map(tab => tab.splitview).filter(Boolean))].map(view => ({ again: gSennit.split.remember(view), pins: new Map(view.tabs.map(tab => [tab, read(tab, ANCHOR)])) }));
+      const closed = tabs.map(tab => ({ old: tab, state: SessionStore.getTabState(tab), tabIndex: tab._tPos, group: tab.group && TabGroupState.collect(tab.group) }));
       return () => {
         const gone = new Map();
-        for (const { state, tabIndex, group } of closed.sort((a, b) => a.tabIndex - b.tabIndex)) {
+        const now = new Map();
+        for (const { old, state, tabIndex, group } of closed.sort((a, b) => a.tabIndex - b.tabIndex)) {
           const tabGroup = group && gBrowser.tabGroups.find(one => one.id == group.id);
           const tab = gBrowser.addTrustedTab("about:blank", {
             createLazyBrowser: true,
@@ -945,12 +990,18 @@
             tabGroup,
           });
           SessionStore.setTabState(tab, state);
+          delete tab.linkedBrowser._cachedCurrentURI; // Firefox keeps "about:blank" if something asked before the state was there.
+          now.set(old, tab);
           if (group && !tabGroup) {
             gone.getOrInsertComputed(group.id, () => ({ ...group, tabs: [] })).tabs.push(tab);
           }
         }
         for (const { id, name, color, collapsed, tabs: members } of gone.values()) {
           gBrowser.addTabGroup(members, { id, label: name, color, insertBefore: members[0] }).collapsed = collapsed;
+        }
+        for (const { again, pins } of views) {
+          // A pin is back already, in a new tab.
+          again(tab => now.get(tab) ?? (pins.get(tab) ? this.tabs.find(one => read(one, ANCHOR) == pins.get(tab)) : null) ?? tab);
         }
       };
     },
@@ -969,7 +1020,7 @@
       if (!Spaces.all.some(s => s.id == space.id) || Spaces.all.length < 2) {
         return;
       }
-      const back = this.bringBack(tabs.filter(tab => !tab.closing && !read(tab, ANCHOR)));
+      const back = this.bringBack(tabs.filter(tab => !tab.closing && !read(tab, ANCHOR)), tabs); // Pins come back with their Space.
       const at = Spaces.all.findIndex(s => s.id == space.id);
       if (this.now.id == space.id) {
         this.switchTo(Spaces.all[at + 1] ?? Spaces.all[at - 1]);

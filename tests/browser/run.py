@@ -280,7 +280,8 @@ def run_test(name, program, work, settings, pictures, scale):
             finally:
                 if browser:
                     browser.stop()
-    ours = re.compile(r'^JavaScript error: .*/(?:sennit|preferences)/.*', re.M)
+    # Firefox's own: settings that open before its new tab part is ready lack a page that Sennit does not show.
+    ours = re.compile(r'^JavaScript error: (?!.*Setting group "customHomepage" not found).*/(?:sennit|preferences)/.*', re.M)
     return wrong + sorted(set(ours.findall(log_file.read_text(encoding='utf8', errors='replace'))))
 
 

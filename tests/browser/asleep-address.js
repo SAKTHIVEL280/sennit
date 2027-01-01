@@ -1,0 +1,8 @@
+// SPC-03, SPC-06: a tab that comes back asleep knows its address at once, also when something asked for it while it was made. So it can be pinned, kept as an Essential and found again.
+await until("Spaces are ready", () => S.row); const home = S.now, other = S.create({ name: "Plot", icon: "school", color: "leaf", container: 0 }); await wait(300); S.switchTo(home); await wait(200);
+const nosy = ({ target }) => target.linkedBrowser.currentURI.spec, said = () => document.querySelector("#sennit-message span")?.textContent, find = label => gBrowser.tabs.find(t => t.label == label && !t.closing); gBrowser.tabContainer.addEventListener("TabOpen", nosy);
+const ash = await open("Ash"), beech = await open("Beech"); gBrowser.selectedTab = ash; await wait(200); await S.delete(other); S.switchTo(home); const again = S.create({ name: "Field", icon: "school", color: "leaf", container: 0 }); await wait(200); const cedar = await open("Cedar"); await open("Dogwood"); await S.flush(gBrowser.tabs); await S.delete(again); await wait(400);
+[...document.querySelectorAll("#sennit-message button")].find(b => b.textContent == "Undo").click(); await wait(700); const back = find("Cedar"); is("it is asleep", back.hasAttribute("pending"), true); is("and knows its address", S.addressOf(back), url("Cedar")); S.pin(back); await wait(300); is("it can be pinned", [S.describe(back).pin, /^Pinned/.test(said())], [true, true]);
+// A pin that nobody opened yet, and a page that Peek puts back
+S.unpin(back); await wait(200); S.pin(ash); await wait(200); const before = gBrowser.tabs.filter(t => S.describe(t).pin); is("every pin has an address", before.every(t => S.addressOf(t).startsWith("http")), true);
+gBrowser.tabContainer.removeEventListener("TabOpen", nosy);

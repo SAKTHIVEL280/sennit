@@ -28,6 +28,7 @@ const text = (most, { needed = false, trim = true } = {}) => value => {
   }
   return value;
 };
+const has = (all, name) => typeof name == "string" && Object.hasOwn(all, name); // ["note"] would read as "note".
 const yes = value => (value === undefined ? false : typeof value == "boolean" ? value : fail("boolean"));
 const maybe = type => value => (value === undefined || value === null ? null : type(value));
 const id = value => (typeof value == "string" && /^[\w-]{1,64}$/.test(value) ? value : fail("id"));
@@ -75,22 +76,32 @@ const remind = maybe(value => {
   return Number.isSafeInteger(told) && told >= 0 ? { ...rule, told } : fail("told");
 });
 
-const minute = value => (Number.isInteger(value) && value >= 0 && value <= 1440 ? value : fail("minute"));
+const minute = value => (Number.isInteger(value) && value >= 0 && value <= 2880 ? value : fail("minute"));
 
 const container = value => (Number.isSafeInteger(value) && value >= 0 ? value : fail("container"));
 
 const title = text(500, { needed: true });
 const space = maybe(id);
 
+const NOTE = 200000; // letters
+
 const KINDS = {
-  note: { text: text(200000, { trim: false }), title: text(500), space, source: maybe(address), pinned: yes },
+  note: { text: text(NOTE, { trim: false }), title: text(500), space, source: maybe(address), pinned: yes },
   task: { title, due: maybe(date), space, source: maybe(address), container: maybe(container), bookmark: maybe(id), remind },
   habit: { title, days: value => [...new Set(list(date, 20000)(value))].sort(), space },
   countdown: { title, date, space },
   // "Pick up here": what to do next, and the bookmarks it belongs to, in the order they were chosen.
   step: { text: text(2000, { needed: true }), bookmarks: ids, space, answer: text(20000, { trim: false }), points: list(point, 30), mark: text(300), width },
-  // A time block of the day, in minutes after midnight on the clock of the wall. It never crosses midnight.
-  block: { title, day: date, from: minute, to: minute, space },
+  // A time block, in minutes after midnight on the clock of the wall. See DayRules.
+  block: {
+    title,
+    day: date,
+    from: minute,
+    to: minute,
+    space,
+    repeat: value => (ReminderRules.repeats.includes(value ?? "") ? (value ?? "") : fail("repeat")),
+    skip: value => [...new Set(list(date, 5000)(value))].sort(),
+  },
   collection: { title },
   // What Sennit adds to a bookmark of Firefox's, with a copy of its address and title (ADR 6). `pending`: Firefox
   // does not have this address and title yet. `lost`: the bookmark was deleted without Sennit.
@@ -116,10 +127,11 @@ const words = value => (typeof value == "string" ? [value] : value && typeof val
 export const LibraryRules = {
   Invalid,
   kinds: Object.keys(KINDS),
+  longestNote: NOTE,
 
   /** Returns the fields of a record, complete and clean, or throws Invalid. */
   check(kind, fields) {
-    const shape = Object.hasOwn(KINDS, kind) ? KINDS[kind] : fail("kind");
+    const shape = has(KINDS, kind) ? KINDS[kind] : fail("kind");
     if (!fields || typeof fields != "object" || Array.isArray(fields)) {
       fail("fields");
     }
@@ -129,7 +141,10 @@ export const LibraryRules = {
       }
     }
     const clean = Object.fromEntries(Object.entries(shape).map(([name, type]) => [name, type(fields[name])]));
-    return kind == "block" && clean.to <= clean.from ? fail("it ends before it begins") : clean;
+    if (kind == "block" && (clean.to <= clean.from || clean.from >= 1440 || clean.to - clean.from > 1440)) {
+      fail("it ends before it begins, or after more than a day");
+    }
+    return clean;
   },
 
   merge(kind, now, change) {
@@ -144,7 +159,7 @@ export const LibraryRules = {
     } catch {
       fail("not an export");
     }
-    if (data?.format != "sennit-library" || data.version !== 1 || !Array.isArray(data.records) || data.records.length > 100000) {
+    if (data?.format !== "sennit-library" || data.version !== 1 || !Array.isArray(data.records) || data.records.length > 100000) {
       fail("not an export this version reads");
     }
     const records = [];
@@ -152,7 +167,7 @@ export const LibraryRules = {
     for (const record of data.records) {
       try {
         const { id: own, kind, revision, state, created, changed, ...fields } = record;
-        if (!Object.hasOwn(NEXT, state) || ![created, changed].every(t => Number.isSafeInteger(t) && t >= 0)) {
+        if (!has(NEXT, state) || ![created, changed].every(t => Number.isSafeInteger(t) && t >= 0)) {
           fail("record");
         }
         if (seen.size == seen.add(id(own)).size) {

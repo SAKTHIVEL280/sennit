@@ -18,8 +18,8 @@ is("two days, today first", [sheet().querySelector("h1").textContent, sheet().qu
 await click(by(sheet(), "Add to the day")); is("the window asks for a name first", document.activeElement == form().querySelector("input"), true); await picture("day-add");
 form().requestSubmit(); await wait(100); is("without a name nothing is saved", [form().querySelector(".sennit-wrong").textContent, (await L.list("block")).length], ["Write what it is about.", 0]);
 const [name, day, from, to] = form().querySelectorAll("input"); const set = (f, v) => { f.value = v; f.dispatchEvent(new Event("input", { bubbles: true })); f.dispatchEvent(new Event("change", { bubbles: true })); };
-set(name, "Seminar: sampling in practice"); set(day, iso(1)); set(from, "11:00"); is("the end goes with the beginning", to.value, "12:00"); set(to, "10:00"); form().requestSubmit(); await wait(100);
-is("an end before the beginning is refused", form()?.querySelector(".sennit-wrong").textContent, "It has to end after it begins."); set(to, "12:30"); form().requestSubmit();
+set(name, "Seminar: sampling in practice"); set(day, iso(1)); set(from, "11:00"); is("the end goes with the beginning", to.value, "12:00"); set(to, "10:00"); is("an end before the beginning is one of the next day", form().querySelector(".tell").textContent, "It ends on the next day."); set(to, "");
+form().requestSubmit(); await wait(100); is("without an end nothing is saved", [form()?.querySelector(".sennit-wrong").textContent, (await L.list("block")).length], ["Choose when it ends.", 0]); set(to, "12:30"); is("and a usual one needs no word", form().querySelector(".tell").hidden, true); form().requestSubmit();
 await until("it is on the board", () => sheet().querySelector(".block")); is("where it belongs", [await saved("Seminar"), find("Seminar").parentNode.dataset.day], [[iso(1), 660, 750], iso(1)]);
 is("the keyboard goes back to the button", document.activeElement?.dataset.key, "add");
 

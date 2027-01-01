@@ -1,0 +1,18 @@
+// SPC-05, FOC-04: Undo of "Added to Essentials" puts a page back where it stood: its place, its group, its split view and its Space. The same when Sennit refuses it.
+await until("Spaces are ready", () => S.row); const home = S.now, button = () => [...document.querySelectorAll("#sennit-message button")].find(b => b.textContent.trim() == "Undo"), undo = async () => { button().click(); await wait(500); };
+const order = () => gBrowser.tabs.filter(t => !t.pinned && !t.closing && !t.hidden && !S.isEmptyPage(t)).map(t => t.label), names = view => gSennit.split.pages(view).map(t => t.label), essentials = () => gBrowser.tabs.filter(t => t.pinned).length;
+const tabs = {}; for (const name of ["Ash", "Beech", "Cedar", "Dogwood", "Elm", "Fir"]) { tabs[name] = await open(name); } const { Ash, Beech, Cedar, Dogwood, Elm, Fir } = tabs; const before = order();
+gBrowser.pinTab(Cedar); await wait(300); is("an Essential", [essentials(), order().includes("Cedar")], [1, false]); await undo(); is("Undo: its place", [essentials(), order()], [0, before]);
+// In a group
+gBrowser.addTabGroup([Beech, Cedar, Dogwood], { label: "Trees", color: "green", insertBefore: Beech }); await wait(300); gBrowser.pinTab(Cedar); await wait(300); await undo(); is("Undo: its group and its place there", [Cedar.group?.label, Cedar.group?.tabs.map(t => t.label), order()], ["Trees", ["Beech", "Cedar", "Dogwood"], before]);
+// Alone in a group, which goes with it
+gBrowser.addTabGroup([Fir], { label: "One", color: "red", insertBefore: Fir }); await wait(300); gBrowser.pinTab(Fir); await wait(500); await undo(); is("Undo: a group of its own", [Fir.group?.label, Fir.group?.tabs.length], ["One", 1]); Fir.group?.ungroupTabs(); await wait(200);
+// Beside another page
+gBrowser.selectedTab = Ash; gSennit.split.join([Elm], Ash, { way: "rows" }); await wait(400); gBrowser.pinTab(Ash); await wait(400); is("it leaves the split view", [!!Ash.splitview, !!Elm.splitview], [false, false]); await undo(); is("Undo: beside it again, as it was", [Ash.splitview && names(Ash.splitview), Ash.splitview && gSennit.split.read(Ash.splitview).way], [["Ash", "Elm"], "rows"]); Ash.splitview?.unsplitTabs(); await wait(300);
+// Undo from another Space
+gBrowser.pinTab(Beech); await wait(300); { const say = button(); const far = S.create({ name: "Far", icon: "school", color: "leaf", container: 0 }); S.switchTo(Spaces.all.find(s => s.name == "Far")); await wait(300); say.click(); await wait(500); is("Undo: its Space", [Beech.pinned, S.describe(Beech).space == home.id, Beech.hidden], [false, true, true]); } S.switchTo(home); await wait(300); is("and its group", Beech.group?.label, "Trees");
+// Several at once
+{ const was = order(); gBrowser.selectedTab = Cedar; gBrowser.addToMultiSelectedTabs(Dogwood); gBrowser.pinMultiSelectedTabs(); await wait(300); is("two Essentials", essentials(), 2); await undo(); is("Undo: both", [essentials(), order(), Cedar.group?.label, Dogwood.group?.label], [0, was, "Trees", "Trees"]); gBrowser.clearMultiSelectedTabs(); }
+// Refused: the same page is an Essential already
+gBrowser.pinTab(Fir); await wait(300); const twin = await open("Fir"); gBrowser.addTabGroup([Elm, twin], { label: "Twins", color: "blue", insertBefore: Elm }); await wait(300); gBrowser.pinTab(twin); await wait(500); is("one that is refused stays where it was", [twin.pinned, twin.group?.label, twin.group?.tabs.map(t => t.label)], [false, "Twins", ["Elm", "Fir"]]);
+twin.group?.ungroupTabs(); await wait(200); gBrowser.selectedTab = Elm; gSennit.split.join([twin], Elm); await wait(300); gBrowser.pinTab(twin); await wait(600); is("also in a split view", [twin.pinned, twin.splitview && names(twin.splitview)], [false, ["Elm", "Fir"]]);

@@ -65,7 +65,7 @@ export const FocusRules = {
     }
     return {
       text,
-      what: ["page", "pair", "space"].includes(what) ? what : "page",
+      what: ["page", "pair", "two", "space"].includes(what) ? what : "page",
       timed: timed === true,
       before: Number.isInteger(before) && before > 0 && before <= 1440 ? before : 0, // the minutes of the timer before Focus set it
       task: typeof task == "string" ? task : "",

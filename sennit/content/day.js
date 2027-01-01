@@ -3,7 +3,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 /* Your day: a board of hours with time blocks and reminders, for two days or a week (docs/home.md). A block moves with
-   the pointer or the arrow keys. Shift and an arrow change its length. Each change is saved at once and can be undone. */
+   the pointer or the arrow keys. Shift and an arrow change its length. Each change is saved at once and can be undone.
+   What is drawn is a piece of a block (DayRules.on), because one may end after midnight or come again. */
 
 "use strict";
 
@@ -21,6 +22,12 @@
   const asDate = day => new Date(`${day}T12:00`);
   const clock = at => gSennit.timeText(new Date(2027, 0, 1, 0, at));
   const span = ({ from, to }) => `${clock(from)} to ${clock(to)}`;
+  const often = ({ repeat }) => (repeat ? `, ${gSennit.remind.repeats[repeat].toLowerCase()}` : "");
+  const later = (day, days) => Temporal.PlainDate.from(day).add({ days }).toString();
+  const between = (a, b) => Temporal.PlainDate.from(a).until(b).days;
+  /** The day it came to. A month without that day has none, so it is then the first one. */
+  const landed = (block, day) => (DayRules.starts(block, day) ? day : block.day);
+  const keyOf = ({ id, start, late }) => `block-${id}-${start}${late ? "-late" : ""}`;
   const button = (text, act, more = {}) => h("button", { type: "button", class: "sennit-button", onclick: act, ...more }, text);
   const tool = (picture, label, act) => h("button", { type: "button", class: "tool", title: label, "aria-label": label, onclick: act }, icon(picture));
 
@@ -28,6 +35,7 @@
     week: false,
     first: "", // the day it begins with, or "" for today
     blocks: [],
+    tasks: [], // the open ones with a date
 
     init() {
       if (!library.store) {
@@ -46,21 +54,30 @@
       this.board = h("div", { class: "board" });
       this.head = h("div", { class: "head" });
       this.said = h("p", { class: "aloud", role: "status" });
+      const { board } = this;
       await Promise.all([Reminders.start(), this.read()]);
+      if (board != this.board) {
+        return; // It was asked for again meanwhile, and that one opens.
+      }
       this.draw();
       spaces.openSheet([this.head, this.board, this.said], this.head.querySelector('[data-key="add"]'));
       const { sheet } = spaces;
       sheet.toggleAttribute("data-week", this.week);
       sheet.classList.add("sennit-day");
-      new ResizeObserver(() => {
-        const { height } = this.board.lastElementChild.getBoundingClientRect();
+      const sizes = new ResizeObserver(() => {
+        if (!board.isConnected) {
+          sizes.disconnect();
+          return;
+        }
+        const { height } = board.lastElementChild.getBoundingClientRect();
         if (height && height != this.high && !this.dragging) {
           this.high = height;
           this.draw();
         }
-      }).observe(this.board);
+      });
+      sizes.observe(board);
       const read = () => this.read().catch(console.error);
-      const stops = [library.store.listen(({ kind }) => (!kind || kind == "block") && read()), Reminders.listen(read)];
+      const stops = [library.store.listen(({ kind }) => (!kind || kind == "block" || kind == "task") && read()), Reminders.listen(read)];
       const tick = setInterval(() => {
         if (sheet.isConnected) {
           this.tick();
@@ -73,7 +90,9 @@
     },
 
     async read() {
-      this.blocks = await library.store.list("block", { state: "open" });
+      const [blocks, tasks] = await Promise.all(["block", "task"].map(kind => library.store.list(kind, { state: "open" })));
+      this.blocks = blocks;
+      this.tasks = tasks.filter(({ due }) => due);
       if (this.board.isConnected && !this.dragging) {
         this.draw();
       }
@@ -108,9 +127,9 @@
 
     // The board
 
-    draw() {
+    /** @param {string} [focused] what has the keyboard afterwards, when that is not what has it now */
+    draw(focused = this.board.parentNode?.contains(document.activeElement) && document.activeElement.dataset.key) {
       this.shownOn = today();
-      const focused = document.activeElement?.dataset?.key;
       const { days, week } = this;
       const show = (value, text) =>
         h("button", { type: "button", "data-key": `show-${text}`, "aria-pressed": String(week == value), onclick: () => ((this.week = value), this.draw()) }, text);
@@ -128,7 +147,10 @@
       for (const [at, name] of ["earlier", "later"].entries()) {
         this.head.querySelectorAll(".way > button")[at].dataset.key = name;
       }
-      const shown = this.blocks.filter(({ day }) => days.includes(day));
+      const pieces = days.map(day => DayRules.on(this.blocks, day));
+      const shown = pieces.flat();
+      const tasks = days.map(day => this.tasks.filter(({ due }) => due == day));
+      const hasTasks = tasks.some(({ length }) => length);
       const bells = days.map(day => DayRules.reminders(Reminders.all, day));
       const [from, to] = DayRules.hours(shown, bells.flat().map(({ at }) => at));
       this.range = [from * 60, to * 60];
@@ -138,16 +160,40 @@
       const name = day => (week ? [h("span", {}, format(day, { weekday: "short" })), " ", h("span", {}, format(day, { day: "numeric" }))] : [format(day, { weekday: "long", day: "numeric", month: "long" })]);
       this.board.parentNode?.toggleAttribute("data-week", week);
       this.board.style.setProperty("--days", days.length);
+      this.board.toggleAttribute("data-tasks", hasTasks);
       this.board.replaceChildren(
         h("span", {}),
         ...days.map(day => h("h2", { class: day == today() ? "cut now" : "cut", "aria-current": day == today() && "date" }, ...name(day))),
+        ...(hasTasks ? [h("span", {}), ...days.map((day, at) => this.list(day, tasks[at]))] : []),
         h("div", { class: "hours", "aria-hidden": "true" }, ...Array.from({ length: Math.floor((to - from) / every) + 1 }, (_, i) => h("time", { style: `top: ${this.place((from + i * every) * 60)}` }, clock((from + i * every) * 60)))),
-        ...days.map((day, at) => this.column(day, shown.filter(block => block.day == day), bells[at]))
+        ...days.map((day, at) => this.column(day, pieces[at], bells[at]))
       );
       this.drawNow();
       if (focused && !this.form) {
-        spaces.sheet?.querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
+        this.find(focused)?.focus({ preventScroll: true });
       }
+    },
+
+    /** What has this key, or what stands nearest to it when it is gone. */
+    find(key) {
+      const { sheet } = spaces;
+      const [, block] = key?.match(/^(block-.+)-\d{4}-\d\d-\d\d(-late)?$/) ?? [];
+      const one = selector => sheet?.querySelector(selector);
+      return (key && one(`[data-key="${CSS.escape(key)}"]`)) || (block && one(`[data-key^="${CSS.escape(block)}-"]`)) || (key?.startsWith("done-") && one(".tasks input")) || one('[data-key="add"]');
+    },
+
+    /** The tasks of a day. They have no hour, so they stand above it. */
+    list(day, tasks) {
+      const done = async task => {
+        if (!(await library.did("Task done", library.store.change(task, { state: "done" })))) {
+          this.draw();
+        }
+      };
+      return h(
+        "div",
+        { class: "tasks", role: "group", "aria-label": `Tasks, ${gSennit.dayText(day)}` },
+        ...tasks.map(task => h("label", { title: task.title }, h("input", { type: "checkbox", "data-key": `done-${task.id}`, onchange: () => done(task) }), h("span", { class: "cut", dir: "auto" }, task.title)))
+      );
     },
 
     place(at) {
@@ -182,16 +228,17 @@
     },
 
     block({ block, at, of }, blocks) {
-      const { from, to, title } = block;
+      const { from, to, title, late } = block;
+      const whole = this.blocks.find(({ id }) => id == block.id);
       const clash = DayRules.clash(block, blocks);
       const color = (Spaces.all.find(space => space.id == block.space) ?? spaces.now).color;
-      const label = `${title}, ${span(block)}${clash ? `. At the same time as ${clash.title}` : ""}`;
+      const label = `${title}, ${late ? `${gSennit.dayText(block.start)}, ` : ""}${span(whole)}${often(block)}${clash ? `. At the same time as ${clash.title}` : ""}`;
       return h(
         "button",
         {
           type: "button",
           class: block.day < today() || (block.day == today() && to <= minuteNow()) ? "block past" : "block",
-          "data-key": `block-${block.id}`,
+          "data-key": keyOf(block),
           title: label,
           "aria-label": label,
           "aria-keyshortcuts": "ArrowUp ArrowDown Shift+ArrowUp Shift+ArrowDown",
@@ -201,7 +248,7 @@
           onpointerdown: event => this.drag(block, event),
         },
         h("span", { class: "name", dir: "auto" }, title),
-        h("span", { class: "note" }, this.week ? clock(from) : span(block)), // A column of the week has room for the start only.
+        h("span", { class: "note" }, this.week ? clock(whole.from) : span(whole), block.repeat && icon("repeat", 14)), // A column of the week has room for the start only.
         clash && h("span", { class: "note clash" }, icon("alert-triangle", 14), h("span", { class: "cut", dir: "auto" }, `Same time as ${clash.title}`))
       );
     },
@@ -221,7 +268,7 @@
       const { store } = library;
       const work = async () => {
         const now = await store.get(block.id);
-        const before = { day: block.day, from: block.from, to: block.to };
+        const before = { day: block.day, from: block.from, to: block.to, skip: block.skip ?? [] };
         const undo = async () => store.change(await store.get(block.id), before);
         return { ...(await store.change(now ?? block, fields)), ...(text && { undo }) };
       };
@@ -229,35 +276,40 @@
       return this.queue;
     },
 
-    tell(block) {
-      const text = `${block.title}: ${gSennit.dayText(block.day)}, ${span(block)}`;
+    tell(block, day) {
+      const text = `${block.title}: ${gSennit.dayText(day)}, ${span(block)}${often(block)}`;
       this.said.textContent = text;
       return text;
     },
 
-    press(block, event) {
+    press(piece, event) {
       const rtl = gSennit.root.matches(":-moz-locale-dir(rtl)") ? -1 : 1;
       const [by, days] = { ArrowUp: [-STEP, 0], ArrowDown: [STEP, 0], ArrowLeft: [0, -rtl], ArrowRight: [0, rtl] }[event.key] ?? [];
       if (by === undefined || event.altKey || event.ctrlKey || (event.shiftKey && !by)) {
         return;
       }
       event.preventDefault();
-      const now = this.blocks.find(({ id }) => id == block.id) ?? block;
+      const now = this.blocks.find(({ id }) => id == piece.id);
       const fields = event.shiftKey ? DayRules.stretch(now, by) : DayRules.move(now, by, days);
       const after = { ...now, ...fields };
-      if (!this.days.includes(after.day)) {
-        this.first = this.week ? after.day : DayRules.days(after.day, false)[0];
+      const shift = between(now.day, after.day);
+      const [day, start] = [later(piece.day, shift), later(piece.start, shift)];
+      if (!this.days.includes(day)) {
+        this.first = day;
       }
-      this.blocks = this.blocks.map(one => (one.id == block.id ? after : one));
-      this.draw();
-      this.tell(after);
-      this.save(now, fields);
+      this.blocks = this.blocks.map(one => (one.id == piece.id ? after : one));
+      this.draw(keyOf({ ...piece, start }));
+      this.tell(after, landed(after, start));
+      if (Object.keys(fields).some(name => String(fields[name]) != String(now[name]))) {
+        this.save(now, fields);
+      }
     },
 
-    drag(block, event) {
+    drag(piece, event) {
       if (event.button || !event.isPrimary) {
         return;
       }
+      const block = this.blocks.find(({ id }) => id == piece.id);
       const from = event.currentTarget;
       const columns = [...this.board.querySelectorAll(".day")];
       const start = columns.indexOf(from.parentNode);
@@ -277,9 +329,9 @@
         const by = Math.round(((clientY - event.clientY) * scale) / STEP) * STEP;
         after = { ...block, ...DayRules.move(block, by, over < 0 ? 0 : over - start) };
         from.classList.add("moving");
-        from.style.top = this.place(after.from);
-        from.querySelector(".note").textContent = this.week ? clock(after.from) : span(after);
-        const column = columns.find(one => one.dataset.day == after.day) ?? from.parentNode;
+        from.style.top = this.place(piece.from + after.from - block.from);
+        from.querySelector(".note").firstChild.data = this.week ? clock(after.from) : span(after);
+        const column = columns[start + between(block.day, after.day)] ?? from.parentNode;
         from.style.translate = `${column.getBoundingClientRect().left - columns[start].getBoundingClientRect().left}px`;
       };
       const stop = up => {
@@ -293,7 +345,8 @@
           const same = after.day == block.day && after.from == block.from;
           if (up.type == "pointerup" && !same) {
             this.blocks = this.blocks.map(one => (one.id == block.id ? after : one));
-            this.save(block, { day: after.day, from: after.from, to: after.to }, `Moved to ${gSennit.dayText(after.day)}, ${span(after)}`);
+            const day = landed(after, later(piece.start, between(block.day, after.day)));
+            this.save(block, { day: after.day, from: after.from, to: after.to, ...(after.skip && { skip: after.skip }) }, `Moved to ${gSennit.dayText(day)}, ${span(after)}${often(after)}`);
           }
           this.draw();
         }
@@ -327,9 +380,10 @@
       gSennit.clickAway(form, "#sennit-block", () => this.closeForm());
     },
 
-    /** The window for one block, or for a new one. */
-    edit(block, opener, start) {
+    /** The window for the block of this piece, or for a new one. */
+    edit(piece, opener, start) {
       this.closeForm();
+      const block = piece && this.blocks.find(({ id }) => id == piece.id);
       const key = opener.dataset.key;
       const next = Math.min(23 * 60, Math.ceil((minuteNow() + 1) / 30) * 30);
       const { day, from, to } = block ?? start ?? { day: this.days.includes(today()) ? today() : this.days[0], from: next, to: Math.min(24 * 60, next + 60) };
@@ -338,38 +392,48 @@
       const date = h("input", { class: "sennit-field", type: "date", value: day, max: "2199-12-31" });
       const begins = h("input", { class: "sennit-field", type: "time", value: time(from) });
       const ends = h("input", { class: "sennit-field", type: "time", value: time(to) });
+      const repeat = h("select", { class: "sennit-field" }, ...Object.entries(gSennit.remind.repeats).map(([value, text]) => h("option", { value, selected: value == (block?.repeat ?? "") }, text)));
       const wrong = h("p", { class: "sennit-wrong", role: "alert" });
       const tell = h("p", { class: "tell", role: "status", hidden: true });
       const labeled = (text, field, wide) => h("label", { class: wide && "wide" }, h("span", {}, text), field);
       const leave = () => {
         this.closeForm();
-        (spaces.sheet?.querySelector(`[data-key="${CSS.escape(key ?? "add")}"]`) ?? spaces.sheet?.querySelector('[data-key="add"]'))?.focus();
+        this.find(key)?.focus();
       };
       const chosen = () => {
         const [a, b] = [begins, ends].map(field => (field.value ? DayRules.minutes(field.value) : NaN));
-        return { title: name.value.trim(), day: date.value, from: a, to: b || (ends.value ? 24 * 60 : NaN) }; // 00:00 as the end is midnight.
+        const on = repeat.value == "workday" && date.value ? DayRules.workday(date.value) : date.value;
+        const same = block && block.day == on && (block.repeat ?? "") == repeat.value;
+        return { title: name.value.trim(), day: on, from: a, to: b > a ? b : b + 24 * 60, repeat: repeat.value, skip: same ? (block.skip ?? []) : [] };
       };
       const problem = ({ title, day: on, from: a, to: b }) =>
-        !title ? [name, "Write what it is about."] : !on ? [date, "Choose a day."] : isNaN(a) ? [begins, "Choose when it begins."] : isNaN(b) ? [ends, "Choose when it ends."] : b <= a ? [ends, "It has to end after it begins."] : null;
+        !title ? [name, "Write what it is about."] : !on ? [date, "Choose a day."] : isNaN(a) ? [begins, "Choose when it begins."] : isNaN(b) ? [ends, "Choose when it ends."] : null;
       const look = () => {
         wrong.textContent = "";
         const now = chosen();
-        const clash = now.to > now.from && DayRules.clash({ id: block?.id, ...now }, this.blocks);
-        tell.hidden = !clash;
-        tell.textContent = clash ? `“${clash.title}” is from ${span(clash)}. Both can stay.` : "";
+        const clash = now.day && now.to > now.from && DayRules.meets({ id: block?.id, ...now }, this.blocks);
+        const whole = clash && this.blocks.find(({ id }) => id == clash.id);
+        const says = [
+          now.to > 24 * 60 && "It ends on the next day.",
+          block?.repeat && repeat.value && "A change counts for every day it comes.",
+          whole && `“${whole.title}” is from ${span(whole)}. Both can stay.`,
+        ].filter(Boolean);
+        onDay.firstChild.textContent = repeat.value ? "First day" : "Day";
+        tell.hidden = !says.length;
+        tell.textContent = says.join(" ");
       };
       let shift = to - from;
       begins.addEventListener("change", () => {
         // The end goes with the beginning, so a block keeps its length.
         const now = chosen();
         if (!isNaN(now.from)) {
-          ends.value = time(Math.min(24 * 60, now.from + shift));
+          ends.value = time(now.from + shift);
           look();
         }
       });
       ends.addEventListener("change", () => {
         const now = chosen();
-        shift = now.to > now.from ? now.to - now.from : shift;
+        shift = now.to - now.from || shift;
       });
       const submit = async event => {
         event.preventDefault();
@@ -386,27 +450,31 @@
         form.inert = true; // Two presses save once.
         const { store } = library;
         const change = block ? store.change(block, now) : store.add("block", { ...now, space: spaces.now.id });
-        if (await library.did(block ? "Changed the time block" : `Added: ${gSennit.dayText(now.day)}, ${span(now)}`, change)) {
+        if (await library.did(block ? "Changed the time block" : `Added: ${gSennit.dayText(now.day)}, ${span(now)}${often(now)}`, change)) {
           leave();
         } else {
           form.inert = false;
         }
       };
-      const remove = async () => {
-        if (await library.did("Deleted the time block", library.store.remove(block))) {
+      const gone = async (text, work) => {
+        if (await library.did(text, work)) {
           form.typedIn = null;
           leave();
         }
       };
+      const remove = () => gone("Deleted the time block", library.store.remove(block));
+      const leaveOut = () => gone(`Left out: ${gSennit.dayText(piece.start)}`, library.store.change(block, { skip: [...(block.skip ?? []), piece.start] }));
+      const onDay = labeled("Day", date, true);
       const label = block ? "Time block" : "Add to the day";
       const form = h(
         "form",
         { id: "sennit-block", tabindex: -1, class: "sennit-pop", popover: "manual", role: "dialog", "aria-label": label, onsubmit: submit, novalidate: true },
         h("div", { class: "head" }, h("h2", {}, label), h("button", { type: "button", class: "close", title: "Close", "aria-label": "Close", onclick: leave })),
-        h("div", { class: "fields" }, labeled("Name", name, true), labeled("Day", date, true), labeled("From", begins), labeled("To", ends)),
+        h("div", { class: "fields" }, labeled("Name", name, true), onDay, labeled("From", begins), labeled("To", ends), labeled("Repeat", repeat, true)),
         tell,
         wrong,
-        h("div", { class: "sennit-row" }, h("button", { class: "sennit-button main" }, block ? "Save changes" : "Add"), block && button("Delete", remove, { class: "sennit-button danger" }))
+        h("div", { class: "sennit-row" }, h("button", { class: "sennit-button main" }, block ? "Save changes" : "Add"), block && !block.repeat && button("Delete", gSennit.once(remove), { class: "sennit-button danger" })),
+        block?.repeat && h("div", { class: "sennit-row" }, button("Delete this day", gSennit.once(leaveOut), { class: "sennit-button danger" }), button("Delete all", gSennit.once(remove), { class: "sennit-button danger" }))
       );
       form.addEventListener("input", look);
       form.addEventListener("keydown", event => {

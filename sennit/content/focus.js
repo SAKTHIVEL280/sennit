@@ -25,8 +25,57 @@
 
   const byId = id => document.getElementById(id);
   const readable = host => Cc["@mozilla.org/network/idn-service;1"].getService(Ci.nsIIDNService).domainToDisplay(host);
+  const saves = !!library.store; // A private window keeps nothing, and shows nothing that another one kept.
+
+  /** What a private window counts with. The timer of Home is saved and belongs to the normal windows. */
+  const ownTimer = () => {
+    const now = () => Services.telemetry.msSinceProcessStartIncludingSuspend();
+    let tell = () => {};
+    return {
+      total: 25 * MINUTE,
+      rest: 25 * MINUTE,
+      due: 0,
+      get running() {
+        return !!this.due;
+      },
+      get left() {
+        return this.due ? Math.max(0, this.due - now()) : this.rest;
+      },
+      listen(act) {
+        tell = act;
+        return () => clearTimeout(this.next);
+      },
+      choose(minutes) {
+        clearTimeout(this.next);
+        this.total = this.rest = minutes * MINUTE;
+        this.due = 0;
+        tell();
+      },
+      start() {
+        this.due = now() + this.left;
+        this.wait();
+        tell();
+      },
+      wait() {
+        clearTimeout(this.next);
+        this.next = setTimeout(() => {
+          if (this.left) {
+            this.wait();
+          } else {
+            this.due = 0;
+            tell();
+          }
+        }, Math.min(MINUTE, this.left));
+      },
+    };
+  };
+  const timer = saves ? HomeTimer : ownTimer();
+
   const inUse = tab => tab.selected || tab.hasAttribute("sharing") || tab.hasAttribute("soundplaying") || tab.hasAttribute("pictureinpicture");
   const last = () => {
+    if (!saves) {
+      return { sites: [], minutes: 25 };
+    }
     try {
       const { sites, minutes } = JSON.parse(Services.prefs.getStringPref(PREF, "{}"));
       return { sites: FocusRules.sites(String(sites ?? "")).sites, minutes: [0, 25, 50].includes(minutes) ? minutes : 25 };
@@ -36,23 +85,22 @@
   };
 
   gSennit.focus = {
+    timer,
     now: null, // the session, as FocusRules.check() describes it
+    pair: [], // the two pages that someone chose
     asks: [], // pages that wait for an answer: { channel, tab, site }
     allowed: new Set(),
     due: 0,
 
     init() {
-      if (!library.store) {
-        return; // Nothing is saved from a private window.
-      }
-      addButton({ id: BUTTON, label: "Focus", tooltiptext: "Show only what belongs to your work", after: "sennit-pick-up", act: win => win.gSennit.focus.toggle() });
+      addButton({ inPrivate: true, id: BUTTON, label: "Focus", tooltiptext: "Show only what belongs to your work", after: "sennit-pick-up", act: win => win.gSennit.focus.toggle() });
       const item = document.createXULElement("toolbarbutton");
       item.id = "sennit-menu-focus";
       item.className = "subviewbutton";
       item.setAttribute("label", "Focus");
       item.addEventListener("command", () => this.toggle());
-      gSennit.pickUp.entry.before(item);
-      const stop = HomeTimer.listen(() => this.draw());
+      (gSennit.pickUp.entry ?? PanelMultiView.getViewNode(document, "appMenu-bookmarks-button")).before(item);
+      const stop = timer.listen(() => this.draw());
       window.addEventListener("unload", () => {
         stop();
         this.unwatch();
@@ -79,18 +127,21 @@
     mark(away) {
       const { what } = this.now;
       const { front } = spaces;
-      const own = what == "pair" && front.splitview ? front.splitview.tabs : [front];
+      const own = what == "pair" && front.splitview ? front.splitview.tabs : [front, ...this.pair];
       away ??= gBrowser.tabs.filter(tab => what != "space" && !own.includes(tab));
       gBrowser.tabs.forEach(tab => tab.toggleAttribute("sennit-away", away.includes(tab)));
-      away.forEach(tab => SessionStore.setCustomTabValue(tab, SESSION, "away")); // For going on after a restart.
+      if (saves) {
+        away.forEach(tab => SessionStore.setCustomTabValue(tab, SESSION, "away")); // For going on after a restart.
+        what == "two" && this.pair.forEach(tab => SessionStore.setCustomTabValue(tab, SESSION, "own"));
+      }
       gSennit.split.fit();
     },
 
-    /** The tabs that were marked so when the window closed. */
+    /** How tabs were marked when the window closed: { away, own }. */
     forget() {
-      const away = gBrowser.tabs.filter(tab => SessionStore.getCustomTabValue(tab, SESSION));
-      away.forEach(tab => SessionStore.deleteCustomTabValue(tab, SESSION));
-      return away;
+      const { away = [], own = [] } = Object.groupBy(gBrowser.tabs, tab => SessionStore.getCustomTabValue(tab, SESSION));
+      [...away, ...own].forEach(tab => SessionStore.deleteCustomTabValue(tab, SESSION));
+      return { away, own };
     },
 
     get others() {
@@ -109,17 +160,18 @@
       }
     },
 
-    start({ text, what, minutes, sites, task = "" }) {
+    start({ text, what, second, minutes, sites, task = "" }) {
+      this.pair = what == "two" ? [spaces.front, second] : [];
       const own = Number.isInteger(minutes) && minutes > 0;
-      const session = { text, what, timed: minutes !== 0, before: own ? Math.round(HomeTimer.total / MINUTE) : 0, task, sites, since: Date.now() };
+      const session = { text, what, timed: minutes !== 0, before: own ? Math.round(timer.total / MINUTE) : 0, task, sites, since: Date.now() };
       this.now = session;
       if (own) {
-        HomeTimer.choose(minutes);
+        timer.choose(minutes);
       }
       if (session.timed) {
-        HomeTimer.start();
+        timer.start();
       }
-      Services.prefs.setStringPref(PREF, JSON.stringify({ sites: sites.join(" "), minutes: own || !minutes ? minutes : last().minutes }));
+      saves && Services.prefs.setStringPref(PREF, JSON.stringify({ sites: sites.join(" "), minutes: own || !minutes ? minutes : last().minutes }));
       this.enter();
     },
 
@@ -128,10 +180,10 @@
       byId("sennit-message")?.remove(); // It told of the time before.
       this.opened = this.up = false;
       this.due = 0;
-      SessionStore.setCustomWindowValue(window, SESSION, JSON.stringify(this.now));
+      saves && SessionStore.setCustomWindowValue(window, SESSION, JSON.stringify(this.now));
       this.mark(away);
       this.watch();
-      gSennit.missed.toggle(false); // Its bell goes, and it would stand over the address.
+      saves && gSennit.missed.toggle(false); // Its bell goes, and it would stand over the address.
       gSennit.apply();
       this.draw();
       this.appear(this.part);
@@ -142,6 +194,7 @@
       this.asks.splice(0).forEach(ask => this.release(ask, false));
       this.unwatch();
       this.now = null;
+      this.pair = [];
       this.due = 0;
       SessionStore.deleteCustomWindowValue(window, SESSION);
       this.forget();
@@ -153,13 +206,13 @@
       this.rest?.remove();
       this.part = this.rest = null;
       if (before) {
-        HomeTimer.choose(before); // Focus had set it. A timer that ran before goes on.
+        timer.choose(before); // Focus had set it. A timer that ran before goes on.
       }
       gSennit.apply();
       this.appear(byId("navigator-toolbox"));
       this.appear(byId("sidebar-container"));
       gBrowser.selectedBrowser.focus();
-      const goes = timed && !before && HomeTimer.running ? " The timer goes on." : this.opened ? " The tabs you opened stay." : "";
+      const goes = timed && !before && timer.running ? " The timer goes on." : this.opened ? " The tabs you opened stay." : "";
       gSennit.say(`Focus ended after ${FocusRules.spent(Date.now() - since)}.${goes}`, null, task && [["Mark the task done", () => this.finish(task)]]);
     },
 
@@ -176,14 +229,16 @@
     offer() {
       const saved = FocusRules.check(SessionStore.getCustomWindowValue(window, SESSION));
       SessionStore.deleteCustomWindowValue(window, SESSION);
-      const away = this.forget();
-      const { running, left, total } = HomeTimer;
+      const { away, own } = this.forget();
+      const { running, left, total } = timer;
       if (this.now || !saved || (saved.timed && !running && left == total)) {
         return; // Its time is over, and the timer says so itself.
       }
       const { text } = FocusRules.time({ timed: saved.timed, total, left, running });
       const goOn = () => {
-        this.now = { ...saved, what: this.choices().some(([value]) => value == saved.what) ? saved.what : "space" };
+        this.pair = own.filter(tab => tab.isConnected);
+        const what = this.pair.length == 2 ? "two" : saved.what == "two" ? "page" : saved.what;
+        this.now = { ...saved, what: this.choices().some(([value]) => value == what) ? what : "space" };
         this.enter(away.filter(tab => tab.isConnected && tab != spaces.front));
       };
       gSennit.say(`Sennit closed during Focus.${saved.timed ? ` ${text}.` : ""}`, null, [["Continue Focus", goOn], ["Not now", () => {}]]);
@@ -193,6 +248,9 @@
     // What happens meanwhile
 
     watch() {
+      if (this.watching) {
+        return; // Twice would leave one behind.
+      }
       Services.obs.addObserver(this, "http-on-modify-request");
       EVENTS.forEach(name => gBrowser.tabContainer.addEventListener(name, this));
       // Ctrl+Tab stays with the work, and reaches the rest while the column shows it.
@@ -279,7 +337,7 @@
         return;
       }
       const { text, timed } = this.now;
-      const { running, left, total } = HomeTimer;
+      const { running, left, total } = timer;
       if (running) {
         this.due = Date.now() + left;
         this.up = false;
@@ -291,7 +349,8 @@
       const calls = gBrowser.tabs.filter(tab => tab.hasAttribute("sharing"));
       const over = !!ask && !inColumn && !calls.length; // Nothing ever stands over a call.
       const others = inColumn ? this.others.length : 0;
-      const key = JSON.stringify([inColumn, ask?.site, over, this.up, calls.map(tab => [tab.label, tab.selected]), others]);
+      const signed = [...calls, ...this.pair.filter(tab => tab.isConnected && !tab.closing && !calls.includes(tab))]; // Without a column they are out of sight.
+      const key = JSON.stringify([inColumn, ask?.site, over, this.up, signed.map(tab => [tab.label, tab.selected, calls.includes(tab)]), others]);
       if (key != this.key || !this.part) {
         this.key = key;
         const held = this.part?.contains(document.activeElement) && document.activeElement.dataset.key;
@@ -304,8 +363,8 @@
         const finish = button("end", "End Focus", () => this.end(), { class: `sennit-button${this.up ? " main" : ""}` });
         const more = this.up && button("more", "5 more minutes", () => this.more());
         const acts = h("div", { class: "acts" }, more, finish);
-        const signs = !inColumn && calls.filter(tab => !tab.selected).map(tab =>
-          h("button", { class: "sign", title: tab.label, onclick: () => (gBrowser.selectedTab = tab) }, icon("microphone"), h("span", { class: "cut", dir: "auto" }, tab.label))
+        const signs = !inColumn && signed.filter(tab => !tab.selected).map(tab =>
+          h("button", { class: "sign", title: tab.label, onclick: () => (gBrowser.selectedTab = tab) }, calls.includes(tab) && icon("microphone"), h("span", { class: "cut", dir: "auto" }, tab.label))
         );
         this.part = h(
           "section",
@@ -345,7 +404,7 @@
           root.toggleAttribute("sennit-others");
           this.rest.setAttribute("aria-expanded", shown());
         } }, icon("chevron-right"), h("span", { class: "cut", dir: "auto" }));
-        byId("sennit-missed").before(this.rest);
+        saves ? byId("sennit-missed").before(this.rest) : byId("sidebar-container").append(this.rest); // No row of Spaces is below it there.
       }
       this.rest.setAttribute("aria-expanded", shown());
       this.rest.lastChild.textContent = `${count} other ${count == 1 ? "tab" : "tabs"}`;
@@ -381,7 +440,7 @@
     tick() {
       clearTimeout(this.next);
       const { timed } = this.now;
-      const { running, left, total } = HomeTimer;
+      const { running, left, total } = timer;
       const { text, done } = FocusRules.time({ timed, up: this.up, total, left, running });
       if (this.time.textContent != text) {
         this.time.textContent = text;
@@ -397,17 +456,23 @@
 
     more() {
       this.up = false;
-      this.now.before ||= Math.round(HomeTimer.total / MINUTE);
-      HomeTimer.choose(5);
-      HomeTimer.start();
+      this.now.before ||= Math.round(timer.total / MINUTE);
+      timer.choose(5);
+      timer.start();
     },
 
     // The form
 
+    /** What can be the second of two pages, the one used last first. One in a split view would bring others along. */
+    seconds() {
+      const { front } = spaces;
+      return gBrowser.visibleTabs.filter(tab => tab != front && !tab.closing && !tab.splitview && !spaces.isEmptyPage(tab)).sort((a, b) => b.lastAccessed - a.lastAccessed);
+    },
+
     choices() {
       const { front } = spaces;
       const page = !gSennit.home.isOver && !spaces.isEmptyPage(front);
-      return [page && ["page", "This page"], page && front.splitview && ["pair", `These ${front.splitview.tabs.length} pages`], ["space", "Whole Space"]].filter(Boolean);
+      return [page && ["page", "This page"], page && front.splitview && ["pair", `These ${front.splitview.tabs.length} pages`], page && !front.splitview && this.seconds().length && ["two", "Two pages"], ["space", "Whole Space"]].filter(Boolean);
     },
 
     close() {
@@ -427,7 +492,7 @@
       spaces.leavePops(this);
       const { side, rail, hideTabs } = gSennit.now;
       const inColumn = side && !rail && !hideTabs;
-      const { running, left, total } = HomeTimer;
+      const { running, left, total } = timer;
       const before = last();
       const lengths = running || left < total ? [["timer", `Timer, ${Math.ceil(left / MINUTE)} min`], [0, "No end"]] : [[25, "25 min"], [50, "50 min"], [0, "No end"]];
       const choices = this.choices();
@@ -436,6 +501,9 @@
         plan.what = choices.find(([value]) => value == kept.what)?.[0] ?? plan.what;
         plan.minutes = lengths.find(([value]) => value == kept.minutes)?.[0] ?? plan.minutes;
       }
+      const seconds = this.seconds();
+      plan.second = seconds.find(tab => tab == kept?.second) ?? seconds[0];
+      const other = h("label", { class: "ask wide", hidden: plan.what != "two" }, h("span", {}, "The second page"), h("select", { class: "sennit-field", "data-key": "focus-second", onchange: ({ target }) => (plan.second = seconds[target.selectedIndex]) }, ...seconds.map(tab => h("option", { selected: tab == plan.second }, tab.label))));
       const wrong = h("p", { class: "sennit-wrong", role: "alert" });
       const words = h("input", { class: "sennit-field", id: "sennit-focus-words", value: kept?.words ?? task?.title ?? "", maxlength: 500, dir: "auto", autocomplete: "off" });
       const sites = h("input", { class: "sennit-field", value: kept?.sites ?? FocusRules.show(before.sites, readable), autocomplete: "off", spellcheck: "false", dir: "ltr", placeholder: "Sites, such as news.example" });
@@ -458,6 +526,10 @@
           sites.focus();
           return;
         }
+        if (plan.what == "two" && (!plan.second.isConnected || plan.second.closing)) {
+          wrong.textContent = "The second page was closed.";
+          return;
+        }
         form.typedIn = null;
         this.close();
         this.start({ text: words.value.trim() || "Focus", ...plan, sites: found.sites, task: task?.id });
@@ -468,7 +540,7 @@
         { id: "sennit-focus-form", tabindex: -1, class: `sennit-pop${inColumn ? " in" : ""}`, popover: inColumn ? null : "manual", role: "dialog", "aria-label": "Focus", onsubmit: submit },
         h("div", { class: "head" }, h("label", { for: words.id }, "What will you do?"), h("button", { type: "button", class: "close", title: "Close", "aria-label": "Close", onclick: leave })),
         words,
-        h("div", { class: "fields" }, pick("focus-with", "With", choices, plan.what, value => (plan.what = value)), pick("focus-for", "For", lengths, plan.minutes, value => (plan.minutes = value))),
+        h("div", { class: "fields" }, pick("focus-with", "With", choices, plan.what, value => ((plan.what = value), (other.hidden = value != "two"))), other, pick("focus-for", "For", lengths, plan.minutes, value => (plan.minutes = value))),
         h("label", { class: "ask" }, h("span", {}, "Ask me before opening"), sites, wrong),
         h("div", { class: "sennit-row" }, h("button", { class: "sennit-button main" }, "Start Focus"))
       );

@@ -36,6 +36,9 @@ export const ReminderRules = {
   /** The rule with only what belongs in it, or null when it is wrong. */
   check(rule) {
     const { at, zone = null, repeat = "" } = rule ?? {};
+    if (![at, zone ?? "", repeat].every(value => typeof value == "string")) {
+      return null; // [] would read as "" below.
+    }
     try {
       if (!/^(19[7-9]|20\d|21\d)\d-\d\d-\d\dT\d\d:\d\d$/.test(at) || !Object.hasOwn(REPEATS, repeat) || (zone !== null && !/^[A-Z][\w+/-]+$/i.test(zone))) {
         return null;

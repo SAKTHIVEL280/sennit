@@ -183,7 +183,7 @@ export const Layouts = {
     } catch (e) {
       saved = null;
     }
-    if (!isObject(saved) || saved.format != FORMAT) {
+    if (!isObject(saved) || saved.format !== FORMAT) {
       throw new Error("This file is not a layout of Sennit");
     }
     if (saved.version !== VERSION) {

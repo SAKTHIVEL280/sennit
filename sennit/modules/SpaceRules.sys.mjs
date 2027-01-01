@@ -62,6 +62,16 @@ export const SpaceRules = {
       }
       return good;
     };
+    const taken = new Set();
+    /** Its own number, or a new one where it has none or another has the same. */
+    const ownId = value => {
+      let id = text(value, 64);
+      if (!id || taken.has(id)) {
+        id = newId();
+      }
+      taken.add(id);
+      return id;
+    };
     const anchors = value =>
       objects(value)
         .filter(a => {
@@ -71,26 +81,20 @@ export const SpaceRules = {
           }
           return good;
         })
-        .map(a => ({ id: text(a.id, 64) || newId(), url: a.url, title: text(a.title, 500), ...lookOf(a.look) }));
+        .map(a => ({ id: ownId(a.id), url: a.url, title: text(a.title, 500), ...lookOf(a.look) }));
     /** The drawing of a site that was chosen in setup, in place of an icon nobody has seen yet. */
     const lookOf = look => (typeof look?.icon == "string" && /^[a-z0-9-]+$/.test(look.icon) && COLORS.includes(look.color) ? { look: { icon: look.icon, color: look.color } } : {});
-    if (saved?.version > VERSION) {
+    if (Number.isFinite(saved?.version) && saved.version > VERSION) {
       lost();
     }
-    const ids = new Set();
     for (const space of objects(saved?.spaces)) {
       const name = text(space.name, 80);
       if (!name) {
         lost();
         continue;
       }
-      let id = text(space.id, 64);
-      if (!id || ids.has(id)) {
-        id = newId();
-      }
-      ids.add(id);
       data.spaces.push({
-        id,
+        id: ownId(space.id),
         name,
         icon: text(space.icon, 64) || "user",
         color: COLORS.includes(space.color) ? space.color : COLORS[0],

@@ -1002,6 +1002,31 @@
     font-variant-numeric: tabular-nums;
   }
 
+  .board[data-tasks] {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+
+  /* Three are seen, and more can be scrolled to, so that the hours keep their room. */
+  .tasks {
+    min-width: 0;
+    max-height: calc(3 * var(--sennit-space-6));
+    overflow-y: auto;
+    scrollbar-width: thin;
+
+    > label {
+      display: flex;
+      align-items: center;
+      gap: var(--sennit-space-2);
+      min-height: var(--sennit-space-6);
+      padding-inline: var(--sennit-space-3) var(--sennit-space-1);
+    }
+
+    input {
+      flex: none;
+      margin: 0;
+    }
+  }
+
   .cut {
     display: block;
     min-width: 0;
@@ -1195,6 +1220,11 @@
       > span {
         display: block;
       }
+    }
+
+    .tasks > label {
+      gap: var(--sennit-space-1);
+      padding-inline: 2px 0;
     }
 
     .bell {
@@ -1492,6 +1522,10 @@
     display: grid;
     gap: 6px;
     font-weight: var(--sennit-weight-strong);
+
+    &[hidden] {
+      display: none;
+    }
   }
 
   fieldset {
@@ -1675,6 +1709,11 @@
       display: none;
     }
   }
+}
+
+/* Their parts stand in the form itself, which keeps them apart already. */
+:is(#sennit-block, #sennit-focus-form) > :is(.tell, .sennit-row) {
+  margin-block-start: 0;
 }
 
 #sennit-profiles {

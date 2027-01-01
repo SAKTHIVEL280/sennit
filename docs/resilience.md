@@ -43,6 +43,20 @@ An open item can be completed or archived. A completed item can also be archived
 
 **State on 31 December 2026.** These drills run as tests: `library-file.js` (writes that fail half way, a full disk, damage, a file from a newer Sennit), `library-kill.js` (the browser is killed while it saves), `library.js` and `two-notes.js` (the same request twice, two windows at once), `library-data.js` and `data.js` (clearing with drafts and other windows open), `lost-container.js` (a page whose container was deleted), `pick-up-close.js` (a save that fails closes nothing) and `find-tools.js` (chosen tools stay). All but the killed browser also ran in the installed Windows build. `markers.js` proves that what was deleted is in no file after a restart, see [leaks](engineering/leaks.md). Nothing can be captured from a page, so permission that is taken back during a capture does not apply yet. An update that turns a feature off has not happened yet.
 
+**Added on 1 January 2027, by the owner’s wish to test everything with what should not happen.** Each of these is a test that runs again with every change:
+
+| What is attacked | With what | Test |
+| --- | --- | --- |
+| The rules that read saved data | Thousands of damaged inputs, always the same ones for a seed | `tests/damaged.mjs` |
+| Every setting of Sennit, and what it saves with a tab or a window | Nonsense, another type, then a restart | `damaged-settings.js` |
+| The file of Spaces | It cannot be written, and it is gone at the start | `spaces-unsaved.js`, `spaces-gone.js` |
+| Every form and list | Blanks, 5,000 letters, writing from right to left, signs of HTML, emoji | `odd-words.js` |
+| Every command | 16 kinds of pages, such as one that does not exist or that changes its title all the time | `odd-pages.js` |
+| Every panel and form | Something else happens before it is open, each pair of 416, and a window that closes. The same with 576 pairs in a private window | `interrupted.js`, `interrupted-private.js` |
+| Every file that someone can bring | Empty, cut off, of another kind, 6,000 folders deep, not there | `odd-files.js` |
+| Notes | More than can be saved | `note-full.js` |
+| Undo | Pressed in another Space, and after random actions | `essential-undo.js`, `split-travels.js`, `peek-undo.js`, `monkeys.py` |
+
 ## Release process
 
 1. On every change GitHub runs the schema fixtures, duplicate and conflict checks, and all role and interest combinations. In the Windows VM run the [96 layout states](field-tests.md) and migration tests from each supported prior version. Verify the clean path with every optional tool disabled.

@@ -352,7 +352,14 @@ var gSennit = window.gSennit ?? {};
   const pictureButton = (key, name, act) => {
     const { gSennit: ours } = window.gBrowser ? window : window.browsingContext.topChromeWindow;
     const keep = async file => {
-      const kept = file && (await keepPicture(file));
+      let kept;
+      try {
+        kept = file && (await keepPicture(file));
+      } catch (error) {
+        console.error("Sennit: a picture was not saved", error.name);
+        ours.say("The picture could not be saved. The disk may be full");
+        return;
+      }
       if (kept) {
         act(kept);
       } else if (file) {

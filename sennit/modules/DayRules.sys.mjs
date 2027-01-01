@@ -6,13 +6,18 @@
  * The board for a day or a week (docs/home.md, "Your day"). Pure rules, tested by tests/day.mjs.
  *
  * A time block has a `day` such as "2027-01-06", and `from` and `to` in minutes after midnight. It says what the clock
- * on the wall shows, wherever the PC is.
+ * on the wall shows, wherever the PC is. One that ends after midnight has a `to` above 1440. With a `repeat`, `day` is
+ * the first one, and `skip` names the days that are left out.
+ *
+ * on() gives the pieces of blocks that stand on one day: `day` is then that day, `start` the day on which the piece
+ * begins, and `late` is true for what is left of it after midnight.
  */
 
 import { ReminderRules } from "./ReminderRules.sys.mjs";
 
 const STEP = 15;
 const MIDNIGHT = 24 * 60;
+const AHEAD = 35; // days that a block which repeats is compared with others, more than any month
 const minutes = time => +time.slice(0, 2) * 60 + +time.slice(3, 5);
 
 export const DayRules = {
@@ -33,6 +38,58 @@ export const DayRules = {
   hours(blocks, times) {
     const all = [...blocks.flatMap(({ from, to }) => [from, to]), ...times];
     return [Math.min(7, ...all.map(at => Math.floor(at / 60))), Math.max(21, ...all.map(at => Math.min(24, Math.ceil((at + 1) / 60))))];
+  },
+
+  /** This day, or the Monday after a weekend. */
+  workday(day) {
+    const date = Temporal.PlainDate.from(day);
+    return date.add({ days: date.dayOfWeek > 5 ? 8 - date.dayOfWeek : 0 }).toString();
+  },
+
+  /** Whether a block begins on this day. */
+  starts({ day, repeat, skip }, on) {
+    if (on <= day || !repeat) {
+      return on == day && !(repeat == "workday" && Temporal.PlainDate.from(on).dayOfWeek > 5) && !skip?.includes(on);
+    }
+    if (skip?.includes(on)) {
+      return false;
+    }
+    const [first, date] = [day, on].map(one => Temporal.PlainDate.from(one));
+    const months = (date.year - first.year) * 12 + date.month - first.month;
+    switch (repeat) {
+      case "day":
+        return true;
+      case "workday":
+        return date.dayOfWeek <= 5;
+      case "week":
+        return date.dayOfWeek == first.dayOfWeek;
+      case "month":
+        return first.add({ months }).equals(date); // Counted from the first, so the 31st comes back after a short month.
+      default:
+        return !(months % 12) && first.add({ months }).equals(date);
+    }
+  },
+
+  on(blocks, day) {
+    const before = Temporal.PlainDate.from(day).subtract({ days: 1 }).toString();
+    return blocks.flatMap(block => [
+      ...(block.to > MIDNIGHT && this.starts(block, before) ? [{ ...block, day, start: before, late: true, from: 0, to: block.to - MIDNIGHT }] : []),
+      ...(this.starts(block, day) ? [{ ...block, day, start: day, late: false, to: Math.min(MIDNIGHT, block.to) }] : []),
+    ]);
+  },
+
+  /** The first other block that this one would stand beside, or null. */
+  meets(block, blocks) {
+    const first = Temporal.PlainDate.from(block.day);
+    for (let days = 0; days < (block.repeat ? AHEAD : 2); days++) {
+      const day = first.add({ days }).toString();
+      const others = this.on(blocks, day);
+      const found = this.on([block], day).map(piece => this.clash(piece, others)).find(Boolean);
+      if (found) {
+        return found;
+      }
+    }
+    return null;
   },
 
   /** Another block at the same time. They only touch when one begins as the other ends. */
@@ -68,14 +125,15 @@ export const DayRules = {
     return placed;
   },
 
-  /** Moved by minutes and days, it keeps its length and stays inside a day. */
-  move({ day, from, to }, by, days = 0) {
-    const start = Math.min(MIDNIGHT - (to - from), Math.max(0, from + by));
-    return { day: Temporal.PlainDate.from(day).add({ days }).toString(), from: start, to: start + to - from };
+  /** Moved by minutes and days, it keeps its length. One of every day has no other day to go to. */
+  move({ day, from, to, repeat, skip }, by, days = 0) {
+    const start = Math.min(MIDNIGHT - STEP, Math.max(0, from + by));
+    const shift = one => Temporal.PlainDate.from(one).add({ days: repeat == "day" || repeat == "workday" ? 0 : days }).toString();
+    return { day: shift(day), from: start, to: start + to - from, ...(skip?.length && { skip: skip.map(shift) }) };
   },
 
-  /** Longer or shorter at its end. */
-  stretch: ({ from, to }, by) => ({ to: Math.min(MIDNIGHT, Math.max(from + STEP, to + by)) }),
+  /** Longer or shorter at its end, and never longer than a day. */
+  stretch: ({ from, to }, by) => ({ to: Math.min(from + MIDNIGHT, Math.max(from + STEP, to + by)) }),
 
   /** When reminders come on a day, as { record, at }. */
   reminders(records, day, here = Temporal.Now.timeZoneId()) {

@@ -132,9 +132,9 @@
       const tabs = this.pages(view);
       let kept = {};
       try {
-        kept = JSON.parse(tabs.map(tab => SessionStore.getCustomTabValue(tab, PLACE)).find(Boolean) ?? "{}");
+        kept = JSON.parse(tabs.map(tab => SessionStore.getCustomTabValue(tab, PLACE)).find(Boolean) ?? "{}") ?? {};
       } catch {} // Someone changed the file. The pages then stand side by side.
-      const way = WAYS.some(([name]) => name == kept.way) && (kept.way != "grid" || tabs.length > 2) ? kept.way : "columns";
+      const way = WAYS.some(([name]) => name === kept.way) && (kept.way != "grid" || tabs.length > 2) ? kept.way : "columns";
       const shares = Object.entries(count(way, tabs.length)).map(([side, n]) => {
         const old = kept[side];
         const isFine = Array.isArray(old) && old.length == n && old.every(share => share > 0 && share < 1) && Math.abs(old.reduce((a, b) => a + b, 0) - 1) < 0.01;
@@ -496,12 +496,30 @@
       this.apart(view);
       gBrowser.selectedTab = tab;
       gSennit.say(`${tab.label} is shown alone`, () => {
-        const still = tabs.filter(one => one.isConnected && !one.closing && !one.splitview && !one.pinned);
-        if (still.length > 1) {
-          this.join(still.slice(1), still[0]);
-          this.keep(still[0].splitview, how);
+        if (!tabs.some(one => one.splitview)) {
+          this.again(tabs, how);
         }
       });
+    },
+
+    /** @returns {Function} puts the pages of this view side by side as they stand now. It may get other tabs for them. */
+    remember(view) {
+      const [tabs, how] = [this.pages(view), this.read(view)];
+      return (now = tab => tab) => this.again(tabs.map(now), how);
+    },
+
+    /** Those that are gone are left out. */
+    again(tabs, how) {
+      const there = tabs.filter(one => one.isConnected && !one.closing && !one.pinned);
+      const onto = there.find(one => one.splitview) ?? there[0];
+      const come = there.filter(one => one != onto && !one.splitview);
+      if (!come.length || this.refuses(come, onto)) {
+        return;
+      }
+      this.join(come, onto);
+      const all = this.pages(onto.splitview);
+      this.order(onto.splitview, [...there.filter(one => all.includes(one)), ...all.filter(one => !there.includes(one))]);
+      this.keep(onto.splitview, how);
     },
 
     // Motion: each page goes from where it stood to where it stands. After a key nothing moves.

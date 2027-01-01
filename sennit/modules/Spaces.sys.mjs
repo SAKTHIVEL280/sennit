@@ -9,11 +9,25 @@ import { SpaceRules } from "./SpaceRules.sys.mjs";
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
   JSONFile: "resource://gre/modules/JSONFile.sys.mjs",
+  setTimeout: "resource://gre/modules/Timer.sys.mjs",
 });
 
 const newId = () => Services.uuid.generateUUID().toString().slice(1, -1);
 const listeners = new Set();
 let file;
+let failedAt = -Infinity;
+
+/** A full disk, or another program that holds the file. What was saved before is whole, and the change is still here. */
+const failed = error => {
+  console.error("Sennit: the Spaces were not saved", error.name);
+  const now = ChromeUtils.now();
+  const again = now - failedAt < 20000; // The tries follow each other within seconds, and the first has told it.
+  failedAt = now;
+  if (!again) {
+    Services.wm.getMostRecentWindow("navigator:browser")?.gSennit?.say("Your Spaces and pins are not saved. The disk may be full. Sennit tries again");
+  }
+  lazy.setTimeout(() => file.saveSoon(), 5000);
+};
 
 export const Spaces = {
   newId,
@@ -26,26 +40,35 @@ export const Spaces = {
     if (!file) {
       const folder = PathUtils.join(PathUtils.profileDir, "sennit");
       const path = PathUtils.join(folder, "spaces.json");
+      const backup = `${path}.backup`;
       let keep = false;
       file = new lazy.JSONFile({
         path,
-        backupTo: `${path}.backup`,
+        backupTo: backup,
         dataPostProcessor: saved => SpaceRules.clean(saved, newId, () => (keep = true)),
+        saveFailureHandler: failed,
         beforeSave: async () => {
-          await IOUtils.makeDirectory(folder);
-          if (!(await IOUtils.exists(path))) {
-            // The first save has none before it, so it makes its own copy.
-            await IOUtils.writeJSON(`${path}.backup`, file.data);
-          } else if (keep) {
-            await IOUtils.copy(path, await IOUtils.createUniqueFile(folder, "spaces.json.kept", 0o600));
-            keep = false;
+          try {
+            await IOUtils.makeDirectory(folder);
+            const isThere = await IOUtils.exists(path);
+            if (!isThere && !(await IOUtils.exists(backup))) {
+              // The first save has none before it, so it makes its own copy. After a save that failed the copy is the
+              // only good one: Firefox puts the old file there before it writes.
+              await IOUtils.writeJSON(backup, file.data, { tmpPath: `${backup}.tmp` });
+            } else if (isThere && keep) {
+              await IOUtils.copy(path, await IOUtils.createUniqueFile(folder, "spaces.json.kept", 0o600));
+              keep = false;
+            }
+          } catch (error) {
+            failed(error); // The handler above hears only of the file itself.
+            throw error;
           }
         },
       });
       file.ensureDataReady();
       if (!keep) {
         // The copy is one save behind, so the name of a deleted Space would stay in it for as long as nothing changes.
-        ChromeUtils.idleDispatch(() => IOUtils.copy(path, `${path}.backup`).catch(() => {})); // a new profile has none
+        ChromeUtils.idleDispatch(() => IOUtils.copy(path, backup).catch(() => {})); // a new profile has none
       }
       Services.obs.addObserver(({ wrappedJSObject: gone }) => {
         this.dropContainer(Number(gone.userContextId));

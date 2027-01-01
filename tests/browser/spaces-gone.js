@@ -1,0 +1,3 @@
+// The browser is killed after a save that failed: only the copy is there. spaces-gone.after.js runs after the restart.
+await until("Spaces are ready", () => S.row); const path = PathUtils.join(PathUtils.profileDir, "sennit", "spaces.json"), names = async () => (await IOUtils.exists(path)) && (await IOUtils.readJSON(path)).spaces.map(s => s.name).join();
+S.create({ name: "Thesis", icon: "school", color: "violet", container: 0 }); await until("the first save", async () => (await names()) == "Personal,Thesis"); S.pin(await open("Ash")); await until("the pin is saved", async () => (await IOUtils.readJSON(path)).spaces.some(s => s.pins.length)); await wait(300); await IOUtils.move(path, `${path}.backup`);

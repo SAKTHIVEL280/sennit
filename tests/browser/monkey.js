@@ -9,6 +9,10 @@ const plain = () => gBrowser.tabs.filter(tab => !tab.closing && !tab.pinned && !
 const key = (name, more = {}) => EventUtils.synthesizeKey(name, more, window);
 const EventUtils = { window, parent: window, _EU_Ci: Ci, _EU_Cc: Cc }; Services.scriptloader.loadSubScript("chrome://remote/content/external/EventUtils.js", EventUtils);
 let made = 0;
+/** The pages of a Space, with what they stand beside and in which group. The order among the others may change. */
+const picture1 = id => gBrowser.tabs.filter(t => !t.closing && !t.pinned && !S.isEmptyPage(t) && !gSennit.peek.under(t) && S.describe(t).space == id).map(t => `${S.addressOf(t)} ${S.describe(t).pin ? "pin" : ""} beside [${t.splitview ? gSennit.split.pages(t.splitview).map(o => S.addressOf(o)).join(" ") : ""}] in ${t.group?.label ?? "no group"}`).sort().join("\n");
+const undoNow = () => [...document.querySelectorAll("#sennit-message button")].find(b => b.textContent.trim() == "Undo")?.click();
+const same = async (before, id, what) => { for (let i = 0; i < 20 && picture1(id) != before; i++) { await wait(100); } const now = picture1(id); if (now != before) throw new Error(`Undo after ${what} gave back something else: ${JSON.stringify(before)} became ${JSON.stringify(now)}`); };
 const DO = {
   open: () => { gBrowser.selectedTab = gBrowser.addTrustedTab(url(`Page ${++made}`, one(["teal", "crimson", "gold"]))); },
   openBehind: () => gBrowser.addTrustedTab(url(`Page ${++made}`)),
@@ -47,6 +51,9 @@ const DO = {
   page: () => gBrowser.selectedBrowser.focus(),
   full: () => (window.fullScreen = !window.fullScreen),
   focusOn: () => !gSennit.focus?.now && gSennit.focus?.start({ text: "Write", what: one(["page", "space"]), minutes: 0, sites: [] }),
+  focusTwo: () => { const second = !gSennit.focus?.now && !S.isEmptyPage(S.front) && !gSennit.home.isOver && !S.front.splitview && gSennit.focus.seconds()[0]; second && gSennit.focus.start({ text: "Compare", what: "two", second, minutes: 0, sites: [] }); },
+  dropUndo: async () => { if (Spaces.all.length < 2 || gSennit.peek.shown || gSennit.focus?.now) { return; } await S.flush(gBrowser.tabs); const space = one(Spaces.all), before = picture1(space.id); await S.delete(space); await wait(150); if (Spaces.all.some(s => s.id == space.id)) { return; } undoNow(); await same(before, space.id, "deleting a Space"); },
+  moveUndo: async () => { const tab = !gSennit.peek.shown && !gSennit.focus?.now && one(plain().filter(t => !S.isEmptyPage(t) && !S.describe(t).pin)); const to = one(Spaces.all); if (!tab || to.id == S.now.id) { return; } const here = S.now.id, before = picture1(here); S.moveTo(tab, to); await wait(150); undoNow(); await same(before, here, "moving to another Space"); },
   focusOff: () => gSennit.focus?.now && gSennit.focus.end(),
   peek: () => { const tab = gBrowser.selectedTab; if (/^http/.test(tab.linkedBrowser.currentURI.spec) && !gSennit.home.isOver && !tab.closing) { gSennit.peek.next = tab; gBrowser.addTrustedTab(url(`Peek ${++made}`)); } },
   essential: () => { const tab = one(plain().filter(t => !S.isEmptyPage(t) && !t.splitview && /^http/.test(t.linkedBrowser.currentURI.spec))); tab && gBrowser.pinTab(tab); },

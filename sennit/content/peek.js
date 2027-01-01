@@ -98,6 +98,9 @@
         this.put(tab, under);
         Promise.resolve().then(() => {
           if (!tab.closing) {
+            if (!tab.selected) {
+              gBrowser.selectedTab = under; // It may be in another Space, which comes with it.
+            }
             gBrowser.selectedTab = tab;
             gSennit.arrive(tab.linkedPanel && gBrowser.getPanel(tab.linkedBrowser), "moderate");
           }
