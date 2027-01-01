@@ -4,8 +4,7 @@
 
 /* The floating address bar. See docs/layouts.md.
    It is Firefox's own field, which already lies above the window as a popover. Here it only gets another place, so
-   no letter, search setting or warning can get lost on the way. The dark behind it covers the tabs too, and no page
-   can draw that. */
+   no letter, search setting or warning can get lost on the way. */
 
 "use strict";
 

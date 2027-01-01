@@ -28,7 +28,7 @@ const all = async () => {
     await step("Customize opens", () => gSennit.customize.open(), () => shown($("sennit-customize"))); await step("Customize closes", () => gSennit.customize.close(), () => shown($("sennit-customize")));
   }
   await step("Peek opens", () => { gSennit.peek.next = paper; gBrowser.addTrustedTab(url("Asks")); }, () => gSennit.peek.shown?.label); await step("Peek closes", () => gSennit.peek.close({ detail: 1 }), () => !!gSennit.peek.shown);
-  await step("the address opens in the middle", async () => { await layoutOf({ edge: "left", address: "column" }); mouse(gURLBar); }, () => [document.documentElement.getAttribute("sennit-seek"), getComputedStyle(gURLBar, "::backdrop").opacity]);
+  await step("the address opens in the middle", async () => { await layoutOf({ edge: "left", address: "column" }); mouse(gURLBar); }, () => [document.documentElement.getAttribute("sennit-seek"), getComputedStyle(gURLBar).opacity]);
   await step("and closes", () => { gURLBar.view.close(); gURLBar.handleRevert(); gURLBar.blur(); }, () => document.documentElement.hasAttribute("sennit-seek"));
   await layoutOf({ edge: "left", compact: true }); const column = $("sidebar-container");
   await step("hidden tabs come back", () => gSennit.show("tabs", true), () => shown(column)); await step("and hide", () => gSennit.show("tabs", false), () => shown(column));

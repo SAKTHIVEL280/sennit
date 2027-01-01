@@ -11,7 +11,7 @@ How Sennit looks and behaves, for anyone who writes or reviews interface code. R
 - A Space’s color is the ground of the whole window. This was changed by the owner on 25 December 2026, see rule 1. The clickable designs still show the earlier three shades.
 - Cards on Home have no box unless the person chooses one. They keep the size they were given, and numbers grow with them.
 - A corner mark on a card appears on pointing, on keyboard focus and while editing. It is the handle for resizing.
-- Three things may lie over a website: Peek, the floating address bar, and a hidden bar while it is open. Peek darkens the page. The floating address bar darkens the whole window, tabs included, which no page can do.
+- Three things may lie over a website: Peek, the floating address bar, and a hidden bar while it is open. Peek darkens the page. The floating address bar darkens nothing and lets a little of what is behind it shine through, with every word at 4.5:1 or more over black and white.
 - A person can color a Space and Home with one of 24 colors or a blend. Icons and containers use the first seven. Each has a light and a dark value with at least 3 to 1 contrast. They need tokens before M3.
 - Below 720 pixels, tabs on the left become the icon rail, an address in the tab column returns to the top, and tabs on top use two rows even in compact mode. The saved layout does not change.
 - A dragged tab carries a short label that says what letting go will do. A thin accent line shows where it will land.

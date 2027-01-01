@@ -102,7 +102,7 @@ These are the numbers of the approved [clickable design](../design/screens.html)
 | Escape | Closes the bar and forgets what was typed |
 | Click outside | Closes the bar and keeps the typed words for that tab until the window closes. Words for a new tab are forgotten. |
 
-- **A page cannot copy it while the tabs are visible.** The whole window darkens behind it, tabs included. A web page can only darken itself. With the tabs hidden this sign is missing, which [ADR 5](adr/0005-compact-mode-may-hide-the-address.md) lists as a case to test.
+- **Only the bar lies over the page (owner decision, 1 January 2027).** The window around it stays as it is, and what is behind the bar shines through a little. Until then the whole window darkened, which no web page can do, so the dark also said that the bar is real. That sign is gone. What is left: the bar opens only when the person asks for it, and it can reach over the tabs. See [ADR 5](adr/0005-compact-mode-may-hide-the-address.md).
 - The field stays in the same place while the list below it grows and shrinks.
 - It shows the container whose logins the next page will use, by icon and name.
 - **A new tab begins with its address (owner decision, 25 December 2026), as in Zen.** Ctrl+T or the plus opens the empty bar over the page. Enter opens the tab, with the logins of the Space, which the bar names. Escape, a click outside or Ctrl+T once more leaves no tab behind. Where the bar does not float, a new tab shows Home.
@@ -137,7 +137,7 @@ With everything in one column, compact mode hides the column. Only when the wind
 
 **What hiding may never do.** See the [decision record](adr/0005-compact-mode-may-hide-the-address.md).
 
-- The address appears for 1.6 seconds whenever the page changes to another site or tab. In one column, the whole column appears.
+- The address appears for 1.6 seconds whenever the page changes to another site or tab. In one column, the whole column appears. After a click at the top of a hidden tab column that is out, where the bar would come under the pointer, it waits until the pointer has left that place.
 - A permission prompt, a certificate warning or a download that needs an answer opens the bar that holds the address and keeps it open until it is answered.
 - In the tab column the site keeps at least 72 pixels of the address field. Buttons that find no room beside it wait, the star first, then copying the address. Ctrl+D and Ctrl+C in the address do the same, and the keyboard focus brings a waiting button into view. Seen in Firefox for Linux, not yet in Windows.
 - A notice, such as “this page wanted to open a new window”, stands above the page in every layout, as wide as the page, and is never hidden with a bar. The page, Home and forms make room for it. A film in full screen hides it, as in Firefox. Seen in Windows with tabs on top and with F11 on 26 December 2026.

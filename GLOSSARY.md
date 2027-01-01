@@ -47,7 +47,7 @@ The layout where the address, its buttons and the tabs share one column at the s
 _Avoid_: Single toolbar, sidebar mode
 
 **Floating address bar**:
-The address bar opened large in the middle of the window, over the darkened browser.
+The address bar opened large in the middle of the window, over the page.
 _Avoid_: URL bar, omnibox, command bar
 
 **Setup**:

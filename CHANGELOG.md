@@ -4,6 +4,18 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ## Unreleased
 
+## 0.1.0-alpha.13, 1 January 2027
+
+Tag `v0.1.0-alpha.13`. A click on a pin at the top of the hidden tabs is followed by no surprise.
+
+### Changed
+
+- The address in the middle of the window no longer darkens everything around it. Only the bar lies there, and what is behind it shines through a little. Asked for by the owner. (LAY-12)
+
+### Fixed
+
+- With tabs at the side and the top bar both hidden, a click on a pin at the top brought the address at once, and Back lay under the pointer. A second click would have gone back a page. The bar now waits until the pointer has left that place. The top edge still brings it. (LAY-09)
+
 ## 0.1.0-alpha.12, 1 January 2027
 
 Tag `v0.1.0-alpha.12`. The name of the Space stands in line with the tabs under the pointer too.

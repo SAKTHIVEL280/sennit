@@ -62,7 +62,7 @@ InspectorUtils.removePseudoClassLock(bar, ":hover"); await wait(200);
 
 // All of it with a click
 await click(field);
-is("large in the middle", [box(gURLBar).x, box(gURLBar).width, getComputedStyle(gURLBar, "::backdrop").opacity], [(innerWidth - 720) / 2, 720, "1"]);
+is("large in the middle", [box(gURLBar).x, box(gURLBar).width], [(innerWidth - 720) / 2, 720]);
 is("a click opens the whole address", [document.documentElement.hasAttribute("sennit-seek"), field.value, field.selectionStart, field.selectionEnd], [true, long, 0, long.length]); await picture("address-column-open");
 await A.leave(new Event("x", { cancelable: true })); await wait(300);
 is("and the site is back", field.value, "http://127.0.0.1:8765");

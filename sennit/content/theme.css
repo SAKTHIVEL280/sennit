@@ -2076,29 +2076,13 @@ tab-split-view-wrapper[hidden] {
 
 /* The floating address bar, see address.js. Firefox gives its field the inline values that are overruled here. */
 :root[sennit][sennit-floating] #urlbar::backdrop {
-  background: light-dark(
-    color-mix(in srgb, var(--sennit-color-text) 38%, transparent),
-    color-mix(in srgb, var(--sennit-color-frame) 72%, transparent)
-  );
-  opacity: 0;
+  background: none; /* Nothing lies over the window but the field (owner decision, 1 January 2027). */
 }
 
 :root[sennit][sennit-seek] {
   body,
   body > #browser > * {
     pointer-events: none;
-  }
-
-  &[sennit-seek="mouse"] #urlbar::backdrop {
-    transition: opacity var(--sennit-duration-base) var(--sennit-ease-out);
-
-    @media (prefers-reduced-motion: reduce) {
-      transition-duration: var(--sennit-duration-fast);
-    }
-  }
-
-  #urlbar::backdrop {
-    opacity: 1;
   }
 
   /* The letters start on the line of the words below them, so the arrow of the search button is left out. */
@@ -2136,6 +2120,7 @@ tab-split-view-wrapper[hidden] {
 
     > .urlbar-background {
       inset: 0;
+      background: color-mix(in srgb, var(--sennit-color-surface) 90%, transparent); /* What lies behind shines through a little. */
       border: var(--sennit-border-width) solid var(--sennit-color-control-border);
       outline-color: transparent;
       box-shadow: var(--sennit-shadow-raised);
