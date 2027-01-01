@@ -37,7 +37,7 @@ Sennit keeps your projects and accounts apart, and brings you back to the exact 
 ## Privacy
 
 - No account, no usage data, no suggestions sent to us. Sennit has no server.
-- It asks GitHub every 6 hours whether there is a new version. GitHub sees your internet address then.
+- It asks GitHub every 6 hours, and when you open Settings, whether there is a new version. GitHub sees your internet address then.
 - A crash report is never sent by itself. You see its text first.
 - uBlock Origin works in full, and setup offers it.
 - **Missing so far:** Sennit does not warn about dangerous websites and downloads yet. Check the address before you enter a password.

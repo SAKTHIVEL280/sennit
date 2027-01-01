@@ -42,6 +42,7 @@ PORT, PAGES = 2929, 8765
 # Quiet and repeatable. Everything else is what Sennit ships.
 SETTINGS = {
     'app.normandy.enabled': False,
+    'app.update.disabledForTesting': True,  # No test asks GitHub. updates-seen.js and about.js turn it off.
     'browser.dom.window.dump.enabled': True,
     'browser.newtabpage.enabled': False,
     'browser.shell.checkDefaultBrowser': False,

@@ -4,6 +4,15 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ## Unreleased
 
+## 0.1.0-alpha.14, 2 January 2027
+
+Tag `v0.1.0-alpha.14`. Alpha 13 with the two faults that its tests in Windows found.
+
+### Fixed
+
+- **What matters most** showed no choice as chosen on Windows, because Firefox already runs pages in the background in the efficiency mode there. A balance keeps that, and only Speed turns it off. (CUS-07, DLY-08)
+- As long as no version is public, each look for updates counted as failed, and after ten of them Sennit would have said that it cannot update. Now there is simply nothing new. (DLY-10)
+
 ## 0.1.0-alpha.13, 1 January 2027
 
 Tag `v0.1.0-alpha.13`. A click on a pin at the top of the hidden tabs is followed by no surprise.

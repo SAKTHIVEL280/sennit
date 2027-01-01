@@ -1,6 +1,6 @@
 Purpose: Updates come from Sennit. Without an address in engine.json the updater is there and asleep: nothing is asked, and
          nothing about updates is shown. Its folder in ProgramData has a name of its own, apart from Firefox's. Many versions
-         of Sennit share one version of Firefox, so the build says which one is older, and an older one is never an update.
+         of Sennit share one version of Firefox, so the build says which one is older, and an older one is never an update. No public release is no failed check.
 Feature: DLY-10
 Remove:  never. Tests: tests/windows/updates.ps1
 
@@ -90,6 +90,17 @@ Remove:  never. Tests: tests/windows/updates.ps1
    );
  }
  
+@@ -5721,7 +5721,9 @@
+     let updates;
+     try {
+       // Analyze the resulting DOM and determine the set of updates.
+-      updates = this.#parseUpdates(request);
++      // GitHub says 404 until there is a public release (Sennit). That is no failure, and ten failures tell the person to
++      // update by hand.
++      updates = request.status == 404 ? [] : this.#parseUpdates(request);
+     } catch (e) {
+       LOG(
+         "CheckerService:#updateCheck - there was a problem checking for " +
 --- a/browser/base/content/aboutDialog.js
 +++ b/browser/base/content/aboutDialog.js
 @@ -101,7 +101,17 @@

@@ -95,6 +95,8 @@ try {
     Start-Browser $exe $profile | Out-Null
     Check 'nothing the person made is lost' (Invoke-Script $look -Chrome) ($before -replace $old, $new)
     Check 'there is no newer one now' ((Invoke-Script $seek -Chrome) -split ' ')[-1] 'NO_UPDATES_FOUND'
+    Remove-Item "$web\update.xml"
+    Check 'without a public release nothing has failed' ((Invoke-Script $seek -Chrome) -split ' ')[-1] 'NO_UPDATES_FOUND'
     Get-Update 'older'
     Check 'an older build is no update' ((Invoke-Script $seek -Chrome) -split ' ')[-1] 'NO_UPDATES_FOUND'
     Stop-Browser

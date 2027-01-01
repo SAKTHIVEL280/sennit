@@ -7,11 +7,11 @@
 
 const READY = "sennit.ready.tabs"; // see Sleep.sys.mjs
 const MINUTES = "sennit.sleep.minutes";
-const ECO = "dom.ipc.processPriorityManager.backgroundUsesEcoQoS"; // Windows runs pages in the background in its efficiency mode.
+const ECO = "dom.ipc.processPriorityManager.backgroundUsesEcoQoS"; // Windows runs pages in the background in its efficiency mode. Firefox has it on there (firefox.js) and has no such setting elsewhere.
 
 const VALUES = {
   speed: { [READY]: -2, [MINUTES]: 480, [ECO]: false },
-  balance: { [READY]: -1, [MINUTES]: 120, [ECO]: false },
+  balance: { [READY]: -1, [MINUTES]: 120, [ECO]: true },
   saving: { [READY]: 0, [MINUTES]: 30, [ECO]: true },
 };
 const USUAL = VALUES.balance;
@@ -23,8 +23,8 @@ export const Priority = {
   /** Value, name, and what it does */
   CHOICES: [
     ["balance", "A balance", "The tabs you used last are ready after a start. A tab you do not use sleeps after 2 hours."],
-    ["speed", "Speed", "Twice as many tabs are ready after a start, and they stay awake for 8 hours. This takes more memory and power."],
-    ["saving", "Battery and memory", "A tab loads when you open it and sleeps after 30 minutes. Windows runs pages in the background in its efficiency mode."],
+    ["speed", "Speed", "Twice as many tabs are ready after a start, stay awake for 8 hours and run at full speed in the background. This takes more memory and power."],
+    ["saving", "Battery and memory", "A tab loads when you open it and sleeps after 30 minutes. This takes the least memory and power."],
   ],
 
   prefs: [READY, MINUTES, ECO],

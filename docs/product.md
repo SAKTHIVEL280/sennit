@@ -235,9 +235,9 @@ Firefox keeps the pages together (`tabsplitview.js`) and knows two in one row. S
 
 | | Ready after a start, by memory | On battery | A tab sleeps after | Pages in the background |
 | --- | --- | --- | --- | --- |
-| A balance (usual) | 5 tabs with 16 GB, 2 with 8 GB | 2 at most | 2 hours | Lowest priority |
-| Speed | 10, 4, and 1 with less than 8 GB | 5 at most | 8 hours | Lowest priority |
-| Battery and memory | None | None | 30 minutes | Lowest priority in the efficiency mode of Windows |
+| A balance (usual) | 5 tabs with 16 GB, 2 with 8 GB | 2 at most | 2 hours | In the efficiency mode of Windows, as in Firefox |
+| Speed | 10, 4, and 1 with less than 8 GB | 5 at most | 8 hours | At full speed |
+| Battery and memory | None | None | 30 minutes | In the efficiency mode of Windows |
 
 How much battery the last one saves is unproven until it is measured on a laptop.
 

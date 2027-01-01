@@ -18,6 +18,6 @@ for (const [name, look] of [["top", { edge: "top", address: "bar", compact: fals
 }
 await layout({ edge: "left", address: "bar", compact: false }, 1280, 800);
 
-await openPreferences("paneAbout"); await wait(2500); const page = gBrowser.selectedBrowser.contentDocument, links = [...page.querySelectorAll("moz-box-link")].filter(a => a.checkVisibility()).map(a => [a.label, a.href]);
+P.setBoolPref("app.update.disabledForTesting", false); await openPreferences("paneAbout"); await wait(2500); P.setBoolPref("app.update.disabledForTesting", true); const page = gBrowser.selectedBrowser.contentDocument, links = [...page.querySelectorAll("moz-box-link")].filter(a => a.checkVisibility()).map(a => [a.label, a.href]);
 is("the ways to GitHub", links, [["What’s new", "https://github.com/SAKTHIVEL280/sennit/releases"], ["Report a problem", "https://github.com/SAKTHIVEL280/sennit/issues"], ["Source code", "https://github.com/SAKTHIVEL280/sennit"], ["Support Sennit", "https://github.com/sponsors/SAKTHIVEL280"]]); await picture("updates-settings");
 if (Services.appinfo.name == "Sennit") is("Settings name the version of Sennit", page.querySelector("update-information").version.startsWith(`${real}, built on Firefox`), true);
