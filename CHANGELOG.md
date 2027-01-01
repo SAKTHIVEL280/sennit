@@ -4,6 +4,19 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ## Unreleased
 
+## 0.1.0-alpha.11, 1 January 2027
+
+Tag `v0.1.0-alpha.11`. The hidden top bar comes over the hidden tabs again.
+
+### Changed
+
+- With tabs at the side and the top bar both hidden, the top edge brings the bar everywhere, also above the tabs, and the bar lies over them. Since alpha.6 it ended beside the tabs, and their top did not bring it. Asked for by the owner. (LAY-09)
+
+### Fixed
+
+- When the tabs came or left while the top bar was still sliding, the bar jumped back and began again. It now goes on from where it is. (LAY-09, DSN-03)
+- The bar lay under the tabs while its address lay over them. Both are above the tabs now. (LAY-09)
+
 ## 0.1.0-alpha.10, 1 January 2027
 
 Tag `v0.1.0-alpha.10`. Every part was attacked with what should not happen: damaged files, a full disk, odd words and pages, and actions that interrupt each other. What that found is fixed.

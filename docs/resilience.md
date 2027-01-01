@@ -57,6 +57,7 @@ An open item can be completed or archived. A completed item can also be archived
 | Downloads | Refused, stopped, without an answer, with a lost file, with names that nobody expects | `downloads-wrong.js` |
 | A container | It is deleted while its pages are in 11 places, such as Peek, Focus and a second window | `container-gone.js` |
 | The browser | It stops while Peek, Focus, a split view and a private window are open | `restart-busy.js` |
+| Years of use | 3,000 bookmarks, 1,000 notes, 1,000 tasks, 500 blocks and 24 Spaces. On the development PC under Linux every screen opened in 12 to 222 ms | `much-data.js` |
 | The smallest window | Every list of 27 pages and 6 screens scrolls | `scroll-strips.js` |
 | Two windows | Both act at the same moment, each pair of 196 | `two-at-once.js` |
 | A busy disk | It answers in the wrong order, or needs 0.9 seconds to save | `late-answers.js`, `two-notes.js` |

@@ -751,13 +751,16 @@ var gSennit = {
       return; // With only the tabs on top hidden, the address has its own transition.
     }
     const { duration } = slide.effect.getTiming();
+    const now = slide.currentTime; // The other bar may come or leave in the middle of the way.
     const at = time => {
       slide.currentTime = time;
       return getComputedStyle(slide.effect.target).transform;
     };
     const to = at(duration * 0.9999);
     const from = at(0);
+    slide.currentTime = now;
     this.addressMove = gURLBar.animate([{ transform: from, opacity: 1 }, { transform: to, opacity: 1 }], { duration, easing: this.token("ease-out") });
+    this.addressMove.currentTime = now;
   },
 
   /** A bar stays while someone uses it: focus, an open menu, a prompt or a dragged tab. */
@@ -848,9 +851,7 @@ var gSennit = {
     if (this.now.hideTabs && near[this.tabsEdge]) {
       return "tabs";
     }
-    // The top end of a column that is out belongs to the column.
-    const onTabs = this.now.side && this.isShown("tabs") && this.pointerIn("tabs");
-    if (this.now.hideBar && near.top && !onTabs) {
+    if (this.now.hideBar && near.top) {
       return "bar";
     }
     return "";

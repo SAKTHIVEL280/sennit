@@ -1557,12 +1557,11 @@ tab-split-view-wrapper[hidden] {
 
 /* Compact mode. A hidden bar lies over the page and slides in from its edge. The page never moves. */
 :root[sennit] {
-  --bar-time: var(--sennit-duration-base);
-  --bar-move: transform var(--bar-time) var(--sennit-ease-out);
+  --bar-move: transform var(--sennit-duration-base) var(--sennit-ease-out);
   --bar-height: calc(var(--urlbar-min-height) + 2 * var(--urlbar-padding-block) + var(--sennit-border-width)); /* of the bar with the address */
 
   &:is([sennit-show-tabs], [sennit-show-bar]) {
-    --bar-time: var(--sennit-duration-moderate);
+    --bar-move: transform var(--sennit-duration-moderate) var(--sennit-ease-out);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1903,7 +1902,7 @@ tab-split-view-wrapper[hidden] {
     position: absolute;
     inset-block-start: 0;
     inset-inline: 0;
-    z-index: 4;
+    z-index: 6; /* Over the tabs, as its address is (owner decision, 1 January 2027). */
     transition: var(--bar-move);
   }
 
@@ -1914,20 +1913,6 @@ tab-split-view-wrapper[hidden] {
 
   &[sennit-show-bar] body > #navigator-toolbox {
     box-shadow: var(--sennit-shadow-raised);
-  }
-
-  /* While the tabs are in view the bar ends beside them, also when it leaves. Its address lies above everything and would cover
-     their top. It takes the whole width again when the tabs have left. */
-  &[sennit-hide-tabs]:is([sennit-edge="left"], [sennit-edge="right"]):not([sennit-show-tabs]) body > #navigator-toolbox {
-    transition: var(--bar-move), inset-inline var(--bar-time) step-end;
-  }
-
-  &[sennit-hide-tabs][sennit-show-tabs][sennit-edge="left"] body > #navigator-toolbox {
-    inset-inline-start: var(--sennit-side);
-  }
-
-  &[sennit-hide-tabs][sennit-show-tabs][sennit-edge="right"] body > #navigator-toolbox {
-    inset-inline-end: var(--sennit-side);
   }
 }
 
