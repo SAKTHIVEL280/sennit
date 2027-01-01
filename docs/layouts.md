@@ -102,7 +102,7 @@ These are the numbers of the approved [clickable design](../design/screens.html)
 | Escape | Closes the bar and forgets what was typed |
 | Click outside | Closes the bar and keeps the typed words for that tab until the window closes. Words for a new tab are forgotten. |
 
-- **Only the bar lies over the page (owner decision, 1 January 2027).** The window around it stays as it is, and what is behind the bar shines through a little. Until then the whole window darkened, which no web page can do, so the dark also said that the bar is real. That sign is gone. What is left: the bar opens only when the person asks for it, and it can reach over the tabs. See [ADR 5](adr/0005-compact-mode-may-hide-the-address.md).
+- **A light shade lies around the bar (owner decision, 1 January 2027).** Everything behind it can still be read. Until then it was dark and had the color of the theme. It covers the tabs too, which no web page can do, so it still shows that the bar is real. With the tabs hidden this sign is missing, which [ADR 5](adr/0005-compact-mode-may-hide-the-address.md) lists as a case to test.
 - The field stays in the same place while the list below it grows and shrinks.
 - It shows the container whose logins the next page will use, by icon and name.
 - **A new tab begins with its address (owner decision, 25 December 2026), as in Zen.** Ctrl+T or the plus opens the empty bar over the page. Enter opens the tab, with the logins of the Space, which the bar names. Escape, a click outside or Ctrl+T once more leaves no tab behind. Where the bar does not float, a new tab shows Home.

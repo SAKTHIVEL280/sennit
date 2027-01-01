@@ -64,7 +64,7 @@ Every animation in the beta appears here. Add a row before adding an animation.
 | Find bar | The page makes room once and the bar fades in, and out again | opacity | base, out. Leaving: fast, fade |
 | Another tab is chosen | The page is there at once. Only the color of the two tabs changes softly. | background-color | fast, fade |
 | Section of the settings | The same. A search changes nothing but the results. | opacity, transform | base, out |
-| Floating address bar opens or closes with the mouse | The bar fades in. It never moves, and the window around it stays as it is. | opacity | base then fast, out |
+| Floating address bar opens or closes with the mouse | The bar and the light shade around it fade in. It never moves. | opacity | base then fast, out |
 | Compact rail expands | Overlay slides from the window edge. The page stays still. | transform | moderate, out |
 | Hidden tabs or top bar come back | The bar slides in over the page from its edge, and out again. The address moves with it. The top bar comes over the tabs, and neither starts again when the other one comes or leaves | transform | moderate then base, out |
 | Window buttons in the corner | The buttons fade in while the curved line slips into the corner and fades. When they have faded, the line glides back. | opacity, transform | fast, fade for the buttons and the leaving line, base, out for its way. Back: base, fade and moderate, out, after a wait of fast |

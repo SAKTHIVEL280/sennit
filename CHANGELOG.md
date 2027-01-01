@@ -10,7 +10,7 @@ Tag `v0.1.0-alpha.13`. A click on a pin at the top of the hidden tabs is followe
 
 ### Changed
 
-- The address in the middle of the window no longer darkens everything around it. Only the bar lies there, and what is behind it shines through a little. Asked for by the owner. (LAY-12)
+- Around the address in the middle of the window lies only a light shade now, so the page behind it can still be read. It was dark and had the color of the theme. Asked for by the owner. (LAY-12)
 
 ### Fixed
 

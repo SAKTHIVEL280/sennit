@@ -31,7 +31,7 @@ await mouse(...centre(field));
 is("a click opens it", [isOpen(), gURLBar.focused], [true, true]);
 is("in the middle, 720 wide", box(gURLBar), [(window.innerWidth - 720) / 2, Math.round(window.innerHeight * 0.18), 720]);
 is("with the whole address selected", [field.value, field.selectionStart, field.selectionEnd == field.value.length && field.value.length > 0], ["http://127.0.0.1:8765/Reading?teal", 0, true]);
-is("nothing lies over the rest of the window, and a click anywhere still closes it", [shade().backgroundColor, shade().backgroundImage, parseFloat(shade().width), parseFloat(shade().height)], ["rgba(0, 0, 0, 0)", "none", window.innerWidth, window.innerHeight]);
+is("and a shade over the whole window", [shade().opacity, parseFloat(shade().width), parseFloat(shade().height)], ["1", window.innerWidth, window.innerHeight]);
 const place = box(gURLBar);
 await picture("address-open");
 await keys("g", "a", "r");
@@ -121,22 +121,9 @@ await keys("Escape");
   window.resizeTo(640, 700); await wait(700); is("also in a window made narrow", [parts() > 0, gSennit.now.narrow], [true, true]); window.resizeTo(1280, 800); await wait(700); is("and made wide again", parts() > 0, true);
   gSennit.focus.start({ text: "Read", what: "page", minutes: 0, sites: [] }); await wait(500); is(`${edge}: in Focus`, parts() > 0, true); gSennit.focus.end(); await wait(500); is(`${edge}: and after it`, parts() > 0, true); gBrowser.removeTab(tab); } }
 
-// What lies behind the bar shines through a little. Every word in it can be read over a black and a white page, in the colors of the Space.
-{
-  const light = c => { const [r, g, b] = c.map(v => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-  const ratio = (a, b) => { const [x, y] = [light(a), light(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
-  const paint = text => { const { r, g, b, a } = InspectorUtils.colorToRGBA(text); return [[r, g, b], a]; }, over = ([color, a], ground) => color.map((v, i) => v * a + ground[i] * (1 - a));
-  const theme = S.now.theme; await layout({ edge: "left", address: "column" }, 1280, 800);
-  for (const look of ["light", "dark"]) for (const [colors, strength] of [[[], 0], [["#2f7d6b"], 16], [["#2f7d6b"], 60], [["#d9480f"], 100]]) {
-    S.edit(S.now, { theme: { colors, strength, look } }); gSennit.address.open("mouse"); await wait(300); gURLBar.search("gar"); await until("rows", () => document.querySelector(".urlbarView-row")); await wait(300);
-    const ground = paint(getComputedStyle(document.querySelector("#urlbar > .urlbar-background")).backgroundColor), name = `${look} ${strength}`; is(`${name}: it can be seen through`, ground[1] > 0.8 && ground[1] < 0.95, true); let words = 0;
-    for (const e of gURLBar.querySelectorAll("*")) {
-      if (!e.checkVisibility() || ![...e.childNodes].some(one => one.nodeType == 3 && one.data.trim())) continue;
-      const marks = []; for (let box = e; box != gURLBar; box = box.parentElement) marks.unshift(paint(getComputedStyle(box).backgroundColor)); words++;
-      const least = Math.min(...[[0, 0, 0], [255, 255, 255]].map(page => { const below = [ground, ...marks].reduce((under, mark) => over(mark, under), page); return ratio(over(paint(getComputedStyle(e).color), below), below); }));
-      if (least < 4.5) bad.push(`${name}: "${e.textContent.trim().slice(0, 20)}" has only ${least.toFixed(1)}:1`);
-    }
-    is(`${name}: words were measured`, words > 2, true); gBrowser.selectedBrowser.focus(); await wait(200);
-  }
-  S.edit(S.now, { theme });
+// Light or dark, what lies around the bar can still be read, and the bar itself is solid.
+for (const [look, least, most] of [["light", 0.05, 0.2], ["dark", 0.05, 0.35]]) {
+  const { theme } = S.now; S.edit(S.now, { theme: { ...theme, look } }); await layout({ edge: "left", address: "column" }, 1280, 800); gSennit.address.open("mouse"); await wait(600); await picture(`address-around-${look}`);
+  const around = InspectorUtils.colorToRGBA(shade().backgroundColor); is(`${look}: a light shade without a color of its own`, [around.r, around.g, around.b, around.a >= least && around.a <= most], [0, 0, 0, true]);
+  is(`${look}: the bar is solid`, InspectorUtils.colorToRGBA(getComputedStyle(document.querySelector("#urlbar > .urlbar-background")).backgroundColor).a, 1); gBrowser.selectedBrowser.focus(); await wait(300); S.edit(S.now, { theme });
 }
