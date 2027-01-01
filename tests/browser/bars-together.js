@@ -29,4 +29,13 @@ for (const edge of ["left", "right"]) {
   gSennit.show("bar", false); await wait(60); const at = box(bar).top; gSennit.show("tabs", false); is(`${edge}: also on its way out`, box(bar).top <= at, true);
   await rest();
 }
-await layout({}, 1280, 800);
+// A click on a pin at the top changes the tab, which shows the address too. No button of the bar slides under the pointer: a second click would go Back.
+const pin = await open("Pinned"); gBrowser.pinTab(pin);
+for (const edge of ["left", "right"]) {
+  await layout({ edge, compact: true, hide: "both", motion: "full" }, 1280, 800); gBrowser.selectedTab = gBrowser.visibleTabs.find(tab => !tab.pinned); await wait(2600); point(640, 400); await wait(900);
+  point(edge == "left" ? 0 : 1279, 400); await wait(600); const r = box(pin), [x, y] = [r.left + 30, (r.top + r.bottom) / 2]; // The first 12 pixels are the edge itself, which brings the bar.
+  point(x, y); await wait(100); for (const type of ["mousedown", "mouseup"]) window.synthesizeMouseEvent(type, x, y, { button: 0, clickCount: 1, inputSource: MouseEvent.MOZ_SOURCE_MOUSE }, { isDOMEventSynthesized: false });
+  await wait(900); is(`${edge}: the pin stays under the pointer`, [pin.selected, shown(), document.elementFromPoint(x, y)?.closest("tab") == pin], [true, [true, false], true]);
+  point(x, 400); await wait(500); is(`${edge}: the address shows as soon as the pointer is out of its way`, shown(), [true, true]); await wait(2200); is(`${edge}: and leaves again`, shown(), [true, false]);
+}
+gBrowser.removeTab(pin); await layout({}, 1280, 800);

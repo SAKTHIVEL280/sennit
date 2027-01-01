@@ -1022,6 +1022,18 @@ var gSennit = {
   /** While the address is hidden, it appears whenever the page changes to another site or tab. */
   watchAddress() {
     let last = "";
+    const come = () => {
+      const side = this.addressSide;
+      clearTimeout(this.timers.address);
+      // The bar comes over the top of the tabs. It waits while the pointer is there, or the next click would be one on Back.
+      const inTheWay = side == "bar" && this.now.side && !this.isShown(side) && this.isShown("tabs") && this.pointerIn("tabs") && this.pointer[1] < document.getElementById("navigator-toolbox").offsetHeight;
+      if (inTheWay) {
+        this.timers.address = setTimeout(come, this.OPEN_DELAY);
+        return;
+      }
+      this.show(side, true);
+      this.leave(side, this.ADDRESS_TIME);
+    };
     const changed = () => {
       let host = "";
       try {
@@ -1031,8 +1043,7 @@ var gSennit = {
       }
       const key = gBrowser.selectedTab.linkedPanel + host;
       if (key != last && last && this.isHidden(this.addressSide)) {
-        this.show(this.addressSide, true);
-        this.leave(this.addressSide, this.ADDRESS_TIME);
+        come();
       }
       last = key;
     };
