@@ -4,6 +4,14 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ## Unreleased
 
+## 0.1.0-alpha.12, 1 January 2027
+
+Tag `v0.1.0-alpha.12`. The name of the Space stands in line with the tabs under the pointer too.
+
+### Fixed
+
+- The color behind the name of the Space, when the pointer is on it, reached the edge of the window and touched the button beside it. It is now exactly as wide as the row of New Tab, in every layout and spacing. Reported by the owner. (DSN-01, LAY-02)
+
 ## 0.1.0-alpha.11, 1 January 2027
 
 Tag `v0.1.0-alpha.11`. The hidden top bar comes over the hidden tabs again.

@@ -228,8 +228,8 @@
   align-items: center;
   height: calc(var(--sennit-tab-height) - 6px);
   contain: inline-size; /* A long name ends in dots and never makes the column wider. */
-  margin-inline-end: calc(var(--sennit-space-6) + var(--sennit-control-height) / 2); /* The button that hides the tabs stands there. */
-  padding-inline: var(--sennit-space-4) var(--sennit-space-2);
+  margin-inline: var(--sennit-space-2) calc(var(--sennit-space-8) + var(--sennit-control-height) / 2); /* As wide as New Tab. The button that hides the tabs stands beside it. */
+  padding-inline: var(--sennit-space-2);
   font-weight: var(--sennit-weight-strong);
 
   #tabbrowser-tabs:is([orient="horizontal"], :not([expanded])) > & {
