@@ -28,6 +28,7 @@ for (const full of [true, false]) {
   for (const spacing of ["comfortable", "dense", "touch"]) {
     await layout({ edge: "left", spacing }, 1280, 800); gBrowser.selectedTab = many[2]; await wait(400);
     const at = `${spacing}${full ? ", full" : ""}`, plus = one("#vertical-tabs-newtab-button .toolbarbutton-icon, #tabs-newtab-button .toolbarbutton-icon"), text = one("#vertical-tabs-newtab-button .toolbarbutton-text, #tabs-newtab-button .toolbarbutton-text");
+    await until(`${at}: the icon is loaded`, () => many[2].querySelector(".tab-icon-image").getBoundingClientRect().width);
     is(`${at}: icons on the first line`, [many[2].querySelector(".tab-icon-image"), plus, one("#sennit-spaces .sennit-space")].map(middle), [24, 24, 24]);
     is(`${at}: search and plus on the second`, [one(".sennit-find .toolbarbutton-icon"), one(".sennit-add")].map(middle), [232, 232]);
     if (!full) { is(`${at}: and the close button`, middle(many[2].querySelector(".tab-close-button")), 232); }
