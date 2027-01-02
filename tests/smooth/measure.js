@@ -23,7 +23,10 @@ const pairs = [
 ];
 const seen = new Map(), measure = async (name, run) => { const got = await frames(run); if (name) seen.getOrInsertComputed(name, () => []).push(got); await wait(250); };
 for (let i = 0; i < TIMES; i++) for (const [open, run, close, back, before] of pairs) { await measure(open, run); if (before) { before(); await wait(500); } await measure(close, back); if (open == "Another Space") gBrowser.selectedTab = tabs[0]; }
-await settings({ compact: true, hide: "tabs" }); for (let i = 0; i < TIMES; i++) { await measure("Hidden tabs slide in", () => gSennit.show("tabs", true)); await measure("Hidden tabs slide out", () => gSennit.show("tabs", false)); } await settings();
+await settings({ compact: true, hide: "tabs" }); for (let i = 0; i < TIMES; i++) { await measure("Hidden tabs slide in", () => gSennit.show("tabs", true)); await measure("Hidden tabs slide out", () => gSennit.show("tabs", false)); }
+// LAY-09: both are hidden, the tabs are there and the top bar comes over them. Then the address in the middle (LAY-12).
+await settings({ compact: true, hide: "both" }); for (let i = 0; i < TIMES; i++) { gSennit.show("tabs", true); await wait(500); await measure("The top bar comes over the tabs", () => gSennit.show("bar", true)); await measure("The top bar leaves", () => gSennit.show("bar", false)); gSennit.show("tabs", false); await wait(400); }
+await settings({ floating: "always" }); gBrowser.selectedTab = tabs[0]; await wait(500); for (let i = 0; i < TIMES; i++) { await measure("The address opens in the middle", () => gSennit.address.open("mouse")); gSennit.address.finish(); await wait(250); } await settings();
 // SPC-05: a tab follows the pointer down the column and back, through Firefox's own code for dragging. Nothing is dropped.
 if (tabs.length > 14) for (let i = 0; i < TIMES; i++) {
   const strip = gBrowser.tabContainer, dataTransfer = new DataTransfer(), middle = e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; }, way = [tabs[0], tabs[14], tabs[3]].map(middle);

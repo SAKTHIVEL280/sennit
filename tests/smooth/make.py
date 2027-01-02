@@ -31,7 +31,8 @@ BODY = r"""
 $exe = "$env:ProgramFiles\Sennit\sennit.exe", "$env:LOCALAPPDATA\Sennit\sennit.exe" | Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $exe) { 'Sennit is not installed in its usual folder.'; return }
 Add-Type -AssemblyName System.Windows.Forms
-Add-Type 'using System; using System.Runtime.InteropServices; public class Win { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e); }'
+Add-Type 'using System; using System.Runtime.InteropServices; public class Win { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern void keybd_event(byte k, byte s, uint f, UIntPtr e); [DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint f); }'
+[Win]::SetThreadExecutionState([uint32]2147483651) | Out-Null # The display and the PC stay on until this window closes. Nobody touches them for a quarter of an hour.
 'This takes about fifteen minutes. Edge opens too, with an empty profile. Leave the mouse and the keyboard alone, and keep the window of Sennit in front.'
 function Get-Tree([int]$Root) { # The process that was started and everything it started. The first one of Sennit may be gone by then.
     $every = Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId; $ids = @($Root)

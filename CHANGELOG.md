@@ -4,6 +4,10 @@ Notable changes in plain language, newest first. Format based on [Keep a Changel
 
 ## Unreleased
 
+### Changed
+
+- `Sennit-smoothness.cmd` keeps the display and the PC on while it measures, and also measures the top bar that comes over the tabs and the address that opens in the middle. Sennit itself is the same as in alpha 14. (DSN-03, LAY-09, LAY-12)
+
 ## 0.1.0-alpha.14, 2 January 2027
 
 Tag `v0.1.0-alpha.14`. Alpha 13 with the two faults that its tests in Windows found.
